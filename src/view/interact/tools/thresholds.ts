@@ -24,6 +24,19 @@ export const DEFAULT_GROUP_OPTIONS: GroupOptions = deepFreeze({
   titleEditor: true,
 });
 
+/** Endpoint reconnection: dragging an end of a selected connection to another port. */
+export interface ReconnectOptions {
+  /** What releasing on empty space does: keep the connection, or delete it. */
+  readonly onEmptyDrop: "cancel" | "delete";
+  /** Capture radius of an endpoint grip, in CSS pixels. */
+  readonly gripRadiusPx: number;
+}
+
+export const DEFAULT_RECONNECT_OPTIONS: ReconnectOptions = deepFreeze({
+  onEmptyDrop: "cancel",
+  gripRadiusPx: 8,
+});
+
 export interface ToolOptions {
   /** Movement before a press becomes a drag. */
   readonly dragThresholdPx: { readonly mouse: number; readonly touch: number };
@@ -73,6 +86,12 @@ export interface ToolOptions {
    * selection, drag, lock click or title editing by pointer).
    */
   readonly groups: GroupOptions | false;
+  /**
+   * Endpoint reconnection: a selected connection shows a grip at each end that can be
+   * dragged to another port. Off by default, since a grip sits on the port's anchor and
+   * changes what a press there does; an empty object turns it on with the defaults.
+   */
+  readonly reconnect: ReconnectOptions | false;
 }
 
 export const DEFAULT_TOOL_OPTIONS: ToolOptions = deepFreeze({
@@ -88,19 +107,27 @@ export const DEFAULT_TOOL_OPTIONS: ToolOptions = deepFreeze({
   longPressMs: 500,
   doubleClickMs: 500,
   groups: DEFAULT_GROUP_OPTIONS,
+  reconnect: false,
 });
 
-/** `ToolOptions` as a host gives them: nested group options may be partial. */
-export type ToolOptionsInput = Partial<Omit<ToolOptions, "groups">> & {
+/** `ToolOptions` as a host gives them: nested group and reconnect options may be partial. */
+export type ToolOptionsInput = Partial<
+  Omit<ToolOptions, "groups" | "reconnect">
+> & {
   readonly groups?: Partial<GroupOptions> | false;
+  readonly reconnect?: Partial<ReconnectOptions> | false;
 };
 
 export function resolveToolOptions(over: ToolOptionsInput = {}): ToolOptions {
-  const { groups, ...rest } = over;
+  const { groups, reconnect, ...rest } = over;
   return {
     ...DEFAULT_TOOL_OPTIONS,
     ...rest,
     groups: groups === false ? false : { ...DEFAULT_GROUP_OPTIONS, ...groups },
+    reconnect:
+      reconnect === undefined || reconnect === false
+        ? false
+        : { ...DEFAULT_RECONNECT_OPTIONS, ...reconnect },
   };
 }
 

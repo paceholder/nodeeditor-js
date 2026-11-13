@@ -228,6 +228,8 @@ const view = mountView(container, {
   // Input is built in: pan, select, Shift-marquee, move, connect, wheel zoom and the
   // default keymap. Snapping starts off; the checkbox and G toggle it below. F is extra.
   input: {
+    // Select a wire and drag a grip at its end to move that end to another port.
+    toolOptions: { reconnect: {} },
     keymap: [
       ...DEFAULT_KEYMAP,
       { chord: "F", command: COMMAND_IDS.fitAll },

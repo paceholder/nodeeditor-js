@@ -60,17 +60,20 @@ type Entry = keyof typeof ENTRIES;
  * the other built-in tools for hosts that reorder them.
  * Core rose by one name for the model option `capabilityDefaults` (`CapabilityDefaults`):
  * `GraphModelSettings` refers to it, and a host builds the value it passes.
+ * Endpoint reconnection added one name to view (`ReconnectOptions`, the partial form of
+ * the `reconnect` tool option a host passes to turn it on) and one name and one value
+ * to advanced (`reconnectTool`, the built-in tool, exported with the others).
  */
 const MAX_NAMES: Record<Entry, number> = {
   core: 324,
-  view: 143,
-  advanced: 96,
+  view: 144,
+  advanced: 97,
   react: 26,
 };
 const MAX_VALUES: Record<Entry, number> = {
   core: 115,
   view: 20,
-  advanced: 48,
+  advanced: 49,
   react: 16,
 };
 

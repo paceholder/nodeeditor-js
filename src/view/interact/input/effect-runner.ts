@@ -30,7 +30,7 @@ export interface EffectHost {
   /** Hand a choice release to the choice controller; omitted: ignored. */
   choose?(request: ChoiceRelease): void;
   /** Start the host validator for a pair without a verdict; omitted: ignored. */
-  requestVerdict?(source: Endpoint, target: Endpoint): void;
+  requestVerdict?(source: Endpoint, target: Endpoint, command?: Command): void;
   /** A connection was refused during the gesture; omitted: ignored. */
   rejected?(rejection: Rejection): void;
   /** Edit a group's title in place; omitted: ignored. */
@@ -70,7 +70,7 @@ export function createEffectRunner(
         case "request-verdict":
         case "validate-wait":
           // A wait asks too, in case the pair became pending only at the release.
-          host.requestVerdict?.(effect.source, effect.target);
+          host.requestVerdict?.(effect.source, effect.target, effect.command);
           break;
         case "reject":
           host.rejected?.(effect.rejection);

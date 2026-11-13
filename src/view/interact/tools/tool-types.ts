@@ -11,6 +11,7 @@ import type {
   CapabilityAction,
   ChoiceAlternative,
   Command,
+  ConnectionId,
   Endpoint,
   GeometryScene,
   GraphReader,
@@ -196,12 +197,15 @@ export type ToolEffect =
       readonly type: "request-verdict";
       readonly source: Endpoint;
       readonly target: Endpoint;
+      /** The command whose plan awaits the verdict; omitted: connecting `source` to `target`. */
+      readonly command?: Command;
     }
   /** The gesture now waits for this pair's verdict, and asks for it if none is on its way. */
   | {
       readonly type: "validate-wait";
       readonly source: Endpoint;
       readonly target: Endpoint;
+      readonly command?: Command;
     }
   /** A connection was refused during the gesture; the host may show the reason. */
   | { readonly type: "reject"; readonly rejection: Rejection }
@@ -238,6 +242,21 @@ export interface ToolContext {
    * Cached per candidate pair until the model revision changes.
    */
   evaluateConnection(from: Endpoint, to: Endpoint): ConnectionEvaluation;
+  /**
+   * The same for moving one `end` of `connection` onto `target`: the policy sees the
+   * connection as replaced, so it does not count against occupancy or duplicates.
+   * Cached per (connection, end, target) until the model revision changes.
+   */
+  evaluateReconnect(
+    connection: ConnectionId,
+    end: "from" | "to",
+    target: Endpoint,
+  ): ConnectionEvaluation;
+  /**
+   * Whether the connection can be detached from its ports, which the capability model and
+   * a locked view may forbid; a refusal carries its reason. An endpoint grip needs it.
+   */
+  canDetach(connection: ConnectionId): Availability;
   readonly options: ToolOptions;
   /** A host connection chooser is installed. */
   readonly chooserInstalled: boolean;

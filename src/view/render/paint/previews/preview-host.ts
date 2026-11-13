@@ -17,6 +17,7 @@ import { previewedEntityIds } from "./ghost-entries.js";
 import { paintMarquee } from "./marquee-painter.js";
 import { paintMovePreview } from "./move-preview-painter.js";
 import type { ToolPreview } from "./preview-types.js";
+import { paintReconnectPreview } from "./reconnect-preview-painter.js";
 import { paintResizePreview } from "./resize-preview-painter.js";
 import { paintRoutePreview } from "./route-preview-painter.js";
 
@@ -97,6 +98,15 @@ export function createPreviewHost(env: PreviewHostEnv): PreviewHost {
       switch (current.kind) {
         case "connect":
           paintConnectPreview(
+            ctx,
+            bound.scene,
+            bound.routes.defaultRouter,
+            frame,
+            current,
+          );
+          return;
+        case "reconnect":
+          paintReconnectPreview(
             ctx,
             bound.scene,
             bound.routes.defaultRouter,

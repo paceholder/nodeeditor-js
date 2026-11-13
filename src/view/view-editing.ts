@@ -82,6 +82,7 @@ import {
 import type { OverlayHost } from "./interact/overlay/overlay-host.js";
 import type { SelectionModel } from "./interact/selection/selection-model.js";
 import { defaultToolSlots } from "./interact/tools/default-tools.js";
+import { createEndpointGripWiring } from "./interact/tools/endpoint-grips.js";
 import { gestureChangeOf } from "./interact/tools/gesture-change.js";
 import { createResizeHandles } from "./interact/tools/resize-handles.js";
 import { routeCursorAt } from "./interact/tools/route-edit-tool.js";
@@ -315,6 +316,7 @@ export function attachEditing(deps: EditingDeps): Editing {
   let choices: ViewConnectionChoice | undefined;
   let bridge: ClipboardEvents | undefined;
   let handles: ReturnType<typeof createResizeHandles> | undefined;
+  let grips: ReturnType<typeof createEndpointGripWiring> | undefined;
   const clipOptions = deps.input === false ? undefined : deps.input?.clipboard;
   const clipboard: ClipboardService | undefined = reader
     ? createClipboardService({
@@ -397,7 +399,9 @@ export function attachEditing(deps: EditingDeps): Editing {
         verdicts,
         plan: (command) => editable.plan(command),
         gestureActive: () =>
-          router.activeTool === "connect" || choices?.pending() === true,
+          router.activeTool === "connect" ||
+          router.activeTool === "reconnect" ||
+          choices?.pending() === true,
         // A verdict changes no model revision, so cached evaluations are dropped by hand.
         settled() {
           context.invalidate();
@@ -417,7 +421,17 @@ export function attachEditing(deps: EditingDeps): Editing {
           interaction: deps.interaction,
         })
       : undefined;
+    grips = editable
+      ? createEndpointGripWiring({
+          model,
+          selection,
+          context,
+          preview: deps.preview,
+          interaction: deps.interaction,
+        })
+      : undefined;
     const live = handles;
+    const liveGrips = grips;
     input = attachDomInput(deps.root, {
       router,
       context,
@@ -427,8 +441,8 @@ export function attachEditing(deps: EditingDeps): Editing {
         preview: deps.setPreview,
         commit,
         choose: (release) => choices?.open(release),
-        requestVerdict: (source, target) =>
-          verdictDriver?.request(source, target),
+        requestVerdict: (source, target, command) =>
+          verdictDriver?.request(source, target, command),
         rejected: (rejection) =>
           events.emit("connection-rejected", { rejection, source: "gesture" }),
         editGroupTitle: (group) => void editGroupTitle(group),
@@ -460,7 +474,9 @@ export function attachEditing(deps: EditingDeps): Editing {
         gestureEnded: () => hover?.gestureEnded(),
       },
       hoverCursor: (world) =>
-        live?.cursorAt(world) ?? routeCursorAt(world, context()),
+        live?.cursorAt(world) ??
+        liveGrips?.cursorAt(world) ??
+        routeCursorAt(world, context()),
       clock: deps.clock,
       autoPan: { clock: deps.clock, size: deps.size },
       // A pending choice still wants its requests; it ends them itself when it is over.
@@ -561,9 +577,11 @@ export function attachEditing(deps: EditingDeps): Editing {
     toolOptions: () => resolveToolOptions(toolOptions),
     setToolOptions(patch, opts) {
       toolOptions = opts?.replace ? { ...patch } : { ...toolOptions, ...patch };
+      grips?.optionsChanged();
     },
     fitAll: (opts) => fitWith(opts).fitAll(),
-    interactionFollowsViewport: () => handles?.visible() === true,
+    interactionFollowsViewport: () =>
+      handles?.visible() === true || grips?.visible() === true,
     dispose() {
       for (const off of offs.splice(0)) off();
       menu.dispose();
@@ -580,6 +598,8 @@ export function attachEditing(deps: EditingDeps): Editing {
       verdictDriver = undefined;
       handles?.dispose();
       handles = undefined;
+      grips?.dispose();
+      grips = undefined;
       clipboard?.dispose();
     },
   };
