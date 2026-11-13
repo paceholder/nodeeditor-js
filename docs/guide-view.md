@@ -379,6 +379,48 @@ mountView(container, { model, routes, routeEditors });
 - Limits: there are no waypoints, no snapping of segments, and Bezier or straight kinds have no
   editor. Pinned routes ignore the bodies of unrelated nodes, like automatic routing.
 
+### Reconnecting a wire's end
+
+A selected connection can show a **grip** at each end, and dragging one moves that end to
+another port. The connection keeps its ID, kind and route pins; only the endpoint changes.
+The tool is **off by default** because a grip sits on its port's anchor and changes what a
+press there does. Turn it on with an object (an empty one takes the defaults):
+
+```ts
+mountView(container, {
+  model,
+  input: { toolOptions: { reconnect: { onEmptyDrop: "cancel", gripRadiusPx: 8 } } },
+});
+```
+
+- Select exactly one connection: a round grip appears on each end. The capture radius is
+  `gripRadiusPx` CSS pixels (default 8), so it feels the same at every zoom. No grips
+  show with several connections selected, or when the capability model or the view lock
+  forbids detaching the connection.
+- Drag a grip past the drag threshold. The stored wire stays where it is and visible, a
+  dashed ring marks the detached end, and a provisional path runs from the fixed end to
+  the pointer. Candidate ports show the same states as the connect gesture; the policy
+  judges each one with the wire being moved passed as replaced, so a port the wire already
+  occupies is compatible and a duplicate check does not count it.
+- Release on a compatible port: one `reconnect` command, one history entry, one undo.
+  Releasing on the port the end came from commits nothing. Releasing on a refused port
+  keeps the wire and raises `connection-rejected` with the reason.
+- Release on empty space: `onEmptyDrop: "cancel"` (the default) keeps the wire;
+  `"delete"` deletes it as one history entry. Escape, a lost pointer, and any committed
+  change to the wire, its fixed end or that port's node cancel the gesture
+  (`gesture-cancelled` names the reason). A host validator is waited for exactly as in
+  the connect gesture.
+- **Alt hands the press back to the connect tool.** The grip and the port share a spot,
+  so a plain press moves the end and Alt+press starts a new wire from the port. A click
+  without dragging selects the wire as before.
+- Precedence: the reconnect tool comes before the connect tool and route editing, so an
+  endpoint grip beats a route handle at an end; route handles away from the ends still
+  work. The cursor over a grip is `grab`.
+- Limits: one connection at a time, no keyboard version, and no chooser for a policy
+  that offers several alternatives (nothing is committed and the choice cue is shown).
+  Route pins are not reset by a reconnect. `reconnectTool` is exported from
+  `@paceholder/nodeeditor-js/view/advanced` for hosts that build their own tool list.
+
 ### The image-symbol preset
 
 An image-symbol node is a picture (SVG or raster) with ports placed anywhere on it. This is

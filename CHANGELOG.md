@@ -6,6 +6,14 @@ contain breaking changes.
 
 ## Unreleased
 
+- New: reconnecting a wire's end. With the `reconnect` tool option on (`toolOptions:
+  { reconnect: {} }`; off by default), a selected connection shows a grip at each end and
+  dragging one moves that end to another port as one `reconnect` command that keeps the
+  connection's ID. Options: `onEmptyDrop` (`"cancel"` or `"delete"`) and `gripRadiusPx`.
+  Alt+press at a grip draws a new connection from the port instead. `ReconnectOptions` is
+  exported from `view` and `reconnectTool` from `view/advanced`.
+- Tool contract (unstable): `ToolContext` gains `evaluateReconnect` and `canDetach`, and
+  the `request-verdict` and `validate-wait` effects take an optional `command`.
 - Model option `capabilityDefaults`: capabilities for every node (for example
   `{ resize: false }`), below the type's and the record's, and `create: false`, which refuses
   create, paste and duplicate for the whole model with `not-creatable` before a delegated
