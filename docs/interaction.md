@@ -55,7 +55,7 @@ adapter leaves the browser's default alone. The right button belongs to the cont
 | Shift+click | Add to the selection. |
 | Ctrl/Cmd+click | Toggle in the selection. |
 | Click empty canvas | Clear the selection (Shift or Ctrl/Cmd keeps it). |
-| Drag a node | Move it, or the whole selection if it was selected. Moves snap to `gridStep` when set; hold Alt to suppress snapping. Locked nodes in the selection stay put and are marked with a padlock. |
+| Drag a node | Move it, or the whole selection if it was selected. With `gridStep` set, the top-left corner of the dragged node's displayed box (after rotation) snaps to the grid and the other selected nodes follow by the same offset; hold Alt to suppress snapping. Locked nodes in the selection stay put and are marked with a padlock. |
 | Click or drag a group's title strip or border | Select the group, or move all its members. The blank interior of a frame behaves as empty canvas. See `guide-groups.md`. |
 | Drag a node onto a group frame, or a member clear of it | The node joins or leaves the group on release, in the same undo step as the move. |
 | Click a group's padlock; double-click its title | Lock or unlock; edit the title in place. |
@@ -634,7 +634,7 @@ mountView(container, {
 `autoPan` (section 5a; `false` turns it off), `doubleClickMs` (the gap that makes two
 presses on a route handle a double-click, default 500) and `longPressMs` (section 7a; `false` turns
 the touch long-press off).
-Snapping is off unless `gridStep` is set. Options can change while the view runs:
+Snapping is off unless `gridStep` is set. A move snaps the node's top-left corner, so a node whose size is not a multiple of the step has its right and bottom edges off the grid; size nodes in grid steps to align them. Nudging by the arrow keys moves by whole steps and keeps the alignment the node had. Options can change while the view runs:
 `view.setToolOptions({ gridStep: undefined })` turns snapping off from the next input
 event, patches merge key by key, and `view.toolOptions()` returns what is in effect (the
 plain demo's "Snap to grid" checkbox and G key do exactly this).

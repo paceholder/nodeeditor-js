@@ -6,6 +6,9 @@ contain breaking changes.
 
 ## Unreleased
 
+- Change: with `gridStep` set, a node move snaps the top-left corner of the node's displayed
+  box to the grid instead of its centre, so nodes of any size and rotation line up by their
+  corner.
 - Fix: an overlay anchored to a node now follows the node while it is dragged, instead of
   staying at the old place until the drop.
 - Fix: the browser's copy, cut and paste events follow the keymap. A clipboard command
