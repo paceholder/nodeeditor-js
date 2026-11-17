@@ -5,12 +5,17 @@ import type { ToolContext } from "./tool-types.js";
 export interface MoveOrigin {
   readonly id: NodeId;
   readonly position: Vec2;
+  /**
+   * From `position` to the top-left of the node's displayed bounds (the body box after
+   * rotation and mirroring), read at the press. Zero when the scene has no entry.
+   */
+  readonly corner: Vec2;
 }
 
 /**
- * Offset to apply to every moved node. With snapping on and Alt not held, the anchor
- * node's new position lands on the grid and the others follow by the same offset, which
- * preserves their relative positions (D6).
+ * Offset to apply to every moved node. With snapping on and Alt not held, the top-left of
+ * the anchor node's displayed bounds lands on the grid and the others follow by the same
+ * offset, which preserves their relative positions (D6).
  */
 export function dragOffset(
   start: Point<"world">,
@@ -24,9 +29,13 @@ export function dragOffset(
     return raw;
   }
   const snap = (v: number): number => Math.round(v / gridStep) * gridStep;
+  const at = {
+    x: anchor.position.x + anchor.corner.x,
+    y: anchor.position.y + anchor.corner.y,
+  };
   return {
-    x: snap(anchor.position.x + raw.x) - anchor.position.x,
-    y: snap(anchor.position.y + raw.y) - anchor.position.y,
+    x: snap(at.x + raw.x) - at.x,
+    y: snap(at.y + raw.y) - at.y,
   };
 }
 
@@ -46,7 +55,14 @@ export function partitionMovable(
     const node = ctx.reader.getNode(id);
     if (!node) continue;
     if (ctx.can("move", id).available) {
-      movable.push({ id, position: node.position });
+      const bounds = ctx.scene.node(id)?.bodyBounds;
+      movable.push({
+        id,
+        position: node.position,
+        corner: bounds
+          ? { x: bounds.x - node.position.x, y: bounds.y - node.position.y }
+          : { x: 0, y: 0 },
+      });
     } else {
       locked.push(id);
     }

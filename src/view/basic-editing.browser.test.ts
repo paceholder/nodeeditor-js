@@ -209,6 +209,15 @@ describe("basic editing", () => {
     expect(pos()).toEqual({ x: 226, y: 165 });
   });
 
+  it("a move snaps the top-left of a node that is not a whole number of cells wide", async () => {
+    const { model, view, byTitle, pointer } = await setup();
+    const pos = () => model.reader.getNode(byTitle("Controller").id)?.position;
+    view.setToolOptions({ gridStep: 20 });
+    // 150 by 110: the top-left starts at (565, 95) and lands on (580, 100).
+    pointer.drag([640, 150], [653, 159], {}, 6);
+    expect(pos()).toEqual({ x: 655, y: 155 });
+  });
+
   it("setToolOptions with replace makes the patch the whole set of overrides", async () => {
     const { view } = await setup();
     const base = view.toolOptions().emptyDrag;

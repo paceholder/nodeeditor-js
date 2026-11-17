@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { type NodeId, nodeId } from "../../../core/index.js";
+import { twoPortNode } from "../../../core/space/scene/scene-fixtures.js";
 import {
   createSnapshotToolHarness,
   recordOf,
@@ -132,6 +133,47 @@ describe("select/move tool: move", () => {
     h.move({ x: 66, y: 10 }, { modifiers: { alt: true } });
     h.up({ x: 66, y: 10 }, { modifiers: { alt: true } });
     expect(pos(h, "a")).toEqual({ x: 46, y: 0 });
+  });
+
+  it("snapping the node's corner puts the displayed top-left on the grid", () => {
+    // 60 by 40 node whose top-left is (3, 7): its centre is (33, 27).
+    const h = createToolHarness({
+      nodes: [twoPortNode("a", 33, 27, { w: 60, h: 40 })],
+      options: { gridStep: 20 },
+    });
+    h.down({ x: 33, y: 27 });
+    h.move({ x: 133, y: 78 });
+    h.up({ x: 133, y: 78 });
+    expect(h.model.reader.getNode(N("a"))?.position).toEqual({ x: 130, y: 80 });
+  });
+
+  it("snapping the corner of a quarter-turned node uses its displayed box", () => {
+    // 60 by 20 node turned once shows 20 wide and 60 high: top-left (40, 20).
+    const h = createToolHarness({
+      nodes: [twoPortNode("a", 50, 50, { w: 60, h: 20, rotation: 1 })],
+      options: { gridStep: 20 },
+    });
+    h.down({ x: 50, y: 50 });
+    h.move({ x: 63, y: 59 });
+    h.up({ x: 63, y: 59 });
+    expect(h.model.reader.getNode(N("a"))?.position).toEqual({ x: 70, y: 50 });
+  });
+
+  it("other selected nodes follow the snapped corner by the same offset", () => {
+    const h = createToolHarness({
+      nodes: [
+        twoPortNode("a", 33, 27, { w: 60, h: 40 }),
+        twoPortNode("b", 233, 27, { w: 60, h: 40 }),
+      ],
+      options: { gridStep: 20 },
+    });
+    h.selection.replace([nodeKey(N("a")), nodeKey(N("b"))]);
+    h.down({ x: 33, y: 27 });
+    h.move({ x: 133, y: 78 });
+    h.up({ x: 133, y: 78 });
+    expect(h.model.reader.getNode(N("a"))?.position).toEqual({ x: 130, y: 80 });
+    expect(h.model.reader.getNode(N("b"))?.position).toEqual({ x: 330, y: 80 });
+    expect(h.log.commits).toHaveLength(1);
   });
 
   it("a zero offset after snapping commits nothing", () => {
