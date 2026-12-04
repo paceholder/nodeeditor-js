@@ -499,7 +499,7 @@ The input object (`NodePaintInput`) carries:
 | `style`    | `ResolvedStyle`: theme tokens after type and entity overrides (section 6). |
 | `detail`   | `DetailPolicy`: whether to draw the title and secondary labels (section 7). |
 | `unit`     | Local units per CSS pixel when line widths are screen-space, else 1. Multiply pixel-sized strokes by it. |
-| `assets`   | `AssetDrawer`; `assets.drawAsset(ref, rect)` returns `"drawn"`, `"pending"` or `"failed"`. |
+| `assets`   | `AssetDrawer`; `assets.drawAsset(ref, rect, tint?)` returns `"drawn"`, `"pending"` or `"failed"`. |
 | `state`    | `{ selected, hovered, unconfirmed, diagnostics }` from the view state and the node's `status`. `hovered` is current whenever the scene paints; set `repaintOnHover: true` on the painter if it draws hover, so a hover change repaints the scene (otherwise it does not, since no built-in painter draws hover). `unconfirmed` is true while an edit of the node awaits an external authority's answer (a snapshot model's `unconfirmed()`); no built-in painter draws it. |
 
 Port glyph painters run in *world* space and receive `port`, `position`, an outward unit
@@ -622,11 +622,20 @@ Key behaviors:
   source, so drawing it again rasterizes without calling your resolver; only assets drawn in
   neither of those frames are released whole when bitmaps alone cannot make room. A host
   that uses `createAssetService` on its own must call `endFrame()` after each frame.
+- **Tinted icons.** An SVG drawn through an image cannot inherit a colour, so `currentColor`
+  in it comes out black. `drawAsset(ref, rect, tint)` replaces `currentColor` with the tint
+  before decoding. Each tint is cached as its own image, but your resolver is called once per
+  reference, so a theme change costs no host work. Only plain CSS colours are accepted
+  (`#rgb`, `#rrggbb`, `#rrggbbaa`, and `rgb()`, `rgba()`, `hsl()`, `hsla()` with numbers); any
+  other text, a colour name included, is ignored and the icon is drawn untinted. A raster
+  picture ignores the tint. The image-symbol painter passes the `iconTint` theme token
+  (section 6). `status(ref, tint)` reports one tint; `retry` and `invalidate` cover them all.
 - **Failures are sticky.** A failed asset is not retried every frame. Inspect and recover
   through the handle:
 
 ```ts
 view.assets.status("pump-symbol");   // "unrequested" | "resolving" | "decoding" | "ready" | "failed"
+view.assets.status("pump-symbol", "#e6e9ef"); // the same for one tint
 view.assets.diagnostics();           // [{ ref, code, message }], code: "no-resolver" | "resolve-failed" | "unsafe" | "decode-failed"
 view.assets.retry("pump-symbol");    // forget the failure and load again
 view.assets.invalidate("pump-symbol"); // forget a ready (or failed) asset: the next draw resolves it again
@@ -655,6 +664,10 @@ view.setTheme({ gridSpacing: 40 });          // patch; scalars replace
 ```
 
 `setTheme` repaints the background and scene layers and never touches geometry.
+
+`iconTint` (unset by default) colours monochrome SVG icons: the image-symbol painter draws
+`currentColor` in the picture with it (section 5). Set it per theme, or per node type or node
+through the overrides below; a theme change recolours the icons without reloading them.
 
 Group frames have their own tokens (`groupFill`, `groupStroke`, `groupTitleColor`,
 `groupRadius`, `groupJoin`) and a `groupStyles` table of named styles that a group's

@@ -6,6 +6,10 @@ contain breaking changes.
 
 ## Unreleased
 
+- Monochrome SVG icons can be tinted: `drawAsset(ref, rect, tint)` draws `currentColor` in
+  the tint, and the image-symbol painter takes the colour from the new `iconTint` theme token.
+  Each tint is cached separately from one resolver call per reference. Raster pictures and
+  colours other than plain hex, `rgb()` or `hsl()` forms are drawn untinted.
 - Change: with `gridStep` set, a node move snaps the top-left corner of the node's displayed
   box to the grid instead of its centre, so nodes of any size and rotation line up by their
   corner.
