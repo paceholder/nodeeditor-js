@@ -17,8 +17,8 @@ need, and a dark and a light theme need it twice (host proposal P2).
 - **What a tint does.** In an SVG, `currentColor` takes the tint colour. Without a tint, the
   image is drawn as it is. A raster image ignores the tint (documented).
 - **Where the colour comes from.** The built-in image-symbol painter passes a new optional theme
-  token on the node style (`iconTint`); a node's style key picks it, so a theme change swaps
-  colours and nothing else. Custom painters pass any colour they like.
+  token on the node style (`iconTint`), also settable per node type or per node through the
+  theme's overrides, so a theme change swaps colours and nothing else. Custom painters pass any colour they like.
 - **Safe colours.** A tint is a plain CSS colour (`#rgb`, `#rrggbb`, `#rrggbbaa`, or a simple
   `rgb()`, `rgba()`, `hsl()` or `hsla()` form). Anything else is ignored, so a tint can never
   inject markup.

@@ -7,7 +7,7 @@
 
 ## 2. Theme and painter
 
-- [ ] 2.1 Add the optional `iconTint` node style token and pass it from the image-symbol painter (D4); verify a painter test named for the tinted monochrome icons rule that a theme change alone changes the drawn colour and that a node without the token draws as before, and `src/view/entry-points.test.ts`
+- [x] 2.1 Add the optional `iconTint` node style token and pass it from the image-symbol painter (D4); verify a painter test named for the tinted monochrome icons rule that a theme change alone changes the drawn colour and that a node without the token draws as before, and `src/view/entry-points.test.ts`
 
 ## 3. Docs and gates
 
