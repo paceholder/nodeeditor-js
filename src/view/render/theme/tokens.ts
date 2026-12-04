@@ -19,6 +19,11 @@ export interface StyleTokens {
   /** World units. */
   readonly nodeRadius: number;
   readonly textColor: string;
+  /**
+   * Colour for `currentColor` in a node's monochrome SVG icon, passed by the image-symbol
+   * painter to `drawAsset`. Unset: the icon is drawn as it is.
+   */
+  readonly iconTint?: string;
   /** Canvas font shorthand in world units (it scales with the node). */
   readonly font: string;
   readonly portFill: string;

@@ -69,7 +69,9 @@ export function createImageSymbolPainter(
   return {
     paint(ctx, { node, bounds, style, detail, unit, assets }) {
       const ref = assetOf(node);
-      const result = ref ? assets.drawAsset(ref, bounds) : "failed";
+      const result = ref
+        ? assets.drawAsset(ref, bounds, style.iconTint)
+        : "failed";
       if (result === "failed") {
         drawPlaceholder(ctx, bounds, style, detail, unit, {
           mark: "!",

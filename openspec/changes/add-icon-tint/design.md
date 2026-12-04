@@ -42,8 +42,8 @@ colour cannot add an element or an attribute.
 
 A new optional node style token `iconTint` (no default, so today's look is unchanged). The
 image-symbol painter passes `style.iconTint` to `drawAsset`. A host with one icon colour per
-theme sets one token per theme; a host with per-node colours uses named styles, which the
-node's `style` key already selects. A custom painter may pass any colour.
+theme sets one token per theme; a host with colours per node type or per node sets the token
+in the theme's type or entity overrides. A custom painter may pass any colour.
 
 ### D5. Raster assets ignore the tint
 

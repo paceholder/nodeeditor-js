@@ -183,3 +183,45 @@ describe("image-symbol preset", () => {
     }
   });
 });
+
+describe("tinted monochrome icons in the image-symbol preset", () => {
+  const GLYPH = `<svg xmlns="http://www.w3.org/2000/svg" width="100" height="60"><rect width="100" height="60" fill="currentColor"/></svg>`;
+
+  async function mountGlyph(theme?: { readonly iconTint: string }) {
+    const model = buildModel([
+      { id: "a", x: 150, y: 100, w: 100, h: 60, ports: [] },
+    ]);
+    const geometry = createGeometryRegistry();
+    geometry.register("t", createImageSymbolGeometry());
+    const painters = createPainterRegistries();
+    painters.nodes.replace(
+      "t",
+      createImageSymbolPainter({ assetOf: () => "glyph" }),
+    );
+    const view = mountView(makeHost(300, 200), {
+      model,
+      geometry,
+      painters,
+      assets: { resolve: async () => ({ kind: "svg", text: GLYPH }) },
+      ...(theme ? { theme } : {}),
+    });
+    cleanup(() => view.dispose());
+    const centre = () => pixelAt(view.canvases.scene, 150, 100);
+    return { view, centre };
+  }
+
+  it("a theme change alone changes the icon colour", async () => {
+    const { view, centre } = await mountGlyph({ iconTint: "#ff0000" });
+    await until(() => centre()[0] > 240 && centre()[2] < 15);
+    view.setTheme({ iconTint: "#0000ff" });
+    await until(() => centre()[2] > 240 && centre()[0] < 15);
+    expect(view.assets.stats().resolves).toBe(1);
+  });
+
+  it("without the token the icon is drawn as it is", async () => {
+    const { view, centre } = await mountGlyph();
+    await until(() => view.assets.stats().rasterizations >= 1);
+    await frames(6);
+    near(centre(), [0, 0, 0]);
+  });
+});
