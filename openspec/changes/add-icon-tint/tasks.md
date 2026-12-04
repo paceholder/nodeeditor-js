@@ -11,5 +11,5 @@
 
 ## 3. Docs and gates
 
-- [ ] 3.1 Document tints in the asset section of the guide and the theme token table (identity, `currentColor`, raster ignored, the colour grammar) and add a `CHANGELOG.md` line; check `scripts/public-surface.test.ts` and raise a ceiling only if a name was added
+- [x] 3.1 Document tints in the asset section of the guide and the theme token table (identity, `currentColor`, raster ignored, the colour grammar) and add a `CHANGELOG.md` line; check `scripts/public-surface.test.ts` and raise a ceiling only if a name was added
 - [ ] 3.2 Run `npm run typecheck`, `npm test`, `npm run test:browser`, `npm run lint`, `openspec validate add-icon-tint --strict`; add the row to `openspec/backlog.md` and remove P2 from the ideas line
