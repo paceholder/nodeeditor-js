@@ -16,6 +16,10 @@
  * are sticky: an asset is not retried until `retry(ref)` or a new resolver, which keeps
  * a broken asset from causing a request per frame. The service owns its state and
  * `dispose()` releases every decoded source and cached bitmap.
+ *
+ * A tint is part of an asset's identity: each (reference, tint) pair is its own entry,
+ * decoded from the source the resolver returned once for the reference, with
+ * `currentColor` replaced by the tint. A tint that is not a plain CSS colour is ignored.
  */
 import type { Rect } from "../../../core/index.js";
 import type {
@@ -33,6 +37,7 @@ import { createBitmapCache } from "./bitmap-cache.js";
 export type { AssetService, AssetStats } from "./asset-types.js";
 
 import { type DecodedAsset, type DecodeResult, decodeAsset } from "./decode.js";
+import { safeTint } from "./tint.js";
 import {
   bucketExponent,
   MAX_BUCKET_EXP,
@@ -46,10 +51,14 @@ export interface AssetServiceSeams {
   readonly decode?: (
     source: AssetSource,
     maxSvgChars?: number,
+    tint?: string,
   ) => Promise<DecodeResult>;
 }
 
 interface Entry {
+  readonly ref: string;
+  /** A colour that passed `safeTint`, or none. */
+  readonly tint: string | undefined;
   status: AssetStatus;
   decoded?: DecodedAsset;
   /** Bucket exponents being rendered now. */
@@ -61,7 +70,10 @@ interface Entry {
 }
 
 const MAX_DIAGNOSTICS = 200;
-const keyOf = (ref: string, exp: number): string => `${ref}\u0000${exp}`;
+/** Entry key: the reference, plus the tint for a tinted variant. */
+const variantKey = (ref: string, tint: string | undefined): string =>
+  tint === undefined ? ref : `${ref}\u0001${tint}`;
+const keyOf = (key: string, exp: number): string => `${key}\u0000${exp}`;
 
 export function createAssetService(
   options: AssetOptions = {},
@@ -75,6 +87,8 @@ export function createAssetService(
       : { budgetBytes: options.budgetBytes }),
   });
   const entries = new Map<string, Entry>();
+  /** The resolver's answer per reference, shared by every tint of it. */
+  const sources = new Map<string, Promise<AssetSource>>();
   const diagnostics = new Map<string, AssetDiagnostic>();
   const handlers = new Set<() => void>();
   const counts = { resolves: 0, rasterizations: 0 };
@@ -87,7 +101,7 @@ export function createAssetService(
   };
 
   function fail(
-    ref: string,
+    key: string,
     entry: Entry,
     code: AssetFailureCode,
     message: string,
@@ -95,11 +109,11 @@ export function createAssetService(
     entry.status = "failed";
     entry.decoded?.release();
     delete entry.decoded;
-    cache.unreserve(ref);
+    cache.unreserve(key);
     // No size of a failed asset stays cached (a rasterization of one size failed).
-    dropBitmaps(ref);
-    diagnostics.delete(ref);
-    diagnostics.set(ref, { ref, code, message });
+    dropBitmaps(key);
+    diagnostics.delete(key);
+    diagnostics.set(key, { ref: entry.ref, code, message });
     if (diagnostics.size > MAX_DIAGNOSTICS) {
       const oldest = diagnostics.keys().next();
       if (!oldest.done) diagnostics.delete(oldest.value);
@@ -123,66 +137,78 @@ export function createAssetService(
             e.rendering.size === 0,
         )
         .sort(([, a], [, b]) => a.drawnIn - b.drawnIn);
-      for (const [ref] of idle) {
+      for (const [key] of idle) {
         if (!cache.overBudget()) break;
-        forget(ref);
+        forget(key);
       }
     }
     over = cache.overBudget();
   }
 
   /** Stale results (disposed service, retried or replaced entry) are dropped. */
-  const current = (ref: string, entry: Entry): boolean =>
-    !disposed && entries.get(ref) === entry;
+  const current = (key: string, entry: Entry): boolean =>
+    !disposed && entries.get(key) === entry;
 
-  async function load(ref: string, entry: Entry): Promise<void> {
+  /** One resolver call per reference, whatever the number of tints. */
+  function sourceOf(ref: string): Promise<AssetSource> {
+    let source = sources.get(ref);
+    if (!source) {
+      counts.resolves++;
+      source = (resolve as AssetResolver["resolve"])(ref);
+      sources.set(ref, source);
+    }
+    return source;
+  }
+
+  async function load(key: string, entry: Entry): Promise<void> {
     let source: AssetSource;
     try {
-      counts.resolves++;
-      source = await (resolve as AssetResolver["resolve"])(ref);
+      source = await sourceOf(entry.ref);
     } catch (e) {
-      if (current(ref, entry)) {
-        fail(ref, entry, "resolve-failed", e instanceof Error ? e.message : "");
+      if (current(key, entry)) {
+        fail(key, entry, "resolve-failed", e instanceof Error ? e.message : "");
       }
       return;
     }
-    if (!current(ref, entry)) return;
+    if (!current(key, entry)) return;
     entry.status = "decoding";
-    const decoded = await decode(source, options.maxSvgChars);
-    if (!current(ref, entry)) {
+    const decoded = await decode(source, options.maxSvgChars, entry.tint);
+    if (!current(key, entry)) {
       if (decoded.ok) decoded.value.release();
       return;
     }
     if (!decoded.ok) {
-      fail(ref, entry, decoded.code, decoded.message);
+      fail(key, entry, decoded.code, decoded.message);
       return;
     }
     entry.decoded = decoded.value;
     entry.sourceBytes = decoded.value.bytes;
-    cache.reserve(ref, entry.sourceBytes);
+    cache.reserve(key, entry.sourceBytes);
     entry.status = "ready";
-    diagnostics.delete(ref);
+    diagnostics.delete(key);
     trim();
     notify();
   }
 
-  function request(ref: string): Entry {
+  function request(key: string, ref: string, tint: string | undefined): Entry {
     const entry: Entry = {
+      ref,
+      tint,
       status: "resolving",
       rendering: new Set(),
       drawnIn: frame,
       sourceBytes: 0,
     };
-    entries.set(ref, entry);
+    entries.set(key, entry);
     if (!resolve) {
-      fail(ref, entry, "no-resolver", "no asset resolver is configured");
+      fail(key, entry, "no-resolver", "no asset resolver is configured");
     } else {
-      void load(ref, entry);
+      void load(key, entry);
     }
     return entry;
   }
 
-  function render(ref: string, entry: Entry, exp: number): void {
+  function render(key: string, entry: Entry, exp: number): void {
     const decoded = entry.decoded;
     if (!decoded || entry.rendering.has(exp)) return;
     entry.rendering.add(exp);
@@ -191,17 +217,17 @@ export function createAssetService(
       .rasterize(rasterSize(decoded, exp))
       .then((bitmap) => {
         entry.rendering.delete(exp);
-        if (!current(ref, entry)) return bitmap.close();
+        if (!current(key, entry)) return bitmap.close();
         // Stored for the frame that asked for it: pinned like a drawn bitmap.
-        cache.set(keyOf(ref, exp), bitmap);
-        cache.pin(keyOf(ref, exp));
+        cache.set(keyOf(key, exp), bitmap);
+        cache.pin(keyOf(key, exp));
         trim();
         notify();
       })
       .catch(() => {
         entry.rendering.delete(exp);
-        if (current(ref, entry)) {
-          fail(ref, entry, "decode-failed", "rasterization failed");
+        if (current(key, entry)) {
+          fail(key, entry, "decode-failed", "rasterization failed");
         }
       });
   }
@@ -211,25 +237,28 @@ export function createAssetService(
     ref: string,
     rect: Rect<"local">,
     scale: number,
+    requestedTint: string | undefined,
   ): DrawResult {
     if (disposed) return "failed";
-    const entry = entries.get(ref) ?? request(ref);
+    const tint = safeTint(requestedTint);
+    const id = variantKey(ref, tint);
+    const entry = entries.get(id) ?? request(id, ref, tint);
     entry.drawnIn = frame;
     if (entry.status === "failed") return "failed";
     const decoded = entry.decoded;
     if (entry.status !== "ready" || !decoded) return "pending";
     const wanted = bucketExponent((rect.w * scale) / decoded.width, decoded);
-    let key = keyOf(ref, wanted);
+    let key = keyOf(id, wanted);
     let bitmap = cache.get(key);
     if (!bitmap) {
-      render(ref, entry, wanted);
+      render(id, entry, wanted);
       const ready: number[] = [];
       for (let e = MIN_BUCKET_EXP; e <= MAX_BUCKET_EXP; e++) {
-        if (cache.has(keyOf(ref, e))) ready.push(e);
+        if (cache.has(keyOf(id, e))) ready.push(e);
       }
       const near = nearestBucket(ready, wanted);
       if (near === undefined) return "pending";
-      key = keyOf(ref, near);
+      key = keyOf(id, near);
       bitmap = cache.get(key);
     }
     if (!bitmap) return "pending";
@@ -240,47 +269,64 @@ export function createAssetService(
     return "drawn";
   }
 
-  function dropBitmaps(ref: string): void {
+  function dropBitmaps(key: string): void {
     for (let e = MIN_BUCKET_EXP; e <= MAX_BUCKET_EXP; e++) {
-      cache.delete(keyOf(ref, e));
+      cache.delete(keyOf(key, e));
     }
   }
 
-  function forget(ref: string): void {
-    const entry = entries.get(ref);
+  /** Entry keys of every tint of a reference, the untinted one included. */
+  function variantsOf(ref: string): string[] {
+    return [...entries].filter(([, e]) => e.ref === ref).map(([key]) => key);
+  }
+
+  function forget(key: string): void {
+    const entry = entries.get(key);
     if (!entry) return;
-    entries.delete(ref);
+    entries.delete(key);
     entry.decoded?.release();
-    cache.unreserve(ref);
-    diagnostics.delete(ref);
-    dropBitmaps(ref);
+    cache.unreserve(key);
+    diagnostics.delete(key);
+    dropBitmaps(key);
+    // The resolver's answer is kept while some tint of the reference still uses it.
+    if (variantsOf(entry.ref).length === 0) sources.delete(entry.ref);
   }
 
   return {
     drawer: (ctx, scale) => ({
-      drawAsset: (ref, rect) => draw(ctx, ref, rect, scale),
+      drawAsset: (ref, rect, tint) => draw(ctx, ref, rect, scale, tint),
     }),
-    status: (ref) => entries.get(ref)?.status ?? "unrequested",
+    status: (ref, tint) =>
+      entries.get(variantKey(ref, safeTint(tint)))?.status ?? "unrequested",
     diagnostics: () => [...diagnostics.values()],
     retry(ref) {
-      if (disposed || entries.get(ref)?.status !== "failed") return;
-      forget(ref);
+      if (disposed) return;
+      const failed = variantsOf(ref).filter(
+        (key) => entries.get(key)?.status === "failed",
+      );
+      if (failed.length === 0) return;
+      for (const key of failed) forget(key);
+      sources.delete(ref);
       notify();
     },
     invalidate(ref) {
       if (disposed) return;
       if (ref === undefined) {
         for (const known of [...entries.keys()]) forget(known);
+        sources.clear();
       } else {
-        if (!entries.has(ref)) return;
-        forget(ref);
+        const known = variantsOf(ref);
+        if (known.length === 0) return;
+        for (const key of known) forget(key);
+        sources.delete(ref);
       }
       notify();
     },
     setResolver(next) {
       resolve = next;
-      for (const [ref, entry] of [...entries]) {
-        if (entry.status === "failed") forget(ref);
+      sources.clear();
+      for (const [key, entry] of [...entries]) {
+        if (entry.status === "failed") forget(key);
       }
       notify();
     },
@@ -309,11 +355,12 @@ export function createAssetService(
     dispose() {
       if (disposed) return;
       disposed = true;
-      for (const [ref, entry] of entries) {
+      for (const [key, entry] of entries) {
         entry.decoded?.release();
-        cache.unreserve(ref);
+        cache.unreserve(key);
       }
       entries.clear();
+      sources.clear();
       diagnostics.clear();
       handlers.clear();
       cache.clear();

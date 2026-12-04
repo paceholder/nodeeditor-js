@@ -50,8 +50,13 @@ export interface AssetDrawer {
    * Draw the asset to fill `rect` (in the current context space). `pending` means a
    * request is in flight and nothing (or only a lower-resolution bucket) was drawn;
    * `failed` means a placeholder should be drawn instead.
+   *
+   * `tint` colours a monochrome SVG: `currentColor` in it takes the tint. Each tint is
+   * cached as its own image, made from one resolver call per reference. A raster image
+   * ignores the tint, and a tint that is not a plain CSS colour (`#rgb`, `#rrggbb`,
+   * `#rrggbbaa`, `rgb()`, `rgba()`, `hsl()`, `hsla()`) is ignored.
    */
-  drawAsset(ref: string, rect: Rect<"local">): DrawResult;
+  drawAsset(ref: string, rect: Rect<"local">, tint?: string): DrawResult;
 }
 
 /** A bitmap the cache can own: it knows its size and releases its memory. */
@@ -86,12 +91,13 @@ export interface AssetStats {
 export interface AssetService {
   /** A drawer bound to a context; `scale` is device pixels per context unit. */
   drawer(ctx: CanvasRenderingContext2D, scale: number): AssetDrawer;
-  status(ref: string): AssetStatus;
+  /** State of the asset drawn with `tint`, or of the untinted asset. */
+  status(ref: string, tint?: string): AssetStatus;
   diagnostics(): readonly AssetDiagnostic[];
-  /** Forget a failure and load the asset again. */
+  /** Forget a failure, of any tint of the reference, and load the asset again. */
   retry(ref: string): void;
   /**
-   * Forget one asset, or every asset without a reference: cached bitmaps, decoded sources
+   * Forget one asset with all its tints, or every asset without a reference: cached bitmaps, decoded sources
    * and failures are released, and the next draw asks the resolver again. For a host whose
    * resolver now returns something else for a reference (a swapped symbol library).
    */

@@ -236,3 +236,62 @@ describe("asset service", () => {
     },
   );
 });
+
+describe("tinted monochrome icons", () => {
+  const glyph = {
+    kind: "svg",
+    text: '<svg xmlns="http://www.w3.org/2000/svg" width="40" height="20"><rect width="40" height="20" fill="currentColor"/></svg>',
+  } as const;
+  const pixel = (ctx: CanvasRenderingContext2D): number[] => [
+    ...ctx.getImageData(20, 10, 1, 1).data,
+  ];
+
+  it("two tints are two images from one resolver call; no tint draws as before", async () => {
+    const resolve = vi.fn(async () => glyph);
+    const s = service({ resolve });
+    const light = canvas();
+    const dark = canvas();
+    const plain = canvas();
+    await until(
+      () => s.drawer(light.ctx, 1).drawAsset("g", BOX, "#ff0000") === "drawn",
+    );
+    await until(
+      () =>
+        s.drawer(dark.ctx, 1).drawAsset("g", BOX, "rgb(0, 0, 255)") === "drawn",
+    );
+    await until(() => s.drawer(plain.ctx, 1).drawAsset("g", BOX) === "drawn");
+    expect(pixel(light.ctx)).toEqual([255, 0, 0, 255]);
+    expect(pixel(dark.ctx)).toEqual([0, 0, 255, 255]);
+    // An image cannot inherit a colour: untinted currentColor is black.
+    expect(pixel(plain.ctx)).toEqual([0, 0, 0, 255]);
+    expect(resolve).toHaveBeenCalledTimes(1);
+    expect(s.status("g", "#ff0000")).toBe("ready");
+    expect(s.status("g", "#00ff00")).toBe("unrequested");
+  });
+
+  it("an unsafe tint draws the asset untinted", async () => {
+    const s = service({ resolve: async () => glyph });
+    const { ctx } = canvas();
+    await until(
+      () => s.drawer(ctx, 1).drawAsset("g", BOX, 'red;" onload="x') === "drawn",
+    );
+    expect(pixel(ctx)).toEqual([0, 0, 0, 255]);
+    expect(s.status("g")).toBe("ready");
+    expect(s.diagnostics()).toEqual([]);
+  });
+
+  it("a raster image ignores the tint", async () => {
+    const src = canvas(8, 4);
+    src.ctx.fillStyle = "#00ff00";
+    src.ctx.fillRect(0, 0, 8, 4);
+    const blob = await new Promise<Blob>((r) =>
+      src.c.toBlob((b) => r(b as Blob), "image/png"),
+    );
+    const s = service({ resolve: async () => ({ kind: "blob", blob }) });
+    const { ctx } = canvas();
+    await until(
+      () => s.drawer(ctx, 1).drawAsset("png", BOX, "#ff0000") === "drawn",
+    );
+    expect(pixel(ctx)).toEqual([0, 255, 0, 255]);
+  });
+});
