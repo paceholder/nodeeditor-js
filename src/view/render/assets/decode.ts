@@ -8,6 +8,7 @@
  */
 import type { AssetFailureCode, AssetSource } from "./asset-types.js";
 import { screenSvg } from "./svg-safety.js";
+import { applyTint } from "./tint.js";
 import type { PixelSize } from "./zoom-bucket.js";
 
 export interface DecodedAsset {
@@ -59,12 +60,18 @@ async function render(
 async function decodeSvg(
   text: string,
   maxChars: number | undefined,
+  tint: string | undefined,
 ): Promise<DecodeResult> {
+  // Screening runs on the host's text; the tint is a checked colour put in afterwards.
   const screened = screenSvg(text, maxChars);
   if (!screened.ok) return fail("unsafe", screened.rejection.reason);
   const { width, height } = screened.value;
+  const markup =
+    tint === undefined
+      ? screened.value.text
+      : applyTint(screened.value.text, tint);
   const url = URL.createObjectURL(
-    new Blob([screened.value.text], { type: "image/svg+xml" }),
+    new Blob([markup], { type: "image/svg+xml" }),
   );
   const img = new Image();
   img.src = url;
@@ -79,7 +86,7 @@ async function decodeSvg(
     value: {
       width,
       height,
-      bytes: screened.value.text.length * 2,
+      bytes: markup.length * 2,
       rasterize: (size) => render(img, size),
       release: () => URL.revokeObjectURL(url),
     },
@@ -105,18 +112,23 @@ async function decodeRaster(blob: Blob): Promise<DecodeResult> {
   };
 }
 
+/**
+ * Decode a resolved source. `tint` (a colour that passed `safeTint`) replaces
+ * `currentColor` in an SVG; a raster image ignores it.
+ */
 export async function decodeAsset(
   source: AssetSource,
   maxSvgChars?: number,
+  tint?: string,
 ): Promise<DecodeResult> {
   switch (source.kind) {
     case "svg":
-      return decodeSvg(source.text, maxSvgChars);
+      return decodeSvg(source.text, maxSvgChars, tint);
     case "blob":
       // An SVG blob must pass the same screening as SVG text, whatever its parameters
       // (`image/svg+xml;charset=utf-8`).
       if (source.blob.type.toLowerCase().startsWith("image/svg+xml")) {
-        return decodeSvg(await source.blob.text(), maxSvgChars);
+        return decodeSvg(await source.blob.text(), maxSvgChars, tint);
       }
       return decodeRaster(source.blob);
   }

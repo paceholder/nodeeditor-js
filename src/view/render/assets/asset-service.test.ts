@@ -27,8 +27,17 @@ interface FakeOptions {
 
 function fakes(opts: FakeOptions = {}) {
   const side = opts.side ?? 512;
-  const log = { rasterized: [] as PixelSize[], released: 0 };
-  const decode: AssetServiceSeams["decode"] = async (source: AssetSource) => {
+  const log = {
+    rasterized: [] as PixelSize[],
+    released: 0,
+    tints: [] as (string | undefined)[],
+  };
+  const decode: AssetServiceSeams["decode"] = async (
+    source: AssetSource,
+    _max?: number,
+    tint?: string,
+  ) => {
+    log.tints.push(tint);
     const decoded: DecodedAsset = {
       width: side,
       height: side,
@@ -230,13 +239,117 @@ describe("asset cache keeps the visible set", () => {
   });
 });
 
+describe("tinted monochrome icons", () => {
+  const counting = () => {
+    const f = fakes({ side: 100 });
+    let resolves = 0;
+    const resolve = async (): Promise<AssetSource> => {
+      resolves++;
+      return SVG;
+    };
+    return { f, resolve, resolves: () => resolves };
+  };
+  const box = rect<"local">(0, 0, 100, 100);
+
+  it("a theme change draws new tints without asking the resolver again", async () => {
+    const { f, resolve, resolves } = counting();
+    const s = service({ resolve }, { decode: f.decode });
+    const d = s.drawer(ctx, 1);
+    await drawUntilDrawn(d, "sym", box, "#ffffff");
+    await drawUntilDrawn(d, "sym", box, "#000000");
+    await drawUntilDrawn(d, "sym", box);
+    expect(resolves()).toBe(1);
+    expect(s.stats().resolves).toBe(1);
+    expect(f.log.tints).toEqual(["#ffffff", "#000000", undefined]);
+    expect(s.status("sym", "#ffffff")).toBe("ready");
+    expect(s.status("sym", "#000000")).toBe("ready");
+    s.dispose();
+  });
+
+  it("an unsafe tint is the untinted asset", async () => {
+    const { f, resolve } = counting();
+    const s = service({ resolve }, { decode: f.decode });
+    const d = s.drawer(ctx, 1);
+    await drawUntilDrawn(d, "sym", box, 'red;" onload="x');
+    expect(f.log.tints).toEqual([undefined]);
+    await drawUntilDrawn(d, "sym", box);
+    expect(f.log.tints).toEqual([undefined]);
+    expect(s.status("sym", "red")).toBe("ready");
+    s.dispose();
+  });
+
+  it("invalidating a reference drops every tint and asks the resolver again", async () => {
+    const { f, resolve, resolves } = counting();
+    const s = service({ resolve }, { decode: f.decode });
+    const d = s.drawer(ctx, 1);
+    await drawUntilDrawn(d, "sym", box, "#ffffff");
+    await drawUntilDrawn(d, "sym", box, "#000000");
+    s.invalidate("sym");
+    expect(s.status("sym", "#ffffff")).toBe("unrequested");
+    expect(s.status("sym", "#000000")).toBe("unrequested");
+    expect(s.stats().cacheEntries).toBe(0);
+    expect(s.stats().sourceBytes).toBe(0);
+    expect(f.log.released).toBe(2);
+    await drawUntilDrawn(d, "sym", box, "#ffffff");
+    expect(resolves()).toBe(2);
+    s.dispose();
+  });
+
+  it("a failed resolve fails every tint, and retry loads them again", async () => {
+    let fail = true;
+    let resolves = 0;
+    const s = service(
+      {
+        resolve: async () => {
+          resolves++;
+          if (fail) throw new Error("offline");
+          return SVG;
+        },
+      },
+      { decode: fakes().decode },
+    );
+    const d = s.drawer(ctx, 1);
+    d.drawAsset("sym", box, "#ffffff");
+    d.drawAsset("sym", box, "#000000");
+    await settle();
+    expect(s.status("sym", "#ffffff")).toBe("failed");
+    expect(s.status("sym", "#000000")).toBe("failed");
+    expect(resolves).toBe(1);
+    fail = false;
+    s.retry("sym");
+    expect(s.status("sym", "#000000")).toBe("unrequested");
+    await drawUntilDrawn(d, "sym", box, "#000000");
+    expect(resolves).toBe(2);
+    s.dispose();
+  });
+
+  it("the budget releases a tint that is no longer drawn", async () => {
+    const { f, resolve, resolves } = counting();
+    // 40 000 bytes per bitmap and per source: two tints do not fit together.
+    const s = service({ budgetBytes: 100_000, resolve }, { decode: f.decode });
+    for (const tint of ["#ffffff", "#000000"]) {
+      for (let i = 0; i < 4; i++) {
+        s.drawer(ctx, 1).drawAsset("sym", box, tint);
+        s.endFrame();
+        await settle();
+      }
+    }
+    expect(s.status("sym", "#000000")).toBe("ready");
+    expect(s.status("sym", "#ffffff")).toBe("unrequested");
+    expect(resolves()).toBe(1);
+    expect(s.stats().overBudget).toBe(false);
+    s.dispose();
+  });
+});
+
 async function drawUntilDrawn(
   d: ReturnType<ReturnType<typeof createAssetService>["drawer"]>,
   ref: string,
   box: ReturnType<typeof rect<"local">>,
+  tint?: string,
 ): Promise<void> {
   for (let i = 0; i < 20; i++) {
-    if (d.drawAsset(ref, box) === "drawn") return;
+    if (d.drawAsset(ref, box, tint) === "drawn") return;
     await settle();
   }
   throw new Error(`${ref} was never drawn`);
