@@ -58,9 +58,11 @@ type Entry = keyof typeof ENTRIES;
  * Advanced rose by one name and one value for the built-in tool that handles the lock
  * icon and title double-click of a group frame (`createGroupFrameTool`), exported with
  * the other built-in tools for hosts that reorder them.
+ * Core rose by one name for the model option `capabilityDefaults` (`CapabilityDefaults`):
+ * `GraphModelSettings` refers to it, and a host builds the value it passes.
  */
 const MAX_NAMES: Record<Entry, number> = {
-  core: 323,
+  core: 324,
   view: 143,
   advanced: 96,
   react: 26,
