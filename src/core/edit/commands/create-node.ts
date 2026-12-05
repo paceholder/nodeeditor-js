@@ -17,7 +17,7 @@ import type {
 import { defaultLimit } from "../../data/node-types/definition.js";
 import type { PatchOp } from "../../data/patch/types.js";
 import { ready, rejected, rejectedWith } from "./ops.js";
-import type { PlannerFor } from "./types.js";
+import type { PlanContext, PlannerFor } from "./types.js";
 
 /** Build a port record from a spec; optional fields are omitted when absent. */
 export function portRecord(
@@ -78,6 +78,29 @@ export function frontZ(ctx: {
   return top ? top.z + 1 : 0;
 }
 
+/**
+ * Why a type cannot be created, or undefined when it can: the type's own `creatable`
+ * wins, then the model-wide switch, then creation is allowed.
+ */
+export function creationBlock(
+  type: string,
+  ctx: Pick<PlanContext, "registry" | "createDefault">,
+): "type" | "model" | undefined {
+  const own = ctx.registry.get(type)?.creatable;
+  if (own !== undefined) return own ? undefined : "type";
+  return ctx.createDefault === false ? "model" : undefined;
+}
+
+/** The `not-creatable` message for types refused by `creationBlock`. */
+export function notCreatableMessage(
+  types: readonly string[],
+  by: "type" | "model",
+): string {
+  return by === "model"
+    ? `Creating nodes is turned off for this model (capabilityDefaults.create), so ${types.join(", ")} cannot be created`
+    : `Node type ${types.join(", ")} cannot be created`;
+}
+
 export const planCreateNode: PlannerFor<"createNode"> = (command, ctx) => {
   const def = ctx.registry.get(command.type);
   if (!def) {
@@ -87,10 +110,11 @@ export const planCreateNode: PlannerFor<"createNode"> = (command, ctx) => {
       [command.type],
     );
   }
-  if (def.creatable === false) {
+  const blocked = creationBlock(command.type, ctx);
+  if (blocked) {
     return rejected(
       "not-creatable",
-      `Node type ${command.type} cannot be created`,
+      notCreatableMessage([command.type], blocked),
       [command.type],
     );
   }

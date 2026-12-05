@@ -7,8 +7,8 @@
 
 ## 2. Creation switch
 
-- [ ] 2.1 Read `capabilityDefaults.create` in `planCreateNode` and in the fragment type check before the delegation branch, with the type's `creatable` winning (D3, D5); verify `create-node.test.ts` and the fragment tests named for the rule of refusing creation for the whole model: create, paste and duplicate refused with `not-creatable`, a `creatable: true` type exempt, the delegate not called, and the command reported unavailable by `can`
-- [ ] 2.2 Check the snapshot model: a delegated paste is refused before the callback and a pushed snapshot still adds a node; verify with a test in the snapshot adapter suite named for the same rule and the pushed-snapshot scenario
+- [x] 2.1 Read `capabilityDefaults.create` in `planCreateNode` and in the fragment type check before the delegation branch, with the type's `creatable` winning (D3, D5); verify `create-node.test.ts` and the fragment tests named for the rule of refusing creation for the whole model: create, paste and duplicate refused with `not-creatable`, a `creatable: true` type exempt, the delegate not called, and the command reported unavailable by `can`
+- [x] 2.2 Check the snapshot model: a delegated paste is refused before the callback and a pushed snapshot still adds a node; verify with a test in the snapshot adapter suite named for the same rule and the pushed-snapshot scenario
 
 ## 3. View, docs and gates
 

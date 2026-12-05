@@ -314,6 +314,11 @@ export interface PlanContext {
    * intent carries an operation ID from here.
    */
   readonly delegation?: { operationId(): OperationId };
+  /**
+   * The model-wide creation switch (`capabilityDefaults.create`). A type's own `creatable`
+   * wins; a type that says nothing follows this, and creation is allowed when it is unset.
+   */
+  readonly createDefault?: boolean;
 }
 
 export type PlannerFor<K extends CommandKind> = (

@@ -240,6 +240,9 @@ export function buildGraphModel(
       validators: () => adapter.validators(),
       creationRefusal: () =>
         options.readOnly === true ? readOnlyRejection() : undefined,
+      ...(defaults?.create === undefined
+        ? {}
+        : { createDefault: defaults.create }),
       ...(options.sizeLimits ? { sizeLimits: options.sizeLimits } : {}),
       fragments: createFragmentPlanners({
         ...(options.payloadCodecs ? { codecs: options.payloadCodecs } : {}),
