@@ -68,6 +68,8 @@ export interface CommandEnvironment {
    * creation has no patch for the validators to refuse, so it asks here first.
    */
   creationRefusal?(): Rejection | undefined;
+  /** The model-wide creation switch, passed to the creation planners. */
+  readonly createDefault?: boolean;
 }
 
 /** A local creation's outcome, with the ID of the node it created. */
@@ -117,6 +119,9 @@ export function createCommandApi(
       sizeLimits: (node) =>
         resolveSizeLimits(node, env.registry, env.sizeLimits),
       ...(env.fragments ? { fragments: env.fragments } : {}),
+      ...(env.createDefault === undefined
+        ? {}
+        : { createDefault: env.createDefault }),
       ...(host.nodeCreation === "delegated"
         ? { delegation: { operationId: () => host.mintOperationId() } }
         : {}),

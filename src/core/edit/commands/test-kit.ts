@@ -98,6 +98,8 @@ export function delegatingModel(
     readonly fixedPipes?: boolean;
     /** Put the first two pipes into one group. */
     readonly grouped?: boolean;
+    /** Turn creation off for the whole model (`capabilityDefaults.create`). */
+    readonly noCreation?: boolean;
   } = {},
 ) {
   const seed = makeModel();
@@ -149,6 +151,7 @@ export function delegatingModel(
           }
         : seed.registry,
       ...(options.readOnly ? { readOnly: true } : {}),
+      ...(options.noCreation ? { capabilityDefaults: { create: false } } : {}),
       ...(options.maxNodes
         ? { fragmentLimits: { maxNodes: options.maxNodes } }
         : {}),
