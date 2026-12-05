@@ -13,17 +13,16 @@ settled decision; reorder freely.
 | # | Change | Open tasks | Status | Blocked on |
 | - | ------ | ---------- | ------ | ---------- |
 | 1 | `stage-releases-for-approval` | 1 of 4 | Workflow changed; 3.2 needs a real staged release | The next release, approved on npmjs.com with two-factor authentication |
-| 2 | `add-reconnect-tool` | 9 of 9 | Implemented and verified on the local branch `add-reconnect-tool`; not merged to `main` yet, so its 9 tasks stay open here | Owner decision to merge; then archive |
-| 3 | `add-docking` | 10 of 10 | Planned; snap and connect-only modes, policy-driven compatibility | Nothing |
-| 4 | `fix-safari-clipboard` | 16 of 16 | Planned; hidden clipboard proxy for WebKit | Owner decision on scope; needs a real Safari for the manual checklist |
-| 5 | `add-host-integration-checks` | 25 of 25 | Planned; verification of host-facing behavior, then fixes for gaps | Nothing |
-| 6 | `cache-picking-polylines` | 9 of 9 | Planned; measure first, cache only if the numbers justify it | Owner decision on thresholds |
-| 7 | `close-archive-gaps` | 19 of 19 | Planned; sentences and scenarios in existing specs | Task 3.3 needs a named reference machine and memory ceiling |
-| 8 | `add-keyboard-navigation` | 15 of 15 | Proposed | Owner approval: it widens the settled "keyboard shortcuts only" accessibility decision (tasks 0.1 and 0.2) |
+| 2 | `add-docking` | 10 of 10 | Planned; snap and connect-only modes, policy-driven compatibility | Nothing |
+| 3 | `fix-safari-clipboard` | 16 of 16 | Planned; hidden clipboard proxy for WebKit | Owner decision on scope; needs a real Safari for the manual checklist |
+| 4 | `add-host-integration-checks` | 25 of 25 | Planned; verification of host-facing behavior, then fixes for gaps | Nothing |
+| 5 | `cache-picking-polylines` | 9 of 9 | Planned; measure first, cache only if the numbers justify it | Owner decision on thresholds |
+| 6 | `close-archive-gaps` | 19 of 19 | Planned; sentences and scenarios in existing specs | Task 3.3 needs a named reference machine and memory ceiling |
+| 7 | `add-keyboard-navigation` | 15 of 15 | Proposed | Owner approval: it widens the settled "keyboard shortcuts only" accessibility decision (tasks 0.1 and 0.2) |
 
-Reasoning for the order: finish what is nearly done (1), then user-visible gestures and host
-requests that are small and clear (2, 3), then browser and host verification (4, 5), then
-measured or documentation work (6, 7), then the change that needs a product decision first (8).
+Reasoning for the order: finish what is nearly done (1), then the user-visible gesture the
+specs already require (2), then browser and host verification (3, 4), then measured or
+documentation work (5, 6), then the change that needs a product decision first (7).
 
 ## Ideas without a change yet
 
