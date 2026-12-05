@@ -17,6 +17,7 @@ import { connectPreview, portAt } from "./connect-candidates.js";
 import { distancePx, dragThreshold } from "./thresholds.js";
 import type {
   CancelReason,
+  ConnectCandidate,
   ConnectionEvaluation,
   CursorKind,
   PointerType,
@@ -24,7 +25,6 @@ import type {
   ToolContext,
   ToolEffect,
   ToolInput,
-  ToolPreview,
   Transition,
 } from "./tool-types.js";
 
@@ -66,9 +66,10 @@ const END: readonly ToolEffect[] = [
   { type: "cursor", cursor: "default" },
 ];
 
-function cursorFor(
-  preview: Extract<ToolPreview, { kind: "connect" }>,
-): CursorKind {
+/** The cursor a connect or reconnect preview asks for: by the nearest candidate's state. */
+export function cursorFor(preview: {
+  readonly candidates: readonly ConnectCandidate[];
+}): CursorKind {
   const state = preview.candidates[0]?.evaluation.state;
   return state === undefined ||
     state === "compatible" ||
@@ -78,7 +79,7 @@ function cursorFor(
     : "not-allowed";
 }
 
-const pairKey = (source: Endpoint, target: Endpoint): string =>
+export const pairKey = (source: Endpoint, target: Endpoint): string =>
   `${source.port}>${target.port}`;
 
 function follow(
@@ -116,7 +117,7 @@ function follow(
 }
 
 /** The refusal a release over a rejected candidate reports to the host. */
-function refusal(
+export function refusal(
   source: Endpoint,
   target: Endpoint,
   evaluation: ConnectionEvaluation,
@@ -196,7 +197,7 @@ function idle(input: ToolInput, ctx: ToolContext): Transition<ConnectState> {
   };
 }
 
-const POINTER_CANCELS: ReadonlySet<CancelReason> = new Set([
+export const POINTER_CANCELS: ReadonlySet<CancelReason> = new Set([
   "pointercancel",
   "lost-capture",
   "blur",

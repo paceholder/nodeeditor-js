@@ -7,6 +7,7 @@ import type {
   Availability,
   CapabilityAction,
   Command,
+  ConnectionId,
   Endpoint,
   GeometryScene,
   GraphReader,
@@ -127,6 +128,48 @@ export function createToolContext(deps: ToolContextDeps): ToolContextProvider {
     }
     return hit;
   };
+  const evaluateReconnect = (
+    connection: ConnectionId,
+    end: "from" | "to",
+    target: Endpoint,
+  ): ConnectionEvaluation => {
+    const plan = deps.plan;
+    if (!plan) return NO_MODEL_EVALUATION;
+    const revision = deps.reader.revision();
+    if (revision !== cacheRevision) {
+      cache = new Map();
+      cacheRevision = revision;
+    }
+    // Connection IDs and port IDs never contain `>`, and a connect key has no `#`.
+    const key = `${connection}#${end}>${target.port}`;
+    let hit = cache.get(key);
+    if (!hit) {
+      hit = evaluationOf(
+        plan({ kind: "reconnect", connection, end, target }),
+        target,
+        deps.reader,
+      );
+      cache.set(key, hit);
+    }
+    return hit;
+  };
+  const canDetach = (connection: ConnectionId): Availability => {
+    const planned = deps.plan?.({ kind: "disconnect", connection });
+    if (planned?.kind === "ready") return { available: true };
+    return {
+      available: false,
+      rejection:
+        planned?.kind === "rejected"
+          ? planned.rejection
+          : rejectionOf(
+              "capability-denied",
+              planned
+                ? "The connection cannot be detached"
+                : "No editable model is bound",
+              [connection],
+            ),
+    };
+  };
   const sizeLimits = (id: NodeId): ResolvedSizeLimits =>
     deps.sizeLimits?.(id) ?? DEFAULT_SIZE_LIMITS;
   const provide = (): ToolContext => {
@@ -149,6 +192,8 @@ export function createToolContext(deps: ToolContextDeps): ToolContextProvider {
       can: deps.can,
       sizeLimits,
       evaluateConnection,
+      evaluateReconnect,
+      canDetach,
       options,
       chooserInstalled: deps.chooserInstalled?.() === true,
       verdictsInstalled: deps.verdictsInstalled?.() === true,

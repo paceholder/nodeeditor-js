@@ -6,6 +6,7 @@
 import type { Endpoint, HitCandidate, Point } from "../../../core/index.js";
 import type {
   ConnectCandidate,
+  ConnectionEvaluation,
   ToolContext,
   ToolPreview,
 } from "./tool-types.js";
@@ -36,10 +37,14 @@ function screenDistance(
     : Number.POSITIVE_INFINITY;
 }
 
+/** How a candidate port is judged: connecting from the source, or moving a connection's end. */
+export type Evaluate = (target: Endpoint) => ConnectionEvaluation;
+
 export function connectPreview(
   source: Endpoint,
   at: Point<"world">,
   ctx: ToolContext,
+  evaluate: Evaluate = (target) => ctx.evaluateConnection(source, target),
 ): ConnectPreview {
   const found: Endpoint[] = [];
   for (const hit of ctx.pick(at)) {
@@ -53,7 +58,7 @@ export function connectPreview(
     .sort((a, b) => a.d - b.d)
     .map(({ e }) => ({
       endpoint: e,
-      evaluation: ctx.evaluateConnection(source, e),
+      evaluation: evaluate(e),
     }));
   // The release target: the first candidate the policy accepts, offers a choice for, or,
   // when a host validator is installed, has not been answered yet.

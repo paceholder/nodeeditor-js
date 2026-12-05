@@ -150,6 +150,8 @@ const valve = add("valve", "Valve", 500, 280, { asset: "valve-symbol" });
 const vent = add("valve", "Vent valve", -20, 222, { asset: "valve-symbol" });
 const ctrl = add("controller", "Controller", 740, 270, { subtitle: "demo" });
 add("sensor", "Level sensor", 740, 90, { subtitle: "signal" });
+// Unwired, so a selected wire's end can be dragged onto it (reconnection).
+add("valve", "Bypass valve", 410, 440, { asset: "valve-symbol" });
 // A group is a frame around nodes, stored in the document. Drag its title strip to move
 // it, drop a node on it to add the node, click the padlock to lock it.
 model.groupNodes([pump.id, valve.id], { title: "Pumping stage" });
@@ -228,6 +230,8 @@ const view = mountView(container, {
   // Input is built in: pan, select, Shift-marquee, move, connect, wheel zoom and the
   // default keymap. Snapping starts off; the checkbox and G toggle it below. F is extra.
   input: {
+    // Select a wire and drag a grip at its end to move that end to another port.
+    toolOptions: { reconnect: {} },
     keymap: [
       ...DEFAULT_KEYMAP,
       { chord: "F", command: COMMAND_IDS.fitAll },

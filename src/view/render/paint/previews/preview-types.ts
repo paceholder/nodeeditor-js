@@ -88,6 +88,22 @@ export type ToolPreview =
       readonly connection: ConnectionId;
       readonly route: readonly RouteConstraint[];
     }
+  /**
+   * One end of a connection dragged to another port. The stored connection stays painted
+   * where it was; this draws the provisional path from the fixed end and ghosts the
+   * detached end.
+   */
+  | {
+      readonly kind: "reconnect";
+      readonly connection: ConnectionId;
+      /** The end being moved. */
+      readonly end: "from" | "to";
+      /** The fixed end. */
+      readonly source: Endpoint;
+      readonly pointer: Point<"world">;
+      readonly target: Endpoint | undefined;
+      readonly candidates: readonly ConnectCandidate[];
+    }
   | {
       readonly kind: "connect";
       readonly source: Endpoint;

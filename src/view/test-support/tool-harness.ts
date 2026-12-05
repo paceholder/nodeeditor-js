@@ -211,7 +211,8 @@ export function createToolHarness(opts: HarnessOptions = {}): ToolHarness {
     ? createVerdictDriver({
         verdicts: model.verdicts,
         plan: model.plan,
-        gestureActive: () => router.activeTool === "connect",
+        gestureActive: () =>
+          router.activeTool === "connect" || router.activeTool === "reconnect",
         settled() {
           context.invalidate();
           send({ type: "verdict" });
@@ -219,7 +220,8 @@ export function createToolHarness(opts: HarnessOptions = {}): ToolHarness {
       })
     : undefined;
   const run = createEffectRunner({
-    requestVerdict: (source, target) => verdictDriver?.request(source, target),
+    requestVerdict: (source, target, command) =>
+      verdictDriver?.request(source, target, command),
     rejected: (rejection) => void log.rejections.push(rejection),
     capture: (id) => void log.captures.push(id),
     release: (id) => void log.releases.push(id),
