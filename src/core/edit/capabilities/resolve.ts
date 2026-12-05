@@ -2,7 +2,7 @@
  * Capability resolution.
  *
  * The first layer with an opinion wins: read-only mode, host policy, record override,
- * type default, library default. The library default denies only `resize`, so resizing
+ * type default, model default (`capabilityDefaults`), library default. The library default denies only `resize`, so resizing
  * is opt-in per node type; every other action is allowed when nobody has an
  * opinion. View-local restrictions may narrow this later but never relax it.
  */
@@ -47,6 +47,7 @@ export function resolveCapability(
     ctx.policy?.decide(action, node, graph),
     node.capabilities?.[action],
     ctx.typeDefaults(node.type)?.[action],
+    ctx.modelDefaults?.()?.[action],
     LIBRARY_DEFAULTS[action],
   ];
   const decision = layers.find((v) => v !== undefined);

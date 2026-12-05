@@ -29,8 +29,12 @@ import type {
   ModelAdapter,
   SubmitResult,
 } from "./edit/adapter/types.js";
+import { copyCapabilityDefaults } from "./edit/capabilities/defaults.js";
 import { readOnlyRejection } from "./edit/capabilities/resolve.js";
-import type { CapabilityPolicy } from "./edit/capabilities/types.js";
+import type {
+  CapabilityDefaults,
+  CapabilityPolicy,
+} from "./edit/capabilities/types.js";
 import { createCapabilityValidator } from "./edit/capabilities/validator.js";
 import { type CommandApi, createCommandApi } from "./edit/commands/api.js";
 import {
@@ -78,6 +82,11 @@ export interface GraphModelSettings {
   readonly timeoutMs?: number;
   /** Host layer of capability resolution. */
   readonly capabilityPolicy?: CapabilityPolicy;
+  /**
+   * Defaults for every node, below the type's and the record's, and `create: false` to
+   * refuse creating nodes in the whole model (types with `creatable: true` excepted).
+   */
+  readonly capabilityDefaults?: CapabilityDefaults;
   /** Denies every edit while reads keep working. */
   readonly readOnly?: boolean;
   /** Host refinement of node types' size limits, per node. */
@@ -198,11 +207,13 @@ export function buildGraphModel(
         : cache.reset(),
     );
   }
+  const defaults = copyCapabilityDefaults(options.capabilityDefaults);
   const builtIn = [
     createCapabilityValidator({
       readOnly: () => options.readOnly === true,
       ...(options.capabilityPolicy ? { policy: options.capabilityPolicy } : {}),
       typeDefaults: (type) => registry.get(type)?.capabilities,
+      modelDefaults: () => defaults,
     }),
     createPolicyValidator(policy),
   ];

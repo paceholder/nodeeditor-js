@@ -37,7 +37,7 @@ else in resolution changes.
 `true` allows, explicit `false` refuses (as today). Only a type that says nothing follows the
 model switch. A host policy cannot veto creation (no node), which the guide states.
 
-### D4. `readOnly` stays separate (recommended, owner to confirm)
+### D4. `readOnly` stays separate (confirmed by the owner)
 
 The host asked whether `readOnly` should become the shortest form of this setting. It cannot:
 read-only mode is the first layer and denies everything, including undo and redo, patches that
