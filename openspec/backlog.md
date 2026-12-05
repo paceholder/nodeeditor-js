@@ -14,28 +14,27 @@ settled decision; reorder freely.
 | - | ------ | ---------- | ------ | ---------- |
 | 1 | `stage-releases-for-approval` | 1 of 4 | Workflow changed; 3.2 needs a real staged release | The next release, approved on npmjs.com with two-factor authentication |
 | 2 | `add-reconnect-tool` | 9 of 9 | Implemented and verified on the local branch `add-reconnect-tool`; not merged to `main` yet, so its 9 tasks stay open here | Owner decision to merge; then archive |
-| 3 | `add-capability-defaults` | 7 of 7 | Planned; model-wide default capabilities and a switch to refuse creation up front (host proposal P1) | Owner confirmation that `readOnly` stays separate (design D4) |
-| 4 | `add-docking` | 10 of 10 | Planned; snap and connect-only modes, policy-driven compatibility | Nothing |
-| 5 | `fix-safari-clipboard` | 16 of 16 | Planned; hidden clipboard proxy for WebKit | Owner decision on scope; needs a real Safari for the manual checklist |
-| 6 | `add-host-integration-checks` | 25 of 25 | Planned; verification of host-facing behavior, then fixes for gaps | Nothing |
-| 7 | `cache-picking-polylines` | 9 of 9 | Planned; measure first, cache only if the numbers justify it | Owner decision on thresholds |
-| 8 | `close-archive-gaps` | 19 of 19 | Planned; sentences and scenarios in existing specs | Task 3.3 needs a named reference machine and memory ceiling |
-| 9 | `add-keyboard-navigation` | 15 of 15 | Proposed | Owner approval: it widens the settled "keyboard shortcuts only" accessibility decision (tasks 0.1 and 0.2) |
+| 3 | `add-docking` | 10 of 10 | Planned; snap and connect-only modes, policy-driven compatibility | Nothing |
+| 4 | `fix-safari-clipboard` | 16 of 16 | Planned; hidden clipboard proxy for WebKit | Owner decision on scope; needs a real Safari for the manual checklist |
+| 5 | `add-host-integration-checks` | 25 of 25 | Planned; verification of host-facing behavior, then fixes for gaps | Nothing |
+| 6 | `cache-picking-polylines` | 9 of 9 | Planned; measure first, cache only if the numbers justify it | Owner decision on thresholds |
+| 7 | `close-archive-gaps` | 19 of 19 | Planned; sentences and scenarios in existing specs | Task 3.3 needs a named reference machine and memory ceiling |
+| 8 | `add-keyboard-navigation` | 15 of 15 | Proposed | Owner approval: it widens the settled "keyboard shortcuts only" accessibility decision (tasks 0.1 and 0.2) |
 
 Reasoning for the order: finish what is nearly done (1), then user-visible gestures and host
-requests that are small and clear (2 to 4), then browser and host verification (5, 6), then
-measured or documentation work (7, 8), then the change that needs a product decision first (9).
+requests that are small and clear (2, 3), then browser and host verification (4, 5), then
+measured or documentation work (6, 7), then the change that needs a product decision first (8).
 
 ## Ideas without a change yet
 
 Later queue from the roadmap; each needs a proposal before work starts, roughly in this order.
 
-- Host proposals accepted in the reply on `research`: `add-capability-defaults` (P1) is
-  planned; the icon tint (P2) and corner snapping (P3b) are done and archived.
+- Host proposals accepted in the reply on `research` are all done and archived: capability
+  defaults (P1), the icon tint (P2) and corner snapping (P3b).
   The resync recipe and test (P6) and the token-free push recipe (P5) are folded into
-  `add-host-integration-checks` as section 4c. Dropping content from outside (P8) is
-  deferred until P1 exists. The submission label (P4) was dropped: the host writes its own
-  label from `decodeIntents` (answered on `research`).
+  `add-host-integration-checks` as section 4c. Dropping content from outside (P8) is no
+  longer blocked now that P1 exists, and needs its own change. The submission label (P4) was
+  dropped: the host writes its own label from `decodeIntents` (answered on `research`).
 - HTML node content for small graphs: a node type that declares `render: "html"`. The library
   keeps geometry, ports, selection and connections; React draws only the node's inside in one
   overlay layer. Needs a documented node-count limit and an owner decision on scope.

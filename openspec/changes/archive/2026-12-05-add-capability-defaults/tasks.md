@@ -14,4 +14,4 @@
 
 - [x] 3.1 Browser test: with `create: false` the context menu's paste and duplicate entries are disabled and show the reason; verify `npm run test:browser`
 - [x] 3.2 Document the option in `docs/guide-host-authority.md` (a host without resize or creation, the precedence list, why `readOnly` is separate, an example palette type with `creatable: true`) and add a `CHANGELOG.md` line; check `scripts/public-surface.test.ts` for a new name
-- [ ] 3.3 Run `npm run typecheck`, `npm test`, `npm run test:browser`, `npm run lint`, `openspec validate add-capability-defaults --strict`; add the row to `openspec/backlog.md` and remove P1 from the ideas line
+- [x] 3.3 Run `npm run typecheck`, `npm test`, `npm run test:browser`, `npm run lint`, `openspec validate add-capability-defaults --strict`; add the row to `openspec/backlog.md` and remove P1 from the ideas line
