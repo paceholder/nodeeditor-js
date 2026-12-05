@@ -2,8 +2,8 @@
 
 ## 1. Capability defaults
 
-- [ ] 1.1 Add `capabilityDefaults` to the shared model settings and the `CapabilityDefaults` type, read it through `CapabilityContext.modelDefaults()` as the layer above the library default in `resolveCapability` (D2); verify `resolve.test.ts` named for the model-wide capability defaults rule: default alone, a type override wins, a record override wins, the host policy wins, read-only wins, an action nobody decides stays allowed and resize stays denied by the library default
-- [ ] 1.2 Validate the option: unknown action keys are refused with a clear message, while `create` is accepted only here; verify that a record or a snapshot carrying `capabilities.create` is still refused as today (`parse-fields` tests unchanged and passing) and a test of the option's validation
+- [x] 1.1 Add `capabilityDefaults` to the shared model settings and the `CapabilityDefaults` type, read it through `CapabilityContext.modelDefaults()` as the layer above the library default in `resolveCapability` (D2); verify `resolve.test.ts` named for the model-wide capability defaults rule: default alone, a type override wins, a record override wins, the host policy wins, read-only wins, an action nobody decides stays allowed and resize stays denied by the library default
+- [x] 1.2 Validate the option: unknown action keys are refused with a clear message, while `create` is accepted only here; verify that a record or a snapshot carrying `capabilities.create` is still refused as today (`parse-fields` tests unchanged and passing) and a test of the option's validation
 
 ## 2. Creation switch
 

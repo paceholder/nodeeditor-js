@@ -96,6 +96,7 @@ export type {
 export { resolveCapability } from "./edit/capabilities/resolve.js";
 export type {
   CapabilityContext,
+  CapabilityDefaults,
   CapabilityPolicy,
 } from "./edit/capabilities/types.js";
 export type {
