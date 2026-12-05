@@ -341,6 +341,38 @@ Every other action (`move`, `rotate`, `mirror`, ...) stays allowed by default. A
 is rejected with `capability-denied`, exactly like a locked node. External changes (an
 external adapter, a host snapshot) are not checked: their authority already decided.
 
+**Defaults for the whole model.** `capabilityDefaults` sets the capabilities of every
+node in one place, for a document whose rules are not per type. `create: false` also turns
+off creating nodes:
+
+```ts
+const model = createGraphModel({
+  registry,
+  // No node can be resized or rotated, and no node can be created, pasted or duplicated.
+  capabilityDefaults: { resize: false, rotate: false, create: false },
+});
+
+// A palette type that may still be created in this model:
+registry.register({ type: "note", label: "Note", defaultSize, creatable: true });
+```
+
+The first layer with an opinion decides an action: read-only mode, the host's
+`capabilityPolicy`, the node record's `capabilities`, its type's `capabilities`, then
+`capabilityDefaults`, then the library default (only `resize` denied). So a type or a single
+node still overrides a model default. An unknown key or a value that is not a boolean
+throws when the model is created.
+
+`create` is a model switch, not a node capability (a node cannot allow its own creation
+before it exists), so records and snapshots cannot carry it. With `create: false`,
+`createNode`, `paste` and `duplicate` are rejected with `not-creatable` before anything is
+planned, and the view reports those commands unavailable with that reason. A type that
+declares `creatable: true` is exempt, and `creatable: false` refuses as before whatever the
+model says. Patches you submit yourself and snapshots a host pushes can still add nodes.
+
+`readOnly` is separate on purpose. It is the first layer and refuses every edit, undo,
+redo and group edits included; a default is the last layer before the library's and only
+fills gaps, so it cannot do that. To refuse everything, use `readOnly`.
+
 Every action of a patch is judged against the node as it was **before** the patch. One
 operation that changes a locked node's type to an unlocked one and also moves it is still
 refused, and so is a patch that clears an override in one operation and moves the node in

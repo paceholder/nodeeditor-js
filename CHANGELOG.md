@@ -6,6 +6,10 @@ contain breaking changes.
 
 ## Unreleased
 
+- Model option `capabilityDefaults`: capabilities for every node (for example
+  `{ resize: false }`), below the type's and the record's, and `create: false`, which refuses
+  create, paste and duplicate for the whole model with `not-creatable` before a delegated
+  host is asked. A type with `creatable: true` is exempt. New type `CapabilityDefaults`.
 - Monochrome SVG icons can be tinted: `drawAsset(ref, rect, tint)` draws `currentColor` in
   the tint, and the image-symbol painter takes the colour from the new `iconTint` theme token.
   Each tint is cached separately from one resolver call per reference. Raster pictures and

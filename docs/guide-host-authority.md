@@ -66,7 +66,8 @@ React bindings work unchanged) plus `pushSnapshot`, `pendingEdits`, `placeholder
 `unconfirmed` and `settle`. Further options: `history` (section 8), `pushLimits` (size
 limits of pushed snapshots, section 6), `compareRevisions` (section 6), `payloadCodecs`
 (also decode pushed snapshots), `onLog` (notes about ignored answers and state changes)
-and the usual model settings (`connectionPolicy`, `connectionValidator`, `readOnly`, ...).
+and the usual model settings (`connectionPolicy`, `connectionValidator`, `readOnly`,
+`capabilityDefaults`, ...).
 `timeoutMs` is the one wait for everything your host answers: edits, undo and redo,
 creations and the connection validator. There is no default; without it the model waits
 forever.
@@ -442,8 +443,11 @@ With `nodeCreation: "local"` the editor names nodes and ports with your generato
 creation is an ordinary submission (a `create-node` intent with the node and its ports);
 your store must then keep those IDs too.
 
-A model-wide refusal of creation (`readOnly`, or a node type with `creatable: false`) is
-reported before any hand-over, and no ID is used.
+A model-wide refusal of creation (`readOnly`, `capabilityDefaults: { create: false }`, or a
+node type with `creatable: false`) is reported before any hand-over: your `onDelegate` is not
+called, no placeholder is shown and no ID is used. A type with `creatable: true` is exempt
+from `create: false`. Nodes you add through a pushed snapshot are never refused
+([guide-using-the-model.md](guide-using-the-model.md#resizing) explains the defaults).
 
 ## 10. How every answer settles
 
