@@ -9,6 +9,8 @@ import { createGraphModel, type GraphModel } from "../../graph-model.js";
 export interface PortSpec {
   readonly id: string;
   readonly placement?: PortPlacement;
+  /** Attachment limit; omitted keeps the fixture default. */
+  readonly limit?: number | "unlimited";
 }
 
 export interface NodeSpec {
@@ -51,11 +53,10 @@ export function graphOps(
       ops.push({
         op: "add",
         entity: "port",
-        record: mkPort(
-          p.id,
-          n.id,
-          p.placement ? { placement: p.placement } : {},
-        ),
+        record: mkPort(p.id, n.id, {
+          ...(p.placement ? { placement: p.placement } : {}),
+          ...(p.limit !== undefined ? { limit: p.limit } : {}),
+        }),
       });
     }
   }

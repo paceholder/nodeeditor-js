@@ -1,8 +1,10 @@
 import { describe, expect, it } from "vitest";
 import {
+  connectionId,
   createGeometryScene,
   createRouteRegistry,
   nodeId,
+  portId,
 } from "../../../../core/index.js";
 import {
   buildModel,
@@ -65,5 +67,27 @@ describe("resize preview hides the node from the scene layer", () => {
     expect(counts.scene).toBe(2);
     expect(hidden.isHidden("a")).toBe(false);
     expect(hidden.isHidden("c1")).toBe(false);
+  });
+});
+
+describe("reconnect preview replaces the stored connection", () => {
+  it("hides only the moved connection from the scene layer until the gesture ends", () => {
+    const { host, hidden, counts } = setup();
+    host.set({
+      kind: "reconnect",
+      connection: connectionId("c1"),
+      end: "to",
+      source: { node: nodeId("a"), port: portId("aR") },
+      pointer: { x: 100, y: 50 },
+      target: undefined,
+      candidates: [],
+    });
+    expect(hidden.isHidden("c1")).toBe(true);
+    expect(hidden.isHidden("a")).toBe(false);
+    expect(hidden.isHidden("b")).toBe(false);
+    expect(counts.scene).toBe(1);
+    host.set(null);
+    expect(hidden.isHidden("c1")).toBe(false);
+    expect(counts.scene).toBe(2);
   });
 });

@@ -97,6 +97,7 @@ import {
 } from "./interact/tools/tool-context.js";
 import { createToolRouter } from "./interact/tools/tool-router.js";
 import type { ToolPreview } from "./interact/tools/tool-types.js";
+import { createWireGrabWiring } from "./interact/tools/wire-grab.js";
 import {
   createVerdictDriver,
   type VerdictDriver,
@@ -315,6 +316,7 @@ export function attachEditing(deps: EditingDeps): Editing {
   let choices: ViewConnectionChoice | undefined;
   let bridge: ClipboardEvents | undefined;
   let handles: ReturnType<typeof createResizeHandles> | undefined;
+  let grips: ReturnType<typeof createWireGrabWiring> | undefined;
   const clipOptions = deps.input === false ? undefined : deps.input?.clipboard;
   const clipboard: ClipboardService | undefined = reader
     ? createClipboardService({
@@ -397,7 +399,9 @@ export function attachEditing(deps: EditingDeps): Editing {
         verdicts,
         plan: (command) => editable.plan(command),
         gestureActive: () =>
-          router.activeTool === "connect" || choices?.pending() === true,
+          router.activeTool === "connect" ||
+          router.activeTool === "reconnect" ||
+          choices?.pending() === true,
         // A verdict changes no model revision, so cached evaluations are dropped by hand.
         settled() {
           context.invalidate();
@@ -417,7 +421,16 @@ export function attachEditing(deps: EditingDeps): Editing {
           interaction: deps.interaction,
         })
       : undefined;
+    grips = editable
+      ? createWireGrabWiring({
+          model,
+          context,
+          preview: deps.preview,
+          interaction: deps.interaction,
+        })
+      : undefined;
     const live = handles;
+    const liveGrips = grips;
     input = attachDomInput(deps.root, {
       router,
       context,
@@ -427,8 +440,8 @@ export function attachEditing(deps: EditingDeps): Editing {
         preview: deps.setPreview,
         commit,
         choose: (release) => choices?.open(release),
-        requestVerdict: (source, target) =>
-          verdictDriver?.request(source, target),
+        requestVerdict: (source, target, command) =>
+          verdictDriver?.request(source, target, command),
         rejected: (rejection) =>
           events.emit("connection-rejected", { rejection, source: "gesture" }),
         editGroupTitle: (group) => void editGroupTitle(group),
@@ -456,11 +469,21 @@ export function attachEditing(deps: EditingDeps): Editing {
       },
       hover: {
         move: (x, y) => hover?.move(x, y),
-        leave: () => hover?.leave(),
-        gestureEnded: () => hover?.gestureEnded(),
+        leave: () => {
+          hover?.leave();
+          liveGrips?.clear();
+        },
+        gestureEnded: () => {
+          hover?.gestureEnded();
+          // A gesture that changes nothing (a drop back on the same port, Escape, a
+          // refusal) leaves the cue of the press behind; the next pointer move makes a new one.
+          liveGrips?.clear();
+        },
       },
       hoverCursor: (world) =>
-        live?.cursorAt(world) ?? routeCursorAt(world, context()),
+        live?.cursorAt(world) ??
+        liveGrips?.cursorAt(world) ??
+        routeCursorAt(world, context()),
       clock: deps.clock,
       autoPan: { clock: deps.clock, size: deps.size },
       // A pending choice still wants its requests; it ends them itself when it is over.
@@ -561,6 +584,7 @@ export function attachEditing(deps: EditingDeps): Editing {
     toolOptions: () => resolveToolOptions(toolOptions),
     setToolOptions(patch, opts) {
       toolOptions = opts?.replace ? { ...patch } : { ...toolOptions, ...patch };
+      grips?.optionsChanged();
     },
     fitAll: (opts) => fitWith(opts).fitAll(),
     interactionFollowsViewport: () => handles?.visible() === true,
@@ -580,6 +604,8 @@ export function attachEditing(deps: EditingDeps): Editing {
       verdictDriver = undefined;
       handles?.dispose();
       handles = undefined;
+      grips?.dispose();
+      grips = undefined;
       clipboard?.dispose();
     },
   };

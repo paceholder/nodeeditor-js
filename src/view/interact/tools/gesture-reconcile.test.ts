@@ -1,11 +1,16 @@
 import { describe, expect, it } from "vitest";
-import { createNodeTypeRegistry, nodeId } from "../../../core/index.js";
+import {
+  connectionId,
+  createNodeTypeRegistry,
+  nodeId,
+  portId,
+} from "../../../core/index.js";
 import {
   cornerNode,
   cornerOf,
   createToolHarness,
 } from "../../test-support/tool-harness.js";
-import { nodeKey } from "../selection/selection-model.js";
+import { connectionKey, nodeKey } from "../selection/selection-model.js";
 
 const fixture = () =>
   createToolHarness({
@@ -118,5 +123,79 @@ describe("gestures yield to any change of their entities", () => {
     expect(h.router.activeTool).toBe("select-move");
     h.up({ x: 60, y: 10 });
     expect(h.log.commits).toHaveLength(1);
+  });
+});
+
+describe("a reconnect yields to changes of its entities (gestures yield to any change of their entities)", () => {
+  const W = connectionId("w");
+  const reconnecting = () => {
+    const h = createToolHarness({
+      nodes: [
+        cornerNode("a", 0, 0),
+        cornerNode("b", 200, 0),
+        cornerNode("c", 200, 90),
+        cornerNode("d", 400, 0),
+      ],
+      connections: [["w", "a", "aR", "b", "bL"]],
+      options: { reconnect: {} },
+    });
+    h.selection.replace([connectionKey(W)]);
+    h.down({ x: 160, y: 10 });
+    h.move({ x: 205, y: 20 });
+    h.move({ x: 200, y: 100 });
+    expect(h.router.activeTool).toBe("reconnect");
+    return h;
+  };
+
+  it("a local edit of the dragged connection cancels with entity-changed and commits nothing on release", () => {
+    const h = reconnecting();
+    h.model.reconnect(W, "to", { node: nodeId("d"), port: portId("dL") });
+    expect(h.cancellations.map((c) => c.reason)).toEqual(["entity-changed"]);
+    h.up({ x: 200, y: 100 });
+    expect(h.log.commits).toEqual([]);
+  });
+
+  it("an undo that changes the dragged connection cancels with entity-changed", () => {
+    const h = createToolHarness({
+      nodes: [
+        cornerNode("a", 0, 0),
+        cornerNode("b", 200, 0),
+        cornerNode("c", 200, 90),
+        cornerNode("d", 400, 0),
+      ],
+      connections: [["w", "a", "aR", "b", "bL"]],
+      options: { reconnect: {} },
+    });
+    h.model.reconnect(W, "to", { node: nodeId("d"), port: portId("dL") });
+    h.selection.replace([connectionKey(W)]);
+    h.down({ x: 360, y: 10 });
+    h.move({ x: 405, y: 20 });
+    h.move({ x: 300, y: 100 });
+    h.model.undo();
+    expect(h.cancellations.map((c) => c.reason)).toEqual(["entity-changed"]);
+    h.up({ x: 300, y: 100 });
+    expect(h.log.commits).toEqual([]);
+  });
+
+  it("an external change of the dragged connection cancels with external-change", () => {
+    const h = reconnecting();
+    h.change({ origin: "external", removed: [], changed: [W] });
+    expect(h.cancellations.map((c) => c.reason)).toEqual(["external-change"]);
+    expect(h.router.activeTool).toBeUndefined();
+  });
+
+  it("a change of an unrelated node or of the hovered target port does not cancel", () => {
+    const h = reconnecting();
+    h.model.moveNodes([{ node: nodeId("d"), position: { x: 450, y: 20 } }]);
+    h.model.moveNodes([{ node: nodeId("c"), position: { x: 205, y: 95 } }]);
+    expect(h.cancellations).toEqual([]);
+    expect(h.router.activeTool).toBe("reconnect");
+  });
+
+  it("the gesture's own commit does not report a cancellation", () => {
+    const h = reconnecting();
+    h.up({ x: 200, y: 100 });
+    expect(h.log.commits).toHaveLength(1);
+    expect(h.cancellations).toEqual([]);
   });
 });

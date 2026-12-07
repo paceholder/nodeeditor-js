@@ -95,6 +95,7 @@ export type { AutoPanOptions } from "./interact/tools/auto-pan.js";
 export { defaultToolSlots } from "./interact/tools/default-tools.js";
 export type {
   GroupOptions,
+  ReconnectOptions,
   ToolOptions,
   ToolOptionsInput,
 } from "./interact/tools/thresholds.js";

@@ -6,6 +6,7 @@
 import type { Endpoint, HitCandidate, Point } from "../../../core/index.js";
 import type {
   ConnectCandidate,
+  ConnectionEvaluation,
   ToolContext,
   ToolPreview,
 } from "./tool-types.js";
@@ -17,6 +18,26 @@ export function portAt(hits: readonly HitCandidate[]): Endpoint | undefined {
   return top?.kind === "port"
     ? { node: top.nodeId, port: top.portId }
     : undefined;
+}
+
+/** Whether the port already has as many connections as its limit allows. */
+export function portIsFull(ctx: ToolContext, e: Endpoint): boolean {
+  const port = ctx.reader.getPort(e.port);
+  if (!port || port.limit === "unlimited") return false;
+  return ctx.reader.connectionsOfPort(e.port).length >= port.limit;
+}
+
+/**
+ * The port a press may start a new wire from: the port under the pointer unless it is full.
+ * A full port cannot take another wire, so starting one there would only mislead; its
+ * single wire is pulled off by the reconnect tool instead.
+ */
+export function startPortAt(
+  hits: readonly HitCandidate[],
+  ctx: ToolContext,
+): Endpoint | undefined {
+  const port = portAt(hits);
+  return port && !portIsFull(ctx, port) ? port : undefined;
 }
 
 export function sameEndpoint(a: Endpoint, b: Endpoint): boolean {
@@ -36,10 +57,14 @@ function screenDistance(
     : Number.POSITIVE_INFINITY;
 }
 
+/** How a candidate port is judged: connecting from the source, or moving a connection's end. */
+export type Evaluate = (target: Endpoint) => ConnectionEvaluation;
+
 export function connectPreview(
   source: Endpoint,
   at: Point<"world">,
   ctx: ToolContext,
+  evaluate: Evaluate = (target) => ctx.evaluateConnection(source, target),
 ): ConnectPreview {
   const found: Endpoint[] = [];
   for (const hit of ctx.pick(at)) {
@@ -53,7 +78,7 @@ export function connectPreview(
     .sort((a, b) => a.d - b.d)
     .map(({ e }) => ({
       endpoint: e,
-      evaluation: ctx.evaluateConnection(source, e),
+      evaluation: evaluate(e),
     }));
   // The release target: the first candidate the policy accepts, offers a choice for, or,
   // when a host validator is installed, has not been answered yet.

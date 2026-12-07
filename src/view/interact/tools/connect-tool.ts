@@ -1,7 +1,7 @@
 /**
  * Connect tool (D7): drag from a port to another.
  *
- * A press on a port arms the gesture; past the drag threshold a provisional path follows
+ * A press on a port that has room arms the gesture; past the drag threshold a provisional path follows
  * the pointer and snaps to the nearest compatible port. Releasing on a compatible port
  * commits exactly one `connect` command. Releasing on a port for which the policy offers
  * several alternatives asks the host chooser (a `choose` effect, preview kept) or, with
@@ -13,10 +13,11 @@
 import { type Endpoint, type Point, rejectionOf } from "../../../core/index.js";
 import { deepFreeze } from "../../platform/deep-freeze.js";
 import { nodeKey, type SelectionChange } from "../selection/selection-model.js";
-import { connectPreview, portAt } from "./connect-candidates.js";
+import { connectPreview, startPortAt } from "./connect-candidates.js";
 import { distancePx, dragThreshold } from "./thresholds.js";
 import type {
   CancelReason,
+  ConnectCandidate,
   ConnectionEvaluation,
   CursorKind,
   PointerType,
@@ -24,7 +25,6 @@ import type {
   ToolContext,
   ToolEffect,
   ToolInput,
-  ToolPreview,
   Transition,
 } from "./tool-types.js";
 
@@ -66,9 +66,10 @@ const END: readonly ToolEffect[] = [
   { type: "cursor", cursor: "default" },
 ];
 
-function cursorFor(
-  preview: Extract<ToolPreview, { kind: "connect" }>,
-): CursorKind {
+/** The cursor a connect or reconnect preview asks for: by the nearest candidate's state. */
+export function cursorFor(preview: {
+  readonly candidates: readonly ConnectCandidate[];
+}): CursorKind {
   const state = preview.candidates[0]?.evaluation.state;
   return state === undefined ||
     state === "compatible" ||
@@ -78,7 +79,7 @@ function cursorFor(
     : "not-allowed";
 }
 
-const pairKey = (source: Endpoint, target: Endpoint): string =>
+export const pairKey = (source: Endpoint, target: Endpoint): string =>
   `${source.port}>${target.port}`;
 
 function follow(
@@ -116,7 +117,7 @@ function follow(
 }
 
 /** The refusal a release over a rejected candidate reports to the host. */
-function refusal(
+export function refusal(
   source: Endpoint,
   target: Endpoint,
   evaluation: ConnectionEvaluation,
@@ -180,7 +181,7 @@ function settle(
 
 function idle(input: ToolInput, ctx: ToolContext): Transition<ConnectState> {
   if (input.type !== "pointer-down") return { state: IDLE, effects: [] };
-  const source = portAt(ctx.pick(input.world));
+  const source = startPortAt(ctx.pick(input.world), ctx);
   if (!source) return { state: IDLE, effects: [] };
   const key = nodeKey(source.node);
   return {
@@ -196,7 +197,7 @@ function idle(input: ToolInput, ctx: ToolContext): Transition<ConnectState> {
   };
 }
 
-const POINTER_CANCELS: ReadonlySet<CancelReason> = new Set([
+export const POINTER_CANCELS: ReadonlySet<CancelReason> = new Set([
   "pointercancel",
   "lost-capture",
   "blur",
@@ -227,8 +228,8 @@ function awaiting(
 export const connectTool: Tool<ConnectState> = deepFreeze({
   id: "connect",
   idle: IDLE,
-  accepts: ({ input, hits, spaceHeld }) =>
-    input.button === 0 && !spaceHeld && portAt(hits) !== undefined,
+  accepts: ({ input, hits, spaceHeld }, ctx) =>
+    input.button === 0 && !spaceHeld && startPortAt(hits, ctx) !== undefined,
   isIdle: (state) => state.kind === "idle",
   autoPans: (state) => state.kind === "dragging",
   awaiting: (state) => state.kind === "awaiting",

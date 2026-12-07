@@ -51,6 +51,7 @@ export { emptyPanTool } from "./interact/tools/empty-pan-tool.js";
 export { createGroupFrameTool } from "./interact/tools/group-frame-tool.js";
 export { marqueeTool } from "./interact/tools/marquee-tool.js";
 export { panTool } from "./interact/tools/pan-tool.js";
+export { reconnectTool } from "./interact/tools/reconnect-tool.js";
 export type {
   ResizeHandles,
   ResizeHandlesDeps,
