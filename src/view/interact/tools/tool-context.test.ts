@@ -96,3 +96,106 @@ describe("capability probe for resize, rotate and mirror", () => {
     );
   });
 });
+
+describe("evaluating a reconnect", () => {
+  const A = { width: 40, height: 20 };
+  function wired(opts: Parameters<typeof createGraphModel>[0] = {}) {
+    const registry = createNodeTypeRegistry();
+    registry.register({
+      type: "source",
+      label: "Source",
+      defaultSize: A,
+      ports: () => [{ direction: "output", typeKey: "signal" }],
+    });
+    registry.register({
+      type: "sink",
+      label: "Sink",
+      defaultSize: A,
+      ports: () => [{ direction: "input", typeKey: "signal" }],
+    });
+    const model = createGraphModel({ registry, ...opts });
+    const make = (type: string) => {
+      model.createNode(type, { x: 0, y: 0 });
+      const n = model.reader.nodes().at(-1);
+      const port = n?.ports[0];
+      if (!n || !port) throw new Error("node expected");
+      return { node: n.id, port };
+    };
+    const scene = createGeometryScene(model);
+    const selection = createSelectionModel();
+    const context = createToolContext({
+      reader: model.reader,
+      scene,
+      selection,
+      viewport: () => ({ zoom: 1, panX: 0, panY: 0 }),
+      can: capabilityProbe(model),
+      plan: model.plan,
+    });
+    return { model, make, context };
+  }
+
+  it("a port occupied only by the connection being moved is compatible, not occupied (endpoint reconnection gesture, default directed preset)", () => {
+    const { model, make, context } = wired();
+    const src = make("source");
+    const dst = make("sink");
+    model.connect(src, dst);
+    const id = model.reader.connections()[0]?.id;
+    if (!id) throw new Error("connection expected");
+    const ctx = context();
+    // The input takes one connection and it is taken by this very one: any other output
+    // meets an occupied port.
+    expect(ctx.evaluateConnection(make("source"), dst).state).toBe("occupied");
+    expect(ctx.evaluateReconnect(id, "to", dst).state).toBe("compatible");
+  });
+
+  it("the same port pair is judged separately for connections that replace different ones", () => {
+    const { model, make, context } = wired();
+    const s1 = make("source");
+    const s2 = make("source");
+    const d1 = make("sink");
+    const d2 = make("sink");
+    model.connect(s1, d1);
+    model.connect(s2, d2);
+    const [c1, c2] = model.reader.connections();
+    if (!c1 || !c2) throw new Error("two connections expected");
+    const ctx = context();
+    // d1 is taken by c1: moving c1's end onto it is fine, moving c2's end onto it is not.
+    expect(ctx.evaluateReconnect(c1.id, "to", d1).state).toBe("compatible");
+    expect(ctx.evaluateReconnect(c2.id, "to", d1).state).toBe("occupied");
+    expect(ctx.evaluateReconnect(c1.id, "to", d1).state).toBe("compatible");
+  });
+
+  it("an evaluation is cached until the model changes or the verdict cache notifies", () => {
+    const { model, make } = wired();
+    const src = make("source");
+    const dst = make("sink");
+    const other = make("sink");
+    model.connect(src, dst);
+    const id = model.reader.connections()[0]?.id;
+    if (!id) throw new Error("connection expected");
+    let planned = 0;
+    const context = createToolContext({
+      reader: model.reader,
+      scene: createGeometryScene(model),
+      selection: createSelectionModel(),
+      viewport: () => ({ zoom: 1, panX: 0, panY: 0 }),
+      can: capabilityProbe(model),
+      plan: (command) => {
+        planned++;
+        return model.plan(command);
+      },
+    });
+    const read = () => context().evaluateReconnect(id, "to", other);
+    read();
+    read();
+    expect(planned).toBe(1);
+    // A verdict settles without a new revision: the host drops the cache by hand.
+    context.invalidate();
+    read();
+    expect(planned).toBe(2);
+    // A committed change moves the revision on, which also drops it.
+    model.createNode("source", { x: 5, y: 5 });
+    read();
+    expect(planned).toBe(3);
+  });
+});

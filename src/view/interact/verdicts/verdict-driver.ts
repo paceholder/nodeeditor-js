@@ -29,7 +29,7 @@ export interface VerdictDriverDeps {
 
 export interface VerdictDriver {
   /** Ask the validator about a pair unless it already has a verdict or a request in flight. */
-  request(source: Endpoint, target: Endpoint): void;
+  request(source: Endpoint, target: Endpoint, command?: Command): void;
   /** The same for the plan a connect command leads to (a picked alternative). */
   requestCommand(command: Command): void;
   /** The gesture ended, committed or not. */
@@ -44,8 +44,10 @@ export function createVerdictDriver(deps: VerdictDriverDeps): VerdictDriver {
   let wanted: string | undefined;
   const off = deps.verdicts.subscribe(deps.settled);
   return {
-    request(source, target) {
-      this.requestCommand({ kind: "connect", from: source, to: target });
+    request(source, target, command) {
+      this.requestCommand(
+        command ?? { kind: "connect", from: source, to: target },
+      );
     },
     requestCommand(command) {
       const planned = deps.plan(command);
