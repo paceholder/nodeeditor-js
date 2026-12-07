@@ -18,7 +18,7 @@ step), like a `QUndoCommand` pushed once per mouse release instead of once per m
 | ----- | ---- |
 | DOM input adapter (`attachDomInput`) | The only code that sees DOM events. Converts them to `ToolInput`, executes the effects, maps every cancellation source to `cancel`. |
 | Tool router (`createToolRouter`) | Holds the single active gesture, picks the tool on press by fixed precedence, ignores other pointers while a gesture runs. |
-| Tools | `pan`, `resize`, `connect`, `select-move`, `empty-pan`, `marquee`: `{ idle, accepts, transition, isIdle, autoPans? }` over a discriminated-union state. |
+| Tools | `pan`, `resize`, `reconnect`, `connect`, `select-move`, `empty-pan`, `marquee`: `{ idle, accepts, transition, isIdle, autoPans? }` over a discriminated-union state. |
 | Auto-pan driver (`createAutoPanDriver`) | Pans the view by animation frames while a drag is near an edge, and replays the last pointer-move so the preview follows (section 5a). |
 | Effect runner (`createEffectRunner`) | Executes `capture`/`release`, `preview`, `commit`, `select`, `viewport` and `cursor` effects in order. |
 | Selection model | View-local, ordered, with a primary entry. Dropped entities leave it when the model commits their removal. |
@@ -34,7 +34,7 @@ bypasses the tools, so zooming also works in the middle of a drag.
 flowchart TB
   dom["DOM events<br/>pointer, wheel, key, blur, visibilitychange"] --> adapter["DOM input adapter (attachDomInput)<br/>the only DOM code: client to world, modifiers"]
   adapter -- "ToolInput" --> router["tool router<br/>one active gesture, one pointer"]
-  router -- "pointer-down" --> order["first tool that accepts:<br/>1 pan, 2 resize, 3 connect,<br/>4 select-move, 5 empty-pan, 6 marquee"]
+  router -- "pointer-down" --> order["first tool that accepts:<br/>1 pan, 2 resize, 3 reconnect, 4 connect,<br/>5 select-move, 6 empty-pan, 7 marquee"]
   order --> tool["active tool<br/>transition(state, input, ctx), pure"]
   router -- "move, up, cancel" --> tool
   router -- "wheel" --> wheel["wheelZoom"]
@@ -60,6 +60,7 @@ adapter leaves the browser's default alone. The right button belongs to the cont
 | Drag a node onto a group frame, or a member clear of it | The node joins or leaves the group on release, in the same undo step as the move. |
 | Click a group's padlock; double-click its title | Lock or unlock; edit the title in place. |
 | Drag from a port | Connect (section 4). |
+| Drag a wire near one of its ends | Pull that end off and move it to another port (section 4d). Off by default; a press on a port with room still draws a new wire, and a press on a full port with one wire pulls that wire off. |
 | Drag the resize handle | Resize the single selected node with the opposite screen corner fixed (section 4a). Shift keeps the aspect ratio. |
 | Drag empty canvas | Pan. |
 | Shift or Ctrl/Cmd + drag empty canvas | Marquee selection (section 3). |
@@ -262,6 +263,22 @@ wait, abort the request when no one else wants it, and ignore a later answer. Bl
 tab, a lost pointer capture and a pointer cancel do not, since no pointer is down. When a
 gesture ends, any way, failed answers are forgotten, so the next drag over the same pair asks
 again.
+
+## 4d. Moving a wire's end
+
+With the `reconnect` tool option on (it is off by default), dragging a connection near
+one of its ends (within a quarter of its length, and at least 24 CSS pixels) pulls that end
+off; the middle of the wire is left alone. Hovering such a place fades that end of the wire,
+the part that would come loose, and shows a grab point on it. Past the drag threshold the
+stored wire is hidden and a provisional wire runs from the end that stays to the pointer.
+Candidate ports use the states of
+section 4, judged with the wire being moved passed to the policy as replaced. Releasing on a
+compatible port submits one `reconnect` (the ID is kept, one undo restores it). Releasing on
+empty space keeps the wire, or deletes it with `onEmptyDrop: "delete"`. Escape, a lost
+pointer and any change to the wire or its fixed end cancel. A press on a port with room draws a
+new connection; a full port never does: with one wire it pulls that wire off, with several it
+starts nothing. Details and options are in
+[guide-view.md](guide-view.md#reconnecting-a-wires-end).
 
 ## 4a. Resizing a node
 
@@ -633,15 +650,18 @@ mountView(container, {
 `pinchSensitivity` (section 5),
 `autoPan` (section 5a; `false` turns it off), `doubleClickMs` (the gap that makes two
 presses on a route handle a double-click, default 500) and `longPressMs` (section 7a; `false` turns
-the touch long-press off).
+the touch long-press off). `reconnect` (section 4d) is off unless set to an object.
 Snapping is off unless `gridStep` is set. A move snaps the node's top-left corner, so a node whose size is not a multiple of the step has its right and bottom edges off the grid; size nodes in grid steps to align them. Nudging by the arrow keys moves by whole steps and keeps the alignment the node had. Options can change while the view runs:
 `view.setToolOptions({ gridStep: undefined })` turns snapping off from the next input
 event, patches merge key by key, and `view.toolOptions()` returns what is in effect (the
 plain demo's "Snap to grid" checkbox and G key do exactly this).
 
 `input.tools` replaces the tool list (router precedence order); `defaultToolSlots()` gives
-the built-in order: pan, resize, connect, select-move, empty-pan, marquee. Resize sits
-before connect so a press on the resize handle never connects (section 4a); connect sits
+the built-in order: pan, resize, connect, route-edit, reconnect, group-frame, select-move, empty-pan, marquee. Resize sits
+before connect so a press on the resize handle never connects (section 4a); reconnect sits
+after connect and route-edit, so ports win and a route handle edits the route, and before
+select-move so a press near a wire's end pulls that end off (section 4d);
+connect sits
 before select-move so a press on a port connects instead of moving the node; empty-pan only sees
 presses nothing else claimed, and lets Shift or Ctrl/Cmd presses fall through to the
 marquee. Editing needs a model that offers

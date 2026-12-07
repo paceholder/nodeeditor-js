@@ -6,6 +6,18 @@ contain breaking changes.
 
 ## Unreleased
 
+- Changed: a port that has reached its attachment limit no longer starts a new connection by
+  drag, since the drop could only be refused.
+- New: reconnecting a wire's end. With the `reconnect` tool option on (`toolOptions: {
+  reconnect: {} }`; off by default), dragging a connection near one of its ends (a quarter
+  of its length) pulls that end off and moves it to another port as one `reconnect` command
+  that keeps the connection's ID. Hovering such a place fades that end of the wire and shows
+  a grab point; while dragging, the stored wire is hidden. A press on a port with room still
+  draws a new connection; a full port with one wire pulls that wire off instead. Option:
+  `onEmptyDrop` (`"cancel"` or `"delete"`). `ReconnectOptions` is exported from `view` and
+  `reconnectTool` from `view/advanced`.
+- Tool contract (unstable): `ToolContext` gains `evaluateReconnect` and `canDetach`, and
+  the `request-verdict` and `validate-wait` effects take an optional `command`.
 - Model option `capabilityDefaults`: capabilities for every node (for example
   `{ resize: false }`), below the type's and the record's, and `create: false`, which refuses
   create, paste and duplicate for the whole model with `not-creatable` before a delegated

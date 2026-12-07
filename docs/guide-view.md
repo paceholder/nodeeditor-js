@@ -379,6 +379,59 @@ mountView(container, { model, routes, routeEditors });
 - Limits: there are no waypoints, no snapping of segments, and Bezier or straight kinds have no
   editor. Pinned routes ignore the bodies of unrelated nodes, like automatic routing.
 
+### Reconnecting a wire's end
+
+Dragging a connection **close to one of its ends** pulls that end off, and dropping it on
+another port moves it there. The connection keeps its ID, kind and route pins; only the endpoint changes.
+No selection is needed. The tool is **off by default** because it gives a drag on a
+connection a meaning. Turn it on with an object (an empty one takes the defaults):
+
+```ts
+mountView(container, {
+  model,
+  input: { toolOptions: { reconnect: { onEmptyDrop: "cancel" } } },
+});
+```
+
+- A connection can be grabbed only in a **grab zone** at each end: a quarter of its drawn
+  length, measured along the path, and at least 24 CSS pixels. The middle is left alone: a
+  press there selects the wire, with no cue and no `grab` cursor.
+- Hovering a grab zone (away from ports and nodes) fades that whole zone, the part that
+  comes loose, and shows a small grab point on the path under the pointer. The faded part
+  stays the same as the pointer moves within the zone, and a dashed wire keeps its dashes. On a wire so short that
+  the zones meet, the exact middle takes the `to` end. The cursor is `grab`. A
+  connection the capability model or the view lock forbids detaching shows nothing.
+- Drag past the drag threshold. The stored wire is hidden from the scene while the gesture
+  lasts, and a provisional wire runs from the end that stays to the pointer. Candidate ports
+  show the same states as the connect gesture; the policy judges each one with the wire
+  being moved passed as replaced, so a port the wire already occupies is compatible and a
+  duplicate check does not count it.
+- Release on a compatible port: one `reconnect` command, one history entry, one undo.
+  Releasing on the port the end came from commits nothing. Releasing on a refused port
+  keeps the wire and raises `connection-rejected` with the reason.
+- Release on empty space: `onEmptyDrop: "cancel"` (the default) keeps the wire;
+  `"delete"` deletes it as one history entry. Escape, a lost pointer, and any committed
+  change to the wire, its fixed end or that port's node cancel the gesture
+  (`gesture-cancelled` names the reason), and the old wire is drawn again. A host validator
+  is waited for exactly as in the connect gesture.
+- **A press on a port depends on whether it is full.** A port with room starts a new wire
+  (connect tool). A port that has reached its limit never starts one, since the drop could
+  only be refused: if it holds exactly one wire, that wire's end at the port is pulled off
+  (the same gesture, with the same preview and drop rules); if it holds several, the press
+  starts nothing and the wire to detach is grabbed on the wire itself. With the `reconnect`
+  option off a full port starts nothing. A click on a full port selects its node. A press
+  on a node belongs to the node. A press with
+  Shift, Alt or the platform modifier is left to selection and snapping. A click without
+  dragging selects the wire as before.
+- Precedence: the reconnect tool comes after the connect tool and route editing, so a port
+  wins, and the handle of a selected orthogonal wire edits the route; any other press in a
+  grab zone pulls that end off.
+- Limits: one connection at a time, no keyboard version, and no chooser for a policy
+  that offers several alternatives (nothing is committed and the choice cue is shown).
+  Touch has no hover, so the cue is not shown there. Route pins are not reset by a
+  reconnect. `reconnectTool` is exported from `@paceholder/nodeeditor-js/view/advanced` for
+  hosts that build their own tool list.
+
 ### The image-symbol preset
 
 An image-symbol node is a picture (SVG or raster) with ports placed anywhere on it. This is
