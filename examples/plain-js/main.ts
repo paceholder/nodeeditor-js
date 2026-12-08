@@ -150,7 +150,7 @@ const valve = add("valve", "Valve", 500, 280, { asset: "valve-symbol" });
 const vent = add("valve", "Vent valve", -20, 222, { asset: "valve-symbol" });
 const ctrl = add("controller", "Controller", 740, 270, { subtitle: "demo" });
 add("sensor", "Level sensor", 740, 90, { subtitle: "signal" });
-// Unwired, so a selected wire's end can be dragged onto it (reconnection).
+// Unwired, so a wire's end can be pulled off and dropped onto it (reconnection).
 add("valve", "Bypass valve", 410, 440, { asset: "valve-symbol" });
 // A group is a frame around nodes, stored in the document. Drag its title strip to move
 // it, drop a node on it to add the node, click the padlock to lock it.
