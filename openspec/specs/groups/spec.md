@@ -9,7 +9,7 @@ required for R1.
 ## Requirements
 
 ### Requirement: Flat visual groups
-The library SHALL support flat visual groups with stable ID, title, explicit membership, a frame, style, lock state, selection, movement, and undoable group and ungroup operations. A group SHALL organize nodes visually only: it SHALL NOT change connections, ports, or what the graph means. Grouping nodes that already belong to other groups SHALL move them into the new group. Ungrouping, and deleting a selected group, SHALL remove only the group and SHALL leave its member nodes and their connections unchanged.
+The library SHALL support flat visual groups with stable ID, title, explicit membership, a frame, style, lock state, pin state, selection, movement, and undoable group and ungroup operations. A group SHALL organize nodes visually only: it SHALL NOT change connections, ports, or what the graph means. Grouping nodes that already belong to other groups SHALL move them into the new group. Ungrouping, and deleting a selected group, SHALL remove only the group and SHALL leave its member nodes and their connections unchanged.
 
 #### Scenario: Create a named group
 - **WHEN** the user groups three selected nodes and names the group
@@ -80,7 +80,7 @@ A group SHALL be part of the model document, like a node or a connection, and no
 - **THEN** the group exists after the command and is gone after the undo
 
 ### Requirement: A node belongs to at most one group
-A node SHALL belong to one group or to none. A group SHALL always have at least one member: an edit that removes the last member from a group, by removing it from the group or by deleting the node, SHALL remove the group in the same atomic edit, and one undo SHALL restore the group with its ID, title, lock state and style. A patch or imported document that would leave a group without members, or that names a group that does not exist as a node's group, SHALL be rejected with a structural error.
+A node SHALL belong to one group or to none. A group SHALL always have at least one member: an edit that removes the last member from a group, by removing it from the group or by deleting the node, SHALL remove the group in the same atomic edit, and one undo SHALL restore the group with its ID, title, lock state, pin state and style. A patch or imported document that would leave a group without members, or that names a group that does not exist as a node's group, SHALL be rejected with a structural error.
 
 #### Scenario: Deleting every member
 - **WHEN** both members of a group are deleted in one delete
@@ -106,7 +106,7 @@ A group SHALL store no rectangle. Its frame SHALL be the smallest axis-aligned r
 - **THEN** it receives the rectangle containing both nodes' body bounds plus padding and title strip
 
 ### Requirement: Group selection and movement
-A group SHALL be selectable by a press on its title strip or its border, alone or together with nodes and connections, with the same additive and toggle modifiers as other entities, and a marquee SHALL select a group whose frame it covers under the marquee's containment or intersection mode. Dragging a group by its title strip or border SHALL move all its members by the same offset as one committed command and one history entry, with the same snapping as a node move; members that may not move SHALL be marked in the preview and SHALL stay in place. A press or drag on the interior of a frame that hits no node, port or connection SHALL behave as on empty canvas.
+A group SHALL be selectable by a press on its title strip, its border or its empty interior, alone or together with nodes and connections, and a marquee SHALL select a group whose frame it covers under the marquee's containment or intersection mode. A press on the interior that hits a node, a port or a connection SHALL belong to that entity, and one with Shift or the primary modifier held SHALL start a marquee. Dragging a group SHALL move all its members by the same offset as one committed command and one history entry, with the same snapping as a node move; members that may not move SHALL be marked in the preview and SHALL stay in place. A pinned group follows the rules of the pin instead.
 
 #### Scenario: Select by the title strip
 - **WHEN** the user clicks a group's title strip
@@ -117,38 +117,46 @@ A group SHALL be selectable by a press on its title strip or its border, alone o
 - **THEN** all three nodes move by that offset in one committed command and one undo moves them back
 
 #### Scenario: Drag inside the frame
-- **WHEN** the user drags from a blank spot inside a group's frame
-- **THEN** the view pans as it does for a drag on empty canvas and no node moves
+- **WHEN** the user drags from a blank spot inside an unpinned group's frame
+- **THEN** the group moves and the view does not pan
+
+#### Scenario: Marquee inside the frame
+- **WHEN** the user holds Shift and drags from a blank spot inside a group's frame
+- **THEN** a marquee starts and no node moves
 
 ### Requirement: Drop to join and drag out to leave
-When a move gesture ends, a moved member whose body bounds no longer overlap its group's frame SHALL leave the group, and a moved node that then belongs to no group and whose body bounds overlap the frame of another group SHALL join that group. Both tests SHALL use the frames as they were when the gesture began, so a frame never grows to keep hold of a node that is being dragged away, and a move that stays inside the frame changes no membership. A node that leaves one group and overlaps another in the same drop SHALL join the other. When a node overlaps more than one frame it SHALL join the group whose frame contains the pointer, and otherwise the group that comes first in document order. A group whose members are all moved by the gesture SHALL keep every member and SHALL gain none. A locked group SHALL accept no node and release none. During the drag the affected frames SHALL be drawn as they will be after the drop, and a group about to gain a node SHALL be highlighted by more than color. The move and every membership change of one gesture SHALL be one committed edit and one history entry, and a cancelled gesture SHALL change nothing. A view option SHALL turn joining and leaving by drag off.
+A moved node that belongs to no group and whose centre is inside a group's frame when the gesture ends SHALL join that group. A moved member whose centre is outside its group's frame SHALL leave the group only if the primary modifier (the Command key on Apple systems, Control elsewhere) is held when the gesture ends; without it the member SHALL keep its membership and the frame SHALL follow it. Both tests SHALL use the frames as they were when the gesture began, and a member that leaves MAY join another group in the same drop. When a centre is inside more than one frame the node SHALL join the group whose frame contains the pointer, and otherwise the group that comes first in document order. A group whose members are all moved by the gesture SHALL keep every member and SHALL gain none. A locked group SHALL accept no node and release none. Pressing or releasing the modifier during the drag SHALL update the preview of a leaving member at once: the affected frames SHALL be drawn as they will be after the drop, and a group about to gain a node SHALL be highlighted by more than color. The move and every membership change of one gesture SHALL be one committed edit and one history entry, and a cancelled gesture SHALL change nothing. A view option SHALL turn joining and leaving by drag off.
 
 #### Scenario: Drop a free node on a group
-- **WHEN** the user drags a free node and releases it overlapping a group's frame
+- **WHEN** the user releases a free node with its centre inside a group's frame
 - **THEN** the node is a member of that group, the frame contains it, and one undo returns the node to its old position outside the group
 
 #### Scenario: Drag a member out
-- **WHEN** the user drags one member of a three-member group and releases it clear of the group's frame as it was when the drag began
+- **WHEN** the user holds the modifier and releases a member of a three-member group with its centre outside the frame as it was when the drag began
 - **THEN** the node is free, the frame contains only the other two, and one undo restores both position and membership
 
 #### Scenario: Move that still overlaps the frame
-- **WHEN** the user drags a member so that it ends partly outside the group's frame but still overlapping it
-- **THEN** it stays a member and the frame grows to contain it
+- **WHEN** the user drags a member far from its group without the modifier
+- **THEN** it stays a member and the frame stretches to contain it
 
 #### Scenario: Leave one group and join another
-- **WHEN** the user drags a member of one group clear of its frame and releases it overlapping the frame of a second group
+- **WHEN** the user holds the modifier and releases a member of one group with its centre inside a second group's frame
 - **THEN** the node belongs to the second group and the whole drop is one history entry
 
 #### Scenario: Preview while dragging over a group
-- **WHEN** a free node is dragged over a group's frame and not yet released
+- **WHEN** a free node is dragged over a group's frame
 - **THEN** the frame is drawn enlarged around the node and highlighted, and the document is unchanged
+
+#### Scenario: Preview of leaving
+- **WHEN** a member is dragged clear of its frame and the modifier is pressed without moving the pointer
+- **THEN** the frame is drawn without that member, releasing the key draws it with the member again, and the document is unchanged
 
 #### Scenario: Escape during the drag
 - **WHEN** the user presses Escape while dragging a free node over a group
 - **THEN** the node returns to its place and no membership changes
 
 #### Scenario: Drag membership turned off
-- **WHEN** the option is off and a free node is dropped overlapping a group's frame
+- **WHEN** the option is off and a free node is dropped on a group
 - **THEN** the node moves and the group's membership is unchanged
 
 ### Requirement: Group lock
@@ -163,7 +171,7 @@ A group SHALL have a lock state stored in the document, off for a new group. Whi
 - **THEN** all three members move by that offset in one committed command
 
 #### Scenario: Drop on a locked group
-- **WHEN** a free node is dropped overlapping the frame of a locked group
+- **WHEN** a free node is dropped on a locked group
 - **THEN** the node moves and does not join the group
 
 #### Scenario: Partial move by command
@@ -192,3 +200,22 @@ The frame SHALL draw the group's title in its title strip, shortened with an ell
 #### Scenario: Rename by command
 - **WHEN** a headless program renames a group
 - **THEN** the title changes and the edit is undoable
+
+### Requirement: Group pin
+A group SHALL have a pin state stored in the document, off for a new group and independent of the lock. The frame SHALL show a pin icon beside the padlock, with a pointer target whose size is constant in screen pixels, drawn differently for the two states; a click on it SHALL toggle the pin as one undoable edit. A pinned group SHALL NOT be moved by dragging it or by the keyboard move of a selection: a drag that starts on its title strip or border SHALL pan the view, and its interior SHALL behave as empty canvas. It SHALL stay selectable by its title strip or border and by a marquee. Its members SHALL stay free to move, join and leave unless the group is also locked, and the frame SHALL keep following them. A group that is both pinned and locked SHALL have none of its members moved by drag or by the keyboard. Commands submitted by a program SHALL NOT be restricted by the pin.
+
+#### Scenario: Pin by the icon
+- **WHEN** the user clicks the pin icon of a group
+- **THEN** the group is pinned and one undo unpins it
+
+#### Scenario: Drag a pinned group
+- **WHEN** the user drags a pinned group by its title strip or from its interior
+- **THEN** the view pans and no node moves
+
+#### Scenario: Move a member of a pinned group
+- **WHEN** the user drags one member of a pinned, unlocked group
+- **THEN** the member moves and the frame follows it
+
+#### Scenario: Pinned and locked
+- **WHEN** the user drags a member of a group that is pinned and locked
+- **THEN** no node moves
