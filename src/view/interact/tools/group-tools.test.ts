@@ -94,12 +94,33 @@ describe("group selection and movement", () => {
     expect(cornerOf(h, "b")).toEqual({ x: 100, y: 0 });
   });
 
-  it("a drag from a blank spot inside the frame pans like empty canvas and moves no node", () => {
-    const { h } = setup();
+  it("a drag from a blank spot inside the frame moves the group like a node, and pans nothing", () => {
+    const { h, id } = setup();
     drag(h, BLANK_INSIDE, { x: BLANK_INSIDE.x + 50, y: BLANK_INSIDE.y });
+    expect(h.log.commits).toHaveLength(1);
+    expect(cornerOf(h, "a")).toEqual({ x: 50, y: 0 });
+    expect(cornerOf(h, "b")).toEqual({ x: 150, y: 0 });
+    expect(h.viewport().panX).toBe(0);
+    expect(h.selection.keys()).toEqual([groupKey(id)]);
+  });
+
+  it("a click on a blank spot inside the frame selects the group", () => {
+    const { h, id } = setup();
+    h.down(BLANK_INSIDE);
+    h.up(BLANK_INSIDE);
+    expect(h.selection.keys()).toEqual([groupKey(id)]);
     expect(h.log.commits).toEqual([]);
-    expect(h.viewport().panX).toBeGreaterThan(0);
-    expect(h.selection.size).toBe(0);
+  });
+
+  it("Shift or the primary modifier inside the frame starts a marquee, not a move", () => {
+    for (const modifiers of [{ shift: true }, { mod: true }]) {
+      const { h } = setup();
+      h.down(BLANK_INSIDE, { modifiers });
+      expect(h.router.activeTool).toBe("marquee");
+      h.move({ x: 130, y: 30 }, { modifiers });
+      h.up({ x: 130, y: 30 }, { modifiers });
+      expect(h.log.commits).toEqual([]);
+    }
   });
 
   it("a marquee that covers the whole frame selects the group with its nodes", () => {
@@ -231,8 +252,64 @@ describe("group title is shown and editable: the pointer part", () => {
   });
 });
 
-describe("drop to join and drag out to leave", () => {
-  it("a free node dropped overlapping a group's frame joins it, and one undo returns it to its place outside the group", () => {
+const HELD = { modifiers: { mod: true } };
+
+/** As `drag`, pressing the primary modifier after the drag has begun. */
+function modDrag(
+  h: ToolHarness,
+  from: { x: number; y: number },
+  to: { x: number; y: number },
+) {
+  h.down(from);
+  h.move({ x: (from.x + to.x) / 2, y: (from.y + to.y) / 2 }, HELD);
+  h.move(to, HELD);
+  h.up(to, HELD);
+}
+
+describe("drop to join, and drag out with the modifier to leave", () => {
+  it("a plain drag never makes a member leave: the frame follows a member dragged far", () => {
+    const { h, id } = setup();
+    drag(h, { x: 120, y: 10 }, { x: 520, y: 310 });
+    expect(members(h, id)).toEqual([N("a"), N("b")]);
+    expect(h.log.commits[0]).not.toHaveProperty("membership");
+    expect(h.scene.group(id)?.frame.w).toBe(572);
+  });
+
+  it("pressing the modifier without moving shows the member leaving, and releasing it takes that back", () => {
+    const { h, id } = setup();
+    h.down({ x: 120, y: 10 });
+    h.move({ x: 300, y: 200 });
+    h.move({ x: 520, y: 310 });
+    const shown = () => h.log.previews.at(-1);
+    expect(shown()).toMatchObject({
+      groups: [{ group: id, members: [N("a"), N("b")] }],
+    });
+    h.key("Control", "key-down", { shift: false, alt: false, mod: true });
+    expect(shown()).toMatchObject({
+      groups: [{ group: id, members: [N("a")] }],
+    });
+    h.key("Control", "key-up");
+    expect(shown()).toMatchObject({
+      groups: [{ group: id, members: [N("a"), N("b")] }],
+    });
+    expect(h.log.commits).toEqual([]);
+  });
+
+  it("the modifier as it is at the release decides whether a member leaves, even without a key event", () => {
+    const { h, id } = setup();
+    h.down({ x: 120, y: 10 });
+    h.move({ x: 520, y: 310 });
+    h.up({ x: 520, y: 310 }, HELD);
+    expect(members(h, id)).toEqual([N("a")]);
+  });
+
+  it("with the modifier, a member whose centre stays inside the frame is kept although its body reaches outside", () => {
+    const { h, id } = setup();
+    modDrag(h, { x: 120, y: 10 }, { x: 150, y: 10 });
+    expect(members(h, id)).toEqual([N("a"), N("b")]);
+  });
+
+  it("a free node dropped with its centre on a group's frame joins it, and one undo returns it to its place outside the group", () => {
     const { h, id } = setup();
     drag(h, { x: 320, y: 10 }, { x: 120, y: 30 });
     expect(h.log.commits).toHaveLength(1);
@@ -264,7 +341,7 @@ describe("drop to join and drag out to leave", () => {
 
   it("a member dropped clear of its group's frame leaves, and one undo restores position and membership", () => {
     const { h, id } = setup();
-    drag(h, { x: 120, y: 10 }, { x: 520, y: 310 });
+    modDrag(h, { x: 120, y: 10 }, { x: 520, y: 310 });
     expect(members(h, id)).toEqual([N("a")]);
     expect(h.model.reader.getNode(N("b"))?.group).toBeUndefined();
     expect(h.scene.group(id)?.frame.w).toBe(72);
@@ -273,25 +350,17 @@ describe("drop to join and drag out to leave", () => {
     expect(cornerOf(h, "b")).toEqual({ x: 100, y: 0 });
   });
 
-  it("a move that still overlaps the group's frame keeps the member, and the frame adjusts", () => {
-    const { h, id } = setup();
-    drag(h, { x: 120, y: 10 }, { x: 130, y: 10 });
-    expect(h.log.commits[0]).not.toHaveProperty("membership");
-    expect(members(h, id)).toEqual([N("a"), N("b")]);
-    expect(h.scene.group(id)?.frame.w).toBe(182);
-  });
-
   it("a member can leave one group and join another in the same drop", () => {
     const { h, id } = setup();
     const other = group(h, ["d"]);
     // d's frame spans x 284..356 and y 160..236.
-    drag(h, { x: 120, y: 10 }, { x: 320, y: 200 });
+    modDrag(h, { x: 120, y: 10 }, { x: 320, y: 200 });
     expect(members(h, id)).toEqual([N("a")]);
     expect(members(h, other)).toEqual([N("b"), N("d")]);
     expect(h.log.commits).toHaveLength(1);
   });
 
-  it("a node overlapping two frames joins the one under the pointer, else the first in document order", () => {
+  it("a node whose centre is inside two frames joins the one under the pointer, else the first in document order", () => {
     const build = () => {
       const h = createToolHarness({
         nodes: [
@@ -304,19 +373,19 @@ describe("drop to join and drag out to leave", () => {
       return { h, first: group(h, ["a"]), second: group(h, ["b"]) };
     };
     const centre = build();
-    // Grabbed by its centre and dropped with the pointer below both frames.
-    drag(centre.h, { x: 320, y: 10 }, { x: 50, y: 42 });
+    // Grabbed below its centre and dropped with the pointer below both frames.
+    drag(centre.h, { x: 320, y: 18 }, { x: 50, y: 42 });
     expect(members(centre.h, centre.first)).toEqual([N("a"), N("c")]);
     const corner = build();
     // Grabbed right of its centre and dropped with the pointer inside the second frame.
-    drag(corner.h, { x: 325, y: 3 }, { x: 60, y: 31 });
+    drag(corner.h, { x: 325, y: 3 }, { x: 60, y: 27 });
     expect(members(corner.h, corner.second)).toEqual([N("b"), N("c")]);
     expect(members(corner.h, corner.first)).toEqual([N("a")]);
   });
 
   it("when every member moves, nobody leaves the group", () => {
     const { h, id } = setup();
-    drag(h, TITLE, { x: TITLE.x + 900, y: TITLE.y + 900 });
+    modDrag(h, TITLE, { x: TITLE.x + 900, y: TITLE.y + 900 });
     expect(members(h, id)).toEqual([N("a"), N("b")]);
     expect(h.log.commits[0]).not.toHaveProperty("membership");
   });
@@ -324,10 +393,10 @@ describe("drop to join and drag out to leave", () => {
   it("Escape during the drag returns the node and changes no membership", () => {
     const { h, id } = setup();
     h.down({ x: 320, y: 10 });
-    h.move({ x: 200, y: 10 });
-    h.move({ x: 120, y: 30 });
+    h.move({ x: 200, y: 10 }, HELD);
+    h.move({ x: 120, y: 30 }, HELD);
     h.send({ type: "cancel", reason: "escape" });
-    h.up({ x: 120, y: 30 });
+    h.up({ x: 120, y: 30 }, HELD);
     expect(h.log.commits).toEqual([]);
     expect(h.log.previews.at(-1)).toBeNull();
     expect(members(h, id)).toEqual([N("a"), N("b")]);
@@ -336,10 +405,10 @@ describe("drop to join and drag out to leave", () => {
 
   it("with drag membership off the node moves and the group's membership is unchanged, while frames still follow their members", () => {
     const { h, id } = setup({ groups: { dragMembership: false } });
-    drag(h, { x: 320, y: 10 }, { x: 120, y: 30 });
+    modDrag(h, { x: 320, y: 10 }, { x: 120, y: 30 });
     expect(cornerOf(h, "c")).toEqual({ x: 100, y: 20 });
     expect(members(h, id)).toEqual([N("a"), N("b")]);
-    drag(h, { x: 120, y: 10 }, { x: 520, y: 310 });
+    modDrag(h, { x: 120, y: 10 }, { x: 520, y: 310 });
     expect(members(h, id)).toEqual([N("a"), N("b")]);
     const shown = h.log.previews.filter((p) => p !== null).at(-1);
     expect(shown).toMatchObject({
@@ -350,8 +419,8 @@ describe("drop to join and drag out to leave", () => {
   it("two hundred pointer moves over a frame still commit exactly one command", () => {
     const { h, id } = setup();
     h.down({ x: 320, y: 10 });
-    for (let i = 1; i <= 200; i++) h.move({ x: 320 - i, y: 10 + i / 10 });
-    h.up({ x: 120, y: 30 });
+    for (let i = 1; i <= 200; i++) h.move({ x: 320 - i, y: 10 + i / 10 }, HELD);
+    h.up({ x: 120, y: 30 }, HELD);
     expect(h.log.commits).toHaveLength(1);
     expect(members(h, id)).toEqual([N("a"), N("b"), N("c")]);
     expect(h.model.historyState().undoLabel).toBe("Move");

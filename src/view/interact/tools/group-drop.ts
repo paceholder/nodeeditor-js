@@ -1,13 +1,14 @@
 /**
  * What a move does to group membership and to group frames.
  *
- * Both tests use the frames as they are when the gesture starts (the scene is not
- * changed during a drag), so a frame cannot grow to keep hold of the node being dragged
- * away, and a short move inside the frame changes nothing:
+ * Membership follows the frames as they are when the gesture starts (the scene is not
+ * changed during a drag):
  *
- * - a moved member whose body no longer overlaps its group's frame leaves;
- * - a moved node that is then free and overlaps the frame of another group joins it, the
- *   one under the pointer first, else the first in document order.
+ * - a moved free node whose centre is inside a group's frame joins it, the one under the
+ *   pointer first, else the first in document order;
+ * - a moved member whose centre is outside its group's frame leaves only while the caller
+ *   passes `leave`, which is the primary modifier being held; a plain move keeps it in, and
+ *   the frame follows it. A member that leaves may join another group in the same drop.
  *
  * A group whose members all move keeps them all and takes nobody: it has nothing left
  * to stay with or to join. A locked group accepts and releases nobody. Pure and DOM-free.
@@ -18,7 +19,6 @@ import {
   type Point,
   type Rect,
   rectContainsPoint,
-  rectsIntersect,
   type Vec2,
 } from "../../../core/index.js";
 import type { GroupFramePreview } from "../../render/paint/previews/preview-types.js";
@@ -43,6 +43,8 @@ export function groupDrop(
   pointer: Point<"world">,
   /** False: membership never changes; the frames still follow their members. */
   dragMembership: boolean,
+  /** True: a member dropped clear of its frame leaves (the primary modifier is held). */
+  leave: boolean,
 ): GroupDrop {
   const groups = ctx.scene.groups();
   if (groups.length === 0) return NOTHING;
@@ -69,14 +71,20 @@ export function groupDrop(
     const current = ctx.reader.getNode(id)?.group;
     const bounds = boundsOf(id);
     let target = current;
-    if (bounds && current !== undefined) {
+    const centre = bounds && {
+      ...pointer,
+      x: bounds.x + bounds.w / 2,
+      y: bounds.y + bounds.h / 2,
+    };
+    if (centre && current !== undefined) {
       const frame = open.get(current);
-      if (frame && !rectsIntersect(bounds, frame)) target = undefined;
+      if (leave && frame && !rectContainsPoint(frame, centre))
+        target = undefined;
     }
-    if (bounds && target === undefined) {
+    if (centre && target === undefined) {
       let first: GroupId | undefined;
       for (const [group, frame] of open) {
-        if (group === current || !rectsIntersect(bounds, frame)) continue;
+        if (group === current || !rectContainsPoint(frame, centre)) continue;
         first ??= group;
         if (rectContainsPoint(frame, pointer)) {
           first = group;

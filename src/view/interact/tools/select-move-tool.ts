@@ -1,22 +1,25 @@
 /**
  * Select and move tool (D5, D6).
  *
- * A press on a node, a connection or a group frame (its title strip or border) updates
- * the selection immediately; past the drag threshold a press on a node or a frame becomes
+ * A press on a node, a connection or a group frame (its title strip, its border or its
+ * empty interior) updates the selection immediately; past the drag threshold a press on a node or a frame becomes
  * a move of the whole selection. A selected group moves all its members, and a member of
  * a locked group brings the whole group along. Nothing is submitted until release, which
  * commits one `moveNodes` command for the permitted nodes, carrying the membership
  * changes of the drop (`group-drop.ts`). Locked nodes stay in place and are marked in
- * the preview.
+ * the preview. A free node dropped on a frame joins it; a member leaves only while the
+ * primary modifier is held during the drag, and pressing or releasing it updates the preview
+ * at once.
  */
 
-import type {
-  ConnectionId,
-  GroupId,
-  HitCandidate,
-  NodeId,
-  Point,
-  Vec2,
+import {
+  type ConnectionId,
+  type GroupId,
+  type HitCandidate,
+  type NodeId,
+  type Point,
+  rectContainsPoint,
+  type Vec2,
 } from "../../../core/index.js";
 import { deepFreeze } from "../../platform/deep-freeze.js";
 import { nodesToMove } from "../selection/moved-nodes.js";
@@ -37,6 +40,7 @@ import {
 import { distancePx, dragThreshold } from "./thresholds.js";
 import type {
   PointerDownInput,
+  PointerInput,
   PointerMoveInput,
   PointerType,
   Tool,
@@ -72,6 +76,9 @@ export type SelectMoveState =
       readonly locked: readonly NodeId[];
       readonly anchor: MoveOrigin | undefined;
       readonly offset: Vec2;
+      /** Last pointer position and whether the primary modifier is down. */
+      readonly pointer: Point<"world">;
+      readonly mod: boolean;
       /** Membership changes and frames the drop would make at `offset`. */
       readonly drop: GroupDrop;
     };
@@ -79,15 +86,38 @@ export type SelectMoveState =
 const IDLE: SelectMoveState = { kind: "idle" };
 const CLEAR_PREVIEW: ToolEffect = { type: "preview", preview: null };
 
+/**
+ * The topmost group whose frame surrounds a plain press that hit nothing. A press with
+ * Shift or the primary modifier is left to the marquee.
+ */
+function interiorGroup(
+  input: PointerInput,
+  ctx: ToolContext,
+): GroupId | undefined {
+  if (input.modifiers.shift || input.modifiers.mod) return undefined;
+  if (ctx.options.groups === false) return undefined;
+  // Document order is paint order: the last frame holding the point is on top.
+  const around = ctx.scene
+    .groups()
+    .filter((g) => rectContainsPoint(g.frame, input.world));
+  return around[around.length - 1]?.id;
+}
+
 function targetOf(
+  input: PointerInput,
   hits: readonly HitCandidate[],
   ctx: ToolContext,
 ): Target | undefined {
+  // Nodes, ports and wires inside a frame always win over the frame.
+  if (hits.length === 0) {
+    const id = interiorGroup(input, ctx);
+    return id === undefined ? undefined : { kind: "group", id };
+  }
   for (const hit of hits) {
     if (hit.kind === "node") return { kind: "node", id: hit.nodeId };
     if (hit.kind === "connection")
       return { kind: "connection", id: hit.connectionId };
-    // A frame is grabbed by its title strip or border; group hits come last.
+    // A frame's title strip or border; group hits come last.
     if (hit.kind === "group" && ctx.options.groups !== false)
       return { kind: "group", id: hit.groupId };
   }
@@ -162,6 +192,8 @@ function startDrag(
     locked,
     anchor: movable.find((m) => m.id === pressedId) ?? movable[0],
     offset: { x: 0, y: 0 },
+    pointer: state.startWorld,
+    mod: false,
     drop: { membership: [], frames: [] },
   };
 }
@@ -178,16 +210,29 @@ function drag(
     ctx.options.gridStep,
     input.modifiers.alt,
   );
+  return preview(
+    { ...state, offset, pointer: input.world, mod: input.modifiers.mod },
+    ctx,
+  );
+}
+
+/** The preview of a drag: a drop joins a group, and the modifier lets a member leave. */
+function preview(
+  state: Dragging,
+  ctx: ToolContext,
+): Transition<SelectMoveState> {
+  const { offset } = state;
   const moving = state.movable.map((m) => m.id);
   const drop = groupDrop(
     ctx,
     moving,
     offset,
-    input.world,
+    state.pointer,
     ctx.options.groups !== false && ctx.options.groups.dragMembership,
+    state.mod,
   );
   return {
-    state: { ...state, offset, drop },
+    state: { ...state, drop },
     effects: [
       {
         type: "preview",
@@ -229,7 +274,9 @@ export const selectMoveTool: Tool<SelectMoveState> = deepFreeze({
   id: "select-move",
   idle: IDLE,
   accepts: ({ input, hits, spaceHeld }, ctx) =>
-    input.button === 0 && !spaceHeld && targetOf(hits, ctx) !== undefined,
+    input.button === 0 &&
+    !spaceHeld &&
+    targetOf(input, hits, ctx) !== undefined,
   isIdle: (state) => state.kind === "idle",
   autoPans: (state) => state.kind === "dragging",
   involved(state) {
@@ -246,7 +293,7 @@ export const selectMoveTool: Tool<SelectMoveState> = deepFreeze({
     switch (state.kind) {
       case "idle": {
         if (input.type !== "pointer-down") return { state, effects: [] };
-        const target = targetOf(ctx.pick(input.world), ctx);
+        const target = targetOf(input, ctx.pick(input.world), ctx);
         return target ? press(input, target, ctx) : { state, effects: [] };
       }
       case "pressed": {
@@ -288,7 +335,15 @@ export const selectMoveTool: Tool<SelectMoveState> = deepFreeze({
           input.type === "pointer-up" &&
           input.pointerId === state.pointerId
         ) {
-          return release(state);
+          // The key may have changed without a move or a key event reaching the view.
+          if (input.modifiers.mod === state.mod) return release(state);
+          const last = preview({ ...state, mod: input.modifiers.mod }, ctx);
+          return release(last.state as Dragging);
+        }
+        if (input.type === "key-down" || input.type === "key-up") {
+          return input.modifiers.mod === state.mod
+            ? { state, effects: [] }
+            : preview({ ...state, mod: input.modifiers.mod }, ctx);
         }
         if (input.type === "cancel") {
           return { state: IDLE, effects: [CLEAR_PREVIEW] };

@@ -88,6 +88,9 @@ export function createAutoPanDriver(deps: AutoPanDriverDeps): AutoPanDriver {
         ? updateArm(arm, input.viewport, size, options)
         : startArm(input.viewport, size, options);
       last = input;
+    } else if ((input.type === "key-down" || input.type === "key-up") && last) {
+      // A replayed move must carry the keys as they are now, not as at the last move.
+      last = { ...last, modifiers: input.modifiers };
     }
   };
 
