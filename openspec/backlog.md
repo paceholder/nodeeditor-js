@@ -45,6 +45,8 @@ Later queue from the roadmap; each needs a proposal before work starts, roughly 
   overlay layer. Needs a documented node-count limit and an owner decision on scope.
 - Detaching a selected orthogonal wire: route editing claims the press although the detach cue
   is shown. Needs an owner decision on which wins near an end.
+- Taking a member out of a group by touch: a double press and hold on a member, then drag, to
+  leave the group (touch has no modifier key). Idea from the owner; needs a decision.
 - Waypoints on connections
 - Wire jumps at crossings
 - Obstacle avoidance in routing
