@@ -29,6 +29,8 @@ export function validateGroupRecord(
   }
   if (typeof o.locked !== "boolean")
     return reject("malformed-record", "Group locked must be a boolean", [id]);
+  if (typeof o.pinned !== "boolean")
+    return reject("malformed-record", "Group pinned must be a boolean", [id]);
   if (
     o.style !== undefined &&
     (typeof o.style !== "string" || o.style.length > MAX_GROUP_TITLE_LENGTH)
@@ -41,6 +43,7 @@ export function validateGroupRecord(
     id: o.id,
     title: o.title,
     locked: o.locked,
+    pinned: o.pinned,
     ...(o.style === undefined ? {} : { style: o.style }),
   } as unknown as GroupRecord);
 }

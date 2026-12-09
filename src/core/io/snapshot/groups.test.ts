@@ -20,7 +20,7 @@ function grouped(mutate: (s: Record<string, unknown>) => void = () => {}) {
   nodesOf(s)[0] = { ...nodesOf(s)[0], group: "g2" };
   nodesOf(s)[1] = { ...nodesOf(s)[1], group: "g1" };
   s.groups = [
-    { id: "g2", title: "Second", locked: true, style: "note" },
+    { id: "g2", title: "Second", locked: true, pinned: true, style: "note" },
     { id: "g1", title: "First" },
   ];
   mutate(s);
@@ -33,18 +33,18 @@ const errorsOf = (input: unknown) => {
 };
 
 describe("groups in the snapshot", () => {
-  it("round trip: export then load reproduces group IDs, titles, lock states, members and group order", () => {
+  it("round trip: export then load reproduces group IDs, titles, lock and pin states, members and group order", () => {
     const model = loadedModel(grouped());
     expect(model.reader.groups()).toEqual([
-      { id: "g2", title: "Second", locked: true, style: "note" },
-      { id: "g1", title: "First", locked: false },
+      { id: "g2", title: "Second", locked: true, pinned: true, style: "note" },
+      { id: "g1", title: "First", locked: false, pinned: false },
     ]);
     expect(model.reader.groupMembers(groupId("g1")).map((n) => n.id)).toEqual([
       "n2",
     ]);
     const exported = exportSnapshot(model);
     expect(exported.groups).toEqual([
-      { id: "g2", title: "Second", locked: true, style: "note" },
+      { id: "g2", title: "Second", locked: true, pinned: true, style: "note" },
       { id: "g1", title: "First" },
     ]);
     const again = makeTestModel();
@@ -212,7 +212,7 @@ describe("snapshot diff reports group and membership changes", () => {
     ]);
     expect(model.submit(patch).status).toBe("accepted");
     expect(model.reader.groups()).toEqual([
-      { id: "g1", title: "Renamed", locked: true },
+      { id: "g1", title: "Renamed", locked: true, pinned: false },
     ]);
     expect(diffOk(model.reader, wanted).ops).toEqual([]);
   });
@@ -233,7 +233,13 @@ describe("the format document's group example", () => {
     const loaded = loadSnapshot(model, JSON.parse(json));
     expect(loaded.ok).toBe(true);
     expect(model.reader.groups()).toEqual([
-      { id: "g1", title: "Inlet stage", locked: true, style: "note" },
+      {
+        id: "g1",
+        title: "Inlet stage",
+        locked: true,
+        pinned: false,
+        style: "note",
+      },
     ]);
   });
 });

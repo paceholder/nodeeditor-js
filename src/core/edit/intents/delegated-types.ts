@@ -61,6 +61,7 @@ export interface FragmentGroupIntent {
   readonly key: string;
   readonly title: string;
   readonly locked: boolean;
+  readonly pinned: boolean;
   readonly style?: string;
 }
 

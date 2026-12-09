@@ -101,6 +101,7 @@ describe("group record validation", () => {
       id: "g1",
       title: "Group",
       locked: false,
+      pinned: false,
       style: "note",
     });
     expect(checked.value).not.toBe(input);

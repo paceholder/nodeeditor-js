@@ -63,15 +63,17 @@ type Entry = keyof typeof ENTRIES;
  * Endpoint reconnection added one name to view (`ReconnectOptions`, the partial form of
  * the `reconnect` tool option a host passes to turn it on) and one name and one value
  * to advanced (`reconnectTool`, the built-in tool, exported with the others).
+ * Group pins added one name and one value to core (`groupPinBox`, beside `groupLockBox`, so
+ * a custom view can place the icon).
  */
 const MAX_NAMES: Record<Entry, number> = {
-  core: 324,
+  core: 325,
   view: 144,
   advanced: 97,
   react: 26,
 };
 const MAX_VALUES: Record<Entry, number> = {
-  core: 115,
+  core: 116,
   view: 20,
   advanced: 49,
   react: 16,

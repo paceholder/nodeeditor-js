@@ -201,6 +201,11 @@ export type Command =
       readonly group: GroupId;
       readonly locked: boolean;
     }
+  | {
+      readonly kind: "setGroupPinned";
+      readonly group: GroupId;
+      readonly pinned: boolean;
+    }
   | { readonly kind: "undo" }
   | { readonly kind: "redo" };
 

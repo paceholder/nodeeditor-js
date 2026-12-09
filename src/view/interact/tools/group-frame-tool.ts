@@ -1,7 +1,8 @@
 /**
- * Group frame tool: the lock icon and title editing.
+ * Group frame tool: the lock and pin icons and title editing.
  *
- * A click on a frame's lock icon commits one `setGroupLocked`. A second press on the
+ * A click on a frame's lock icon commits one `setGroupLocked`, on its pin icon one
+ * `setGroupPinned`. A second press on the
  * same title strip within `doubleClickMs` is a double-click and asks the view to edit
  * the title. Everything else on a frame, including a drag that starts on the title
  * strip, is left to the select-and-move tool, which comes after this one.
@@ -10,7 +11,12 @@
  * per view (`createGroupFrameTool`); the transition is otherwise a pure function of its
  * state.
  */
-import type { GroupId, HitCandidate, Point } from "../../../core/index.js";
+import type {
+  GroupId,
+  GroupRecord,
+  HitCandidate,
+  Point,
+} from "../../../core/index.js";
 import { distancePx, dragThreshold } from "./thresholds.js";
 import type {
   PointerType,
@@ -19,6 +25,8 @@ import type {
   ToolContext,
   ToolEffect,
 } from "./tool-types.js";
+
+type FrameAction = "toggle-lock" | "toggle-pin" | "edit-title";
 
 export type GroupFrameState =
   | { readonly kind: "idle" }
@@ -29,7 +37,7 @@ export type GroupFrameState =
       readonly startViewport: Point<"viewport">;
       readonly group: GroupId;
       /** What a release without a drag does. */
-      readonly action: "toggle-lock" | "edit-title";
+      readonly action: FrameAction;
     };
 
 const IDLE: GroupFrameState = { kind: "idle" };
@@ -47,6 +55,19 @@ function frameHit(
     : undefined;
 }
 
+/** What a click on that part of the frame does. */
+function clickEffect(action: FrameAction, group: GroupRecord): ToolEffect {
+  if (action === "edit-title")
+    return { type: "edit-group-title", group: group.id };
+  return {
+    type: "commit",
+    command:
+      action === "toggle-lock"
+        ? { kind: "setGroupLocked", group: group.id, locked: !group.locked }
+        : { kind: "setGroupPinned", group: group.id, pinned: !group.pinned },
+  };
+}
+
 export function createGroupFrameTool(): Tool<GroupFrameState> {
   let lastTitle:
     | { group: GroupId; time: number; viewport: Point<"viewport"> }
@@ -57,11 +78,12 @@ export function createGroupFrameTool(): Tool<GroupFrameState> {
     { input, hits }: Pick<PressInfo, "input" | "hits">,
     ctx: ToolContext,
     remember: boolean,
-  ): { group: GroupId; action: "toggle-lock" | "edit-title" } | undefined {
+  ): { group: GroupId; action: FrameAction } | undefined {
     const hit = frameHit(hits, ctx);
     if (!hit) return undefined;
     if (hit.part === "lock")
       return { group: hit.groupId, action: "toggle-lock" };
+    if (hit.part === "pin") return { group: hit.groupId, action: "toggle-pin" };
     if (hit.part !== "title") return undefined;
     const last = lastTitle;
     const double =
@@ -119,18 +141,7 @@ export function createGroupFrameTool(): Tool<GroupFrameState> {
         dragThreshold(ctx.options, state.pointerType);
       const group = ctx.reader.getGroup(state.group);
       if (!still || !group) return { state: IDLE, effects: [] };
-      const effect: ToolEffect =
-        state.action === "toggle-lock"
-          ? {
-              type: "commit",
-              command: {
-                kind: "setGroupLocked",
-                group: group.id,
-                locked: !group.locked,
-              },
-            }
-          : { type: "edit-group-title", group: group.id };
-      return { state: IDLE, effects: [effect] };
+      return { state: IDLE, effects: [clickEffect(state.action, group)] };
     },
   };
 }

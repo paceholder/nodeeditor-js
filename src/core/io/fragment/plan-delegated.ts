@@ -87,6 +87,7 @@ export function planDelegatedFragment(
         key: `group-${i + 1}`,
         title: g.title,
         locked: g.locked ?? false,
+        pinned: g.pinned ?? false,
         ...(g.style === undefined ? {} : { style: g.style }),
       };
     },

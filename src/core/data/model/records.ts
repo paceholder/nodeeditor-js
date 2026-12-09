@@ -70,6 +70,8 @@ export interface GroupRecord {
   readonly title: string;
   /** A locked group moves as one unit and its membership is frozen. */
   readonly locked: boolean;
+  /** A pinned group is not moved by hand; a view pans when it is dragged. */
+  readonly pinned: boolean;
   /** Names a style of the view's theme; unknown keys fall back to the default. */
   readonly style?: string;
 }

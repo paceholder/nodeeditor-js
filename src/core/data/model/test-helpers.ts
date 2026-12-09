@@ -56,5 +56,11 @@ export function mkGroup(
   id: string,
   over: Partial<GroupRecord> = {},
 ): GroupRecord {
-  return { id: groupId(id), title: "Group", locked: false, ...over };
+  return {
+    id: groupId(id),
+    title: "Group",
+    locked: false,
+    pinned: false,
+    ...over,
+  };
 }

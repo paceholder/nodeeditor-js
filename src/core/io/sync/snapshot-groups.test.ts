@@ -22,6 +22,7 @@ describe("groups in the snapshot: a host that pushes snapshots", () => {
       id: "G1",
       title: "Hosted",
       locked: false,
+      pinned: false,
     });
     expect(model.reader.groupMembers(g1).map((n) => n.id)).toEqual(["A", "B"]);
     expect(model.historyState().canUndo).toBe(false);

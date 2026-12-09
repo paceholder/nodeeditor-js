@@ -316,6 +316,7 @@ describe("groups survive save and reload", () => {
       id,
       title: "Kept",
       locked: true,
+      pinned: false,
     });
     expect(members(fresh, id)).toEqual([N("a"), N("b")]);
     const host = makeHost(600, 400);

@@ -56,6 +56,7 @@ export interface GroupSnapshot {
   readonly title: string;
   /** Omitted when false. */
   readonly locked?: boolean;
+  readonly pinned?: boolean;
   readonly style?: string;
 }
 

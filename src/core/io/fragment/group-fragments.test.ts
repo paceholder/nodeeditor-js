@@ -90,6 +90,7 @@ describe("duplicate and paste fragments with groups", () => {
     expect(model.reader.getGroup(copy as GroupId)).toMatchObject({
       title: "Pair",
       locked: false,
+      pinned: false,
     });
     expect(model.reader.groupMembers(id).map((n) => n.id)).toEqual([a, b]);
     expect(model.reader.nodes()).toHaveLength(before + 2);
@@ -190,7 +191,7 @@ describe("duplicate and paste fragments with groups", () => {
     if (plan.kind !== "delegated" || plan.intent.kind !== "create-fragment")
       throw new Error(`got ${plan.kind}`);
     expect(plan.intent.groups).toEqual([
-      { key: "group-1", title: "Hosted", locked: false },
+      { key: "group-1", title: "Hosted", locked: false, pinned: false },
     ]);
     expect(plan.intent.nodes.map((n) => n.group)).toEqual([
       "group-1",

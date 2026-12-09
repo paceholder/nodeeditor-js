@@ -34,6 +34,7 @@ describe("flat visual groups", () => {
       id,
       title: "Stage one",
       locked: false,
+      pinned: false,
     });
     expect(members(model, id)).toEqual([a, b, c]);
     expect(model.undo().status).toBe("accepted");
@@ -138,6 +139,7 @@ describe("a node belongs to at most one group", () => {
       id,
       title: "Solo",
       locked: false,
+      pinned: false,
     });
     expect(members(model, id)).toEqual([a]);
   });
@@ -180,6 +182,29 @@ describe("group title and lock by command", () => {
     expect(created.status === "rejected" && created.rejection.code).toBe(
       "out-of-range",
     );
+  });
+
+  it("pins and unpins a group as undoable edits, independent of the lock; a new group starts unpinned", () => {
+    const { model, a } = three();
+    const id = group(model, [a]);
+    expect(model.reader.getGroup(id)).toMatchObject({ pinned: false });
+    model.setGroupPinned(id, true);
+    expect(model.reader.getGroup(id)).toMatchObject({
+      pinned: true,
+      locked: false,
+    });
+    model.undo();
+    expect(model.reader.getGroup(id)?.pinned).toBe(false);
+  });
+
+  it("a command moves the members of a pinned group: the pin guards only the hand", () => {
+    const { model, a } = three();
+    model.setGroupPinned(group(model, [a]), true);
+    const moved = model.execute({
+      kind: "moveNodes",
+      moves: [{ node: a, position: { x: 50, y: 0 } }],
+    });
+    expect(moved.status).toBe("accepted");
   });
 
   it("locks and unlocks a group as undoable edits; a new group starts unlocked", () => {

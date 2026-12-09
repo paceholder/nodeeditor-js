@@ -230,6 +230,68 @@ describe("group lock", () => {
   });
 });
 
+describe("group pin", () => {
+  const PIN = { x: 124, y: -28 };
+  const pinnedSetup = (locked = false) => {
+    const made = setup({}, locked);
+    made.h.model.setGroupPinned(made.id, true);
+    return made;
+  };
+
+  it("a click on the pin icon toggles the pin as one undoable edit", () => {
+    const { h, id } = setup();
+    h.down(PIN);
+    h.up(PIN);
+    expect(h.model.reader.getGroup(id)?.pinned).toBe(true);
+    h.model.undo();
+    expect(h.model.reader.getGroup(id)?.pinned).toBe(false);
+  });
+
+  it("a drag on a pinned title strip pans, moves nothing and leaves the group selected", () => {
+    const { h, id } = pinnedSetup();
+    drag(h, TITLE, { x: TITLE.x + 50, y: TITLE.y });
+    expect(h.log.commits).toEqual([]);
+    expect(h.viewport().panX).toBeGreaterThan(0);
+    expect(h.selection.keys()).toEqual([groupKey(id)]);
+    expect(h.router.activeTool).toBeUndefined();
+  });
+
+  it("the interior of a pinned group is plain canvas: a drag pans and a click clears the selection", () => {
+    const { h } = pinnedSetup();
+    drag(h, BLANK_INSIDE, { x: BLANK_INSIDE.x + 50, y: BLANK_INSIDE.y });
+    expect(h.log.commits).toEqual([]);
+    expect(h.viewport().panX).toBeGreaterThan(0);
+    h.selection.replace([nodeKey(N("c"))]);
+    // The view has scrolled, but the pointer helpers take world points.
+    h.down(BLANK_INSIDE);
+    h.up(BLANK_INSIDE);
+    expect(h.selection.size).toBe(0);
+  });
+
+  it("members of a pinned, unlocked group stay free and the frame follows them", () => {
+    const { h, id } = pinnedSetup();
+    drag(h, { x: 120, y: 10 }, { x: 130, y: 10 });
+    expect(cornerOf(h, "b")).toEqual({ x: 110, y: 0 });
+    expect(h.scene.group(id)?.frame.w).toBe(182);
+  });
+
+  it("a selected pinned group stays where it is when something else in the selection is dragged", () => {
+    const { h, id } = pinnedSetup();
+    h.selection.replace([groupKey(id), nodeKey(N("c"))]);
+    drag(h, { x: 320, y: 10 }, { x: 340, y: 10 });
+    expect(cornerOf(h, "c")).toEqual({ x: 320, y: 0 });
+    expect(cornerOf(h, "a")).toEqual({ x: 0, y: 0 });
+  });
+
+  it("pinned and locked, a drag of a member moves nothing", () => {
+    const { h } = pinnedSetup(true);
+    drag(h, { x: 120, y: 10 }, { x: 160, y: 10 });
+    expect(h.log.commits).toEqual([]);
+    expect(cornerOf(h, "a")).toEqual({ x: 0, y: 0 });
+    expect(cornerOf(h, "b")).toEqual({ x: 100, y: 0 });
+  });
+});
+
 describe("group title is shown and editable: the pointer part", () => {
   it("a double-click on the title strip asks for the title editor; a single click only selects", () => {
     const { h, id } = setup();
