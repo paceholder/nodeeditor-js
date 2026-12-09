@@ -42,6 +42,7 @@ model.addToGroup(group, [d]);
 model.removeFromGroup([b]);
 model.renameGroup(group, "Feed");
 model.setGroupLocked(group, true);
+model.setGroupPinned(group, true);
 model.ungroup([group]);          // the nodes stay where they are
 ```
 
@@ -52,6 +53,7 @@ model.ungroup([group]);          // the nodes stay where they are
 | `addToGroup`, `removeFromGroup` | Explicit membership changes. Removing the last member removes the group. |
 | `renameGroup` | Sets the title (at most 200 characters, else `out-of-range`). |
 | `setGroupLocked` | Locks or unlocks. |
+| `setGroupPinned` | Pins or unpins. |
 | `moveNodes` with `membership` | A move that also changes membership, as one edit. This is what a drag commits. |
 | `deleteEntities` with `groups` | Removes the listed groups and frees their surviving members. Deleting every member of a group removes the group too. |
 
@@ -61,6 +63,12 @@ Moving a group is a `moveNodes` over its members; there is no separate command.
 some but not all members, and any change that makes a node join or leave, is rejected with
 the code `group-locked`. Renaming, unlocking, ungrouping and deleting nodes still work.
 The lock is part of the record, so it is undoable, saved, and the same for every client.
+
+**The pin.** A pinned group is not moved by hand: it works as a backdrop. Dragging it
+scrolls the view, the keyboard move leaves a selected pinned group where it is, and its
+members stay free, so the frame still follows them. Pinned and locked together, no member
+moves by drag or keyboard. The pin does not restrict commands a program submits. It is
+independent of the lock, part of the record, and saved as `pinned`.
 
 Membership changes only through these commands and through the drop of a drag (section
 4). Moving a node with the arrow keys into a frame, pasting, undo or a pushed snapshot
@@ -79,20 +87,26 @@ scene.group(id)?.titleStrip;
 scene.groups(visibleRect);     // frames meeting a rectangle, in document order
 ```
 
-Picking reports three parts of a frame, after every node, port and connection at the same
-point: `lock` (the padlock, a square of constant size on screen), `title` (the strip) and
-`border`. The interior is not a hit, so a press there is a press on empty canvas.
+Picking reports four parts of a frame, after every node, port and connection at the same
+point: `lock` (the padlock) and `pin` (left of it), both squares of constant size on
+screen, `title` (the strip) and `border`. The interior is not a hit for picking, hover or
+the context menu; the select-and-move tool itself treats a plain press there as a press on
+the group.
 
 ## 4. In the view
 
 | Gesture or key | What happens |
 | --- | --- |
 | Click the title strip or the border | Selects the group (not its members). Shift and Ctrl/Cmd work as for nodes. |
-| Drag the title strip or the border | Moves every member, one undo step. |
-| Drag the blank interior | Pans, like empty canvas. |
-| Drag a free node onto a frame | The node joins the group on release. The frame is drawn around it during the drag, with a doubled border. |
-| Drag a member clear of the frame | The node leaves the group on release. |
+| Click the blank interior | Selects the group. |
+| Drag the title strip, the border or the blank interior | Moves every member, one undo step. |
+| Shift or Ctrl/Cmd+drag on the blank interior | Starts a marquee. |
+| Drag a node | Moves it; it keeps its membership and the frame follows. |
+| Drop a node on a frame | The node joins that group. |
+| Drag a member out holding Ctrl/Cmd | The member leaves its group when it is dropped clear of the frame. |
 | Click the padlock | Locks or unlocks. |
+| Click the pin | Pins or unpins. |
+| Drag a pinned group | Scrolls the view. Its blank interior behaves as empty canvas. |
 | Drag a member of a locked group | Moves the whole group. |
 | Double-click the title, or F2 | Edits the title in place. Enter or clicking away commits, Escape cancels. |
 | Ctrl/Cmd+G | Groups the selected nodes, selects the new group and opens its title editor. |
@@ -100,13 +114,18 @@ point: `lock` (the padlock, a square of constant size on screen), `title` (the s
 | Delete with a group selected | Removes the frame only. Select the nodes too to delete them. |
 | Copy, cut, duplicate with a group selected | The group travels with all its members and gets a new ID on paste. Cut removes the members as well. |
 
-**Joining and leaving by drag.** Both are judged against the frames as they were when the
-drag began. A member leaves when it is dropped completely outside its group's frame; a
-move that keeps it overlapping the frame leaves it a member, and the frame grows or
-shrinks to fit, which is how a frame is resized. A free node joins the group whose frame
-it overlaps when dropped (the one under the pointer when it overlaps several). A group
-whose members are all being dragged keeps them all. The move and the membership change
-are one undo step. Turn it off with `groups: { dragMembership: false }`.
+**Joining and leaving by drag.** A free node joins the group whose frame holds its centre
+when it is dropped (the one under the pointer when there are several). A member leaves only
+while you hold Ctrl (Cmd on Apple systems) during the drag: it leaves when its centre is
+outside its group's frame, and may join another group in the same drop. Without the key a
+member dragged far stays in its group and the frame stretches to follow it. Press the key
+after the drag has started, since at the press it adds to the selection. Both are judged
+against the frames as they were when the drag began. A frame about to gain a node is drawn
+with a doubled border, and pressing or releasing the key updates a leaving member at once.
+A group whose members are all being dragged keeps them all, and a locked group takes and
+releases nobody. The move and the membership change are one undo step. Turn it off with
+`groups: { dragMembership: false }`. A touch device has no such key, so a member cannot be
+dragged out there.
 
 ```ts
 mountView(container, {
@@ -130,7 +149,7 @@ view.on("group-title-edit", ({ group, title, rect }) => {
 });
 ```
 
-**Commands.** `group.create` (`{ title?, style? }`), `group.ungroup` and `group.rename`
+**Commands.** `group.create` (`{ title?, style? }`), `group.ungroup`, `group.rename`
 (`{ title? }`; without a title it opens the editor) are in the command registry, so a
 toolbar or a context menu runs the same code as the shortcuts. The context-menu event
 reports a `group` target for a right-click on a title strip or border, and the selection
@@ -143,17 +162,17 @@ painters:
 
 ```ts
 painters.group.set({
-  paint(ctx, { group, frame, titleStrip, lockBox, style, state, detail, unit }) {
-    // world space; draw the frame, the title and the lock as you like
+  paint(ctx, { group, frame, titleStrip, lockBox, pinBox, style, state, detail, unit }) {
+    // world space; draw the frame, the title, the lock and the pin as you like
   },
 });
 ```
 
-The default (`createGroupFramePainter()`) draws a filled rounded rectangle, the title and
-a padlock. Its states differ by more than color: the border is dashed when idle, solid
+The default (`createGroupFramePainter()`) draws a filled rounded rectangle, the title, a
+pin (upright and filled when pinned, tilted and hollow when not) and a padlock. Its states differ by more than color: the border is dashed when idle, solid
 and thicker when selected, and doubled while a node is about to join; the padlock is
 drawn closed or open. Frames are painted beneath connections and nodes, and at the
-overview level of detail without title and padlock.
+overview level of detail without title and icons.
 
 Colors come from the theme: `groupFill`, `groupStroke`, `groupTitleColor`, `groupRadius`,
 `groupJoin`. A group's `style` key selects a named style; an unknown key uses the default.

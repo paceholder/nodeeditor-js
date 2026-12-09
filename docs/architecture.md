@@ -139,11 +139,13 @@ connections. Three choices shape how it is stored:
   rejects a patch that would leave an empty group or a node naming a missing group.
 
 Commands: `groupNodes`, `ungroup`, `addToGroup`, `removeFromGroup`, `renameGroup`,
-`setGroupLocked`. Moving a group is a `moveNodes` over its members; `moveNodes` can carry
+`setGroupLocked`, `setGroupPinned`. Moving a group is a `moveNodes` over its members; `moveNodes` can carry
 membership changes so a drag that drops a node into a group is a single edit, and
 `deleteEntities` removes a group whose members are all deleted. A **locked** group moves
 only as a whole and accepts or releases no node (rejection code `group-locked`); the lock
-is part of the record, so it is shared and undoable like the title.
+is part of the record, so it is shared and undoable like the title. A **pin** is stored the
+same way but only guards against moving by hand: the view scrolls when a pinned group is
+dragged, and commands are not restricted.
 
 ### Identity
 

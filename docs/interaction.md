@@ -56,9 +56,11 @@ adapter leaves the browser's default alone. The right button belongs to the cont
 | Ctrl/Cmd+click | Toggle in the selection. |
 | Click empty canvas | Clear the selection (Shift or Ctrl/Cmd keeps it). |
 | Drag a node | Move it, or the whole selection if it was selected. With `gridStep` set, the top-left corner of the dragged node's displayed box (after rotation) snaps to the grid and the other selected nodes follow by the same offset; hold Alt to suppress snapping. Locked nodes in the selection stay put and are marked with a padlock. |
-| Click or drag a group's title strip or border | Select the group, or move all its members. The blank interior of a frame behaves as empty canvas. See `guide-groups.md`. |
-| Drag a node onto a group frame, or a member clear of it | The node joins or leaves the group on release, in the same undo step as the move. |
-| Click a group's padlock; double-click its title | Lock or unlock; edit the title in place. |
+| Click or drag a group's title strip, border or blank interior | Select the group, or move all its members. See `guide-groups.md`. |
+| Drop a node on a group frame | The node joins the group on release, in the same undo step as the move. |
+| Drag a member out holding Ctrl/Cmd | The member leaves its group on release. Without the key it stays and the frame follows. |
+| Click a group's padlock or pin; double-click its title | Lock or unlock; pin or unpin; edit the title in place. |
+| Drag a pinned group | Scroll the view. |
 | Drag from a port | Connect (section 4). |
 | Drag a wire near one of its ends | Pull that end off and move it to another port (section 4d). Off by default; a press on a port with room still draws a new wire, and a press on a full port with one wire pulls that wire off. |
 | Drag the resize handle | Resize the single selected node with the opposite screen corner fixed (section 4a). Shift keeps the aspect ratio. |
