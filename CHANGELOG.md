@@ -7,7 +7,11 @@ contain breaking changes.
 ## Unreleased
 
 - Changed: a port that has reached its attachment limit no longer starts a new connection by
-  drag, since the drop could only be refused.
+  drag, since the default policy could only refuse the drop. The check uses the port's
+  `limit` alone, before the policy is asked, so a host policy that accepts a connection to a
+  full port (for example by removing the old wire) can no longer start one from it by drag.
+  With the `reconnect` option on, a press on a full port with one wire pulls that wire off;
+  otherwise the press selects or moves the node.
 - New: reconnecting a wire's end. With the `reconnect` tool option on (`toolOptions: {
   reconnect: {} }`; off by default), dragging a connection near one of its ends (a quarter
   of its length) pulls that end off and moves it to another port as one `reconnect` command
@@ -18,6 +22,10 @@ contain breaking changes.
   `reconnectTool` from `view/advanced`.
 - Tool contract (unstable): `ToolContext` gains `evaluateReconnect` and `canDetach`, and
   the `request-verdict` and `validate-wait` effects take an optional `command`.
+- Breaking for code that reads the public tool types: `ToolPreview` has a new `reconnect`
+  member, so an exhaustive `switch` over `preview.kind` needs a case for it, and the
+  resolved `ToolOptions` has a required `reconnect` field (`ReconnectOptions` or `false`).
+  `ToolOptionsInput` takes it as optional.
 - Model option `capabilityDefaults`: capabilities for every node (for example
   `{ resize: false }`), below the type's and the record's, and `create: false`, which refuses
   create, paste and duplicate for the whole model with `not-creatable` before a delegated
