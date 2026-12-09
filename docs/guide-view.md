@@ -415,17 +415,19 @@ mountView(container, {
   (`gesture-cancelled` names the reason), and the old wire is drawn again. A host validator
   is waited for exactly as in the connect gesture.
 - **A press on a port depends on whether it is full.** A port with room starts a new wire
-  (connect tool). A port that has reached its limit never starts one, since the drop could
-  only be refused: if it holds exactly one wire, that wire's end at the port is pulled off
-  (the same gesture, with the same preview and drop rules); if it holds several, the press
-  starts nothing and the wire to detach is grabbed on the wire itself. With the `reconnect`
-  option off a full port starts nothing. A click on a full port selects its node. A press
-  on a node belongs to the node. A press with
+  (connect tool). A port that has reached its `limit` never starts one, since the default
+  policy could only refuse the drop; the check uses the limit alone, before the policy is
+  asked. If the full port holds exactly one wire, that wire's end at the port is pulled off
+  (the same gesture, with the same preview and drop rules). If it holds several, or the
+  `reconnect` option is off, the press starts no wire and acts on the node (a drag moves
+  it); the wire to detach is grabbed on the wire itself. A click on a full port selects its
+  node. A press on a node belongs to the node. A press with
   Shift, Alt or the platform modifier is left to selection and snapping. A click without
   dragging selects the wire as before.
 - Precedence: the reconnect tool comes after the connect tool and route editing, so a port
-  wins, and the handle of a selected orthogonal wire edits the route; any other press in a
-  grab zone pulls that end off.
+  wins, and the handle of a selected orthogonal wire edits the route (hovering it shows the
+  route cursor and no grab cue, even inside a grab zone); any other press in a grab zone
+  pulls that end off.
 - Limits: one connection at a time, no keyboard version, and no chooser for a policy
   that offers several alternatives (nothing is committed and the choice cue is shown).
   Touch has no hover, so the cue is not shown there. Route pins are not reset by a
