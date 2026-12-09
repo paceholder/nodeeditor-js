@@ -1,7 +1,8 @@
 /**
  * Wire grab wiring for a mounted view: tracks the connection the pointer hovers, draws the
  * grab cue for it on the interaction layer, and gives the hover cursor. The cue, the
- * reconnect tool and the cursor share `wireGrabAt`, so they agree.
+ * reconnect tool and the cursor share `wireGrabAt`, so they agree; a route handle, which
+ * route editing claims first, shows neither.
  */
 import type { Point } from "../../../core/index.js";
 import type { ViewModel } from "../../platform/model-binding.js";
@@ -11,6 +12,7 @@ import {
   type WireGrabCue,
 } from "../../render/paint/previews/wire-grab.js";
 import { reconnectCursorAt, wireGrabAt } from "./reconnect-tool.js";
+import { routeCursorAt } from "./route-edit-tool.js";
 import type { CursorKind, ToolContext, ToolPreview } from "./tool-types.js";
 
 export interface WireGrabDeps {
@@ -57,7 +59,14 @@ export function createWireGrabWiring(deps: WireGrabDeps): WireGrabWiring {
   ];
   return {
     cursorAt(world) {
-      const grab = wireGrabAt(world, deps.context());
+      const ctx = deps.context();
+      // A route handle of a selected connection wins the press (route editing comes
+      // before reconnect), so it shows no grab cue and leaves the cursor to route editing.
+      if (routeCursorAt(world, ctx) !== undefined) {
+        set(undefined);
+        return undefined;
+      }
+      const grab = wireGrabAt(world, ctx);
       set(
         grab && {
           path: grab.path,
@@ -68,7 +77,7 @@ export function createWireGrabWiring(deps: WireGrabDeps): WireGrabWiring {
           at: grab.at,
         },
       );
-      return reconnectCursorAt(world, deps.context());
+      return reconnectCursorAt(world, ctx);
     },
     clear: () => set(undefined),
     optionsChanged: () => set(undefined),
