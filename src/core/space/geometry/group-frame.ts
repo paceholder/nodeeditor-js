@@ -34,7 +34,7 @@ export const DEFAULT_GROUP_FRAME_METRICS: GroupFrameMetrics = {
 };
 
 /** Which part of a frame a point is on. The interior is not a part. */
-export type GroupFramePart = "lock" | "title" | "border";
+export type GroupFramePart = "lock" | "pin" | "title" | "border";
 
 /** The frame around `members`, or undefined for no members or non-finite bounds. */
 export function groupFrame(
@@ -76,8 +76,19 @@ export function groupLockBox(
   return rect<W>(rectRight(frame) - inset - side, frame.y + inset, side, side);
 }
 
+/** The pin icon's box at `zoom`: the same size as the lock's, just left of it. */
+export function groupPinBox(
+  frame: Rect<W>,
+  metrics: GroupFrameMetrics,
+  zoom: number,
+): Rect<W> {
+  const lock = groupLockBox(frame, metrics, zoom);
+  const gap = metrics.lockInsetPx / zoom;
+  return rect<W>(lock.x - gap - lock.w, lock.y, lock.w, lock.h);
+}
+
 /**
- * The part of `frame` under `point`: the lock box, else the title strip, else the border
+ * The part of `frame` under `point`: the lock box or the pin box, else the title strip, else the border
  * (a band of `tolerance` world units on both sides of the outline). A point in the
  * interior hits nothing, so a press there behaves as on empty canvas.
  */
@@ -90,6 +101,7 @@ export function groupFramePartAt(
 ): GroupFramePart | undefined {
   if (rectContainsPoint(groupLockBox(frame, metrics, zoom), point))
     return "lock";
+  if (rectContainsPoint(groupPinBox(frame, metrics, zoom), point)) return "pin";
   if (rectContainsPoint(groupTitleStrip(frame, metrics), point)) return "title";
   const outer = rect<W>(
     frame.x - tolerance,

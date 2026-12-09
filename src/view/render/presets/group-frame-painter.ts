@@ -1,6 +1,6 @@
 /**
  * Default group frame painter: a filled rounded rectangle, a border, the title in the
- * title strip and a padlock in the strip's corner. States differ by more than color:
+ * title strip and a pin and a padlock in the strip's corner. States differ by more than color:
  * the border is dashed when idle, solid and thicker when selected, and doubled while a
  * dragged node is about to join; the padlock is drawn closed or open.
  */
@@ -36,13 +36,41 @@ export function drawPadlock(
   ctx.stroke();
 }
 
+/**
+ * Push pin in `box`: upright and filled when pinned, tilted and hollow when not, so the
+ * two differ by more than color.
+ */
+export function drawPin(
+  ctx: CanvasRenderingContext2D,
+  box: Rect<"world">,
+  pinned: boolean,
+  lineWidth: number,
+): void {
+  const { x, y, w, h } = box;
+  ctx.save();
+  ctx.translate(x + w / 2, y + h / 2);
+  if (!pinned) ctx.rotate(Math.PI / 4);
+  ctx.lineWidth = lineWidth;
+  ctx.beginPath();
+  ctx.rect(-w * 0.18, -h * 0.4, w * 0.36, h * 0.34);
+  if (pinned) ctx.fill();
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(-w * 0.32, -h * 0.04);
+  ctx.lineTo(w * 0.32, -h * 0.04);
+  ctx.moveTo(0, -h * 0.04);
+  ctx.lineTo(0, h * 0.42);
+  ctx.stroke();
+  ctx.restore();
+}
+
 export function createGroupFramePainter(): GroupFramePainter {
   // Per painter instance, never module-level.
   const measurer = createTextMeasurer();
   return {
     paint(ctx, input) {
-      const { group, frame, titleStrip, lockBox, style, theme, unit, state } =
-        input;
+      const { group, frame, titleStrip, lockBox, pinBox } = input;
+      const { style, theme, unit, state } = input;
       const outline = (inset: number): void => {
         ctx.beginPath();
         ctx.roundRect(
@@ -81,11 +109,12 @@ export function createGroupFramePainter(): GroupFramePainter {
       ctx.strokeStyle = style.groupTitleColor;
       ctx.fillStyle = style.groupTitleColor;
       drawPadlock(ctx, lockBox, group.locked, 1.5 * unit);
+      drawPin(ctx, pinBox, group.pinned, 1.5 * unit);
       if (!input.detail.title || group.title === "") return;
       ctx.font = theme.font;
       ctx.textBaseline = "middle";
       ctx.textAlign = "left";
-      const room = lockBox.x - titleStrip.x - 2 * PAD;
+      const room = pinBox.x - titleStrip.x - 2 * PAD;
       ctx.fillText(
         measurer.fit(ctx, group.title, Math.max(0, room)),
         titleStrip.x + PAD,

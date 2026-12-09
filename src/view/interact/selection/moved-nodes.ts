@@ -32,21 +32,30 @@ export function nodesWithGroupMembers(
 
 /**
  * The nodes a move of the selection moves: the selected nodes, the members of the
- * selected groups, and, for each of those in a locked group, the rest of that group,
- * since a locked group moves only as a whole.
+ * selected groups that are not pinned, and, for each of those in a locked group, the rest
+ * of that group, since a locked group moves only as a whole. A group that is both pinned
+ * and locked therefore gives up no node at all.
  */
 export function nodesToMove(
   keys: readonly SelectionKey[],
   reader: Groups,
 ): NodeId[] {
-  const ids = new Set<NodeId>(nodesWithGroupMembers(keys, reader));
+  const free = keys.filter(
+    (k) => !k.startsWith("g:") || !reader.getGroup(groupId(k.slice(2)))?.pinned,
+  );
+  const ids = new Set<NodeId>(nodesWithGroupMembers(free, reader));
   const whole = new Set<GroupId>();
   for (const id of ids) {
     const group = reader.getNode(id)?.group;
     if (group !== undefined && reader.getGroup(group)?.locked) whole.add(group);
   }
-  for (const group of whole)
-    for (const member of reader.groupMembers(group)) ids.add(member.id);
+  for (const group of whole) {
+    const pinned = reader.getGroup(group)?.pinned;
+    for (const member of reader.groupMembers(group)) {
+      if (pinned) ids.delete(member.id);
+      else ids.add(member.id);
+    }
+  }
   return [...ids];
 }
 

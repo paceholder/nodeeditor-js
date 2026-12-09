@@ -259,6 +259,18 @@ describe("selection commands with groups", () => {
     expect(h.model.reader.getNode(N("b"))?.position.x).toBe(140);
   });
 
+  it("nodes.nudge leaves a selected pinned group where it is, and moves its single members", () => {
+    const { h, commands, group } = setup();
+    const id = group(["a", "b"]);
+    h.model.setGroupPinned(id, true);
+    const before = h.model.reader.getNode(N("a"))?.position.x ?? 0;
+    h.selection.replace([groupKey(id)]);
+    expect(commands.run(COMMAND_IDS.nudge, { dx: 10, dy: 0 }).ok).toBe(false);
+    h.selection.replace([nodeKey(N("a"))]);
+    expect(commands.run(COMMAND_IDS.nudge, { dx: 10, dy: 0 }).ok).toBe(true);
+    expect(h.model.reader.getNode(N("a"))?.position.x).toBe(before + 10);
+  });
+
   it("a keyboard move into another group's frame changes no membership (membership changes only by command or by a drop)", () => {
     const { h, commands, group, members } = setup();
     const id = group(["a", "b"]);

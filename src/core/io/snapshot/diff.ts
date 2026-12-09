@@ -98,7 +98,7 @@ const PORT_KEYS = [
 ] as const;
 const NODE_KEYS_BUT_PAYLOAD = NODE_KEYS.filter((k) => k !== "payload");
 const CONNECTION_KEYS = ["kind", "from", "to", "route"] as const;
-const GROUP_KEYS = ["title", "locked", "style"] as const;
+const GROUP_KEYS = ["title", "locked", "pinned", "style"] as const;
 
 export function diffSnapshot(
   from: GraphReader,

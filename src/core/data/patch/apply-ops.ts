@@ -65,6 +65,7 @@ const CONNECTION_FIELDS: Record<keyof ConnectionFieldChanges, true> = {
 const GROUP_FIELDS: Record<keyof GroupFieldChanges, true> = {
   title: true,
   locked: true,
+  pinned: true,
   style: true,
 };
 

@@ -9,6 +9,7 @@ import {
   type GroupFrameMetrics,
   type GroupRecord,
   groupLockBox,
+  groupPinBox,
   groupTitleStrip,
   type Rect,
 } from "../../../core/index.js";
@@ -57,6 +58,7 @@ export function paintGroupFrames(
         frame: item.frame,
         titleStrip: groupTitleStrip(item.frame, deps.metrics),
         lockBox: groupLockBox(item.frame, deps.metrics, zoom),
+        pinBox: groupPinBox(item.frame, deps.metrics, zoom),
         style: resolveGroupStyle(frame.theme, record.style),
         theme: frame.theme,
         detail,

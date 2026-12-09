@@ -61,6 +61,7 @@ export interface ConvenienceMethods {
   removeFromGroup(nodes: readonly NodeId[]): ExecuteResult;
   renameGroup(group: GroupId, title: string): ExecuteResult;
   setGroupLocked(group: GroupId, locked: boolean): ExecuteResult;
+  setGroupPinned(group: GroupId, pinned: boolean): ExecuteResult;
 }
 
 export function createConvenience(api: CommandApi): ConvenienceMethods {
@@ -111,5 +112,7 @@ export function createConvenience(api: CommandApi): ConvenienceMethods {
       api.execute({ kind: "renameGroup", group, title }),
     setGroupLocked: (group, locked) =>
       api.execute({ kind: "setGroupLocked", group, locked }),
+    setGroupPinned: (group, pinned) =>
+      api.execute({ kind: "setGroupPinned", group, pinned }),
   };
 }

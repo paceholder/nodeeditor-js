@@ -104,6 +104,8 @@ export interface GroupFramePaintInput {
   readonly titleStrip: Rect<"world">;
   /** Where the lock icon goes: a square of constant screen size in the strip's corner. */
   readonly lockBox: Rect<"world">;
+  /** The pin icon's box, left of the lock's. */
+  readonly pinBox: Rect<"world">;
   /** The group's colors: theme defaults, then the named style its `style` key selects. */
   readonly style: Readonly<GroupStyleTokens>;
   readonly theme: ThemeTokens;

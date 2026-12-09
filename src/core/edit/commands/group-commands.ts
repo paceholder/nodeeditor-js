@@ -1,6 +1,6 @@
 /**
  * Group planners: groupNodes, ungroup, addToGroup, removeFromGroup, renameGroup and
- * setGroupLocked. Moving a group is a `moveNodes` over its members.
+ * setGroupLocked, setGroupPinned. Moving a group is a `moveNodes` over its members.
  */
 import type { GroupId, NodeId } from "../../base/ids/ids.js";
 import type { GroupRecord } from "../../data/model/records.js";
@@ -32,6 +32,7 @@ export const planGroupNodes: PlannerFor<"groupNodes"> = (command, ctx) => {
     id,
     title: command.title ?? DEFAULT_GROUP_TITLE,
     locked: false,
+    pinned: false,
     ...(command.style === undefined ? {} : { style: command.style }),
   });
   if (!checked.ok) return rejectedWith(checked.rejection);
@@ -103,9 +104,9 @@ function updateGroup(
   if (!group) return unknownEntity(id);
   const checked = validateGroupRecord(next(group));
   if (!checked.ok) return rejectedWith(checked.rejection);
-  const { title, locked } = checked.value;
+  const { title, locked, pinned } = checked.value;
   const ops: PatchOp[] =
-    title === group.title && locked === group.locked
+    title === group.title && locked === group.locked && pinned === group.pinned
       ? []
       : [
           {
@@ -119,6 +120,9 @@ function updateGroup(
               ...(locked === group.locked
                 ? {}
                 : { locked: { old: group.locked, new: locked } }),
+              ...(pinned === group.pinned
+                ? {}
+                : { pinned: { old: group.pinned, new: pinned } }),
             },
           },
         ];
@@ -140,4 +144,15 @@ export const planSetGroupLocked: PlannerFor<"setGroupLocked"> = (
     command.group,
     command.locked ? "Lock group" : "Unlock group",
     (g) => ({ ...g, locked: command.locked }),
+  );
+
+export const planSetGroupPinned: PlannerFor<"setGroupPinned"> = (
+  command,
+  ctx,
+) =>
+  updateGroup(
+    ctx,
+    command.group,
+    command.pinned ? "Pin group" : "Unpin group",
+    (g) => ({ ...g, pinned: command.pinned }),
   );

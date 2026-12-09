@@ -12,6 +12,7 @@ import {
   planRemoveFromGroup,
   planRenameGroup,
   planSetGroupLocked,
+  planSetGroupPinned,
   planUngroup,
 } from "./group-commands.js";
 import { rejected } from "./ops.js";
@@ -77,6 +78,8 @@ export function planCommand(command: Command, ctx: PlanContext): PlanResult {
       return planRenameGroup(command, ctx);
     case "setGroupLocked":
       return planSetGroupLocked(command, ctx);
+    case "setGroupPinned":
+      return planSetGroupPinned(command, ctx);
     case "undo":
       return { kind: "history", direction: "undo", label: "Undo" };
     case "redo":

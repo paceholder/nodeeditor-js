@@ -66,6 +66,7 @@ export function groupToRecord(group: GroupSnapshot): GroupRecord {
     id: groupId(group.id),
     title: group.title,
     locked: group.locked ?? false,
+    pinned: group.pinned ?? false,
     ...(group.style === undefined ? {} : { style: group.style }),
   };
 }
@@ -75,6 +76,7 @@ export function groupToSnapshot(group: GroupRecord): GroupSnapshot {
     id: group.id,
     title: group.title,
     ...(group.locked ? { locked: true } : {}),
+    ...(group.pinned ? { pinned: true } : {}),
     ...(group.style === undefined ? {} : { style: group.style }),
   };
 }
