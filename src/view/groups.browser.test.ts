@@ -18,6 +18,8 @@ const cleanup = cleanupScope();
 const MOD = /mac/i.test(navigator.platform) ? "Meta" : "Control";
 const chord = (k: string) => userEvent.keyboard(`{${MOD}>}${k}{/${MOD}}`);
 const N = nodeId;
+/** The primary modifier as held on a pointer event. */
+const KEY = MOD === "Meta" ? { meta: true } : { ctrl: true };
 
 /**
  * Three 40 x 20 nodes centred at (100,100), (200,100) and (400,100). With a and b grouped
@@ -94,7 +96,7 @@ describe("flat visual groups in the browser", () => {
     expect(model.reader.nodes()).toHaveLength(3);
   });
 
-  it("dragging the frame by its title strip moves every member, and a drag from its blank interior pans", async () => {
+  it("dragging the frame by its title strip moves every member, and so does a drag from its blank interior", async () => {
     const { model, view, m, errors } = setup();
     const id = group(model, ["a", "b"]);
     await frames();
@@ -105,31 +107,62 @@ describe("flat visual groups in the browser", () => {
     await chord("z");
     expect(x(model, "a")).toBe(100);
     m.drag([150, 100], [180, 100]);
-    expect(view.viewport.get().panX).toBeGreaterThan(0);
-    expect(x(model, "a")).toBe(100);
+    expect(view.viewport.get().panX).toBe(0);
+    expect(x(model, "a")).toBe(130);
     await frames();
     expect(errors).toEqual([]);
   });
 });
 
 describe("drop to join and drag out to leave in the browser", () => {
-  it("a node dropped on the frame joins and a member dragged clear leaves, each undone by one undo", async () => {
+  it("a node dropped on the frame joins, and a member dragged out leaves only with the modifier held, each undone by one undo", async () => {
     const { model, m, errors } = setup();
     const id = group(model, ["a", "b"]);
     await frames();
-    m.drag([400, 100], [250, 100]);
+    m.drag([400, 100], [200, 100]);
     expect(members(model, id)).toEqual([N("a"), N("b"), N("c")]);
     await frames();
     await chord("z");
     expect(members(model, id)).toEqual([N("a"), N("b")]);
     expect(x(model, "c")).toBe(400);
     m.drag([200, 100], [450, 300]);
+    expect(members(model, id)).toEqual([N("a"), N("b")]);
+    await chord("z");
+    m.down(200, 100);
+    m.move(450, 300);
+    await userEvent.keyboard(`{${MOD}>}`);
+    m.up(450, 300, KEY);
+    await userEvent.keyboard(`{/${MOD}}`);
     expect(members(model, id)).toEqual([N("a")]);
     await chord("z");
     expect(members(model, id)).toEqual([N("a"), N("b")]);
     expect(x(model, "b")).toBe(200);
     await frames();
     expect(errors).toEqual([]);
+  });
+});
+
+describe("the modifier during a drag", () => {
+  it("a real key press and release with the pointer still change how a dragged-out member is drawn, and the document waits", async () => {
+    const { model, view, m } = setup();
+    const id = group(model, ["a", "b"]);
+    await frames();
+    const drawn = () =>
+      [...view.element.querySelectorAll("canvas")]
+        .map((c) => c.toDataURL())
+        .join();
+    m.down(200, 100);
+    m.move(450, 300);
+    await frames();
+    const plain = drawn();
+    await userEvent.keyboard(`{${MOD}>}`);
+    await frames();
+    expect(drawn()).not.toBe(plain);
+    await userEvent.keyboard(`{/${MOD}}`);
+    await frames();
+    expect(drawn()).toBe(plain);
+    expect(members(model, id)).toEqual([N("a"), N("b")]);
+    m.up(450, 300);
   });
 });
 
@@ -222,7 +255,7 @@ describe("group title is shown and editable in the browser", () => {
     m.drag([200, 100], [450, 300]);
     expect(editorOf(view)).toBeNull();
     expect(model.reader.getGroup(id)?.title).toBe("Pumps");
-    expect(members(model, id)).toEqual([N("a")]);
+    expect(x(model, "b")).toBe(450);
   });
 
   it("the editor closes when its group is removed", async () => {

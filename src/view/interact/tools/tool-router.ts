@@ -121,6 +121,19 @@ export function createToolRouter(tools: readonly ToolSlot[]): ToolRouter {
     return { effects, handled: true };
   }
 
+  /**
+   * Control or Meta going down or up during a gesture is the gesture's business, so its
+   * preview can answer without a pointer move. The key itself is left to the page.
+   */
+  function modifierKey(
+    input: Extract<ToolInput, { type: "key-down" | "key-up" }>,
+    ctx: ToolContext,
+  ): RouteResult {
+    if (input.key !== "Control" && input.key !== "Meta") return IGNORED;
+    if (!active || active.gesture.awaiting()) return IGNORED;
+    return { effects: feed(input, ctx).effects, handled: false };
+  }
+
   function press(input: PointerInput, ctx: ToolContext): RouteResult {
     const info = { input, hits: ctx.pick(input.world), spaceHeld: space };
     for (const slot of tools) {
@@ -226,10 +239,10 @@ export function createToolRouter(tools: readonly ToolSlot[]): ToolRouter {
           if (input.key === "Escape" && active) {
             return feed({ type: "cancel", reason: "escape" }, ctx);
           }
-          return IGNORED;
+          return modifierKey(input, ctx);
         case "key-up":
           if (input.key === " ") space = false;
-          return IGNORED;
+          return modifierKey(input, ctx);
         case "cancel":
         case "verdict":
           return feed(input, ctx);
