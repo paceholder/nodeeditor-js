@@ -1,8 +1,10 @@
 import { describe, expect, it } from "vitest";
 import {
+  type ConnectionPolicy,
   type ConnectionValidator,
   type ConnectionVerdict,
   connectionId,
+  createDefaultConnectionPolicy,
   nodeId,
   portId,
   rejectionOf,
@@ -154,6 +156,67 @@ describe("reconnect tool", () => {
     expect(h.log.commits).toEqual([]);
     expect(endsOf(h)).toEqual({ from: "aR", to: "bL" });
     expect(h.log.rejections).toHaveLength(1);
+  });
+
+  it("a target the policy offers as a choice shows the choice cue, and a release there commits nothing", () => {
+    const base = createDefaultConnectionPolicy();
+    // The default policy, but a connection into node c must pick "fast" or "slow".
+    const choiceIntoC: ConnectionPolicy = {
+      evaluate(proposal, graph) {
+        const outcome = base.evaluate(proposal, graph);
+        if (outcome.kind !== "accept" || proposal.to.node !== "c")
+          return outcome;
+        return {
+          kind: "choice",
+          alternatives: ["fast", "slow"].map((k) => ({
+            ...outcome.plan,
+            connectionKind: k,
+            key: k,
+          })),
+        };
+      },
+    };
+    const h = selected({ modelOptions: { connectionPolicy: choiceIntoC } });
+    dragTo(h, { x: 200, y: 100 });
+    const evaluation = lastReconnect(h.log.previews)?.candidates[0]?.evaluation;
+    expect(evaluation?.state).toBe("choice");
+    h.up({ x: 200, y: 100 });
+    expect(h.log.commits).toEqual([]);
+    expect(h.log.rejections).toEqual([]);
+    expect(endsOf(h)).toEqual({ from: "aR", to: "bL" });
+  });
+
+  it("a target filled by another edit after the preview showed it compatible is refused with capacity-exhausted and keeps the connection", () => {
+    const h = fixture({
+      nodes: [
+        cornerNode("a", 0, 0),
+        cornerNode("b", 200, 0),
+        {
+          ...cornerNode("c", 200, 90),
+          ports: [
+            { id: "cL", placement: { x: 0, y: 0.5 }, limit: 1 },
+            { id: "cR", placement: { x: 1, y: 0.5 } },
+          ],
+        },
+        cornerNode("d", 400, 0),
+      ],
+    });
+    dragTo(h, { x: 200, y: 100 });
+    expect(lastReconnect(h.log.previews)?.candidates[0]?.evaluation.state).toBe(
+      "compatible",
+    );
+    // Another edit takes c's only input slot while the end is still dragged.
+    expect(
+      h.model.connect(
+        { node: nodeId("d"), port: portId("dR") },
+        { node: nodeId("c"), port: portId("cL") },
+      ).status,
+    ).toBe("accepted");
+    h.up({ x: 200, y: 100 });
+    // The release checks the target again, so nothing reaches the model.
+    expect(h.log.commits).toEqual([]);
+    expect(h.log.rejections.map((r) => r.code)).toEqual(["capacity-exhausted"]);
+    expect(endsOf(h)).toEqual({ from: "aR", to: "bL" });
   });
 
   it("a release on empty space keeps the connection by default", () => {
