@@ -138,6 +138,19 @@ describe("endpoint reconnection in a mounted view", () => {
     expect(ends()).toEqual(ORIGINAL);
   });
 
+  it("a locked view shows no grab cue over the wire and a drag near its end starts no reconnect", async () => {
+    const { view, ends, changes } = await setup();
+    view.setLocked(true);
+    const m = mouse(view);
+    m.move(340, 250);
+    await frames();
+    expect(pixelAt(view.canvases.interaction, 340, 250)[3]).toBe(0);
+    m.drag([340, 250], [380, 400]);
+    await frames();
+    expect(ends()).toEqual(ORIGINAL);
+    expect(changes).toEqual([]);
+  });
+
   it("a press on a port draws a new connection and leaves the existing one alone", async () => {
     const { model, view, ends } = await setup();
     // a.R carries the wire; a press on the port itself starts a fresh one toward e's input.
