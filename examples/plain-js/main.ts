@@ -152,8 +152,8 @@ const ctrl = add("controller", "Controller", 740, 270, { subtitle: "demo" });
 add("sensor", "Level sensor", 740, 90, { subtitle: "signal" });
 // Unwired, so a wire's end can be pulled off and dropped onto it (reconnection).
 add("valve", "Bypass valve", 410, 440, { asset: "valve-symbol" });
-// A group is a frame around nodes, stored in the document. Drag its title strip to move
-// it, drop a node on it to add the node, click the padlock to lock it.
+// A group is a frame around nodes, stored in the document. Drag it to move it, hold
+// drop a node on it to add it, hold Ctrl/Cmd while dragging a member out to remove it, click the padlock to lock or the pin to pin it.
 model.groupNodes([pump.id, valve.id], { title: "Pumping stage" });
 
 // A connection needs a verdict first: ask for the ones it lacks, then repeat the command.

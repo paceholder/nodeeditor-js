@@ -4,6 +4,20 @@ All notable changes to `@paceholder/nodeeditor-js` are listed here. The project 
 [semantic versioning](https://semver.org/); while the version is 0.x, a minor version may
 contain breaking changes.
 
+## Unreleased
+
+- Changed: a drag on the empty interior of a group's frame moves the group instead of
+  panning; Shift or Ctrl/Cmd still start a marquee there.
+- Changed: a member leaves its group by drag only while Ctrl (Cmd on Apple systems) is held,
+  judged by the node's centre; a plain drag keeps it in and the frame follows. Dropping a free
+  node on a frame still joins it.
+- New: group pin, a click on the icon beside the padlock or `setGroupPinned`. A pinned group
+  is not moved by hand; dragging it scrolls the view. Group records and snapshots gain
+  `pinned`, frame picking the part `pin`, the frame painter input `pinBox`, and core
+  `groupPinBox`.
+- Tool contract (unstable): the active gesture receives `key-down` and `key-up` of Control
+  and Meta.
+
 ## 0.4.0
 
 Reconnecting a wire's end, model-wide capability defaults, tinted icons, corner snapping and

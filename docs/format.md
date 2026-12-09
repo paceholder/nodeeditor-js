@@ -47,7 +47,7 @@ do not repeat their `node` field.
 | node | `id`, `type`, `position`, `size`, `ports`, `payload` | `rotation` (0), `mirrored` (false), `z` (0), `title`, `status`, `capabilities`, `group` |
 | port | `id`, `direction`, `typeKey` | `limit` ("unlimited"), `label`, `placement` |
 | connection | `id`, `from`, `to` | `kind` ("default"), `route` (omitted when empty) |
-| group | `id`, `title` | `locked` (false), `style` |
+| group | `id`, `title` | `locked` (false), `pinned` (false), `style` |
 
 Rules:
 
