@@ -34,6 +34,12 @@ Later queue from the roadmap; each needs a proposal before work starts, roughly 
   `add-host-integration-checks` as section 4c. Dropping content from outside (P8) is no
   longer blocked now that P1 exists, and needs its own change. The submission label (P4) was
   dropped: the host writes its own label from `decodeIntents` (answered on `research`).
+- Icon cache memory: with tints, the asset cache keeps each reference's resolved source (SVG
+  text or a raster blob) for as long as any tint of it is cached, outside `budgetBytes`.
+  Count the sources in the budget, or drop raster sources once decoded. Found in the review
+  before 0.4.0; costs memory, breaks nothing.
+- Split files over the size rule: `reconnect-tool.ts` (about 440 lines), `view-editing.ts`
+  (about 610) and `asset-service.ts` (about 370). A refactor with no behaviour change.
 - HTML node content for small graphs: a node type that declares `render: "html"`. The library
   keeps geometry, ports, selection and connections; React draws only the node's inside in one
   overlay layer. Needs a documented node-count limit and an owner decision on scope.
