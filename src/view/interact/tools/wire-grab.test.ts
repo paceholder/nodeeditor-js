@@ -16,7 +16,9 @@ import {
 import { createOrthogonalSegmentEditor } from "../route-edit/orthogonal-segment-editor.js";
 import { connectionKey } from "../selection/selection-model.js";
 import { reconnectCursorAt, wireGrabAt } from "./reconnect-tool.js";
+import { routeCursorAt } from "./route-edit-tool.js";
 import { createToolContext } from "./tool-context.js";
+import { createWireGrabWiring } from "./wire-grab.js";
 
 /** a.R = (40, 10) feeds b.L = (200, 90); the default wire is a curve between them. */
 const setup = (over: { orthogonal?: boolean } = {}) => {
@@ -136,6 +138,55 @@ describe("grabbing a connection close to an end pulls that end off", () => {
     h.selection.clear();
     h.down({ x: 120, y: 50 });
     expect(h.router.activeTool).not.toBe("reconnect");
+  });
+
+  it("a route handle inside an end's grab zone shows the route cursor and no grab cue", () => {
+    const routeEditors = createRouteEditorRegistry();
+    routeEditors.register("default", createOrthogonalSegmentEditor());
+    const routes = createRouteRegistry({ default: createOrthogonalRouter() });
+    // a.R = (40, 10) feeds b.L = (400, 90): a long wire whose vertical segment is near a.
+    const h = createToolHarness({
+      nodes: [cornerNode("a", 0, 0), cornerNode("b", 400, 80)],
+      connections: [["w", "a", "aR", "b", "bL"]],
+      routes,
+      routeEditors,
+      options: { reconnect: {} },
+    });
+    const id = h.model.reader.connections()[0]?.id as ConnectionId;
+    expect(
+      h.model.execute({
+        kind: "setRoute",
+        connection: id,
+        route: [{ kind: "segment", orientation: "vertical", at: 80 }],
+      }).status,
+    ).toBe("accepted");
+    h.selection.replace([connectionKey(id)]);
+    const ctx = createToolContext({
+      reader: h.model.reader,
+      scene: h.scene,
+      selection: h.selection,
+      viewport: () => ({ zoom: 1, panX: 0, panY: 0 }),
+      can: () => ({ available: true }),
+      plan: h.model.plan,
+      options: () => ({ reconnect: {} }),
+      routeEditors,
+    })();
+    // The middle of the vertical segment, a fifth of the way along the wire.
+    const handle = { x: 80, y: 50 } as Point<"world">;
+    expect(wireGrabAt(handle, ctx)?.end).toBe("from");
+    let cues = 0;
+    const wiring = createWireGrabWiring({
+      model: h.model,
+      context: () => ctx,
+      preview: () => null,
+      interaction: { add: () => () => undefined, invalidate: () => cues++ },
+    });
+    expect(wiring.cursorAt(handle)).toBeUndefined();
+    expect(cues).toBe(0);
+    expect(routeCursorAt(handle, ctx)).toBe("ew-resize");
+    h.down(handle);
+    expect(h.router.activeTool).toBe("route-edit");
+    wiring.dispose();
   });
 
   it("the middle half of a wire is not grabbed, so it stays free for selecting and editing", () => {
