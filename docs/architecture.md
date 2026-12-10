@@ -264,7 +264,7 @@ For each node type, two independent registrations:
 - **Painter** (view): an object with `paint(ctx, input)` that draws into a Canvas2D context
   already transformed to the node's local space. The input carries the node record, its
   body bounds, the resolved style, the level-of-detail policy, an asset drawer, and the
-  visual state (selected, hovered, unconfirmed, diagnostics). Port glyph painters (keyed by port type
+  visual state (selected, hovered, unconfirmed, blocked, diagnostics). Port glyph painters (keyed by port type
   key) and connection painters (keyed by connection kind) are separate registries, as is
   the background slot. An unregistered key falls back to a placeholder, a dot, a plain path.
 

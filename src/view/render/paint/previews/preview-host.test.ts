@@ -13,7 +13,7 @@ import {
 import { createAssetService } from "../../assets/asset-service.js";
 import { createPainterRegistries } from "../../registries/painters.js";
 import { DEFAULT_Z_ORDER, EMPTY_VIEW_STATE } from "../scene-layer.js";
-import { createHiddenIds, createPreviewHost } from "./preview-host.js";
+import { createIdSet, createPreviewHost } from "./preview-host.js";
 import type { ToolPreview } from "./preview-types.js";
 
 function setup() {
@@ -22,7 +22,8 @@ function setup() {
     [["c1", "a", "aR", "b", "bL"]],
   );
   const scene = createGeometryScene(model);
-  const hidden = createHiddenIds();
+  const hidden = createIdSet();
+  const blocked = createIdSet();
   const counts = { scene: 0, interaction: 0 };
   const host = createPreviewHost({
     interaction: {
@@ -30,6 +31,7 @@ function setup() {
       invalidate: () => void counts.interaction++,
     },
     hidden,
+    blocked,
     invalidateScene: () => void counts.scene++,
     bound: () => ({
       reader: model.reader,
@@ -41,7 +43,7 @@ function setup() {
       assets: createAssetService(),
     }),
   });
-  return { host, hidden, counts };
+  return { host, hidden, blocked, counts };
 }
 
 const resize = (width: number): ToolPreview => ({
@@ -57,16 +59,16 @@ describe("resize preview hides the node from the scene layer", () => {
     const { host, hidden, counts } = setup();
     host.set(resize(41));
     expect(counts.scene).toBe(1);
-    expect(hidden.isHidden("a")).toBe(true);
-    expect(hidden.isHidden("c1")).toBe(true);
-    expect(hidden.isHidden("b")).toBe(false);
+    expect(hidden.has("a")).toBe(true);
+    expect(hidden.has("c1")).toBe(true);
+    expect(hidden.has("b")).toBe(false);
     for (let w = 42; w < 142; w++) host.set(resize(w));
     expect(counts.scene).toBe(1);
     expect(counts.interaction).toBe(101);
     host.set(null);
     expect(counts.scene).toBe(2);
-    expect(hidden.isHidden("a")).toBe(false);
-    expect(hidden.isHidden("c1")).toBe(false);
+    expect(hidden.has("a")).toBe(false);
+    expect(hidden.has("c1")).toBe(false);
   });
 });
 
@@ -82,12 +84,45 @@ describe("reconnect preview replaces the stored connection", () => {
       target: undefined,
       candidates: [],
     });
-    expect(hidden.isHidden("c1")).toBe(true);
-    expect(hidden.isHidden("a")).toBe(false);
-    expect(hidden.isHidden("b")).toBe(false);
+    expect(hidden.has("c1")).toBe(true);
+    expect(hidden.has("a")).toBe(false);
+    expect(hidden.has("b")).toBe(false);
     expect(counts.scene).toBe(1);
     host.set(null);
-    expect(hidden.isHidden("c1")).toBe(false);
+    expect(hidden.has("c1")).toBe(false);
     expect(counts.scene).toBe(2);
+  });
+});
+
+const move = (dx: number, locked: readonly string[]): ToolPreview => ({
+  kind: "move",
+  offset: { x: dx, y: 0 },
+  moving: [nodeId("a")],
+  locked: locked.map(nodeId),
+});
+
+describe("a node a drag cannot move is blocked for the duration of the gesture", () => {
+  it("marks the nodes the move leaves in place, changing the set only at gesture start and end", () => {
+    const { host, blocked, counts } = setup();
+    host.set(move(1, ["b"]));
+    expect(counts.scene).toBe(1);
+    expect(blocked.has("b")).toBe(true);
+    expect(blocked.has("a")).toBe(false);
+    for (let dx = 2; dx < 50; dx++) host.set(move(dx, ["b"]));
+    // Pointer moves repaint the interaction layer only.
+    expect(counts.scene).toBe(1);
+    expect(counts.interaction).toBe(49);
+    host.set(null);
+    expect(counts.scene).toBe(2);
+    expect(blocked.has("b")).toBe(false);
+  });
+
+  it("blocks nothing for a drag that moves every selected node, or for another gesture", () => {
+    const { host, blocked } = setup();
+    host.set(move(5, []));
+    expect(blocked.has("a")).toBe(false);
+    expect(blocked.has("b")).toBe(false);
+    host.set(resize(50));
+    expect(blocked.has("a")).toBe(false);
   });
 });

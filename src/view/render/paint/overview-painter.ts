@@ -8,7 +8,7 @@
  * screen, or a polyline whose box is small on screen, becomes a line. Paths still end at
  * the port anchors.
  *
- * Selection outlines and diagnostic badges are drawn per entity after each layer's
+ * Selection outlines and node badges are drawn per entity after each layer's
  * batches, so they always sit on top. Canvas state is set once per batch, with one
  * save/restore per layer and none per entity. Batches keep first-seen order over the
  * paint-ordered entry list, so the output is deterministic.
@@ -29,9 +29,9 @@ import {
 import {
   diagnosticsOf,
   drawConnectionSelection,
-  drawNodeBadges,
   drawNodeSelection,
 } from "./decorations.js";
+import { type BadgeScale, drawNodeBadges, nodeBadges } from "./node-badges.js";
 
 /** A cubic whose control polygon is shorter than this on screen (CSS px) is a line. */
 const LINE_BELOW_PX = 3;
@@ -40,6 +40,7 @@ const POLYLINE_LINE_BELOW_PX = 12;
 
 export interface OverviewState {
   isSelected(id: string): boolean;
+  isBlocked?(id: string): boolean;
 }
 
 interface Batch<T> {
@@ -155,6 +156,7 @@ export function paintOverviewNodes(
   list: readonly NodeEntry[],
   state: OverviewState,
   unit: number,
+  badgeScale: BadgeScale,
 ): void {
   ctx.save();
   setMatrix(ctx, frame.worldToDevice);
@@ -179,13 +181,14 @@ export function paintOverviewNodes(
   // Selection and diagnostics stay visible at every level.
   for (const e of list) {
     const selected = state.isSelected(e.id);
-    if (!selected && e.record.status === undefined) continue;
-    const diagnostics = diagnosticsOf(e.record.status);
-    if (!selected && diagnostics.length === 0) continue;
+    const blocked = state.isBlocked?.(e.id) === true;
+    if (!selected && !blocked && e.record.status === undefined) continue;
+    const badges = nodeBadges(blocked, diagnosticsOf(e.record.status));
+    if (!selected && badges.length === 0) continue;
     setMatrix(ctx, compose(frame.worldToDevice, e.toWorld));
     const bounds = transformRect(e.toLocal, e.bodyBounds);
     if (selected) drawNodeSelection(ctx, bounds, frame.theme, unit);
-    drawNodeBadges(ctx, bounds, diagnostics, frame.theme, unit);
+    drawNodeBadges(ctx, bounds, badges, frame.theme, badgeScale);
   }
   ctx.restore();
 }

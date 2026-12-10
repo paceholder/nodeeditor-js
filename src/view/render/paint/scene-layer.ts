@@ -34,7 +34,6 @@ import { createStyleLookup } from "../theme/resolve-style.js";
 import {
   diagnosticsOf,
   drawConnectionSelection,
-  drawNodeBadges,
   drawNodeSelection,
 } from "./decorations.js";
 import { paintGroupFrames } from "./group-layer.js";
@@ -43,6 +42,7 @@ import {
   detailPolicy,
   portsVisible,
 } from "./level-of-detail.js";
+import { type BadgeScale, drawNodeBadges, nodeBadges } from "./node-badges.js";
 import {
   paintOverviewConnections,
   paintOverviewNodes,
@@ -66,6 +66,12 @@ export interface ViewState {
    * receive it as `unconfirmed`; the library draws nothing for it. Omitted: none is.
    */
   isUnconfirmed?(id: string): boolean;
+  /**
+   * Whether a selected node stays in place because the current drag cannot move it.
+   * Painters receive it as `blocked`; the scene layer draws a padlock badge on the node.
+   * Omitted: none is.
+   */
+  isBlocked?(id: string): boolean;
   /**
    * Nodes a delegated creation will add once the host has named them. Not in the scene;
    * interaction painters receive them and the library draws nothing. Omitted: none.
@@ -166,6 +172,7 @@ function paintNodes(
   list: readonly NodeEntry[],
   detail: DetailPolicy,
   unit: number,
+  badgeScale: BadgeScale,
 ): void {
   // Node space has unit scale, so device pixels per local unit is zoom * dpr.
   const assets = deps.assets.drawer(ctx, frame.viewport.zoom * frame.dpr);
@@ -175,6 +182,7 @@ function paintNodes(
     const bounds = boundsOf(deps, e);
     const diagnostics = diagnosticsOf(e.record.status);
     const selected = deps.state.isSelected(e.id);
+    const blocked = deps.state.isBlocked?.(e.id) === true;
     const matrix = compose(frame.worldToDevice, e.toWorld);
     ctx.save();
     try {
@@ -190,6 +198,7 @@ function paintNodes(
           selected,
           hovered: deps.state.isHovered(e.id),
           unconfirmed: deps.state.isUnconfirmed?.(e.id) === true,
+          blocked,
           diagnostics,
         },
       });
@@ -202,7 +211,13 @@ function paintNodes(
     ctx.save();
     setMatrix(ctx, matrix);
     if (selected) drawNodeSelection(ctx, bounds, frame.theme, unit);
-    drawNodeBadges(ctx, bounds, diagnostics, frame.theme, unit);
+    drawNodeBadges(
+      ctx,
+      bounds,
+      nodeBadges(blocked, diagnostics),
+      frame.theme,
+      badgeScale,
+    );
     ctx.restore();
   }
 }
@@ -268,6 +283,12 @@ export function paintEntries(
   const unit = frame.theme.screenSpaceLines ? 1 / zoom : 1;
   // Overview draws nodes and connections in style batches, without painters (D3).
   const overview = detail.level === "overview";
+  // The node padlock takes the group frame padlock's size, so the two never differ.
+  const badgeScale: BadgeScale = {
+    px: 1 / zoom,
+    line: unit,
+    lockSizePx: deps.scene.groupMetrics.lockSizePx,
+  };
   for (const layer of deps.zOrder) {
     switch (layer) {
       case "connection":
@@ -276,8 +297,9 @@ export function paintEntries(
         else paintConnections(ctx, deps, frame, connections, detail, unit);
         break;
       case "node":
-        if (overview) paintOverviewNodes(ctx, frame, nodes, deps.state, unit);
-        else paintNodes(ctx, deps, frame, nodes, detail, unit);
+        if (overview)
+          paintOverviewNodes(ctx, frame, nodes, deps.state, unit, badgeScale);
+        else paintNodes(ctx, deps, frame, nodes, detail, unit, badgeScale);
         break;
       case "port":
         // Hidden when zoomed out; picking skips them below the same zoom.

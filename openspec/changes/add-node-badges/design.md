@@ -23,15 +23,18 @@ alone. The view's merged `ViewState` reads it as `isBlocked`, next to a host-sup
 ### D2. Badges are one list with one layout
 
 The decoration pass builds a list: the padlock badge first when the node is blocked, then the
-diagnostic badges in their order. A pure layout function places badge `i` on the body's top
-edge, the first centred on the top-right corner and each next one further left, by a fixed
-step; radius and step are in screen pixels (multiplied by `unit`). The padlock goes first so it
-appears at the same place on every blocked node.
+diagnostic badges in their order. A pure layout function places the discs on the body's top
+edge, the first centred on the top-right corner and each next one further left so that a fixed
+gap separates neighbouring discs whatever their radii. Radii and gap are in screen pixels. The
+padlock goes first so it appears at the same place on every blocked node.
 
 ### D3. Shape, not only colour
 
-Error and warning badges are plain filled dots. The padlock badge is a dot in the warning colour
-with the padlock drawn inside. The icon colour is whichever of the theme's background and text
+Error and warning badges are small plain dots (radius 5 screen pixels). The padlock badge is a
+larger disc in the warning colour holding the group frame's padlock at the same size and line
+width: its box side is the scene's group frame metric `lockSizePx` (16 by default) and its stroke
+1.5 CSS pixels, read from the same metrics the frame uses so the two cannot drift; the disc is
+`lockSizePx + 6` pixels across. The owner found a padlock shrunk to dot size unreadable. The icon colour is whichever of the theme's background and text
 colours contrasts more with the warning colour (dark on amber in both built-in schemes); an
 unparsable colour falls back to the background.
 
@@ -43,5 +46,5 @@ The connect glyph keeps its size and draws a closed padlock in its colour.
 
 ## Risks
 
-- The diagnostic dots grow slightly (radius 5 to 6 screen pixels) so the padlock fits inside
-  a badge of the same size. Probes that look for the error colour near the corner still find it.
+- Every badge gets a thin ring in the background colour so it reads apart from a selection
+  outline of a similar colour.

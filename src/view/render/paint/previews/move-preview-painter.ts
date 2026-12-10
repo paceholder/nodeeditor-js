@@ -1,10 +1,11 @@
 /**
  * Move preview painter (D6): ghosts of the moved nodes and their incident
  * connections at the drag offset, drawn on the interaction layer with the same painters
- * as the scene, plus a lock marker on selected nodes that stay in place, and the frames
- * of the groups the move touches as they will be after the drop. The scene layer
- * skips the moved entities while this preview is active, so a pointer move repaints this
- * layer only. Context starts in world space.
+ * as the scene, and the frames of the groups the move touches as they will be after the
+ * drop. Selected nodes that stay in place are not drawn here: the scene layer marks them
+ * with a padlock badge (`ViewState.isBlocked`). The scene layer skips the moved entities
+ * while this preview is active, so a pointer move repaints this layer only. Context starts
+ * in world space.
  */
 import {
   affine,
@@ -26,7 +27,6 @@ import type { ToolPreview } from "./preview-types.js";
 type MovePreview = Extract<ToolPreview, { kind: "move" }>;
 
 const GHOST_ALPHA = 0.75;
-const LOCK_SIZE_PX = 12;
 
 export interface MovePreviewDeps extends SceneLayerDeps {
   readonly reader: GraphReader;
@@ -59,50 +59,6 @@ function shiftNode(e: NodeEntry, dx: number, dy: number): NodeEntry {
       }),
     ),
   };
-}
-
-/** Gap between the padlock and the body's edges, in screen pixels. */
-const LOCK_INSET_PX = 4;
-
-/**
- * Where the padlock of a node that stays in place goes: inside the top-right corner of its
- * body, so it reads as part of that node and is never cut off by the body's edge. Sizes are
- * constant in screen pixels.
- */
-export function lockMarkerBox(
-  body: Rect<"world">,
-  zoom: number,
-): { readonly x: number; readonly y: number; readonly size: number } {
-  const unit = 1 / zoom;
-  const size = LOCK_SIZE_PX * unit;
-  const inset = LOCK_INSET_PX * unit;
-  return { x: body.x + body.w - inset - size, y: body.y + inset, size };
-}
-
-function drawLock(
-  ctx: CanvasRenderingContext2D,
-  e: NodeEntry,
-  frame: PaintFrame,
-): void {
-  const unit = 1 / frame.viewport.zoom;
-  const b = e.hitBounds;
-  const { x, y, size: s } = lockMarkerBox(e.bodyBounds, frame.viewport.zoom);
-  ctx.lineWidth = 1.5 * unit;
-  ctx.strokeStyle = frame.theme.warning;
-  ctx.fillStyle = frame.theme.background;
-  ctx.setLineDash([4 * unit, 3 * unit]);
-  ctx.beginPath();
-  ctx.rect(b.x, b.y, b.w, b.h);
-  ctx.stroke();
-  ctx.setLineDash([]);
-  // Padlock: body and shackle.
-  ctx.beginPath();
-  ctx.rect(x, y + s * 0.45, s, s * 0.55);
-  ctx.fill();
-  ctx.stroke();
-  ctx.beginPath();
-  ctx.arc(x + s / 2, y + s * 0.45, s * 0.28, Math.PI, 0);
-  ctx.stroke();
 }
 
 export function paintMovePreview(
@@ -144,12 +100,4 @@ export function paintMovePreview(
   ctx.globalAlpha = GHOST_ALPHA;
   paintEntries(ctx, deps, frame, [...moved.values()], connections);
   ctx.restore();
-  for (const id of preview.locked) {
-    const e = deps.scene.node(id);
-    if (e) {
-      ctx.save();
-      drawLock(ctx, e, frame);
-      ctx.restore();
-    }
-  }
 }

@@ -47,6 +47,11 @@ export interface NodePaintInput {
      * painters ignore it; the look is the host's.
      */
     readonly unconfirmed: boolean;
+    /**
+     * The node is selected but the current drag cannot move it. The scene layer draws a
+     * padlock badge for it after the painter; a painter may add its own look.
+     */
+    readonly blocked: boolean;
     readonly diagnostics: readonly DiagnosticBadge[];
   };
 }

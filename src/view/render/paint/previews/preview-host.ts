@@ -1,8 +1,8 @@
 /**
  * Preview host: stores the active tool preview, paints it on the interaction layer, and
- * keeps the scene layer's hidden set in step (D6, D8). Setting a preview repaints the
- * interaction layer; the scene repaints only when the hidden set changes (drag start and
- * end), never per pointer move. Previews are never serialized and never
+ * keeps the scene layer's hidden and blocked sets in step (D6, D8). Setting a preview
+ * repaints the interaction layer; the scene repaints only when one of those sets changes
+ * (drag start and end), never per pointer move. Previews are never serialized and never
  * reach the model.
  */
 import type {
@@ -21,17 +21,20 @@ import { paintReconnectPreview } from "./reconnect-preview-painter.js";
 import { paintResizePreview } from "./resize-preview-painter.js";
 import { paintRoutePreview } from "./route-preview-painter.js";
 
-/** Mutable set of entity IDs the scene layer skips; read through `isHidden`. */
-export interface HiddenIds {
-  readonly isHidden: (id: string) => boolean;
+/**
+ * Mutable set of entity IDs the scene layer reads during a gesture: the ones it skips
+ * (`isHidden`) and the nodes it marks as blocked (`isBlocked`).
+ */
+export interface IdSet {
+  readonly has: (id: string) => boolean;
   /** Replace the set; returns whether it changed. */
   set(ids: ReadonlySet<string>): boolean;
 }
 
-export function createHiddenIds(): HiddenIds {
+export function createIdSet(): IdSet {
   let ids: ReadonlySet<string> = new Set();
   return {
-    isHidden: (id) => ids.has(id),
+    has: (id) => ids.has(id),
     set(next) {
       const same = next.size === ids.size && [...next].every((i) => ids.has(i));
       if (same) return false;
@@ -43,7 +46,9 @@ export function createHiddenIds(): HiddenIds {
 
 export interface PreviewHostEnv {
   readonly interaction: Pick<InteractionLayer, "add" | "invalidate">;
-  readonly hidden: HiddenIds;
+  readonly hidden: IdSet;
+  /** Selected nodes the current drag cannot move; the scene layer draws their padlock badge. */
+  readonly blocked: IdSet;
   readonly invalidateScene: () => void;
   /** Present once the view is bound to a model; absent otherwise (previews then no-op). */
   readonly bound: () =>
@@ -82,6 +87,11 @@ function hiddenBy(
     default:
       return new Set();
   }
+}
+
+/** Nodes a move preview leaves in place, which the scene layer marks as blocked. */
+function blockedBy(preview: ToolPreview | null): Set<string> {
+  return new Set(preview?.kind === "move" ? preview.locked : []);
 }
 
 export function createPreviewHost(env: PreviewHostEnv): PreviewHost {
@@ -133,7 +143,11 @@ export function createPreviewHost(env: PreviewHostEnv): PreviewHost {
       current = preview;
       const bound = env.bound();
       const ids = bound ? hiddenBy(bound.reader, preview) : new Set<string>();
-      if (env.hidden.set(ids)) env.invalidateScene();
+      // Both sets change at gesture start and end only, so a pointer move repaints the
+      // interaction layer alone.
+      const hiddenChanged = env.hidden.set(ids);
+      const blockedChanged = env.blocked.set(blockedBy(preview));
+      if (hiddenChanged || blockedChanged) env.invalidateScene();
       env.interaction.invalidate();
     },
     current: () => current,

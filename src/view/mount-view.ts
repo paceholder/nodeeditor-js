@@ -44,7 +44,7 @@ import { createInteractionLayer } from "./render/paint/interaction-layer.js";
 import { createLayerPainter } from "./render/paint/layer-painter.js";
 import { portsVisible } from "./render/paint/level-of-detail.js";
 import {
-  createHiddenIds,
+  createIdSet,
   createPreviewHost,
 } from "./render/paint/previews/preview-host.js";
 import {
@@ -130,7 +130,9 @@ export function mountView(
   });
 
   // Entities a drag preview draws itself are hidden from the scene layer (D6).
-  const hidden = createHiddenIds();
+  const hidden = createIdSet();
+  // Selected nodes the current drag leaves in place; they get a padlock badge.
+  const blocked = createIdSet();
   const baseState = options.viewState ?? EMPTY_VIEW_STATE;
   // The view's own selection and hover feed the painters next to any host-supplied state.
   const selection = createSelectionModel();
@@ -144,7 +146,8 @@ export function mountView(
   const viewState: ViewState = {
     isSelected: (id) => selection.isSelected(id) || baseState.isSelected(id),
     isHovered: (id) => id === hovered || baseState.isHovered(id),
-    isHidden: (id) => hidden.isHidden(id) || baseState.isHidden?.(id) === true,
+    isHidden: (id) => hidden.has(id) || baseState.isHidden?.(id) === true,
+    isBlocked: (id) => blocked.has(id) || baseState.isBlocked?.(id) === true,
     ...mergePendingState(pendingStateOf(options.model), baseState),
   };
 
@@ -211,6 +214,7 @@ export function mountView(
   const previews = createPreviewHost({
     interaction,
     hidden,
+    blocked,
     invalidateScene: () => markDirty("scene"),
     bound: () =>
       reader && scene

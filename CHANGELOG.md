@@ -6,8 +6,11 @@ contain breaking changes.
 
 ## Unreleased
 
-- Fixed: the padlock on a selected node that cannot move during a drag sits inside the
-  node's top-right corner instead of over its edge.
+- Changed: a selected node that a drag cannot move shows a padlock badge on its top-right
+  corner (the group frame's padlock at the same size, on a disc in the warning colour), in one row with the error and warning badges, for as long as the drag lasts; the
+  dashed outline the move preview drew around it is gone. Painters see it as
+  `state.blocked`, and a host view state can supply `isBlocked`. The padlock and the pin are
+  drawn by one shared module, `drawPadlock` and `drawPin` in `view/advanced`.
 - Changed: a drag on the empty interior of a group's frame moves the group instead of
   panning; Shift or Ctrl/Cmd still start a marquee there.
 - Changed: a member leaves its group by drag only while Ctrl (Cmd on Apple systems) is held,
