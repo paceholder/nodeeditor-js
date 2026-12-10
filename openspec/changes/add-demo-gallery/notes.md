@@ -62,3 +62,20 @@ the marquee and move ghosts, not a host's payload edit, so the live-control entr
   follows the system's light setting writes its own light tokens (the gallery keeps them in
   `examples/gallery/shared/scheme.ts`, about a dozen values) and calls `view.setTheme` when
   the setting changes. A light preset next to the default would save every host that.
+- The undo stack (demo 1): the model exposes only the top of each stack, `historyState()`
+  with `undoLabel` and `redoLabel` and the same value in the "history" event; there is no
+  way to read the whole undo or redo list. The demo rebuilds it from events
+  (`examples/gallery/01-first-graph/undo-stack.ts`): a "change" carries its origin (a new
+  edit, an undo or a redo) and the "history" event that follows in the same dispatch says the
+  stack moved. That works but relies on the event order, and when entries are dropped (a
+  refused undo, a load) the demo can only fall back to the one label the model confirms. A
+  read-only `historyEntries()` (labels, oldest first, and the current position) would remove
+  the guesswork.
+- History labels are short and generic: a gesture's entry reads "Move", "Connect",
+  "Duplicate", without what was moved or connected, so a host's undo list cannot say more
+  without its own bookkeeping. The built-in tools do not let a host name their entries. The
+  demo writes its own longer lines ("Move Output", "Connect Filter.out → Mixer.a", "Delete
+  Filter and 2 connections") from the committed patch of each change
+  (`examples/gallery/01-first-graph/describe-change.ts`): titles from the reader, and for
+  deleted entities from the records the patch's removes carry. About 90 lines of host code
+  for what a label hook on the gestures would give.

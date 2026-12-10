@@ -13,4 +13,13 @@ export interface DemoInfo {
   readonly load: () => Promise<DemoModule>;
 }
 
-export const DEMOS: readonly DemoInfo[] = [];
+export const DEMOS: readonly DemoInfo[] = [
+  {
+    dir: "01-first-graph",
+    title: "First graph",
+    summary:
+      "Node types with typed ports; pan, zoom, select, move, connect, copy and paste, the " +
+      "keyboard shortcuts, a context menu and grid snapping, with the undo stack beside it.",
+    load: () => import("./01-first-graph/example.js"),
+  },
+];
