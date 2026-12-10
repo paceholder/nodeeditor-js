@@ -37,16 +37,21 @@ export interface MovePreviewDeps extends SceneLayerDeps {
 function shiftNode(e: NodeEntry, dx: number, dy: number): NodeEntry {
   const move = affine<"world", "world">(1, 0, 0, 1, dx, dy);
   const back = affine<"world", "world">(1, 0, 0, 1, -dx, -dy);
-  // The body box moves too (routers read it), so the inverse transform must follow.
+  const shift = (r: Rect<"world">): Rect<"world"> => ({
+    ...r,
+    x: r.x + dx,
+    y: r.y + dy,
+  });
+  // Every world box moves with the transform: routers read the body box, and the
+  // overview level draws nodes as their hit boxes.
   return {
     ...e,
     toWorld: compose(move, e.toWorld),
     toLocal: compose(e.toLocal, back),
-    bodyBounds: {
-      ...e.bodyBounds,
-      x: e.bodyBounds.x + dx,
-      y: e.bodyBounds.y + dy,
-    },
+    bodyBounds: shift(e.bodyBounds),
+    hitBounds: shift(e.hitBounds),
+    paintedBounds: shift(e.paintedBounds),
+    indexBounds: shift(e.indexBounds),
     anchors: e.anchors.map(
       (a): WorldAnchor => ({
         ...a,

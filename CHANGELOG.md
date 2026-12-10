@@ -17,6 +17,8 @@ contain breaking changes.
   `groupPinBox`.
 - Tool contract (unstable): the active gesture receives `key-down` and `key-up` of Control
   and Meta.
+- Fix: when zoomed out to the overview level, dragging nodes (a selection or a locked group)
+  no longer leaves copies of them drawn at their old places until the drop.
 
 ## 0.4.0
 

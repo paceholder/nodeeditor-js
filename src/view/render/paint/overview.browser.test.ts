@@ -1,6 +1,6 @@
 /// <reference types="@vitest/browser-playwright" />
 import { describe, expect, it } from "vitest";
-import { nodeId } from "../../../core/index.js";
+import { type GroupId, nodeId } from "../../../core/index.js";
 import {
   buildModel,
   twoPortNode,
@@ -13,6 +13,8 @@ import {
   selConn,
   selNode,
 } from "../../browser-support.js";
+import { clipboardModel } from "../../interact/clipboard/clipboard-fixtures.js";
+import { mouse } from "../../interact/input/input-test-support.js";
 import { mountView } from "../../mount-view.js";
 import { DEFAULT_THEME } from "../theme/tokens.js";
 
@@ -79,4 +81,63 @@ describe("overview level", () => {
     expect(stats.nodes).toEqual({ painted: 5, culled: 0 });
     expect(stats.paths).toEqual({ painted: 1, culled: 0 });
   });
+});
+
+describe("dragging at the overview level", () => {
+  /**
+   * 200 x 100 nodes a and b centred at (0, 0) and (400, 0), shown at zoom 0.1 with the
+   * world origin at (100, 200): each is 20 x 10 CSS px. A drag of a by (0, 600) world units
+   * moves the drawn nodes 60 px down.
+   */
+  async function dragAt(prepare: "locked group" | "selection") {
+    const big = { w: 200, h: 100 };
+    const model = clipboardModel(
+      [twoPortNode("a", 0, 0, big), twoPortNode("b", 400, 0, big)],
+      [],
+    );
+    const view = mountView(makeHost(600, 400), {
+      model,
+      initialViewport: { zoom: 0.1, panX: 100, panY: 200 },
+    });
+    cleanup(() => view.dispose());
+    if (prepare === "locked group") {
+      const made = model.groupNodes([nodeId("a"), nodeId("b")]);
+      if (made.status !== "accepted") throw new Error("group failed");
+      model.setGroupLocked(made.changed.groups[0] as GroupId, true);
+    } else view.selection.replace([selNode("a"), selNode("b")]);
+    await frames();
+    const m = mouse(view);
+    m.down(0, 0);
+    m.move(0, 300);
+    m.move(0, 600);
+    await frames();
+    const at = (x: number, y: number) => [
+      pixelAt(view.canvases.scene, x, y)[3],
+      pixelAt(view.canvases.interaction, x, y)[3],
+    ];
+    const during = { old: [at(100, 200), at(140, 200)], moved: at(140, 260) };
+    m.up(0, 600);
+    await frames();
+    const after = { old: [at(100, 200), at(140, 200)], moved: at(140, 260) };
+    return { during, after, b: model.reader.getNode(nodeId("b"))?.position };
+  }
+
+  for (const prepare of ["locked group", "selection"] as const) {
+    it(`dragging a member of a ${prepare} draws every moved node only where the drag puts it, on no layer at its old place, during the drag and after the drop`, async () => {
+      const { during, after, b } = await dragAt(prepare);
+      expect(b).toEqual({ x: 400, y: 600 });
+      // Old places are empty on the scene and interaction layers alike.
+      expect(during.old).toEqual([
+        [0, 0],
+        [0, 0],
+      ]);
+      expect(after.old).toEqual([
+        [0, 0],
+        [0, 0],
+      ]);
+      // The ghost is on the interaction layer during the drag, the node on the scene after.
+      expect(during.moved[1]).toBeGreaterThan(0);
+      expect(after.moved[0]).toBe(255);
+    });
+  }
 });
