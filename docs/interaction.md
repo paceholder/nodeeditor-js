@@ -238,8 +238,8 @@ Only afterwards does it tell the driver the wait is over, because ending forgets
 verdicts and the commit must still see them. The router already ended the connect gesture
 at the release, so the mount layer does not end the driver's gesture while a choice is open.
 
-The plain demo's policy offers a "direct" and a "delayed" link between the level sensor
-and the controller; `examples/plain-js/choice-picker.ts` is the picker.
+Demo 4's policy offers a choice of link kinds; `demos/04-ports-and-rules/choice-picker.ts`
+is the picker.
 
 ## 4c. Waiting for a host verdict
 
@@ -618,7 +618,7 @@ sequenceDiagram
   M-->>U: one history entry (undo as for the shortcut)
 ```
 
-The plain demo (`examples/plain-js/context-menu.ts`) is a complete host menu in about a
+Demo 1 (`demos/01-first-graph/context-menu.ts`) has a complete host menu in about a
 hundred lines: items from `view.commands.list()` with disabled entries showing the
 availability reason, arrow keys, Escape and click-away.
 

@@ -12,8 +12,8 @@ API before the new gallery was written.
 Still true:
 
 - Package name: the demos import `@paceholder/nodeeditor-js` and its subpaths. If the
-  package is renamed, the aliases in `examples/gallery/vite.config.ts`,
-  `tsconfig.examples.json` and `vitest.config.ts` (now also in the browser project, for the
+  package is renamed, the aliases in `demos/vite.config.ts`,
+  `tsconfig.demos.json` and `vitest.config.ts` (now also in the browser project, for the
   smoke test) and the import lines change together. The gallery is not in the published
   package: `files` lists only `dist`.
 - Dash per connection kind: the theme tokens hold colour and width per kind
@@ -60,12 +60,12 @@ the marquee and move ghosts, not a host's payload edit, so the live-control entr
 
 - Light and dark: the view ships one theme, `DEFAULT_THEME`, which is dark. A page that
   follows the system's light setting writes its own light tokens (the gallery keeps them in
-  `examples/gallery/shared/scheme.ts`, about a dozen values) and calls `view.setTheme` when
+  `demos/shared/scheme.ts`, about a dozen values) and calls `view.setTheme` when
   the setting changes. A light preset next to the default would save every host that.
 - The undo stack (demo 1): the model exposes only the top of each stack, `historyState()`
   with `undoLabel` and `redoLabel` and the same value in the "history" event; there is no
   way to read the whole undo or redo list. The demo rebuilds it from events
-  (`examples/gallery/01-first-graph/undo-stack.ts`): a "change" carries its origin (a new
+  (`demos/01-first-graph/undo-stack.ts`): a "change" carries its origin (a new
   edit, an undo or a redo) and the "history" event that follows in the same dispatch says the
   stack moved. That works but relies on the event order, and when entries are dropped (a
   refused undo, a load) the demo can only fall back to the one label the model confirms. A
@@ -76,7 +76,7 @@ the marquee and move ghosts, not a host's payload edit, so the live-control entr
   without its own bookkeeping. The built-in tools do not let a host name their entries. The
   demo writes its own longer lines ("Move Output", "Connect Filter.out → Mixer.a", "Delete
   Filter and 2 connections") from the committed patch of each change
-  (`examples/gallery/01-first-graph/describe-change.ts`): titles from the reader, and for
+  (`demos/01-first-graph/describe-change.ts`): titles from the reader, and for
   deleted entities from the records the patch's removes carry. About 90 lines of host code
   for what a label hook on the gestures would give.
 - Icon tint by default (demo 2): `DEFAULT_THEME` sets no `iconTint`, so an SVG drawn in
@@ -110,7 +110,7 @@ the marquee and move ghosts, not a host's payload edit, so the live-control entr
 - Refusal reasons name IDs: the default policy says "Port p12 has no free attachment" or
   "Cannot connect input port p3 to input port p7". A host that shows the reason (the
   connect preview draws it next to the target) wraps the policy and rewrites the message
-  per code with the port names (`examples/gallery/04-ports-and-rules/rules.ts`). Reasons in
+  per code with the port names (`demos/04-ports-and-rules/rules.ts`). Reasons in
   words by default, or a message hook, would save that.
 - A host's own refusal: `RejectionCode` is a closed union, so a validator that refuses for
   its own reason borrows `capability-denied`, which the connect preview draws as a padlock
@@ -148,7 +148,7 @@ the marquee and move ghosts, not a host's payload edit, so the live-control entr
   dragged there, its title bar included. `NodeOverlay` has no option for it, and the inline
   style can only be beaten with `!important`; the demo makes the wrapper and its content
   `pointer-events: none !important` and gives `auto` back to the slider input alone
-  (`examples/gallery/shared/page.css`). A prop such as `passThrough`, or pointer-transparent
+  (`demos/shared/page.css`). A prop such as `passThrough`, or pointer-transparent
   wrappers by default with input only on real controls, would keep nodes draggable without
   the host knowing this.
 - Node content (demo 5), a painter that adds to the card: no gap. A custom painter can
@@ -172,12 +172,12 @@ the marquee and move ghosts, not a host's payload edit, so the live-control entr
   - A join or leave by drop is one history entry labelled "Move", the same as a plain move;
     nothing in the label or in a dedicated event says the node changed group. The panel's
     "Logger joined Processing" line is read from the committed patch, a node update whose
-    `group` field changed (`examples/gallery/06-groups/membership.ts`).
+    `group` field changed (`demos/06-groups/membership.ts`).
   - Lock and pin entries read "Lock group" and "Pin group" without the group's title, the
     generic-labels finding again.
   - The frame's padlock and pin are drawn by the default frame painter and not exported as
     shapes or icons, so the legend redraws them as small SVGs by hand
-    (`examples/gallery/06-groups/icons.ts`); they can drift if the painter changes.
+    (`demos/06-groups/icons.ts`); they can drift if the painter changes.
 - Two views of one model (demo 7): nothing extra is needed. Each view is a `mountView` on
   the same model with its own registries and theme; an edit in one shows in the other at
   once, undo works from either, and viewport and selection stay per view. Gaps:
@@ -211,6 +211,6 @@ the marquee and move ghosts, not a host's payload edit, so the live-control entr
 - Answering delegated creation is a lot of host code (demo 8): for each intent (create,
   paste, duplicate) the host names nodes, ports and connections, maps fragment keys to its
   names, copies records for a duplicate, and pushes a whole next snapshot
-  (`examples/gallery/08-host-and-saving/fake-host.ts`, about 150 lines of it). A helper that
+  (`demos/08-host-and-saving/fake-host.ts`, about 150 lines of it). A helper that
   turns an intent and a naming function into the snapshot additions would let a host only
   decide and name.

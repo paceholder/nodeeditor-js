@@ -80,7 +80,7 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
-      - run: node scripts/consumer-smoke.mjs
+      - run: node scripts/install-check.mjs
 
       # Stages the version; it goes live when a maintainer approves it on npmjs.com. The
       # dist-tag is fixed here and cannot be changed at approval.

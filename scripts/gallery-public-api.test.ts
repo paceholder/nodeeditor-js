@@ -3,7 +3,7 @@ import { join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 
-const GALLERY = fileURLToPath(new URL("../examples/gallery/", import.meta.url));
+const GALLERY = fileURLToPath(new URL("../demos/", import.meta.url));
 
 // Static `import ... from "x"`, `export ... from "x"`, bare `import "x"` and `import("x")`.
 const SPECIFIER = /(?:\bfrom\s*|\bimport\s*\(?\s*)["'`]([^"'`]+)["'`]/g;

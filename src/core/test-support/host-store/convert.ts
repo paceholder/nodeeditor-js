@@ -11,7 +11,7 @@ import {
   type GraphSnapshot,
   type NodeTypeRegistry,
   SNAPSHOT_FORMAT,
-} from "@paceholder/nodeeditor-js";
+} from "../../index.js";
 import type { PinRef, StoreDocument, StoredPin } from "./store.js";
 
 /** Every node of this store is drawn at one size; the store keeps no sizes. */

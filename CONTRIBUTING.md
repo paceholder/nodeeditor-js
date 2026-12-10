@@ -8,11 +8,11 @@ project conventions and the layering rules.
 ```bash
 npm install
 npm run lint        # Biome
-npm run typecheck   # whole project, core without DOM types, examples
+npm run typecheck   # whole project, core without DOM types, demos, bench
 npm test            # headless tests (Vitest, Node 20 or later)
 npm run test:browser # browser tests; needs Google Chrome installed
 npm run build       # dist/{core,view,react}
-npm run demo        # plain demo; npm run demo:gallery for the demo gallery
+npm run demo        # the demos, with live reload (demo:site: static build)
 ```
 
 ## How work is planned

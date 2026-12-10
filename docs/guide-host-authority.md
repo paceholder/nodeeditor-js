@@ -8,9 +8,11 @@ plain Node. Read [guide-using-the-model.md](guide-using-the-model.md) first: com
 results, events and patches work the same way here. For the reasons behind the design read
 section 5 of [architecture.md](architecture.md).
 
-The runnable example is `examples/host-authority/`: a store of two lists (nodes and links)
+The code is in `src/core/test-support/host-store/`: a store of two lists (nodes and links)
 behind a fake asynchronous transport, the mapping from edits to store calls, and a test
-that drives it (`npx vitest run examples/host-authority`). The snippets below come from it.
+that drives it (`npx vitest run src/core/test-support/host-store`). The snippets below come
+from it; in your code, import from `@paceholder/nodeeditor-js` instead of `../../index.js`.
+Demo 8 (`demos/08-host-and-saving`) shows the same flow in the browser.
 
 If you know QtNodes: there you would subclass `AbstractGraphModel` and forward every
 `addConnection`/`setNodeData` call to your store, synchronously. Here the editor keeps its

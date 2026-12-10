@@ -23,4 +23,4 @@
 
 ## 5. Docs and gates
 
-- [ ] 5.1 Document docking options, modes and hysteresis in `docs/guide-view.md`, update the architecture note if it mentions docking as planned, and enable it in `examples/plain-js`; verify `npm run demo` shows the preview and docks in both modes, and `npm run lint`, `npm run typecheck`, `npm test`, `npm run test:browser` pass
+- [ ] 5.1 Document docking options, modes and hysteresis in `docs/guide-view.md`, update the architecture note if it mentions docking as planned, and enable it in demo 1 (`demos/01-first-graph`); verify `npm run demo` shows the preview and docks in both modes, and `npm run lint`, `npm run typecheck`, `npm test`, `npm run test:browser` pass

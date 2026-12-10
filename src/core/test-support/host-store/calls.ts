@@ -13,7 +13,7 @@ import {
   type Rejection,
   rejectionOf,
   type Submission,
-} from "@paceholder/nodeeditor-js";
+} from "../../index.js";
 import { pinOf } from "./convert.js";
 import type { StoreOp, StoreReply } from "./store.js";
 

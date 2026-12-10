@@ -122,9 +122,8 @@ canvas is created after mount in the browser.
 - [Contributing](https://github.com/paceholder/nodeeditor-js/blob/main/CONTRIBUTING.md) and
   [security policy](https://github.com/paceholder/nodeeditor-js/blob/main/SECURITY.md).
 
-Runnable demos live in the repository: the demo gallery, `examples/gallery`
-(`npm run demo:gallery`), with a React page in `examples/gallery/09-react-app`, and the
-plain JavaScript sandbox, `examples/plain-js` (`npm run demo`).
+Runnable demos live in the repository in `demos` (`npm run demo`), with a React page in
+`demos/09-react-app`.
 
 ## License
 

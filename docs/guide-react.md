@@ -21,8 +21,7 @@ bundlers use an alias to the host's `node_modules/react` and `react-dom`. The in
 options are in [guide-installing.md](guide-installing.md).
 
 A working example, a React slider inside nodes and an inspector form that edits node data
-with undo, is the gallery's React page, `examples/gallery/09-react-app`
-(`npm run demo:gallery`).
+with undo, is the React demo, `demos/09-react-app` (`npm run demo`).
 
 ## 1. Mounting
 

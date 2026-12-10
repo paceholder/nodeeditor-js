@@ -1,5 +1,5 @@
-// Consumer smoke build configuration, driven by environment variables set by
-// scripts/consumer-smoke.mjs: SMOKE_ENTRY (file), SMOKE_OUT (folder), SMOKE_SSR=1 (Node
+// Install check build configuration, driven by environment variables set by
+// scripts/install-check.mjs: SMOKE_ENTRY (file), SMOKE_OUT (folder), SMOKE_SSR=1 (Node
 // bundle with every dependency inlined), SMOKE_DEDUPE=1 (the host's dedupe setting).
 import { defineConfig } from "vite";
 

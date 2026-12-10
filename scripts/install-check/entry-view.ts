@@ -1,4 +1,4 @@
-// Consumer smoke: the view entry points, imported without React.
+// Install check: the view entry points, imported without React.
 import { createGraphModel } from "@paceholder/nodeeditor-js";
 import { mountView } from "@paceholder/nodeeditor-js/view";
 import { createFrameScheduler } from "@paceholder/nodeeditor-js/view/advanced";

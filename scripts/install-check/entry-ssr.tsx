@@ -1,4 +1,4 @@
-// Consumer smoke: renders a component that calls hooks of the host's React and of the
+// Install check: renders a component that calls hooks of the host's React and of the
 // library's react entry point. It throws if two React copies are bundled (the hook
 // dispatcher of one copy is not set in the other).
 import { createGraphModel } from "@paceholder/nodeeditor-js";

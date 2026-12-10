@@ -1,7 +1,7 @@
 // Performance: a generated graph of a chosen size, shown with the default tools, and live
 // numbers beside it. The graph comes from the fixture generator the benchmarks use; the
 // frame sampler, the stats updater and the stress runs are shared with the local
-// performance demo in `examples/perf` (`npm run demo:perf`).
+// performance page in `bench/perf-page` (`npm run demo:perf`).
 import type { GraphModel } from "@paceholder/nodeeditor-js";
 import {
   COMMAND_IDS,
@@ -15,18 +15,21 @@ import {
   F_SMALL,
   F_TYPICAL,
   type FixtureSpec,
-} from "../../../bench/fixtures/fixture-specs.js";
+} from "../../bench/fixtures/fixture-specs.js";
 import {
   createFixtureModel,
   mountFixtureView,
-} from "../../../bench/fixtures/fixture-view.js";
-import { generateFixture } from "../../../bench/fixtures/generate-fixture.js";
+} from "../../bench/fixtures/fixture-view.js";
+import { generateFixture } from "../../bench/fixtures/generate-fixture.js";
 import {
   createFrameSampler,
   type FrameSampler,
-} from "../../perf/frame-sampler.js";
-import { createStatsPanel, type StatsPanel } from "../../perf/stats-panel.js";
-import { STRESS_ACTIONS } from "../../perf/stress.js";
+} from "../../bench/perf-page/frame-sampler.js";
+import {
+  createStatsPanel,
+  type StatsPanel,
+} from "../../bench/perf-page/stats-panel.js";
+import { STRESS_ACTIONS } from "../../bench/perf-page/stress.js";
 import { addLegend } from "../shared/controls.js";
 import { createDemoPage } from "../shared/page.js";
 import {

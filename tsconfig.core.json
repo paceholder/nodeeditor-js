@@ -5,5 +5,5 @@
     "types": []
   },
   "include": ["src/core"],
-  "exclude": ["src/core/**/*.test.ts"]
+  "exclude": ["src/core/**/*.test.ts", "src/core/test-support"]
 }

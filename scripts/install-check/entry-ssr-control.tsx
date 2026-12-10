@@ -1,4 +1,4 @@
-// Consumer smoke: the same host component without the library, used to count the React
+// Install check: the same host component without the library, used to count the React
 // runtime markers one copy leaves in a bundle.
 import { useState } from "react";
 import { renderToString } from "react-dom/server";

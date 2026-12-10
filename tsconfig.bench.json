@@ -1,7 +1,7 @@
 {
   "extends": "./tsconfig.json",
   "compilerOptions": {
-    "types": ["node"],
+    "types": ["node", "vite/client"],
     "paths": {
       "@paceholder/nodeeditor-js": ["./src/core/index.ts"],
       "@paceholder/nodeeditor-js/view": ["./src/view/index.ts"],
@@ -11,5 +11,5 @@
     "checkJs": true
   },
   "include": ["bench", "scripts"],
-  "exclude": ["scripts/consumer-smoke.mjs"]
+  "exclude": ["scripts/install-check.mjs", "scripts/install-check"]
 }

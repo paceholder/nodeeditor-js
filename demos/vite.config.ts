@@ -3,7 +3,7 @@ import { fileURLToPath } from "node:url";
 import { defineConfig } from "vite";
 
 const here = (p: string) => fileURLToPath(new URL(p, import.meta.url));
-const src = (p: string) => here(`../../src/${p}`);
+const src = (p: string) => here(`../src/${p}`);
 
 // Every folder named NN-something with an index.html is a demo page.
 const pages: Record<string, string> = { index: here("index.html") };
@@ -22,7 +22,7 @@ export default defineConfig({
   base: "./",
   build: {
     // The site root; `npm run demo:site` builds the other demos into folders below it.
-    outDir: here("../../demo-dist"),
+    outDir: here("../demo-dist"),
     emptyOutDir: true,
     // Pictures ship as real static files, as a host would serve them.
     assetsInlineLimit: 0,
@@ -48,5 +48,5 @@ export default defineConfig({
       },
     ],
   },
-  server: { fs: { allow: [here("../..")] } },
+  server: { fs: { allow: [here("..")] } },
 });

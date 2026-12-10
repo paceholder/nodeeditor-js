@@ -2,7 +2,7 @@
 
 ## D1. One Vite app, one folder per demo
 
-`examples/gallery/index.html` is the index. Each demo is a folder `NN-name/` with
+`demos/index.html` is the index. Each demo is a folder `NN-name/` with
 `index.html`, `main.ts` (calls `mount` on the page) and `example.ts`, which exports
 `mount(root)`: it builds the whole demo into `root` and returns a `dispose` function. Keeping
 `mount` apart from `main` lets the smoke test mount every demo without loading a page. The
@@ -52,13 +52,13 @@ smoke test. The old screenshot script is ported too.
 `demo:site` builds the gallery to `demo-dist/`. Every page on the site follows one pattern,
 so nothing old and unexplained stays: the plain JavaScript demo is not published (it remains
 the local sandbox, `npm run demo`), the React demo is rebuilt as gallery demo 9, and the
-performance demo becomes gallery page 10, reusing the code in `examples/perf`, which stays
+performance demo becomes gallery page 10, reusing the code in `bench/perf-page`, which stays
 for local benchmarking. The index says the site is built from `main`, which can be ahead of
 the version on npm.
 
 ## D7. Smoke test
 
-`examples/gallery/gallery.browser.test.ts`, in the existing browser project, mounts each
+`demos/gallery.browser.test.ts`, in the existing browser project, mounts each
 catalog entry into a sized container, lets two frames pass, records `console.error` and
 `window` error events, then disposes and checks that nothing is left in the container.
 

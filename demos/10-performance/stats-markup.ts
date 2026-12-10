@@ -1,5 +1,5 @@
 // The State section of the performance page: tables whose cells carry `data-stat` keys.
-// The stats panel of the performance demo (`examples/perf/stats-panel.ts`) fills them from
+// The stats panel of the performance demo (`bench/perf-page/stats-panel.ts`) fills them from
 // `view.renderStats()` and the frame sampler, four times a second.
 
 const GROUPS: readonly (readonly [

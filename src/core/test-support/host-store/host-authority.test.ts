@@ -1,10 +1,10 @@
+import { afterEach, describe, expect, it } from "vitest";
 import type {
   Endpoint,
   ExecuteResult,
   NodeId,
   SnapshotModel,
-} from "@paceholder/nodeeditor-js";
-import { afterEach, describe, expect, it } from "vitest";
+} from "../../index.js";
 import { type HostSession, openSession } from "./host.js";
 import { createStore, type Store } from "./store.js";
 

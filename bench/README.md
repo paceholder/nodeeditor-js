@@ -150,7 +150,7 @@ Slice E.
 
 ## Interactive demo
 
-`npm run demo:perf` serves `examples/perf/`: the same fixtures and view configuration,
+`npm run demo:perf` serves `bench/perf-page/`: the same fixtures and view configuration,
 a size picker (custom sizes up to 50k nodes), a live statistics panel and stress actions.
 It is for looking and for informal numbers; the committed baseline comes from the harness
 above.
