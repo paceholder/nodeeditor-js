@@ -4,7 +4,12 @@ All notable changes to `@paceholder/nodeeditor-js` are listed here. The project 
 [semantic versioning](https://semver.org/); while the version is 0.x, a minor version may
 contain breaking changes.
 
-## Unreleased
+## 0.4.0
+
+Reconnecting a wire's end, model-wide capability defaults, tinted icons, corner snapping and
+clipboard routing to the host. Minor version: breaking for hosts with delegated node
+creation (duplicate is its own intent) and for code that switches over the public tool
+types.
 
 - Changed: a port that has reached its attachment limit no longer starts a new connection by
   drag, since the default policy could only refuse the drop. The check uses the port's
