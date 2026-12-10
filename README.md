@@ -1,8 +1,8 @@
 # @paceholder/nodeeditor-js
 
-A general-purpose node editor library for JavaScript and TypeScript. It is the web
-successor of the C++/Qt library QtNodes: a headless graph model with patches and undo,
-a Canvas2D view, and React bindings.
+A general-purpose node editor library for JavaScript and TypeScript, inspired by the
+C++/Qt library QtNodes: a headless graph model with patches and undo, a Canvas2D view, and
+React bindings.
 
 - **Headless core**: graph model with stable IDs, ports and connections, patches and
   history, commands with policy checks, snapshots, geometry and a spatial index. Runs in
