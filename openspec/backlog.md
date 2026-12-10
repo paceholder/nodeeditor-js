@@ -13,7 +13,7 @@ settled decision; reorder freely.
 | # | Change | Open tasks | Status | Blocked on |
 | - | ------ | ---------- | ------ | ---------- |
 | 1 | `publish-live-demo` | 1 of 2 | Workflow ready; Pages to be enabled | Owner enables Pages (source: GitHub Actions) after merge |
-| 2 | `add-demo-gallery` | 6 of 13 | In progress: gallery shell, index cards with screenshots, site build, demo 1 (first graph), demo 2 (icons and symbols), demo 3 (connections), demo 4 (ports and rules) and demo 9 (React app) done | The live demo site (`publish-live-demo`) |
+| 2 | `add-demo-gallery` | 5 of 13 | In progress: gallery shell, index cards with screenshots, site build, demo 1 (first graph), demo 2 (icons and symbols), demo 3 (connections), demo 4 (ports and rules), demo 9 (React app) and the performance page done | The live demo site (`publish-live-demo`) |
 | 3 | `add-docking` | 10 of 10 | Planned; snap and connect-only modes, policy-driven compatibility | Nothing |
 | 4 | `fix-safari-clipboard` | 16 of 16 | Planned; hidden clipboard proxy for WebKit | Owner decision on scope; needs a real Safari for the manual checklist |
 | 5 | `add-host-integration-checks` | 25 of 25 | Planned; verification of host-facing behavior, then fixes for gaps | Nothing |

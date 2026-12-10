@@ -54,4 +54,12 @@ export const DEMOS: readonly DemoInfo[] = [
       "data both ways, one undo step per edit.",
     load: () => import("./09-react-app/example.js"),
   },
+  {
+    dir: "10-performance",
+    title: "Performance",
+    summary:
+      "A generated graph of up to 50,000 nodes, with live frame times, paint counters and " +
+      "stress runs.",
+    load: () => import("./10-performance/example.js"),
+  },
 ];
