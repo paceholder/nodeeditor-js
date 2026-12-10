@@ -12,16 +12,18 @@ settled decision; reorder freely.
 
 | # | Change | Open tasks | Status | Blocked on |
 | - | ------ | ---------- | ------ | ---------- |
-| 1 | `add-docking` | 10 of 10 | Planned; snap and connect-only modes, policy-driven compatibility | Nothing |
-| 2 | `fix-safari-clipboard` | 16 of 16 | Planned; hidden clipboard proxy for WebKit | Owner decision on scope; needs a real Safari for the manual checklist |
-| 3 | `add-host-integration-checks` | 25 of 25 | Planned; verification of host-facing behavior, then fixes for gaps | Nothing |
-| 4 | `cache-picking-polylines` | 9 of 9 | Planned; measure first, cache only if the numbers justify it | Owner decision on thresholds |
-| 5 | `close-archive-gaps` | 19 of 19 | Planned; sentences and scenarios in existing specs | Task 3.3 needs a named reference machine and memory ceiling |
-| 6 | `add-keyboard-navigation` | 15 of 15 | Proposed | Owner approval: it widens the settled "keyboard shortcuts only" accessibility decision (tasks 0.1 and 0.2) |
+| 1 | `add-demo-gallery` | 12 of 12 | Planned; ports the old gallery to today's API and adds the newer features | The live demo site (`publish-live-demo`) |
+| 2 | `add-docking` | 10 of 10 | Planned; snap and connect-only modes, policy-driven compatibility | Nothing |
+| 3 | `fix-safari-clipboard` | 16 of 16 | Planned; hidden clipboard proxy for WebKit | Owner decision on scope; needs a real Safari for the manual checklist |
+| 4 | `add-host-integration-checks` | 25 of 25 | Planned; verification of host-facing behavior, then fixes for gaps | Nothing |
+| 5 | `cache-picking-polylines` | 9 of 9 | Planned; measure first, cache only if the numbers justify it | Owner decision on thresholds |
+| 6 | `close-archive-gaps` | 19 of 19 | Planned; sentences and scenarios in existing specs | Task 3.3 needs a named reference machine and memory ceiling |
+| 7 | `add-keyboard-navigation` | 15 of 15 | Proposed | Owner approval: it widens the settled "keyboard shortcuts only" accessibility decision (tasks 0.1 and 0.2) |
 
-Reasoning for the order: the user-visible gesture the specs already require (1), then
-browser and host verification (2, 3), then measured or documentation work (4, 5), then the
-change that needs a product decision first (6).
+Reasoning for the order: the demo gallery the owner asked for (1), then the user-visible
+gesture the specs already require (2), then browser and host verification (3, 4), then
+measured or documentation work (5, 6), then the change that needs a product decision first
+(7).
 
 ## Ideas without a change yet
 
@@ -59,4 +61,5 @@ Later queue from the roadmap; each needs a proposal before work starts, roughly 
 
 - Repository settings: release environment reviewers, branch protection, private vulnerability reporting.
 - npm: trusted publisher must allow neither `npm publish` nor `npm dist-tag` (see `docs/guide-releasing.md`).
-- Side branches to rebuild or drop: `example-gallery`, `research-*`, `host-plain-language`.
+- Side branches to rebuild or drop: `research-*`, `host-plain-language`. The old gallery (tag
+  `pre-gallery-rebase2`) is the source of `add-demo-gallery`.
