@@ -6,4 +6,4 @@
 
 ## 2. Owner settings and first deploy
 
-- [ ] 2.1 Enable GitHub Pages with the source "GitHub Actions"; verify the first run is green and the demo loads at `https://paceholder.github.io/nodeeditor-js/` without console errors
+- [x] 2.1 Enable GitHub Pages with the source "GitHub Actions"; verify the first run is green and the demo loads at `https://paceholder.github.io/nodeeditor-js/` without console errors

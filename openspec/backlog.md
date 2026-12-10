@@ -12,14 +12,13 @@ settled decision; reorder freely.
 
 | # | Change | Open tasks | Status | Blocked on |
 | - | ------ | ---------- | ------ | ---------- |
-| 1 | `publish-live-demo` | 1 of 2 | Workflow ready; Pages to be enabled | Owner enables Pages (source: GitHub Actions) after merge |
-| 2 | `add-demo-gallery` | 5 of 13 | In progress: gallery shell, index cards with screenshots, site build, demo 1 (first graph), demo 2 (icons and symbols), demo 3 (connections), demo 4 (ports and rules), demo 9 (React app) and the performance page done | The live demo site (`publish-live-demo`) |
-| 3 | `add-docking` | 10 of 10 | Planned; snap and connect-only modes, policy-driven compatibility | Nothing |
-| 4 | `fix-safari-clipboard` | 16 of 16 | Planned; hidden clipboard proxy for WebKit | Owner decision on scope; needs a real Safari for the manual checklist |
-| 5 | `add-host-integration-checks` | 25 of 25 | Planned; verification of host-facing behavior, then fixes for gaps | Nothing |
-| 6 | `cache-picking-polylines` | 9 of 9 | Planned; measure first, cache only if the numbers justify it | Owner decision on thresholds |
-| 7 | `close-archive-gaps` | 19 of 19 | Planned; sentences and scenarios in existing specs | Task 3.3 needs a named reference machine and memory ceiling |
-| 8 | `add-keyboard-navigation` | 15 of 15 | Proposed | Owner approval: it widens the settled "keyboard shortcuts only" accessibility decision (tasks 0.1 and 0.2) |
+| 1 | `add-demo-gallery` | 5 of 13 | In progress: gallery shell, index cards with screenshots, site build, demo 1 (first graph), demo 2 (icons and symbols), demo 3 (connections), demo 4 (ports and rules), demo 9 (React app) and the performance page done | The live demo site (`publish-live-demo`) |
+| 2 | `add-docking` | 10 of 10 | Planned; snap and connect-only modes, policy-driven compatibility | Nothing |
+| 3 | `fix-safari-clipboard` | 16 of 16 | Planned; hidden clipboard proxy for WebKit | Owner decision on scope; needs a real Safari for the manual checklist |
+| 4 | `add-host-integration-checks` | 25 of 25 | Planned; verification of host-facing behavior, then fixes for gaps | Nothing |
+| 5 | `cache-picking-polylines` | 9 of 9 | Planned; measure first, cache only if the numbers justify it | Owner decision on thresholds |
+| 6 | `close-archive-gaps` | 19 of 19 | Planned; sentences and scenarios in existing specs | Task 3.3 needs a named reference machine and memory ceiling |
+| 7 | `add-keyboard-navigation` | 15 of 15 | Proposed | Owner approval: it widens the settled "keyboard shortcuts only" accessibility decision (tasks 0.1 and 0.2) |
 
 Reasoning for the order: the live demo site and the demo gallery the owner asked for (1, 2),
 then the user-visible gesture the specs already require (3), then browser and host
