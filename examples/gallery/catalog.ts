@@ -38,4 +38,12 @@ export const DEMOS: readonly DemoInfo[] = [
       "end to another port, and connection kinds with their own line styles.",
     load: () => import("./03-connections/example.js"),
   },
+  {
+    dir: "04-ports-and-rules",
+    title: "Ports and rules",
+    summary:
+      "Typed, undirected and dynamic ports, port limits, refusals with a reason, an " +
+      "asynchronous host validator and a choice of connection kind.",
+    load: () => import("./04-ports-and-rules/example.js"),
+  },
 ];

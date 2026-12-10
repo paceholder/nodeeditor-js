@@ -9,7 +9,7 @@ commit.
 - [x] 1.2 Demo 1, first graph, with the undo and redo stack in the panel; verify the smoke test and by hand in the browser
 - [x] 1.3 Demo 2, icons and symbols with tint swatches; verify the smoke test and by hand
 - [x] 1.4 Demo 3, connections, with routing and reconnect settings and a legend of kinds; verify the smoke test and by hand
-- [ ] 1.5 Demo 4, ports and rules, with the port legend, the rules table and the refusal log; verify the smoke test and by hand
+- [x] 1.5 Demo 4, ports and rules, with the port legend, the rules table and the refusal log; verify the smoke test and by hand
 - [x] 1.6 Index cards with screenshots: `scripts/screenshots.mjs` (`npm run screenshots`) shoots the editor area of every demo in the light and the dark scheme into `examples/gallery/thumbs/`; the index shows each demo as a card with its thumbnail for the current scheme; a test names a demo without both thumbnails
 
 ## 2. More demos (second pull request)

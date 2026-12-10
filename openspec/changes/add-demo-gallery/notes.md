@@ -104,3 +104,29 @@ the marquee and move ghosts, not a host's payload edit, so the live-control entr
     model stores pins, and the view does not expose a connection's routed path to a host.
   - Kind names and port type keys share one `typeOverrides` table, so a connection kind
     named like a port type would take that port's tokens too; the demo keeps the names apart.
+- Ports and rules (demo 4), composite ports: the composite signatures spec describes
+  sockets with several members, but no public type or option declares one yet (a port is
+  direction, type key, limit, label and placement), so the demo has no composite port.
+- Refusal reasons name IDs: the default policy says "Port p12 has no free attachment" or
+  "Cannot connect input port p3 to input port p7". A host that shows the reason (the
+  connect preview draws it next to the target) wraps the policy and rewrites the message
+  per code with the port names (`examples/gallery/04-ports-and-rules/rules.ts`). Reasons in
+  words by default, or a message hook, would save that.
+- A host's own refusal: `RejectionCode` is a closed union, so a validator that refuses for
+  its own reason borrows `capability-denied`, which the connect preview draws as a padlock
+  ("unavailable"), not a cross. There is no host code and no way to pick the badge.
+- Stale verdicts after a host rule changes: the verdict cache drops an answer only when a
+  change touches the proposal's ports or nodes. When the host's own rule changes (the demo's
+  "Refuse links into the Logger" box), cached answers stay; `model.verdicts` offers no
+  `invalidate` or `reset` to a host. The demo touches the Logger (a subtitle update with
+  `history: "skip"`) to make its verdicts stale.
+- Growing a node with its ports needs resize permission: the size update appended to a
+  `setPorts` patch is checked like a user resize, so the Logger's type has to allow resizing
+  and the user gets a resize handle the demo does not want. A port edit that may change the
+  size (or a size field on `setPorts`) would avoid it.
+- No limit marker at rest: a port's limit is visible only while a connection is dragged
+  (the ring badge on a full port). Nothing in the port glyph shows that an input takes one
+  link; the demo states the limits in the panel.
+- Seeding a graph with a validator is asynchronous: every connect needs a verdict first, so
+  starting content is plan, `verifyConnections(missing)`, plan again, submit; the demo
+  answers at once during seeding and guards against a dispose in between.
