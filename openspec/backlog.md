@@ -8,7 +8,7 @@ change is proposed, reprioritized, finished or archived.
 
 | # | Change | Open tasks | Next step |
 | - | ------ | ---------- | --------- |
-| 1 | [`add-demo-gallery`](changes/add-demo-gallery/proposal.md) | 5 of 13 | Demos 5–8, then the README picture |
+| 1 | [`add-demo-gallery`](changes/add-demo-gallery/proposal.md) | 1 of 13 | The README picture, then archive |
 | 2 | [`add-docking`](changes/add-docking/proposal.md) | 10 of 10 | Ready to start |
 | 3 | [`fix-safari-clipboard`](changes/fix-safari-clipboard/proposal.md) | 16 of 16 | Owner decides the scope; needs a real Safari |
 | 4 | [`add-host-integration-checks`](changes/add-host-integration-checks/proposal.md) | 25 of 25 | Ready to start |
@@ -21,30 +21,29 @@ change is proposed, reprioritized, finished or archived.
 Roughly in order; each needs a proposal first.
 
 1. Library fixes found by the gallery: a default icon tint, `NodeOverlay` blocking node drags,
-   refusal reasons naming port IDs, a validator refusal drawn as a padlock (see the gallery
-   change's `notes.md`)
+   refusal reasons naming port IDs, a validator refusal drawn as a padlock, editor keys lost
+   after a click on a checkbox or radio button (see the gallery change's `notes.md`)
 2. Research: three styling tiers (global, node type, single node) and harmonizing them with
    QtNodes
 3. Port-aligned snapping
 4. Optional WebGL bulk layer for wires, port dots and overview shapes; Canvas2D keeps text and
    host painters (mid-zoom frame drop; no Canvas2D port batching meanwhile)
-5. Optional WebGL bulk layer for wires, port dots and overview shapes
-6. Easier editing of orthogonal wires (needs discussion)
-7. Connection kind from the port's `typeKey` (needs discussion)
-8. A read-only list of history entries, and host labels for gesture history entries
-9. Dropping content from outside the editor
-10. Leaving a group by touch (owner's idea, needs a decision)
-11. HTML node content for small graphs (needs a scope decision)
-12. Icon cache memory outside the budget
-13. Split the files over the size rule
-14. Waypoints on connections
-15. Wire jumps at crossings
-16. Obstacle avoidance in routing
-17. Replace node, keeping compatible connections
-18. Alignment guides while moving
-19. Animation hook
-20. Minimap
-21. Firefox and Safari verification
+5. Easier editing of orthogonal wires (needs discussion)
+6. Connection kind from the port's `typeKey` (needs discussion)
+7. A read-only list of history entries, and host labels for gesture history entries
+8. Dropping content from outside the editor
+9. Leaving a group by touch (owner's idea, needs a decision)
+10. HTML node content for small graphs (needs a scope decision)
+11. Icon cache memory outside the budget
+12. Split the files over the size rule
+13. Waypoints on connections
+14. Wire jumps at crossings
+15. Obstacle avoidance in routing
+16. Replace node, keeping compatible connections
+17. Alignment guides while moving
+18. Animation hook
+19. Minimap
+20. Firefox and Safari verification
 
 ## Housekeeping
 
