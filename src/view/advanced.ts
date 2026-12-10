@@ -115,6 +115,7 @@ export {
 export type { TextMeasurer } from "./render/presets/text-measure.js";
 export { createTextMeasurer } from "./render/presets/text-measure.js";
 export { paintGrid } from "./render/primitives/grid.js";
+export { drawPadlock, drawPin } from "./render/primitives/icons.js";
 export {
   drawPlaceholder,
   placeholderNodePainter,

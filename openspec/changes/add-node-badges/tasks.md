@@ -2,7 +2,7 @@
 
 ## 1. Shared icons
 
-- [ ] 1.1 Move `drawPadlock` and `drawPin` to `src/view/render/primitives/icons.ts`; draw the group frame's icons and the connect preview's "unavailable" glyph with them, export both from `view/advanced` and raise its ceiling with the reason; verify `src/view/render/primitives/icons.test.ts` named for the one shared padlock, `src/view/entry-points.test.ts`, `scripts/public-surface.test.ts`, `npm run typecheck`
+- [x] 1.1 Move `drawPadlock` and `drawPin` to `src/view/render/primitives/icons.ts`; draw the group frame's icons and the connect preview's "unavailable" glyph with them, export both from `view/advanced` and raise its ceiling with the reason; verify `src/view/render/primitives/icons.test.ts` named for the one shared padlock, `src/view/entry-points.test.ts`, `scripts/public-surface.test.ts`, `npm run typecheck`
 
 ## 2. Blocked state
 

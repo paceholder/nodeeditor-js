@@ -172,7 +172,10 @@ The default (`createGroupFramePainter()`) draws a filled rounded rectangle, the 
 pin (upright and filled when pinned, tilted and hollow when not) and a padlock. Its states differ by more than color: the border is dashed when idle, solid
 and thicker when selected, and doubled while a node is about to join; the padlock is
 drawn closed or open. Frames are painted beneath connections and nodes, and at the
-overview level of detail without title and icons.
+overview level of detail without title and icons. A custom frame painter, or a legend of
+your own, can draw the same icons with `drawPadlock(ctx, box, locked, lineWidth)` and
+`drawPin(ctx, box, pinned, lineWidth)` from `@paceholder/nodeeditor-js/view/advanced`; they
+fill and stroke with the context's current colors.
 
 Colors come from the theme: `groupFill`, `groupStroke`, `groupTitleColor`, `groupRadius`,
 `groupJoin`. A group's `style` key selects a named style; an unknown key uses the default.

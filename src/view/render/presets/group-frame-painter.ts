@@ -4,65 +4,11 @@
  * the border is dashed when idle, solid and thicker when selected, and doubled while a
  * dragged node is about to join; the padlock is drawn closed or open.
  */
-import type { Rect } from "../../../core/index.js";
+import { drawPadlock, drawPin } from "../primitives/icons.js";
 import type { GroupFramePainter } from "../registries/painter-types.js";
 import { createTextMeasurer } from "./text-measure.js";
 
 const PAD = 8;
-
-/** Padlock in `box`: a body, and a shackle that is lifted off one side when open. */
-export function drawPadlock(
-  ctx: CanvasRenderingContext2D,
-  box: Rect<"world">,
-  locked: boolean,
-  lineWidth: number,
-): void {
-  const { x, y, w, h } = box;
-  const bodyTop = y + h * 0.48;
-  ctx.lineWidth = lineWidth;
-  ctx.beginPath();
-  ctx.rect(x + w * 0.18, bodyTop, w * 0.64, h * 0.42);
-  if (locked) ctx.fill();
-  ctx.stroke();
-  const radius = w * 0.2;
-  ctx.beginPath();
-  if (locked) {
-    ctx.arc(x + w / 2, bodyTop, radius, Math.PI, 0);
-  } else {
-    // Open: the shackle swings to the right and its free end hangs in the air.
-    ctx.arc(x + w / 2 + radius, bodyTop, radius, Math.PI, 0);
-    ctx.lineTo(x + w / 2 + 2 * radius, bodyTop - h * 0.14);
-  }
-  ctx.stroke();
-}
-
-/**
- * Push pin in `box`: upright and filled when pinned, tilted and hollow when not, so the
- * two differ by more than color.
- */
-export function drawPin(
-  ctx: CanvasRenderingContext2D,
-  box: Rect<"world">,
-  pinned: boolean,
-  lineWidth: number,
-): void {
-  const { x, y, w, h } = box;
-  ctx.save();
-  ctx.translate(x + w / 2, y + h / 2);
-  if (!pinned) ctx.rotate(Math.PI / 4);
-  ctx.lineWidth = lineWidth;
-  ctx.beginPath();
-  ctx.rect(-w * 0.18, -h * 0.4, w * 0.36, h * 0.34);
-  if (pinned) ctx.fill();
-  ctx.stroke();
-  ctx.beginPath();
-  ctx.moveTo(-w * 0.32, -h * 0.04);
-  ctx.lineTo(w * 0.32, -h * 0.04);
-  ctx.moveTo(0, -h * 0.04);
-  ctx.lineTo(0, h * 0.42);
-  ctx.stroke();
-  ctx.restore();
-}
 
 export function createGroupFramePainter(): GroupFramePainter {
   // Per painter instance, never module-level.

@@ -9,7 +9,7 @@ change is proposed, reprioritized, finished or archived.
 | # | Change | Open tasks | Next step |
 | - | ------ | ---------- | --------- |
 | 1 | [`add-demo-gallery`](changes/add-demo-gallery/proposal.md) | 1 of 13 | The README picture, then archive |
-| 2 | [`add-node-badges`](changes/add-node-badges/proposal.md) | 6 of 6 | In progress: one badge row with a padlock for nodes a drag cannot move |
+| 2 | [`add-node-badges`](changes/add-node-badges/proposal.md) | 5 of 6 | In progress: one badge row with a padlock for nodes a drag cannot move |
 | 3 | [`add-docking`](changes/add-docking/proposal.md) | 10 of 10 | Ready to start |
 | 4 | [`fix-safari-clipboard`](changes/fix-safari-clipboard/proposal.md) | 16 of 16 | Owner decides the scope; needs a real Safari |
 | 5 | [`add-host-integration-checks`](changes/add-host-integration-checks/proposal.md) | 25 of 25 | Ready to start |
