@@ -26,23 +26,25 @@ Roughly in order; each needs a proposal first.
 2. Research: three styling tiers (global, node type, single node) and harmonizing them with
    QtNodes
 3. Port-aligned snapping
-4. Optional WebGL bulk layer for wires, port dots and overview shapes
-5. Easier editing of orthogonal wires (needs discussion)
-6. Connection kind from the port's `typeKey` (needs discussion)
-7. A read-only list of history entries, and host labels for gesture history entries
-8. Dropping content from outside the editor
-9. Leaving a group by touch (owner's idea, needs a decision)
-10. HTML node content for small graphs (needs a scope decision)
-11. Icon cache memory outside the budget
-12. Split the files over the size rule
-13. Waypoints on connections
-14. Wire jumps at crossings
-15. Obstacle avoidance in routing
-16. Replace node, keeping compatible connections
-17. Alignment guides while moving
-18. Animation hook
-19. Minimap
-20. Firefox and Safari verification
+4. Optional WebGL bulk layer for wires, port dots and overview shapes; Canvas2D keeps text and
+   host painters (mid-zoom frame drop; no Canvas2D port batching meanwhile)
+5. Optional WebGL bulk layer for wires, port dots and overview shapes
+6. Easier editing of orthogonal wires (needs discussion)
+7. Connection kind from the port's `typeKey` (needs discussion)
+8. A read-only list of history entries, and host labels for gesture history entries
+9. Dropping content from outside the editor
+10. Leaving a group by touch (owner's idea, needs a decision)
+11. HTML node content for small graphs (needs a scope decision)
+12. Icon cache memory outside the budget
+13. Split the files over the size rule
+14. Waypoints on connections
+15. Wire jumps at crossings
+16. Obstacle avoidance in routing
+17. Replace node, keeping compatible connections
+18. Alignment guides while moving
+19. Animation hook
+20. Minimap
+21. Firefox and Safari verification
 
 ## Housekeeping
 
