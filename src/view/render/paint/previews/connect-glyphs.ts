@@ -3,6 +3,7 @@
  * shape, so the meaning never relies on color alone: check, cross, ring, padlock,
  * hourglass, fork (a choice between alternatives). Drawn in CSS pixels around (0, 0); the caller translates first.
  */
+import { drawPadlock, PADLOCK_INK_CENTRE } from "../../primitives/icons.js";
 import type { CandidateState } from "./preview-types.js";
 
 export const GLYPH_RADIUS_PX = 9;
@@ -30,12 +31,15 @@ const SHAPES: Record<CandidateState, (ctx: CanvasRenderingContext2D) => void> =
       ctx.stroke();
     },
     unavailable(ctx) {
-      ctx.beginPath();
-      ctx.rect(-3.5, -0.5, 7, 5);
-      ctx.stroke();
-      ctx.beginPath();
-      ctx.arc(0, -0.5, 2.5, Math.PI, 0);
-      ctx.stroke();
+      // The shared padlock, closed, in the glyph colour; its ink centred on (0, 0).
+      ctx.fillStyle = ctx.strokeStyle;
+      const s = 11;
+      drawPadlock(
+        ctx,
+        { x: -s / 2, y: -s * PADLOCK_INK_CENTRE, w: s, h: s },
+        true,
+        1.5,
+      );
     },
     pending(ctx) {
       ctx.beginPath();

@@ -564,7 +564,8 @@ Three things worth knowing about the layers, none of them a cycle between files:
   Inside `space/`, `routing/` imports `geometry/` (the polyline and Bezier builders) and
   `scene/` imports both; `geometry/` imports neither, so there is no cycle.
 - Inside `render/`, `primitives/` holds the drawing helpers that registries, presets and
-  paint layers share (`paintGrid`, `tracePath`, the placeholder painter, and the paint
+  paint layers share (`paintGrid`, `tracePath`, the placeholder painter, the padlock and
+  pin icons of `icons.ts` that group frames, the connect preview and node badges draw, and the paint
   frame with `setMatrix`), so those three do not import each other at runtime. The
   preview data shapes (`ToolPreview` and the connect candidate types) live in
   `paint/previews/preview-types.ts`, and `interact/tools/tool-types.ts` re-exports them,

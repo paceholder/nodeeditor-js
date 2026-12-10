@@ -65,17 +65,19 @@ type Entry = keyof typeof ENTRIES;
  * to advanced (`reconnectTool`, the built-in tool, exported with the others).
  * Group pins added one name and one value to core (`groupPinBox`, beside `groupLockBox`, so
  * a custom view can place the icon).
+ * Shared icons added two names and two values to advanced (`drawPadlock`, `drawPin`), so a
+ * host legend or custom painter draws the same padlock and pin as the library.
  */
 const MAX_NAMES: Record<Entry, number> = {
   core: 325,
   view: 144,
-  advanced: 97,
+  advanced: 99,
   react: 26,
 };
 const MAX_VALUES: Record<Entry, number> = {
   core: 116,
   view: 20,
-  advanced: 49,
+  advanced: 51,
   react: 16,
 };
 
