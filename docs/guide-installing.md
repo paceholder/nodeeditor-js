@@ -59,7 +59,7 @@ TypeScript finds the types of the four entry points through the package `exports
 `node10`) does not read `exports` and reports the entry points as not found.
 
 Built files run on Node 20 and later; `engines` says so. The build, the headless tests and
-the consumer smoke were checked on Node 20. A host that builds with Vite needs the Node
+the install check were checked on Node 20. A host that builds with Vite needs the Node
 version its own Vite release asks for, which can be newer.
 
 ## 4. React
@@ -73,7 +73,7 @@ source; tell the bundler to resolve one copy (dedupe or alias) as described in
 
 ## 5. Checking an install
 
-`node scripts/consumer-smoke.mjs` in this repository builds, packs and installs the package
+`node scripts/install-check.mjs` in this repository builds, packs and installs the package
 into throwaway projects: the tarball with and without React, a linked folder with and
 without the bundler's dedupe setting, and a git URL pinned to a commit in an empty project.
 Each project imports every entry point, builds with Vite and type-checks with `tsc`. It is

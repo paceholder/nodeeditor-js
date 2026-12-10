@@ -5,7 +5,7 @@ if it fails, the following fix task applies, otherwise mark it "not needed" in `
 
 ## 1. Host style
 
-- [ ] 1.1 Verify in `examples/plain-js` and in `src/view/render/paint/host-style.browser.test.ts` named for the per-connection style at runtime rule, the theme tokens and overrides rule and the targeted invalidation rule: per-connection colour (by kind), width and dash from payload, a host function or the theme's `typeOverrides`, runtime solid/dashed switch repaints only the scene layer with no history entry, selected state reaches a host node painter wrapper, hovered state reaches it and repaints the scene only when the wrapper declares `repaintOnHover: true` (named also for the hover repaint on request rule), hidden port glyph still paints nothing while its target works, `setTheme` light/dark switches without remount and keeps selection and viewport
+- [ ] 1.1 Verify in the demos (`demos/`) and in `src/view/render/paint/host-style.browser.test.ts` named for the per-connection style at runtime rule, the theme tokens and overrides rule and the targeted invalidation rule: per-connection colour (by kind), width and dash from payload, a host function or the theme's `typeOverrides`, runtime solid/dashed switch repaints only the scene layer with no history entry, selected state reaches a host node painter wrapper, hovered state reaches it and repaints the scene only when the wrapper declares `repaintOnHover: true` (named also for the hover repaint on request rule), hidden port glyph still paints nothing while its target works, `setTheme` light/dark switches without remount and keeps selection and viewport
 - [ ] 1.2 Fix what 1.1 finds, starting with dash in the theme override record (a dash pattern next to colour and width in `typeOverrides` and `entityOverrides`, keyed by connection kind), then the smallest further API (per-entity overrides or a style function); verify the same test passes and `npm run typecheck` is clean
 - [ ] 1.3 Document the painter-wrapper pattern (including copying `repaintOnHover` from the wrapped painter) and theme mapping in `docs/guide-view.md`; verify `npm run lint` and a read-through that every hover example sets the flag
 
@@ -18,7 +18,7 @@ if it fails, the following fix task applies, otherwise mark it "not needed" in `
 ## 3. Coordinate conversion and external drop
 
 - [ ] 3.1 Verify in `src/view/client-to-world.browser.test.ts` named for the external drop example rule and the examples rule: conversion inside a scrolled, translated and 0.5-scaled container, and after a window resize; record WebView status as manual/unverified
-- [ ] 3.2 Add a palette-drop example to `examples/plain-js` using pointer events only; verify in the browser test that a drop creates one node and one history entry, a drop outside creates none, and a drop whose world position is beyond plus or minus 1e7 is refused with `out-of-range` and reported from the result's `rejection`
+- [ ] 3.2 Add a palette drop to a demo in `demos/` using pointer events only; verify in the browser test that a drop creates one node and one history entry, a drop outside creates none, and a drop whose world position is beyond plus or minus 1e7 is refused with `out-of-range` and reported from the result's `rejection`
 - [ ] 3.3 Fix conversion defects found in 4.1; verify the same test
 
 ## 4. Demo checks

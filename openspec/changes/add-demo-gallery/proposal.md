@@ -17,7 +17,7 @@ browser tests). The old code is a source to port, not to copy.
 
 ## What Changes
 
-- A gallery app in `examples/gallery`: an index page and one small page per feature area.
+- A gallery app in `demos`: an index page and one small page per feature area.
   Each page has the editor on the left and a quiet side panel on the right: a one-paragraph
   description, a short "Try this" list, settings that change the demo live with a line of
   explanation each, a legend for what the picture shows, a live readout of the state the
@@ -60,7 +60,7 @@ browser tests). The old code is a source to port, not to copy.
      replaces the old React demo, `examples/react`.
 - The performance demo becomes gallery page 10 in the same layout: its controls become the
   settings, its frame and paint numbers move into the panel's state, and the description
-  says what it measures and how to read the numbers. `examples/perf` stays for local
+  says what it measures and how to read the numbers. `bench/perf-page` stays for local
   benchmarking (`npm run demo:perf`), and the page reuses its code.
 - The old plain JavaScript demo, which shows every feature at once with a wall of text over
   the canvas, is not on the site. It stays in the repository as the local developer sandbox

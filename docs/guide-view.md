@@ -1091,7 +1091,7 @@ view.on("context-menu", (e) => {
 `edit.paste` with `{ at }` centres the pasted fragment at that world point instead of at
 the pointer, which also covers touch, where there is no hover pointer. A real menu skips
 commands that need arguments it cannot supply (`nodes.nudge`, `view.reveal`) and those
-without a label; `examples/plain-js/context-menu.ts` is a complete one with arrow keys,
+without a label; `demos/01-first-graph/context-menu.ts` is a complete one with arrow keys,
 Escape and click-away. Touch long-press waits `toolOptions.longPressMs` (default 500;
 `false` turns it off).
 
@@ -1130,8 +1130,8 @@ created when the verdict arrives, a refusal reaches `connection-rejected`, and E
 press elsewhere, locking, a reset and `dispose()` cancel the wait like they cancel the
 choice, and so do the removal of a port or node of the picked connection and an external
 change of one (reported as `gesture-cancelled`, as for a drag). The commit of the choice
-itself does not cancel it. `examples/plain-js/choice-picker.ts` is a complete picker
-with a demo policy.
+itself does not cancel it. `demos/04-ports-and-rules/choice-picker.ts` is a complete
+picker with a demo policy.
 
 **Presence** shows other users' cursors and selections. The host supplies the data in world
 coordinates; the view draws it on the interaction layer and never touches the model or its
@@ -1205,7 +1205,8 @@ answer arrives, without the pointer moving.
   another service (a host with an external adapter). Several views on one model share a
   request, and disposing one aborts a request only when no other view wants it.
 
-`examples/plain-js` wires a delayed validator that refuses connections into the vent valve.
+Demo 4 (`demos/04-ports-and-rules/rules.ts`) wires a delayed validator that can refuse
+new links into the Logger.
 
 ### Clipboard: copy, cut, paste, duplicate
 
@@ -1373,29 +1374,9 @@ that began after the call has painted. `view.geometryStats()` reports the geomet
 work counters (useful to check that a theme change recomputed no geometry), and
 `view.invalidate(...)` plus `view.assets.stats()` complete the debugging surface.
 
-## 11. A complete minimal example
+## 11. Complete examples
 
-[examples/plain-js/main.ts](../examples/plain-js/main.ts) is a runnable demo: it builds a
-small physical-system schematic with three image-symbol node types and a card node, resolves
-SVG files through a host resolver, mounts the view, and adds panning (pointer drag) and
-cursor-anchored zoom (wheel) with a few lines of listeners:
-
-```ts
-view.element.addEventListener(
-  "wheel",
-  (e) => {
-    e.preventDefault();
-    const box = view.element.getBoundingClientRect();
-    view.viewport.zoomAt(
-      point<"viewport">(e.clientX - box.left, e.clientY - box.top),
-      Math.exp(-e.deltaY * 0.0015),
-    );
-  },
-  { passive: false },
-);
-```
-
-Run it with `npm run demo` (dev server with live reload), `npm run demo:build` (static
-build), or `npm run demo:preview` (serve the build). The demo also edits the model from
-the keyboard (`m` moves a node, `e` toggles an error status, `z`/`y` undo/redo) to show
-that the view repaints from committed changes alone.
+The demos in `demos/` are complete, runnable pages, one idea each; `npm run demo` serves
+them with live reload, and the site built from `main` is at
+<https://paceholder.github.io/nodeeditor-js/>. Demo 1 (`demos/01-first-graph`) is the
+smallest: a model, a view, a context menu and the undo history.

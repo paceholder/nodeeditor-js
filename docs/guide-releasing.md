@@ -8,7 +8,7 @@ go live when the owner approves them on npmjs.com.
 
 1. Start from a clean checkout of `main` and run `npm ci`.
 2. Run the gates: `npm run lint`, `npm run typecheck`, `npm test`, `npm run test:browser`,
-   `npm run build` and `node scripts/consumer-smoke.mjs`.
+   `npm run build` and `node scripts/install-check.mjs`.
 3. Look at what would be published: `npm pack --dry-run`. It must list only `dist/`,
    `package.json`, `README.md` and `LICENSE`.
 4. Sign in: `npm login`. The account must own the `@paceholder` scope (the npm user
@@ -60,7 +60,7 @@ publisher expires unless it is used within two days, so set it up shortly before
 
 The workflow refuses to stage when the tag name differs from the `version` in
 `package.json`, or when the tagged commit is not on `main`. It runs lint, typecheck, tests,
-the build and the consumer smoke before `npm stage publish --provenance --access public`.
+the build and the install check before `npm stage publish --provenance --access public`.
 
 A version with a pre-release part, such as `1.0.0-rc.1`, is staged under the `next`
 dist-tag, so `npm install @paceholder/nodeeditor-js` keeps installing the last stable

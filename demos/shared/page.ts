@@ -108,7 +108,7 @@ export function createDemoPage(
 
   const source = block("g-section g-source");
   const link = document.createElement("a");
-  link.href = `${REPO_TREE}/examples/gallery/${options.dir}`;
+  link.href = `${REPO_TREE}/demos/${options.dir}`;
   link.textContent = "Source of this demo on GitHub";
   source.append(link);
   panel.append(source);

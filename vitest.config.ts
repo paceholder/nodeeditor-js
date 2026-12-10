@@ -2,7 +2,7 @@ import { fileURLToPath } from "node:url";
 import { playwright } from "@vitest/browser-playwright";
 import { defineConfig } from "vitest/config";
 
-// Headless examples import the public core entry point; tests resolve it to source.
+// Headless tests that import the public core entry point resolve it to source.
 const src = (p: string) =>
   fileURLToPath(new URL(`./src/${p}`, import.meta.url));
 const coreSource = src("core/index.ts");
@@ -23,17 +23,14 @@ export default defineConfig({
             "src/**/*.test.ts",
             "src/**/*.test.tsx",
             "scripts/**/*.test.ts",
-            "examples/**/*.test.ts",
+            "demos/**/*.test.ts",
           ],
-          exclude: [
-            "src/**/*.browser.test.ts",
-            "examples/**/*.browser.test.ts",
-          ],
+          exclude: ["src/**/*.browser.test.ts", "demos/**/*.browser.test.ts"],
           environment: "node",
         },
       },
       {
-        // The gallery smoke test imports the demos, which use the package specifiers.
+        // The demos smoke test imports the demos, which use the package specifiers.
         resolve: {
           alias: [
             {
@@ -56,7 +53,7 @@ export default defineConfig({
           include: [
             "src/view/**/*.browser.test.ts",
             "src/react/**/*.browser.test.ts",
-            "examples/gallery/**/*.browser.test.ts",
+            "demos/**/*.browser.test.ts",
           ],
           browser: {
             enabled: true,

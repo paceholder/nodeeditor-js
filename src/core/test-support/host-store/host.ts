@@ -16,7 +16,7 @@ import {
   rejectionOf,
   type SnapshotModel,
   type Submission,
-} from "@paceholder/nodeeditor-js";
+} from "../../index.js";
 import { mapSubmission, rejectionOfReply } from "./calls.js";
 import { storeRegistry, toSnapshot } from "./convert.js";
 import type { Store, StoreReply } from "./store.js";

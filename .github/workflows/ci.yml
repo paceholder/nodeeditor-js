@@ -33,7 +33,7 @@ jobs:
       - run: npm test
       - run: npm run build
 
-  consumer-smoke:
+  install-check:
     # Installs the packed tarball, a linked folder and a git snapshot into throwaway
     # projects. The git scenario commits a copy of the checkout in a temporary
     # repository with its own identity, so it needs no git configuration.
@@ -49,7 +49,7 @@ jobs:
           cache: npm
 
       - run: npm ci
-      - run: node scripts/consumer-smoke.mjs
+      - run: node scripts/install-check.mjs
 
   # Browser tests are not run here: vitest browser mode drives the installed Google
   # Chrome (channel "chrome"), and that setup on the runner is not verified yet.

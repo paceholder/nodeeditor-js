@@ -9,7 +9,7 @@
       "@paceholder/nodeeditor-js/react": ["./src/react/index.ts"]
     }
   },
-  "include": ["examples"],
+  "include": ["demos"],
   // Vite configs run in Node; @types/node is not a dependency.
-  "exclude": ["examples/**/vite.config.ts"]
+  "exclude": ["demos/vite.config.ts"]
 }

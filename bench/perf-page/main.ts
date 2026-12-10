@@ -13,12 +13,12 @@ import {
   F_SMALL,
   F_TYPICAL,
   type FixtureSpec,
-} from "../../bench/fixtures/fixture-specs.js";
+} from "../fixtures/fixture-specs.js";
 import {
   createFixtureModel,
   mountFixtureView,
-} from "../../bench/fixtures/fixture-view.js";
-import { generateFixture } from "../../bench/fixtures/generate-fixture.js";
+} from "../fixtures/fixture-view.js";
+import { generateFixture } from "../fixtures/generate-fixture.js";
 import { createFrameSampler, type FrameSampler } from "./frame-sampler.js";
 import { createStatsPanel, type StatsPanel } from "./stats-panel.js";
 import { STRESS_ACTIONS } from "./stress.js";

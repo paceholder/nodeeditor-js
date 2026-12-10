@@ -1,4 +1,4 @@
-// Makes the gallery index thumbnails: examples/gallery/thumbs/<demo>-<scheme>.webp.
+// Makes the gallery index thumbnails: demos/thumbs/<demo>-<scheme>.webp.
 //
 //   npm run screenshots                 build the site, then shoot every demo
 //   npm run screenshots -- --no-build   reuse demo-dist
@@ -10,7 +10,7 @@
 // use). Each demo is opened at a fixed viewport, in the light and the dark colour scheme;
 // the editor area only (not the side panel) is captured, cropped to the thumbnail's aspect
 // ratio around its centre, scaled to 480 by 300 and encoded as WebP by the same Chrome.
-// The README picture is the showcase page (examples/gallery/showcase) in the light scheme, shot the same way at twice
+// The README picture is the showcase page (demos/showcase) in the light scheme, shot the same way at twice
 // the pixel density and kept as a PNG, 1200 by 750.
 // The demos start from seeded content and nothing is clicked, so a rerun writes the same
 // images.
@@ -30,7 +30,7 @@ import { chromium } from "playwright";
 
 const ROOT = resolve(fileURLToPath(new URL("..", import.meta.url)));
 const SITE = join(ROOT, "demo-dist");
-const GALLERY = join(ROOT, "examples/gallery");
+const GALLERY = join(ROOT, "demos");
 const OUT = join(GALLERY, "thumbs");
 const VIEWPORT = { width: 1280, height: 800 };
 const THUMB = { width: 480, height: 300 };
@@ -223,7 +223,7 @@ async function shoot(browser, origin, dir, scheme, readme = false) {
   const file = join(OUT, `${dir}-${scheme}.webp`);
   writeFileSync(file, webp);
   console.log(
-    `wrote examples/gallery/thumbs/${dir}-${scheme}.webp (${(webp.length / 1024).toFixed(1)} KB)`,
+    `wrote demos/thumbs/${dir}-${scheme}.webp (${(webp.length / 1024).toFixed(1)} KB)`,
   );
 }
 

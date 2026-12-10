@@ -1,6 +1,6 @@
-// Consumer smoke (consumable build, one import path per public name, one React copy): proves the built package installs and builds in
+// Install check (consumable build, one import path per public name, one React copy): proves the built package installs and builds in
 // fresh projects the way a host would use it. Not part of `npm test`; run it with
-//   node scripts/consumer-smoke.mjs
+//   node scripts/install-check.mjs
 // Scenarios, each in a throwaway project under the system temp folder:
 //   1. packed tarball with React: imports all four entry points, vite build, tsc --noEmit,
 //      a core-only bundle without view or react code, one React runtime in a bundle
@@ -26,10 +26,10 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = dirname(dirname(fileURLToPath(import.meta.url)));
-const template = join(root, "examples", "consumer-smoke");
+const template = join(root, "scripts", "install-check");
 const pkg = JSON.parse(readFileSync(join(root, "package.json"), "utf8"));
 const dev = pkg.devDependencies;
-const work = mkdtempSync(join(tmpdir(), "nodeeditor-consumer-smoke-"));
+const work = mkdtempSync(join(tmpdir(), "nodeeditor-install-check-"));
 
 const failures = [];
 function check(label, fn) {
@@ -299,4 +299,4 @@ if (failures.length > 0) {
   console.log(`\n${failures.length} check(s) failed`);
   process.exit(1);
 }
-console.log("\nconsumer smoke passed");
+console.log("\ninstall check passed");

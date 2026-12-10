@@ -7,7 +7,7 @@
  */
 import type { GraphModel, PatchOp } from "@paceholder/nodeeditor-js";
 import { COMMAND_IDS, type ViewHandle } from "@paceholder/nodeeditor-js/view";
-import { createPrng } from "../../bench/fixtures/prng.js";
+import { createPrng } from "../fixtures/prng.js";
 import {
   type FrameSampler,
   type IntervalStats,
