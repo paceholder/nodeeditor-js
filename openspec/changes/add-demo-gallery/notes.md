@@ -165,3 +165,16 @@ the marquee and move ghosts, not a host's payload edit, so the live-control entr
   Level's field use the `"top-left"` placement and CSS padding of 38 by 10 pixels to land
   under the title bar (the old "control inside a node's body" finding); with the
   `pointer-events: none !important` wrapper from demo 9 the title bar stays draggable.
+- Groups (demo 6): every group gesture worked through public API (`groupNodes` for the
+  seed, `model.setGroupLocked` and `model.setGroupPinned` for the settings, the
+  `groups.dragMembership` tool option, `Mod+G` and `Mod+Shift+G` in the default keymap).
+  Gaps:
+  - A join or leave by drop is one history entry labelled "Move", the same as a plain move;
+    nothing in the label or in a dedicated event says the node changed group. The panel's
+    "Logger joined Processing" line is read from the committed patch, a node update whose
+    `group` field changed (`examples/gallery/06-groups/membership.ts`).
+  - Lock and pin entries read "Lock group" and "Pin group" without the group's title, the
+    generic-labels finding again.
+  - The frame's padlock and pin are drawn by the default frame painter and not exported as
+    shapes or icons, so the legend redraws them as small SVGs by hand
+    (`examples/gallery/06-groups/icons.ts`); they can drift if the painter changes.
