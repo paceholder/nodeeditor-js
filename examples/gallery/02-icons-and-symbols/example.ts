@@ -105,8 +105,8 @@ export function mount(root: HTMLElement): () => void {
       "Click a symbol to select it.",
       "Press `R` to rotate it a quarter turn clockwise, `Shift+R` back; `M` mirrors it " +
         "left to right, `Shift+M` top to bottom. Watch the wires follow the ports.",
-      "Pick a tint below: the pump, the tanks and the first valve change colour, the " +
-        "amber and teal valves keep their own, and the gauge stays as it is.",
+      "Pick a theme icon tint below: the pump, the tanks and the theme-tint valve change " +
+        "colour, the valves with their own tint keep it, and the PNG gauge stays as it is.",
       "Watch the state below: rotation, mirroring and tint of the selected symbol.",
     ],
   });
@@ -163,11 +163,29 @@ export function mount(root: HTMLElement): () => void {
   };
   const feed = node("tank", "tank-symbol", "Feed tank", 0, 20);
   const pump = node("pump", "pump-symbol", "Pump", 150, 50);
-  const valve = node("valve", "valve-symbol", "Valve", 320, -40);
-  const amber = node("valve", "valve-symbol", "Amber valve", 320, 70);
-  const teal = node("valve", "valve-symbol", "Teal valve", 320, 180);
+  const valve = node("valve", "valve-symbol", "Valve (theme tint)", 320, -40);
+  const amber = node(
+    "valve",
+    "valve-symbol",
+    "Valve (own tint: amber)",
+    320,
+    70,
+  );
+  const teal = node(
+    "valve",
+    "valve-symbol",
+    "Valve (own tint: teal)",
+    320,
+    180,
+  );
   const product = node("tank", "tank-symbol", "Product tank", 490, 20);
-  const gauge = node("gauge", "gauge-picture", "Gauge", 650, 60);
+  const gauge = node(
+    "gauge",
+    "gauge-picture",
+    "Gauge (PNG, not tinted)",
+    650,
+    60,
+  );
   link(feed, pump);
   link(pump, valve);
   link(pump, amber);
@@ -220,7 +238,7 @@ export function mount(root: HTMLElement): () => void {
   const tintSetting = document.createElement("div");
   tintSetting.className = "g-setting";
   const tintLabel = document.createElement("span");
-  tintLabel.textContent = "Icon tint";
+  tintLabel.textContent = "Theme icon tint";
   const radios = document.createElement("div");
   radios.className = "g-radios g-wrap";
   const choices: readonly (readonly [string, string | undefined])[] = [
@@ -248,7 +266,7 @@ export function mount(root: HTMLElement): () => void {
   const tintHelp = document.createElement("p");
   tintHelp.className = "g-help";
   tintHelp.textContent =
-    "Sets the iconTint theme token with view.setTheme. The SVGs are loaded once; each tint is a new image made from the same text.";
+    "Changes every icon that has no tint of its own. Sets the iconTint theme token with view.setTheme; the SVGs are loaded once, and each tint is a new image made from the same text.";
   tintSetting.append(tintLabel, radios, tintHelp);
   settings.append(tintSetting);
 
@@ -289,7 +307,11 @@ export function mount(root: HTMLElement): () => void {
   // 6. Legend, in the strip under the editor.
   const legend = page.legend();
   addLegend(legend, "Pictures", [
-    [swatch("square", DEFAULT_TINT.dark, "SVG"), "drawn in the tint"],
+    [swatch("square", DEFAULT_TINT.dark, "SVG"), "drawn in the theme tint"],
+    [
+      swatch("square", "#e0a030", "own"),
+      "own tint: set on one node, wins over the theme",
+    ],
     [swatch("square", "#4caf50", "PNG"), "drawn as it is"],
   ]);
   addLegend(legend, "Keys", [
