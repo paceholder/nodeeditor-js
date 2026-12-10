@@ -9,6 +9,16 @@ import {
 } from "@paceholder/nodeeditor-js";
 
 const TITLES = ["Collect", "Check", "Approve", "Publish"];
+/** Steps the host marks as fixed in its data; "Fixed steps are read-only" protects them. */
+const FIXED = new Set(["Collect", "Publish"]);
+
+/** Whether the host marked this node as fixed (`payload.fixed`). */
+export function isFixed(node: { readonly payload: unknown }): boolean {
+  const p = node.payload;
+  return (
+    typeof p === "object" && p !== null && "fixed" in p && p.fixed === true
+  );
+}
 
 export function startingDocument(): GraphSnapshot {
   let counter = 0;
@@ -23,7 +33,7 @@ export function startingDocument(): GraphSnapshot {
       { id: next(), direction: "input", typeKey: "flow", label: "in" },
       { id: next(), direction: "output", typeKey: "flow", label: "out" },
     ],
-    payload: null,
+    payload: FIXED.has(title) ? { fixed: true } : null,
   }));
   const connections: ConnectionSnapshot[] = [];
   for (let i = 0; i + 1 < nodes.length; i += 1) {

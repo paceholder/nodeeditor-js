@@ -46,9 +46,9 @@ import {
   createJsonView,
 } from "./panel-parts.js";
 import { placeholderPainter } from "./placeholders.js";
-import { startingDocument } from "./starting-document.js";
+import { isFixed, startingDocument } from "./starting-document.js";
 
-// Every per-node action; "Read-only nodes" denies them all.
+// Every per-node action; "Server protects fixed steps" denies them all on a fixed step.
 const NODE_ACTIONS: readonly CapabilityAction[] = [
   "move",
   "resize",
@@ -66,20 +66,16 @@ export function mount(root: HTMLElement): () => void {
     title: "Host and saving",
     dir: "08-host-and-saving",
     description:
-      "The host is the application around the editor. Often it is a remote server that " +
-      "owns the document, and the editor only works for it. Here the page emulates such a " +
-      "server: it answers after a delay and accepts or refuses as you set it. The editor " +
-      "shows each edit at once and sends it to the server. New nodes are the server's " +
-      "business: the editor asks, the server decides and names them (h1, h2, ...). The " +
-      "host can also lock the editor, make nodes read-only, and save and load the graph " +
-      "as JSON.",
+      "The host owns the document, often on a server; this page emulates one. The " +
+      "editor shows each edit at once and sends it to the server. New nodes are made " +
+      "by the server: the editor asks, the server names them.",
     tryThis: [
-      'Right-click empty space and pick "Add a step here": a dashed box waits while the server decides.',
-      `Select a step and press \`${mod}+D\`: the server gets a duplicate request with node IDs.`,
-      "Set the server's answer to Refuse and add a step again: the dashed box goes away.",
-      "Lock the editor: you can still pan, zoom and select, but not edit.",
-      "Turn on read-only nodes: nothing moves or connects, yet new steps can still be added.",
-      "Save, change the graph, then Load: the saved JSON comes back.",
+      'Right-click and pick "Add a step here": a dashed box waits for the server.',
+      `Select a step and press \`${mod}+D\`.`,
+      "Set the answer to Refuse and add a step: the box goes away.",
+      "Turn on View only: nothing changes, but you can still pan and select.",
+      "Turn on Server protects fixed steps: Collect and Publish stay put.",
+      "Save, change the graph, then Load.",
     ],
   });
 
@@ -88,7 +84,7 @@ export function mount(root: HTMLElement): () => void {
   // connections, with its own ID generator (the host names its entities h1, h2, ...).
   // The host's settings, changed by the panel and read by the host on every request.
   const settings = { answer: "accept" as HostSettings["answer"], delayMs: 800 };
-  let readOnlyNodes = false;
+  let readOnlyFixed = false;
   const state = page.section("state");
   const docPart = addPart(state, "Document");
   const logLine = createHostLog(addPart(state, "What the server received"));
@@ -119,8 +115,10 @@ export function mount(root: HTMLElement): () => void {
     // The host's own say on each node and action, asked on every edit. Returning
     // `undefined` leaves the decision to the type and the library defaults.
     capabilityPolicy: {
-      decide: (action) =>
-        readOnlyNodes && NODE_ACTIONS.includes(action) ? false : undefined,
+      decide: (action, node) =>
+        readOnlyFixed && isFixed(node) && NODE_ACTIONS.includes(action)
+          ? false
+          : undefined,
     },
   });
   host.connect(model);
@@ -131,7 +129,13 @@ export function mount(root: HTMLElement): () => void {
   const geometry = createGeometryRegistry();
   const painters = createPainterRegistries();
   geometry.register("step", createCardGeometry());
-  painters.nodes.register("step", createCardPainter());
+  // A fixed step says so at the right end of its title bar.
+  painters.nodes.register(
+    "step",
+    createCardPainter({
+      secondaryOf: (n) => (isFixed(n) ? "fixed" : undefined),
+    }),
+  );
   painters.portGlyphs.replace(
     "flow",
     createPortGlyphPainter({ labelFont: "11px system-ui, sans-serif" }),
@@ -179,10 +183,14 @@ export function mount(root: HTMLElement): () => void {
 
   // 4. Settings.
   const settingsBody = page.section("settings");
+  const stopHeading = document.createElement("div");
+  stopHeading.className = "g-setting";
+  stopHeading.textContent = "Who can stop an edit";
+  settingsBody.append(stopHeading);
   const lockBox = addCheckbox(
     settingsBody,
-    "Lock the editor",
-    "`view.setLocked`: a view setting. Pan, zoom and select still work; edits are refused.",
+    "View only (your switch)",
+    "Your switch, this editor only. `view.setLocked`.",
     false,
     (on) => view.setLocked(on),
   );
@@ -191,12 +199,11 @@ export function mount(root: HTMLElement): () => void {
   });
   addCheckbox(
     settingsBody,
-    "Read-only nodes",
-    "The host's capability policy denies every node action: move, connect, delete. " +
-      "The model refuses, so code and other views are refused too.",
+    "Server protects fixed steps",
+    "The server's rule, in every window. A capability policy.",
     false,
     (on) => {
-      readOnlyNodes = on;
+      readOnlyFixed = on;
     },
   );
   addRadios(
@@ -215,7 +222,7 @@ export function mount(root: HTMLElement): () => void {
   addSlider(
     settingsBody,
     "Server delay",
-    "How long the emulated server takes to answer a new node, like a network round trip.",
+    "How long the server takes to answer a new node.",
     { min: 0, max: 3000, step: 100 },
     settings.delayMs,
     (ms) => `${ms} ms`,
