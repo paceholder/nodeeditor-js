@@ -1,0 +1,167 @@
+// The two places a host decides whether a connection is allowed.
+//
+// 1. The policy: synchronous, sees only the graph. Here it is the default policy (an
+//    output joins an input of the same type, undirected ports join undirected ports of
+//    the same type, each port keeps its limit), with two additions: its refusals are put
+//    in words with the port names, and a number link from a sensor to a controller can be
+//    one of two kinds, so the user is asked which.
+// 2. The validator: asynchronous, stands in for a service. It answers after a delay and,
+//    when the host says so, refuses links into the Logger.
+import {
+  type ConnectionPolicy,
+  type ConnectionValidator,
+  createDefaultConnectionPolicy,
+  type GraphReader,
+  type PortId,
+  type PortRecord,
+  type Rejection,
+  rejectionOf,
+} from "@paceholder/nodeeditor-js";
+
+/** The connection kinds a sensor-to-controller number link can have. */
+export const KINDS = [
+  { key: "live", label: "Live: every sample" },
+  { key: "averaged", label: "Averaged: one value a second" },
+] as const;
+
+/** "Sensor A.value", for messages. */
+export function portName(graph: GraphReader, id: PortId): string {
+  const port = graph.getPort(id);
+  if (!port) return "a removed port";
+  const node = graph.getNode(port.node);
+  return `${node?.title ?? "node"}.${port.label ?? "port"}`;
+}
+
+/** "an event", "a number". */
+const withArticle = (word: string) =>
+  `${/^[aeiou]/i.test(word) ? "an" : "a"} ${word}`;
+
+/** The default policy's reasons name port IDs; a host can say the same in words. */
+function inWords(
+  rejection: Rejection,
+  a: PortRecord | undefined,
+  b: PortRecord | undefined,
+  graph: GraphReader,
+): string {
+  if (!a || !b) return rejection.message;
+  const name = (p: PortRecord) => portName(graph, p.id);
+  switch (rejection.code) {
+    case "direction-mismatch":
+      return a.direction === "undirected" || b.direction === "undirected"
+        ? "An undirected port joins only undirected ports"
+        : `Both are ${a.direction}s; join an output to an input`;
+    case "type-mismatch":
+      return `Types differ: ${withArticle(a.typeKey)} port cannot join ${withArticle(b.typeKey)} port`;
+    case "capacity-exhausted": {
+      const full = rejection.entities[0] === a.id ? a : b;
+      const n =
+        full.limit === 1
+          ? "one connection"
+          : `${String(full.limit)} connections`;
+      return `${name(full)} takes ${n}; delete the old one first`;
+    }
+    case "duplicate-connection":
+      return "These two ports are already connected";
+    case "self-loop":
+      return "A node cannot connect to itself";
+    default:
+      return rejection.message;
+  }
+}
+
+export function createRulesPolicy(): ConnectionPolicy {
+  const base = createDefaultConnectionPolicy();
+  return {
+    evaluate(proposal, graph) {
+      const outcome = base.evaluate(proposal, graph);
+      if (outcome.kind === "reject") {
+        const a = graph.getPort(proposal.from.port);
+        const b = graph.getPort(proposal.to.port);
+        const message = inWords(outcome.rejection, a, b, graph);
+        return { kind: "reject", rejection: { ...outcome.rejection, message } };
+      }
+      if (outcome.kind !== "accept") return outcome;
+      const { from, to } = outcome.plan;
+      const fromType = graph.getNode(from.node)?.type;
+      const toType = graph.getNode(to.node)?.type;
+      if (fromType !== "sensor" || toType !== "controller") return outcome;
+      if (graph.getPort(to.port)?.typeKey !== "number") return outcome;
+      // A named choice, or the stored kind when the commit is validated again.
+      const named = proposal.choice ?? proposal.kind;
+      const kind = KINDS.find((k) => k.key === named);
+      if (kind) {
+        return {
+          kind: "accept",
+          plan: { ...outcome.plan, connectionKind: kind.key },
+        };
+      }
+      return {
+        kind: "choice",
+        alternatives: KINDS.map((k) => ({
+          ...outcome.plan,
+          connectionKind: k.key,
+          key: k.key,
+          label: k.label,
+        })),
+      };
+    },
+  };
+}
+
+/** What the page can change while the demo runs. */
+export interface HostService {
+  /** Milliseconds before the service answers. */
+  delayMs: number;
+  /** Refuse every link whose input is on the Logger. */
+  refuseLogger: boolean;
+  /** Called with each answer, for the panel's log. */
+  onVerdict?: (text: string) => void;
+}
+
+/**
+ * Stands in for a service the editor cannot know about. The model asks it at most once per
+ * proposal and aborts `signal` when nobody wants the answer any more. It reaches the graph
+ * through `reader`, a closure over the model created after it.
+ */
+export function createHostValidator(
+  reader: () => GraphReader | undefined,
+  service: HostService,
+): ConnectionValidator {
+  return ({ proposal, signal }) =>
+    new Promise((resolve) => {
+      const asked = performance.now();
+      let answered = false;
+      const timer = setTimeout(() => {
+        answered = true;
+        const graph = reader();
+        const target = graph?.getNode(proposal.to.node);
+        const link = graph
+          ? `${portName(graph, proposal.from.port)} → ${portName(graph, proposal.to.port)}`
+          : "a link";
+        const after = `${Math.round(performance.now() - asked)} ms`;
+        if (service.refuseLogger && target?.type === "logger") {
+          service.onVerdict?.(`Host refused ${link} after ${after}`);
+          resolve({
+            valid: false,
+            rejection: rejectionOf(
+              "capability-denied",
+              "The host accepts no new links into the Logger",
+              [proposal.to.port],
+            ),
+          });
+          return;
+        }
+        service.onVerdict?.(`Host allowed ${link} after ${after}`);
+        resolve({ valid: true });
+      }, service.delayMs);
+      signal.addEventListener(
+        "abort",
+        () => {
+          if (answered) return;
+          clearTimeout(timer);
+          service.onVerdict?.("Host request withdrawn: the pointer moved on");
+        },
+        { once: true },
+      );
+    });
+}
