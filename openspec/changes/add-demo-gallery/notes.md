@@ -192,3 +192,25 @@ the marquee and move ghosts, not a host's payload edit, so the live-control entr
     labels use `createPortGlyphPainter({ labelFont })`, fixed when the painter is made. A
     palette with its own font would leave port labels in the old one unless the host also
     replaces the glyph painter, so the demo's palettes change colours and widths only.
+- Host and saving (demo 8), read-only nodes at run time: `capabilityDefaults` is copied
+  once when the model is made, and the `readOnly` option has no setter, so neither can back
+  a "Read-only nodes" switch without building a new model. The demo uses the host layer
+  instead, a `capabilityPolicy` whose `decide` reads the page's flag on every edit. That
+  works, but a host that reads "capability defaults" in the docs will look for a setter
+  first.
+- Placeholders are not repainted (demo 8): a delegated creation starts and settles without
+  a model change, so the view does not repaint its interaction layer and the dashed box of
+  a pending creation shows only at the next unrelated repaint. The demo calls
+  `view.interaction.invalidate()` itself whenever its host takes up or answers a request.
+  The view could listen for the snapshot model's creations, or the model could raise an
+  event for them.
+- A node's position is the centre of its body: `createNode` at the clicked point puts the
+  node's centre there, and a placeholder painter must subtract half the type's size. The
+  record and snapshot types say only "World units", so the demo first placed new nodes
+  half a node off and drew placeholders at the wrong corner.
+- Answering delegated creation is a lot of host code (demo 8): for each intent (create,
+  paste, duplicate) the host names nodes, ports and connections, maps fragment keys to its
+  names, copies records for a duplicate, and pushes a whole next snapshot
+  (`examples/gallery/08-host-and-saving/fake-host.ts`, about 150 lines of it). A helper that
+  turns an intent and a naming function into the snapshot additions would let a host only
+  decide and name.
