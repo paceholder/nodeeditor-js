@@ -130,3 +130,24 @@ the marquee and move ghosts, not a host's payload edit, so the live-control entr
 - Seeding a graph with a validator is asynchronous: every connect needs a verdict first, so
   starting content is plan, `verifyConnections(missing)`, plan again, submit; the demo
   answers at once during seeding and guards against a dispose in between.
+- Host controls inside nodes (demo 9): a React slider in a node commits once, on the
+  native `change` event of the range input (the release, or one key press), with
+  `model.updateNode`; while it is dragged the new value lives only in React state (shared
+  through a small context, so the page's own React parts follow the drag), and the canvas
+  painters and any other view see it at the release. This is the old
+  "live controls and undo" finding again: there is no way to show a host control's edit in
+  the pending layer or to merge consecutive submissions into one history entry.
+- Overlay placement with `scale`: a scaled overlay grows from its top-left corner, so with
+  the `"center"` placement the element drifts off centre as the zoom changes. Demo 9 pins
+  the slider to the `"top-left"` placement and positions it inside the body with padding,
+  which stays put at every zoom. A placement that scales about its own anchor, or an
+  offset inside the body in world units, would be clearer.
+- A NodeOverlay blocks moving the node under it: the view sets `pointer-events: auto`
+  inline on every attached overlay element, so content laid over a node (the demo's slider
+  row and colour readout) takes the press, and the node can no longer be selected or
+  dragged there, its title bar included. `NodeOverlay` has no option for it, and the inline
+  style can only be beaten with `!important`; the demo makes the wrapper and its content
+  `pointer-events: none !important` and gives `auto` back to the slider input alone
+  (`examples/gallery/shared/page.css`). A prop such as `passThrough`, or pointer-transparent
+  wrappers by default with input only on real controls, would keep nodes draggable without
+  the host knowing this.

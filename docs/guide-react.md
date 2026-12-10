@@ -20,8 +20,9 @@ bundler to resolve one copy. In Vite set `resolve.dedupe: ["react", "react-dom"]
 bundlers use an alias to the host's `node_modules/react` and `react-dom`. The install
 options are in [guide-installing.md](guide-installing.md).
 
-A working example with an inspector, a toolbar, a hover popover and the controls is in
-`examples/react` (`npm run demo:react`).
+A working example, a React slider inside nodes and an inspector form that edits node data
+with undo, is the gallery's React page, `examples/gallery/09-react-app`
+(`npm run demo:gallery`).
 
 ## 1. Mounting
 

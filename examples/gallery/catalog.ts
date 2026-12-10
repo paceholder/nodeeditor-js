@@ -46,4 +46,12 @@ export const DEMOS: readonly DemoInfo[] = [
       "asynchronous host validator and a choice of connection kind.",
     load: () => import("./04-ports-and-rules/example.js"),
   },
+  {
+    dir: "09-react-app",
+    title: "React app",
+    summary:
+      "What React adds: a React slider inside nodes, and an inspector form that edits node " +
+      "data both ways, one undo step per edit.",
+    load: () => import("./09-react-app/example.js"),
+  },
 ];
