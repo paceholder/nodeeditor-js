@@ -55,6 +55,7 @@ export function mount(root: HTMLElement): () => void {
       "Click a node and drag it; `Shift` + click adds to the selection, `Shift` + drag on " +
         "empty space draws a selection box.",
       `Copy with \`${mod}+C\` and paste at the pointer with \`${mod}+V\`.`,
+      "Drag a wire close to one of its ends: that end comes off; drop it on another port.",
       "Right-click a node or empty space for the context menu.",
       `Watch the undo stack below while you edit, then press \`${mod}+Z\`.`,
     ],
@@ -166,6 +167,8 @@ export function mount(root: HTMLElement): () => void {
     initialFit: true,
     input: {
       keymap: [...DEFAULT_KEYMAP, { chord: "F", command: COMMAND_IDS.fitAll }],
+      // Drag a wire near one of its ends to move that end to another port.
+      toolOptions: { reconnect: {} },
     },
   });
   const offScheme = watchScheme((scheme) =>
@@ -195,6 +198,7 @@ export function mount(root: HTMLElement): () => void {
     ["drag empty space", "pan"],
     ["wheel", "zoom"],
     ["`Shift` + drag", "box select"],
+    ["drag near a wire's end", "move that end"],
     ["`Delete`", "delete"],
     [`\`${mod}+Z\` \`${mod}+Shift+Z\``, "undo, redo"],
     [`\`${mod}+A\``, "select all"],
