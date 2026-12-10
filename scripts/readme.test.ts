@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
 const readme = readFileSync("README.md", "utf8");
@@ -10,6 +10,14 @@ describe("README for the registry page", () => {
     expect(readme).toContain("<NodeEditor");
     expect(readme).toContain("ESM only, Node 20+, evergreen browsers");
     expect(readme).toMatch(/Stability:/);
+  });
+
+  it("shows the editor in a picture that links to the demo gallery", () => {
+    expect(readme).toContain(
+      "(https://raw.githubusercontent.com/paceholder/nodeeditor-js/main/docs/images/editor.png)](https://paceholder.github.io/nodeeditor-js/)",
+    );
+    expect(existsSync("docs/images/editor.png")).toBe(true);
+    expect(readme).toMatch(/built from `main`/);
   });
 
   it("explains which TypeScript module resolution settings work", () => {

@@ -3,12 +3,15 @@
 //   npm run screenshots                 build the site, then shoot every demo
 //   npm run screenshots -- --no-build   reuse demo-dist
 //   npm run screenshots -- 01 09        only demos whose folder starts with these
+//   npm run screenshots -- --readme     the README picture instead: docs/images/editor.png
 //
 // It serves demo-dist from a throwaway static server on a free port and drives the
 // installed Google Chrome with Playwright (the dependency and channel the browser tests
 // use). Each demo is opened at a fixed viewport, in the light and the dark colour scheme;
 // the editor area only (not the side panel) is captured, cropped to the thumbnail's aspect
 // ratio around its centre, scaled to 480 by 300 and encoded as WebP by the same Chrome.
+// The README picture is the showcase page (examples/gallery/showcase) in the light scheme, shot the same way at twice
+// the pixel density and kept as a PNG, 1200 by 750.
 // The demos start from seeded content and nothing is clicked, so a rerun writes the same
 // images.
 import { spawnSync } from "node:child_process";
@@ -33,6 +36,11 @@ const VIEWPORT = { width: 1280, height: 800 };
 const THUMB = { width: 480, height: 300 };
 const QUALITY = 0.6;
 const SCHEMES = /** @type {const} */ (["light", "dark"]);
+const README = {
+  dir: "showcase",
+  file: "docs/images/editor.png",
+  size: { width: 1200, height: 750 },
+};
 
 /**
  * Steps for a demo before the picture, through real keyboard input.
@@ -111,14 +119,14 @@ const frames = (page, n = 3) =>
   );
 
 /**
- * Scale a PNG to the thumbnail size and encode it as WebP, in the page's own Chrome.
+ * Scale a PNG to a size and encode it (WebP by default), in the page's own Chrome.
  * @param {import("playwright").Page} page
  * @param {Buffer} png
  * @returns {Promise<Buffer>}
  */
-async function toWebp(page, png) {
+async function encode(page, png, size = THUMB, type = "image/webp") {
   const dataUrl = await page.evaluate(
-    async ({ source, size, quality }) => {
+    async ({ source, size, quality, type }) => {
       const image = new Image();
       image.src = source;
       await image.decode();
@@ -129,16 +137,17 @@ async function toWebp(page, png) {
       if (!ctx) throw new Error("no 2D context");
       ctx.imageSmoothingQuality = "high";
       ctx.drawImage(image, 0, 0, size.width, size.height);
-      return canvas.toDataURL("image/webp", quality);
+      return canvas.toDataURL(type, quality);
     },
     {
       source: `data:image/png;base64,${png.toString("base64")}`,
-      size: THUMB,
+      size,
       quality: QUALITY,
+      type,
     },
   );
-  if (!dataUrl.startsWith("data:image/webp;base64,"))
-    throw new Error("this Chrome cannot encode WebP");
+  if (!dataUrl.startsWith(`data:${type};base64,`))
+    throw new Error(`this Chrome cannot encode ${type}`);
   return Buffer.from(dataUrl.slice(dataUrl.indexOf(",") + 1), "base64");
 }
 
@@ -147,11 +156,12 @@ async function toWebp(page, png) {
  * @param {string} origin
  * @param {string} dir
  * @param {"light" | "dark"} scheme
+ * @param {boolean} [readme] the README picture instead of a thumbnail
  */
-async function shoot(browser, origin, dir, scheme) {
+async function shoot(browser, origin, dir, scheme, readme = false) {
   const context = await browser.newContext({
     viewport: VIEWPORT,
-    deviceScaleFactor: 1,
+    deviceScaleFactor: readme ? 2 : 1,
     colorScheme: scheme,
   });
   const page = await context.newPage();
@@ -197,9 +207,19 @@ async function shoot(browser, origin, dir, scheme) {
       height: Math.round(height),
     },
   });
-  const webp = await toWebp(page, png);
+  const image = readme
+    ? await encode(page, png, README.size, "image/png")
+    : await encode(page, png);
   await context.close();
   if (problems.length > 0) throw new Error(`${dir}: ${problems.join("; ")}`);
+  if (readme) {
+    mkdirSync(join(ROOT, "docs/images"), { recursive: true });
+    writeFileSync(join(ROOT, README.file), image);
+    return console.log(
+      `wrote ${README.file} (${(image.length / 1024).toFixed(1)} KB)`,
+    );
+  }
+  const webp = image;
   const file = join(OUT, `${dir}-${scheme}.webp`);
   writeFileSync(file, webp);
   console.log(
@@ -221,6 +241,8 @@ async function main() {
   const { server, origin } = await serve();
   const browser = await chromium.launch({ channel: "chrome" });
   try {
+    if (args.includes("--readme"))
+      return await shoot(browser, origin, README.dir, "light", true);
     for (const dir of demoDirs()) {
       if (only.length > 0 && !only.some((o) => dir.startsWith(o))) continue;
       for (const scheme of SCHEMES) await shoot(browser, origin, dir, scheme);

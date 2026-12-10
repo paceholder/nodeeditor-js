@@ -12,6 +12,8 @@ for (const entry of readdirSync(here("."), { withFileTypes: true })) {
   const page = here(`${entry.name}/index.html`);
   if (existsSync(page)) pages[entry.name] = page;
 }
+// The README picture's page: not a demo, so not in the gallery list.
+pages.showcase = here("showcase/index.html");
 
 // Gallery only: resolves the package entry points to source so edits reload at once.
 export default defineConfig({

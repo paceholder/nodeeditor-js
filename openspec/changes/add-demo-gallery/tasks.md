@@ -25,4 +25,4 @@ Each verified by the smoke test and by hand in the browser.
 
 ## 3. Picture and README (third pull request)
 
-- [ ] 3.1 Use the screenshot script (task 1.6) to take the README picture into `docs/images/`, open the README with it linked to the live demo, name the demo address and say it is built from `main`; extend `scripts/readme.test.ts` with a test named for the README shows the editor rule; check the live site after the deploy
+- [x] 3.1 Use the screenshot script (task 1.6) to take the README picture into `docs/images/`, open the README with it linked to the live demo, name the demo address and say it is built from `main`; extend `scripts/readme.test.ts` with a test named for the README shows the editor rule; check the live site after the deploy
