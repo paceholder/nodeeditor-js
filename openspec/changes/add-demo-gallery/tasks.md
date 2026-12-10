@@ -14,7 +14,7 @@ commit.
 
 ## 2. More demos (second pull request)
 
-- [ ] 2.1 Demo 5, node content: custom painter and HTML overlay
+- [x] 2.1 Demo 5, node content: custom painter and HTML overlay
 - [ ] 2.2 Demo 6, groups, with the icon legend and the membership readout
 - [ ] 2.3 Demo 7, themes and two views of one model
 - [ ] 2.4 Demo 8, host and saving: lock, read-only nodes, JSON save and load, delegated creation and the duplicate intent with the intent log
