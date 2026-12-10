@@ -1,0 +1,58 @@
+/* Pieces of the host-and-saving panel; the page furniture is in ../shared/page.css. */
+
+/* A slider setting: label, range, value on one line. */
+.h-slider {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.h-slider input {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  accent-color: var(--g-accent);
+}
+.h-slider output {
+  width: 4.5em;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+/* The saved document's JSON in a small scrolling box. */
+.h-json {
+  max-height: 180px;
+  overflow: auto;
+  margin: 6px 0 0;
+  padding: 6px 8px;
+  font-size: 11px;
+  line-height: 1.35;
+  border: 1px solid var(--g-rule);
+  border-radius: 4px;
+}
+/* The host's log: what it received, then its answer. */
+.h-log {
+  max-height: 200px;
+  overflow-y: auto;
+}
+.h-answer {
+  color: var(--g-muted);
+}
+.h-refused .h-answer {
+  color: #ef5350;
+}
+@media (prefers-color-scheme: light) {
+  .h-refused .h-answer {
+    color: #d32f2f;
+  }
+}
+
+/* The legend's mark for a node the host has not made yet. */
+.h-placeholder {
+  display: inline-block;
+  width: 14px;
+  height: 9px;
+  margin-right: 6px;
+  border: 1px dashed var(--g-strong);
+  border-radius: 2px;
+  vertical-align: 0;
+}

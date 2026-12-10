@@ -71,6 +71,14 @@ export const DEMOS: readonly DemoInfo[] = [
     load: () => import("./07-themes-and-views/example.js"),
   },
   {
+    dir: "08-host-and-saving",
+    title: "Host and saving",
+    summary:
+      "A host that owns the document: it decides what a new node is, answers duplicates, " +
+      "locks the view, makes nodes read-only, and saves and loads the graph as JSON.",
+    load: () => import("./08-host-and-saving/example.js"),
+  },
+  {
     dir: "09-react-app",
     title: "React app",
     summary:
