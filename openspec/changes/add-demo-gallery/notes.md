@@ -1,0 +1,64 @@
+# Notes
+
+Findings about the public API, recorded while writing the demos as a library user. Each
+entry says what was tried and what was missing. The library is not changed by this change;
+each gap becomes a backlog item or its own change.
+
+## Old findings, checked again
+
+The old gallery (tag `pre-gallery-rebase2`) recorded these. Each was checked against today's
+API before the new gallery was written.
+
+Still true:
+
+- Package name: the demos import `@paceholder/nodeeditor-js` and its subpaths. If the
+  package is renamed, the aliases in `examples/gallery/vite.config.ts`,
+  `tsconfig.examples.json` and `vitest.config.ts` (now also in the browser project, for the
+  smoke test) and the import lines change together. The gallery is not in the published
+  package: `files` lists only `dist`.
+- Dash per connection kind: the theme tokens hold colour and width per kind
+  (`typeOverrides` keyed by the kind) but no dash. A dash is still an option of
+  `createConnectionPainter({ dash })`, so a dashed kind needs its own painter registration.
+- `view.setTheme(patch, { replace: true })` starts from `DEFAULT_THEME`, so it also clears
+  `entityOverrides` and `typeOverrides`; a switch between light and dark that keeps an
+  override has to pass it again. Not wrong, only worth a sentence in the guide.
+- Ports and size in one undo step: `setPorts` does not grow the node, and `setPorts` plus
+  `resizeNode` are two commands and two history entries. There is still no command that
+  takes a size with port edits and no way to group submissions into one entry; the way
+  through public API is to plan `setPorts`, append a size `update` to the planned patch and
+  `submit` it with a label, which asks the host to know the patch format.
+- Relaxing one default rule: `createDefaultConnectionPolicy` takes only `selfLoops` and
+  `parallel`. "Output type A may feed input type B" still means wrapping the policy and
+  rebuilding its accepted plan; a compatibility table option would remove that.
+- Reading host data: `Payload` is a recursive JSON union whose array member is readonly, and
+  `Array.isArray` does not narrow a readonly array, so reading a field of a payload object
+  needs a cast or a small guard.
+- The connection validator receives `{ proposal, revision, signal }`, not the model's
+  reader; to look at node data it needs the model through a closure over a variable that is
+  assigned after `createGraphModel` returns.
+- Live controls and undo: `submit` offers `history: "record"` or `"skip"` only, there is no
+  way to merge consecutive edits into one entry, and a host control cannot show a preview in
+  the pending layer (previews exist for tool gestures only). A slider still has to commit
+  once on release.
+- The document stores the viewport as `{ x, y, zoom }` while the view's viewport is
+  `{ zoom, panX, panY }`, so a host maps the two by hand on save and load. A load replaces
+  the document and clears the undo history.
+- The card geometry does not size a node from its ports: `titleHeight` (28) and `rowPitch`
+  (24) are options of `createCardGeometry`, not readable from the model or the registry, so
+  a host that picks `defaultSize` repeats them.
+- A control inside a node's body: an overlay anchored to a node is placed by one of nine
+  placements (four edges, four corners, the centre); the corners and the centre keep the
+  element inside the body, but there is still no placement by a rectangle inside the node
+  and a custom painter cannot ask for one.
+
+Fixed since: none. The overlay placements, the theme tokens, the default policy options,
+the validator request, the document viewport and the card geometry options are the same as
+on the old history. (`view.setToolPreview` is public, but it shows tool gestures such as
+the marquee and move ghosts, not a host's payload edit, so the live-control entry stands.)
+
+## New findings
+
+- Light and dark: the view ships one theme, `DEFAULT_THEME`, which is dark. A page that
+  follows the system's light setting writes its own light tokens (the gallery keeps them in
+  `examples/gallery/shared/scheme.ts`, about a dozen values) and calls `view.setTheme` when
+  the setting changes. A light preset next to the default would save every host that.

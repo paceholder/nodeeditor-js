@@ -3,10 +3,11 @@ import { describe, expect, it } from "vitest";
 
 const ci = readFileSync(".github/workflows/ci.yml", "utf8");
 const release = readFileSync(".github/workflows/release.yml", "utf8");
+const pages = readFileSync(".github/workflows/pages.yml", "utf8");
 
 describe("workflows", () => {
   it("every third-party action is pinned to a full commit with the version in a comment", () => {
-    for (const text of [ci, release]) {
+    for (const text of [ci, release, pages]) {
       const uses = text.split("\n").filter((l) => /^\s*-?\s*uses:/.test(l));
       expect(uses.length).toBeGreaterThan(0);
       for (const line of uses) {
@@ -41,5 +42,35 @@ describe("workflows", () => {
   it("a version with a pre-release part is staged under the next dist-tag", () => {
     expect(release).toMatch(/\*-\*\) echo "tag=next"/);
     expect(release).toContain('--tag "$DIST_TAG"');
+  });
+
+  it("the live demo site is built and deployed on every push to main", () => {
+    expect(pages).toMatch(/^ {2}push:\n {4}branches: \["main"\]$/m);
+    expect(pages).toMatch(/^ {6}- run: npm run demo:site$/m);
+    expect(pages).toMatch(
+      /upload-pages-artifact@\S+[^\n]*\n {8}with:\n {10}path: demo-dist$/m,
+    );
+    expect(pages).toContain("actions/deploy-pages@");
+  });
+
+  it("a pull request only builds the live demo site and deploys nothing", () => {
+    expect(pages).toMatch(/^ {2}pull_request:\n {4}branches: \["main"\]$/m);
+    expect(pages).toMatch(
+      /^ {2}deploy:\n {4}if: github\.event_name != 'pull_request'$/m,
+    );
+  });
+
+  it("the live demo site builds with read access only, and only the deploy job may write to Pages and request an identity token", () => {
+    expect(pages).toMatch(/^permissions:\n {2}contents: read\n/m);
+    const deploy = pages.slice(pages.indexOf("\n  deploy:"));
+    const build = pages.slice(
+      pages.indexOf("\n  build:"),
+      pages.indexOf("\n  deploy:"),
+    );
+    expect(build).not.toMatch(/permissions|write/);
+    expect(deploy).toMatch(
+      /^ {4}permissions:\n {6}pages: write\n {6}id-token: write\n {4}environment:/m,
+    );
+    expect(pages.match(/: write/g)).toHaveLength(2);
   });
 });

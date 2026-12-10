@@ -12,8 +12,8 @@ settled decision; reorder freely.
 
 | # | Change | Open tasks | Status | Blocked on |
 | - | ------ | ---------- | ------ | ---------- |
-| 1 | `publish-live-demo` | 2 of 2 | Planned; build the demo site from `main` and deploy it to GitHub Pages | Nothing |
-| 2 | `add-demo-gallery` | 13 of 13 | Planned; ports the old gallery to today's API and adds the newer features | The live demo site (`publish-live-demo`) |
+| 1 | `publish-live-demo` | 1 of 2 | Workflow ready; Pages to be enabled | Owner enables Pages (source: GitHub Actions) after merge |
+| 2 | `add-demo-gallery` | 11 of 13 | In progress: gallery shell, index cards with screenshots and site build done | The live demo site (`publish-live-demo`) |
 | 3 | `add-docking` | 10 of 10 | Planned; snap and connect-only modes, policy-driven compatibility | Nothing |
 | 4 | `fix-safari-clipboard` | 16 of 16 | Planned; hidden clipboard proxy for WebKit | Owner decision on scope; needs a real Safari for the manual checklist |
 | 5 | `add-host-integration-checks` | 25 of 25 | Planned; verification of host-facing behavior, then fixes for gaps | Nothing |
