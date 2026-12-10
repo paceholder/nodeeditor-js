@@ -1,0 +1,64 @@
+/* HTML controls inside nodes (node-controls.ts). The view sets pointer-events: auto inline
+   on every attached overlay element (hence the !important), so the wrapper, which reaches
+   over the title bar, is made transparent and only the real control takes input: a press
+   on the title bar still selects and drags the node. */
+.g-node-control {
+  /* biome-ignore lint/complexity/noImportantStyles: the view sets this inline */
+  pointer-events: none !important;
+  /* Below the 28-unit title bar, at the left of the body. */
+  padding: 38px 0 0 10px;
+  font-size: 12px;
+  color: var(--g-strong);
+}
+.g-node-control label {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.g-node-control button,
+.g-node-control input {
+  pointer-events: auto;
+  box-sizing: border-box;
+  height: 24px;
+  font: inherit;
+  color: var(--g-strong);
+  background: var(--g-panel);
+  border: 1px solid var(--g-rule);
+  border-radius: 4px;
+}
+.g-node-control button {
+  width: 56px;
+}
+.g-node-control button[aria-pressed="true"] {
+  color: #1f1f24;
+  background: #ffc24a;
+  border-color: #ffc24a;
+}
+.g-node-control input {
+  width: 60px;
+  padding: 0 4px;
+  font-variant-numeric: tabular-nums;
+}
+.g-node-control input:focus,
+.g-node-control button:focus-visible {
+  outline: none;
+  border-color: var(--g-accent);
+}
+
+/* The selected node's payload in the panel. */
+.g-payload {
+  margin: 4px 0 0;
+  padding: 6px 8px;
+  font-size: 12px;
+  color: var(--g-strong);
+  border: 1px solid var(--g-rule);
+  border-radius: 4px;
+  white-space: pre-wrap;
+}
+
+/* The "Outline the HTML parts" setting: mark what is HTML, not canvas. */
+.g-outline-html .g-node-control button,
+.g-outline-html .g-node-control label {
+  outline: 1px dashed var(--g-accent);
+  outline-offset: 3px;
+}

@@ -47,6 +47,14 @@ export const DEMOS: readonly DemoInfo[] = [
     load: () => import("./04-ports-and-rules/example.js"),
   },
   {
+    dir: "05-node-content",
+    title: "Node content",
+    summary:
+      "A custom canvas painter that draws inside the body, and plain HTML controls " +
+      "anchored to nodes that follow them and edit their data, one undo step per edit.",
+    load: () => import("./05-node-content/example.js"),
+  },
+  {
     dir: "09-react-app",
     title: "React app",
     summary:

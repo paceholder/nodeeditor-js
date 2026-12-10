@@ -151,3 +151,17 @@ the marquee and move ghosts, not a host's payload edit, so the live-control entr
   (`examples/gallery/shared/page.css`). A prop such as `passThrough`, or pointer-transparent
   wrappers by default with input only on real controls, would keep nodes draggable without
   the host knowing this.
+- Node content (demo 5), a painter that adds to the card: no gap. A custom painter can
+  call a `createCardPainter()` instance first and draw on top, and the card's `secondaryOf`
+  option puts the Lamp's "on" or "off" in the title bar. The painter still repeats the
+  title bar height (28) to find the body under it; a body rectangle in `NodePaintInput`
+  would save that.
+- Node content (demo 5), HTML controls and the level of detail: overlays are DOM and do not
+  follow the level of detail the painters get as `detail`. The page hides its controls when
+  zoomed out by asking `detailLevel(zoom, theme)` from `view/advanced` on every "viewport"
+  event. An anchor option such as `minDetail: "full"` would hide an overlay with the
+  painters' text.
+- Node content (demo 5), the control's place in the body: the Switch's button and the
+  Level's field use the `"top-left"` placement and CSS padding of 38 by 10 pixels to land
+  under the title bar (the old "control inside a node's body" finding); with the
+  `pointer-events: none !important` wrapper from demo 9 the title bar stays draggable.
