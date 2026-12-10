@@ -55,6 +55,14 @@ export const DEMOS: readonly DemoInfo[] = [
     load: () => import("./05-node-content/example.js"),
   },
   {
+    dir: "06-groups",
+    title: "Groups",
+    summary:
+      "Named frames around nodes: group and ungroup with the keyboard, drag a whole " +
+      "group, drop a node in, hold Ctrl or Cmd to take one out, rename, lock and pin.",
+    load: () => import("./06-groups/example.js"),
+  },
+  {
     dir: "09-react-app",
     title: "React app",
     summary:
