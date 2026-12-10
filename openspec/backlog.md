@@ -58,6 +58,17 @@ Later queue from the roadmap; each needs a proposal before work starts, roughly 
   owner before a proposal.
 - Taking a member out of a group by touch: a double press and hold on a member, then drag, to
   leave the group (touch has no modifier key). Idea from the owner; needs a decision.
+- Port-aligned snapping (owner's idea; may replace or complement grid snapping): while a node
+  is dragged, snap it so a side port lines up horizontally with a port on another node it
+  connects to or is near, giving straight horizontal wires; a top or bottom port lines up
+  vertically. The proposal decides which ports count (connected only, or nearby), the snap
+  distance in screen pixels, a visual guide line, and how it combines with grid snapping and
+  the Alt override.
+- A read-only list of history entries on the model. Found by the gallery's undo stack demo:
+  today only the next undo and redo labels are readable, so a host rebuilds the list from
+  events.
+- Host labels for the history entries of built-in gestures. Their labels are generic ("Move",
+  "Connect"); the gallery's first demo writes longer ones from each change's patch.
 - Waypoints on connections
 - Wire jumps at crossings
 - Obstacle avoidance in routing
