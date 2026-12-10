@@ -63,6 +63,14 @@ export const DEMOS: readonly DemoInfo[] = [
     load: () => import("./06-groups/example.js"),
   },
   {
+    dir: "07-themes-and-views",
+    title: "Themes and two views",
+    summary:
+      "Two views of one model side by side, each with its own theme, viewport and " +
+      "selection; an edit in one shows in the other at once.",
+    load: () => import("./07-themes-and-views/example.js"),
+  },
+  {
     dir: "09-react-app",
     title: "React app",
     summary:
