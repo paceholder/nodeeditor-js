@@ -1,14 +1,13 @@
 /**
  * Decorations the scene layer draws itself, after the painter, at every detail level:
- * selection outlines and diagnostic badges. Keeping them out of painters means
- * a custom painter cannot lose them, and low detail cannot hide them.
+ * selection outlines here, the badge row in `node-badges.ts`. Keeping them out of painters
+ * means a custom painter cannot lose them, and low detail cannot hide them.
  */
 import type { PathGeometry, Rect } from "../../../core/index.js";
 import { tracePath } from "../primitives/trace-path.js";
 import type { DiagnosticBadge } from "../registries/painter-types.js";
 import type { ThemeTokens } from "../theme/tokens.js";
 
-const BADGE_RADIUS_PX = 5;
 const SELECTION_GAP_PX = 3;
 
 /** Map the free-form `status` field to badges. Unknown statuses draw nothing. */
@@ -36,25 +35,6 @@ export function drawNodeSelection(
   ctx.lineWidth = theme.selectionWidth * unit;
   ctx.strokeStyle = theme.selection;
   ctx.stroke();
-}
-
-/** Context transform: node-local space. Badges sit on the top-right corner. */
-export function drawNodeBadges(
-  ctx: CanvasRenderingContext2D,
-  bounds: Rect<"local">,
-  badges: readonly DiagnosticBadge[],
-  theme: ThemeTokens,
-  unit: number,
-): void {
-  const r = BADGE_RADIUS_PX * unit;
-  let x = bounds.x + bounds.w;
-  for (const badge of badges) {
-    ctx.beginPath();
-    ctx.arc(x, bounds.y, r, 0, Math.PI * 2);
-    ctx.fillStyle = badge.severity === "error" ? theme.error : theme.warning;
-    ctx.fill();
-    x -= 2.5 * r;
-  }
 }
 
 /** Context transform: world space. */

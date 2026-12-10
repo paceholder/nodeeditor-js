@@ -65,7 +65,10 @@ export type ToolPreview =
       readonly kind: "move";
       readonly offset: Vec2;
       readonly moving: readonly NodeId[];
-      /** Selected nodes that stay put because a capability denies the move. */
+      /**
+       * Selected nodes that stay put because a capability denies the move. The scene layer
+       * shows them with a padlock badge while the preview lasts.
+       */
       readonly locked: readonly NodeId[];
       /**
        * Group frames as they will be after the drop: every group a moved node belongs

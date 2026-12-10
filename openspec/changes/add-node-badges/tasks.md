@@ -6,14 +6,14 @@
 
 ## 2. Blocked state
 
-- [ ] 2.1 Add `isBlocked` to `ViewState` and `blocked` to `NodePaintInput.state`; fill it from the move preview's `locked` list through the preview host, repainting the scene only when the set changes (D1); verify `preview-host.test.ts` named for the rule that the blocked set changes at gesture start and end only, and `move-preview.browser.test.ts` (pointer moves repaint only the interaction layer)
+- [x] 2.1 Add `isBlocked` to `ViewState` and `blocked` to `NodePaintInput.state`; fill it from the move preview's `locked` list through the preview host, repainting the scene only when the set changes (D1); verify `preview-host.test.ts` named for the rule that the blocked set changes at gesture start and end only, and `move-preview.browser.test.ts` (pointer moves repaint only the interaction layer)
 
 ## 3. Badge row
 
-- [ ] 3.1 Draw diagnostics and the padlock badge in one row from a pure layout (D2, D3) in the scene layer and the overview pass; verify `node-badges.test.ts` named for one row centred on the top-right corner with a constant on-screen size and for the contrasting icon colour, and `node-badges.browser.test.ts` for the padlock badge during a drag, its removal at the end, and a rotated node
-- [ ] 3.2 Remove the dashed outline and padlock from the move preview painter and the test of its placement; verify `npm test` and `npm run test:browser`
+- [x] 3.1 Draw diagnostics and the padlock badge in one row from a pure layout (D2, D3) in the scene layer and the overview pass; verify `node-badges.test.ts` named for one row centred on the top-right corner with a constant on-screen size and for the contrasting icon colour, and `node-badges.browser.test.ts` for the padlock badge during a drag, its removal at the end, and a rotated node
+- [x] 3.2 Remove the dashed outline and padlock from the move preview painter and the test of its placement; verify `npm test` and `npm run test:browser`
 
 ## 4. Docs and gates
 
-- [ ] 4.1 Update the view guide's painter section and the interaction table, and the changelog; verify by reading
-- [ ] 4.2 Run `npm run lint`, `npm run typecheck`, `npm test`, `npm run test:browser`, `npm run build`, `npm run demo:site`, `openspec validate add-node-badges --strict`
+- [x] 4.1 Update the view guide's painter section and the interaction table, and the changelog; verify by reading
+- [x] 4.2 Run `npm run lint`, `npm run typecheck`, `npm test`, `npm run test:browser`, `npm run build`, `npm run demo:site`, `openspec validate add-node-badges --strict`

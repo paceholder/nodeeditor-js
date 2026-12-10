@@ -48,7 +48,7 @@ All options are optional:
 | `theme`           | A theme patch applied over `DEFAULT_THEME` (section 6). |
 | `assets`          | `{ resolve, budgetBytes?, maxSvgChars? }`: the host's asset resolver and cache budget (section 5). |
 | `zOrder`          | Paint order of `"connection"`, `"node"`, `"port"`, bottom to top. Default: connections, nodes, ports. |
-| `viewState`       | `{ isSelected(id), isHovered(id), isUnconfirmed?(id), placeholders?() }` merged with the view's own selection and hover, and with what a snapshot model reports as unconfirmed. Default: nothing extra. |
+| `viewState`       | `{ isSelected(id), isHovered(id), isUnconfirmed?(id), isBlocked?(id), placeholders?() }` merged with the view's own selection and hover, and with what a snapshot model reports as unconfirmed. Default: nothing extra. |
 | `input`           | Tools, keymap and platform, or `false` for none (see [interaction.md](interaction.md)). Default: the built-in tools and keymap. |
 | `routes`          | A `RouteRegistry`: how each connection kind's path is shaped (Bezier unless you register another router; see "Routes"). |
 | `routeEditors`    | A `RouteEditorRegistry`: the editors that let a user drag a wire's segments (see "Route editors"). |
@@ -555,7 +555,7 @@ The input object (`NodePaintInput`) carries:
 | `detail`   | `DetailPolicy`: whether to draw the title and secondary labels (section 7). |
 | `unit`     | Local units per CSS pixel when line widths are screen-space, else 1. Multiply pixel-sized strokes by it. |
 | `assets`   | `AssetDrawer`; `assets.drawAsset(ref, rect, tint?)` returns `"drawn"`, `"pending"` or `"failed"`. |
-| `state`    | `{ selected, hovered, unconfirmed, diagnostics }` from the view state and the node's `status`. `hovered` is current whenever the scene paints; set `repaintOnHover: true` on the painter if it draws hover, so a hover change repaints the scene (otherwise it does not, since no built-in painter draws hover). `unconfirmed` is true while an edit of the node awaits an external authority's answer (a snapshot model's `unconfirmed()`); no built-in painter draws it. |
+| `state`    | `{ selected, hovered, unconfirmed, blocked, diagnostics }` from the view state and the node's `status`. `hovered` is current whenever the scene paints; set `repaintOnHover: true` on the painter if it draws hover, so a hover change repaints the scene (otherwise it does not, since no built-in painter draws hover). `unconfirmed` is true while an edit of the node awaits an external authority's answer (a snapshot model's `unconfirmed()`); no built-in painter draws it. `blocked` is true while the node is selected but the current drag cannot move it; the scene layer draws its padlock badge, so a painter need not. |
 
 Port glyph painters run in *world* space and receive `port`, `position`, an outward unit
 `normal`, `style`, `detail`, `unit` and `unconfirmed`. Unlike node and connection painters they are **not**
@@ -568,8 +568,20 @@ may change those three freely; if it changes anything else (the transform, a cli
 dash, global alpha, a shadow), it must restore that itself before returning, or wrap its
 own body in `ctx.save()`/`ctx.restore()`. Connection painters also run in world space and
 receive the `connection`, its `path` (`PathGeometry`), `style`, `detail`, `unit`,
-`selected` and `unconfirmed`. Selection outlines and error/warning badges are drawn by the scene layer *after*
+`selected` and `unconfirmed`. Selection outlines and node badges are drawn by the scene layer *after*
 your painter, so no painter or detail level can hide them.
+
+Node badges are round filled discs of constant size on screen, in one row on the node's top
+edge: the first is centred on the body's top-right corner, the next ones further left with a
+small gap between discs. They
+are drawn in the node's own space, so they turn with a rotated node. An `error` or `warning`
+`status` gives a plain dot in the theme's `error` or `warning` colour. A selected node that
+the current drag cannot move (the view is locked, or a capability denies the move) gets a padlock badge for the duration of the drag, first in the row: a
+larger disc in the `warning` colour holding a closed padlock, the same icon at the same size
+and line width as a group frame's padlock (its box side is the group frame metric
+`lockSizePx`), drawn in whichever of `background` and `textColor` contrasts more with the disc.
+Badges differ by shape and size, not only colour. Only the
+scene layer repaints for it, once when the drag starts and once when it ends.
 
 A painter that throws does not break the view. The canvas state saved before the call is
 restored (a clip it set is gone), the rest of the frame paints, and every layer paint starts
@@ -815,7 +827,7 @@ draws the graph itself:
   wire is drawn with sharp corners, and one whose box is under 12 CSS pixels on screen
   becomes a straight line from its start to its end: it would otherwise stroke three to
   five segments that are too small to read. Paths still end at the port anchors.
-- **Selection outlines and diagnostic badges** are drawn per entity after each layer's
+- **Selection outlines and node badges** are drawn per entity after each layer's
   batches, so they stay visible on top.
 
 Why batch? In Canvas2D every `fill()` or `stroke()` call is a separate rasterization

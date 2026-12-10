@@ -55,7 +55,7 @@ adapter leaves the browser's default alone. The right button belongs to the cont
 | Shift+click | Add to the selection. |
 | Ctrl/Cmd+click | Toggle in the selection. |
 | Click empty canvas | Clear the selection (Shift or Ctrl/Cmd keeps it). |
-| Drag a node | Move it, or the whole selection if it was selected. With `gridStep` set, the top-left corner of the dragged node's displayed box (after rotation) snaps to the grid and the other selected nodes follow by the same offset; hold Alt to suppress snapping. Locked nodes in the selection stay put and are marked with a padlock. |
+| Drag a node | Move it, or the whole selection if it was selected. With `gridStep` set, the top-left corner of the dragged node's displayed box (after rotation) snaps to the grid and the other selected nodes follow by the same offset; hold Alt to suppress snapping. Selected nodes the drag cannot move stay put and show a padlock badge on their top-right corner until the drag ends. |
 | Click or drag a group's title strip, border or blank interior | Select the group, or move all its members. See `guide-groups.md`. |
 | Drop a node on a group frame | The node joins the group on release, in the same undo step as the move. |
 | Drag a member out holding Ctrl/Cmd | The member leaves its group on release. Without the key it stays and the frame follows. |
