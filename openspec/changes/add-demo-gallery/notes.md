@@ -89,3 +89,18 @@ the marquee and move ghosts, not a host's payload edit, so the live-control entr
   mirror of a turned node, therefore also changes `rotation` (for example `R` then `M` reads
   270 degrees and mirrored). Correct, but a host that shows "rotation" to people has to
   explain it or convert it to the on-screen orientation.
+- Connections (demo 3): routing, reconnecting and the empty-drop choice all change live
+  through public API (`view.routes.replace` per kind, `view.setToolOptions({ reconnect })`),
+  so nothing is remounted. Gaps:
+  - "Every wire" means every kind: switching routing replaces the router of each kind the
+    host knows by name. The registry's `defaultRouter` is fixed at creation, so the
+    provisional wire of a connect or reconnect drag stays curved after the page switches to
+    orthogonal. A `setDefault` (or a replaceable default) would make one switch cover
+    unregistered kinds and the drag preview.
+  - A route editor cannot be removed per kind (`register` and `replace` only), so "show
+    route handles" is not a setting; the demo keeps the orthogonal editor on every kind and
+    relies on a curved path having no segments.
+  - The panel says how many segments a user pinned, not how many bends the wire has: the
+    model stores pins, and the view does not expose a connection's routed path to a host.
+  - Kind names and port type keys share one `typeOverrides` table, so a connection kind
+    named like a port type would take that port's tokens too; the demo keeps the names apart.
