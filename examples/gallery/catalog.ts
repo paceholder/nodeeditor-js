@@ -30,4 +30,12 @@ export const DEMOS: readonly DemoInfo[] = [
       "rotating and mirroring a symbol with its ports.",
     load: () => import("./02-icons-and-symbols/example.js"),
   },
+  {
+    dir: "03-connections",
+    title: "Connections",
+    summary:
+      "Curved and orthogonal routing, dragging the segments of a wire, moving a wire's " +
+      "end to another port, and connection kinds with their own line styles.",
+    load: () => import("./03-connections/example.js"),
+  },
 ];
