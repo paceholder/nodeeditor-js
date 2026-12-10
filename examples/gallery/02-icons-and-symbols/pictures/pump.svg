@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80" viewBox="0 0 80 80" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+  <title>Pump</title>
+  <path d="M0 44 H14"/>
+  <circle cx="40" cy="44" r="26"/>
+  <path d="M40 18 H80"/>
+  <path d="M31 31 L59 44 L31 57 Z" fill="currentColor" fill-opacity="0.25"/>
+</svg>
