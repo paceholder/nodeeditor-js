@@ -1,85 +1,51 @@
 # Backlog
 
-Prioritized list of work that is specified or planned but not finished. One row per open
-change in `openspec/changes/`, ranked by what to do next, followed by ideas that have no
-change yet. Update this file whenever a change is proposed, reprioritized, finished or
-archived: archived changes leave the list (their history is in `openspec/changes/archive/`).
-
-Status counts are open tasks of the change's `tasks.md`. Priority is a recommendation, not a
-settled decision; reorder freely.
+Ranked list of open changes and queued ideas. Details live in each change under
+`openspec/changes/`; an idea gets a proposal before work starts. Update this list whenever a
+change is proposed, reprioritized, finished or archived.
 
 ## Open changes
 
-| # | Change | Open tasks | Status | Blocked on |
-| - | ------ | ---------- | ------ | ---------- |
-| 1 | `add-demo-gallery` | 5 of 13 | In progress: gallery shell, index cards with screenshots, site build, demo 1 (first graph), demo 2 (icons and symbols), demo 3 (connections), demo 4 (ports and rules), demo 9 (React app) and the performance page done | The live demo site (`publish-live-demo`) |
-| 2 | `add-docking` | 10 of 10 | Planned; snap and connect-only modes, policy-driven compatibility | Nothing |
-| 3 | `fix-safari-clipboard` | 16 of 16 | Planned; hidden clipboard proxy for WebKit | Owner decision on scope; needs a real Safari for the manual checklist |
-| 4 | `add-host-integration-checks` | 25 of 25 | Planned; verification of host-facing behavior, then fixes for gaps | Nothing |
-| 5 | `cache-picking-polylines` | 9 of 9 | Planned; measure first, cache only if the numbers justify it | Owner decision on thresholds |
-| 6 | `close-archive-gaps` | 19 of 19 | Planned; sentences and scenarios in existing specs | Task 3.3 needs a named reference machine and memory ceiling |
-| 7 | `add-keyboard-navigation` | 15 of 15 | Proposed | Owner approval: it widens the settled "keyboard shortcuts only" accessibility decision (tasks 0.1 and 0.2) |
+| # | Change | Open tasks | Next step |
+| - | ------ | ---------- | --------- |
+| 1 | `add-demo-gallery` | 5 of 13 | Demos 5–8, then the README picture |
+| 2 | `add-docking` | 10 of 10 | Ready to start |
+| 3 | `fix-safari-clipboard` | 16 of 16 | Owner decides the scope; needs a real Safari |
+| 4 | `add-host-integration-checks` | 25 of 25 | Ready to start |
+| 5 | `cache-picking-polylines` | 9 of 9 | Owner decides the thresholds |
+| 6 | `close-archive-gaps` | 19 of 19 | Needs a reference machine and memory ceiling |
+| 7 | `add-keyboard-navigation` | 15 of 15 | Owner approval (widens the accessibility decision) |
 
-Reasoning for the order: the live demo site and the demo gallery the owner asked for (1, 2),
-then the user-visible gesture the specs already require (3), then browser and host
-verification (4, 5), then measured or documentation work (6, 7), then the change that needs
-a product decision first (8).
+## Ideas
 
-## Ideas without a change yet
+Roughly in order; each needs a proposal first.
 
-Later queue from the roadmap; each needs a proposal before work starts, roughly in this order.
+1. Library fixes found by the gallery: a default icon tint, `NodeOverlay` blocking node drags,
+   refusal reasons naming port IDs, a validator refusal drawn as a padlock (see the gallery
+   change's `notes.md`)
+2. Research: three styling tiers (global, node type, single node) and harmonizing them with
+   QtNodes
+3. Port-aligned snapping
+4. Optional WebGL bulk layer for wires, port dots and overview shapes
+5. Easier editing of orthogonal wires (needs discussion)
+6. Connection kind from the port's `typeKey` (needs discussion)
+7. A read-only list of history entries, and host labels for gesture history entries
+8. Dropping content from outside the editor
+9. Leaving a group by touch (owner's idea, needs a decision)
+10. HTML node content for small graphs (needs a scope decision)
+11. Icon cache memory outside the budget
+12. Split the files over the size rule
+13. Waypoints on connections
+14. Wire jumps at crossings
+15. Obstacle avoidance in routing
+16. Replace node, keeping compatible connections
+17. Alignment guides while moving
+18. Animation hook
+19. Minimap
+20. Firefox and Safari verification
 
-- Host proposals accepted in the reply on `research` are all done and archived: capability
-  defaults (P1), the icon tint (P2) and corner snapping (P3b).
-  The resync recipe and test (P6) and the token-free push recipe (P5) are folded into
-  `add-host-integration-checks` as section 4c. Dropping content from outside (P8) is no
-  longer blocked now that P1 exists, and needs its own change. The submission label (P4) was
-  dropped: the host writes its own label from `decodeIntents` (answered on `research`).
-- Icon cache memory: with tints, the asset cache keeps each reference's resolved source (SVG
-  text or a raster blob) for as long as any tint of it is cached, outside `budgetBytes`.
-  Count the sources in the budget, or drop raster sources once decoded. Found in the review
-  before 0.4.0; costs memory, breaks nothing.
-- Split files over the size rule: `reconnect-tool.ts` (about 440 lines), `view-editing.ts`
-  (about 610) and `asset-service.ts` (about 370). A refactor with no behaviour change.
-- HTML node content for small graphs: a node type that declares `render: "html"`. The library
-  keeps geometry, ports, selection and connections; React draws only the node's inside in one
-  overlay layer. Needs a documented node-count limit and an owner decision on scope.
-- Easier editing of orthogonal wires. Seen: dragging an end segment leaves the part under the
-  pointer in place and adds a loop further along; moving a node after a manual edit can fold
-  the wire back or through its own node. Also: unedited segments shift and bends pile up,
-  editing needs a selection first, the handles are confusing, and reset is hard to find.
-  Near an end of a selected wire, a route handle wins over pulling the end off (the hover cue
-  now agrees, since 0.4.0); whether that is the right order is part of this. Needs
-  discussion with the owner before a proposal.
-- Connection kind follows the port's `typeKey` unless the connection rules set one; a kind
-  with nothing registered uses the `"default"` painter and route editor. The demo then shows
-  pipe against signal wires instead of the made-up delayed link. Needs discussion with the
-  owner before a proposal.
-- Taking a member out of a group by touch: a double press and hold on a member, then drag, to
-  leave the group (touch has no modifier key). Idea from the owner; needs a decision.
-- Port-aligned snapping (owner's idea; may replace or complement grid snapping): while a node
-  is dragged, snap it so a side port lines up horizontally with a port on another node it
-  connects to or is near, giving straight horizontal wires; a top or bottom port lines up
-  vertically. The proposal decides which ports count (connected only, or nearby), the snap
-  distance in screen pixels, a visual guide line, and how it combines with grid snapping and
-  the Alt override.
-- A read-only list of history entries on the model. Found by the gallery's undo stack demo:
-  today only the next undo and redo labels are readable, so a host rebuilds the list from
-  events.
-- Host labels for the history entries of built-in gestures. Their labels are generic ("Move",
-  "Connect"); the gallery's first demo writes longer ones from each change's patch.
-- Waypoints on connections
-- Wire jumps at crossings
-- Obstacle avoidance in routing
-- Replace node (swap a node's type, keeping compatible connections)
-- Alignment guides while moving
-- Animation hook
-- Minimap
-- Firefox and Safari verification (beyond the Chrome-driven browser tests)
+## Housekeeping
 
-## Housekeeping (not specs)
-
-- Repository settings: release environment reviewers, branch protection, private vulnerability reporting.
-- npm: trusted publisher must allow neither `npm publish` nor `npm dist-tag` (see `docs/guide-releasing.md`).
-- Side branches to rebuild or drop: `research-*`, `host-plain-language`. The old gallery (tag
-  `pre-gallery-rebase2`) is the source of `add-demo-gallery`.
+- Repository settings: release environment reviewers, branch protection, private
+  vulnerability reporting.
+- Side branches to rebuild or drop: `research-*`, `host-plain-language`.
