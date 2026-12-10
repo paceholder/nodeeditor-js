@@ -1,20 +1,20 @@
 # Backlog
 
-Ranked list of open changes and queued ideas. Details live in each change under
-`openspec/changes/`; an idea gets a proposal before work starts. Update this list whenever a
+Ranked list of open changes and queued ideas. Each change name links to its proposal
+under `openspec/changes/`; an idea gets a proposal before work starts. Update this list whenever a
 change is proposed, reprioritized, finished or archived.
 
 ## Open changes
 
 | # | Change | Open tasks | Next step |
 | - | ------ | ---------- | --------- |
-| 1 | `add-demo-gallery` | 5 of 13 | Demos 5–8, then the README picture |
-| 2 | `add-docking` | 10 of 10 | Ready to start |
-| 3 | `fix-safari-clipboard` | 16 of 16 | Owner decides the scope; needs a real Safari |
-| 4 | `add-host-integration-checks` | 25 of 25 | Ready to start |
-| 5 | `cache-picking-polylines` | 9 of 9 | Owner decides the thresholds |
-| 6 | `close-archive-gaps` | 19 of 19 | Needs a reference machine and memory ceiling |
-| 7 | `add-keyboard-navigation` | 15 of 15 | Owner approval (widens the accessibility decision) |
+| 1 | [`add-demo-gallery`](changes/add-demo-gallery/proposal.md) | 5 of 13 | Demos 5–8, then the README picture |
+| 2 | [`add-docking`](changes/add-docking/proposal.md) | 10 of 10 | Ready to start |
+| 3 | [`fix-safari-clipboard`](changes/fix-safari-clipboard/proposal.md) | 16 of 16 | Owner decides the scope; needs a real Safari |
+| 4 | [`add-host-integration-checks`](changes/add-host-integration-checks/proposal.md) | 25 of 25 | Ready to start |
+| 5 | [`cache-picking-polylines`](changes/cache-picking-polylines/proposal.md) | 9 of 9 | Owner decides the thresholds |
+| 6 | [`close-archive-gaps`](changes/close-archive-gaps/proposal.md) | 19 of 19 | Needs a reference machine and memory ceiling |
+| 7 | [`add-keyboard-navigation`](changes/add-keyboard-navigation/proposal.md) | 15 of 15 | Owner approval (widens the accessibility decision) |
 
 ## Ideas
 
