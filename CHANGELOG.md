@@ -6,6 +6,8 @@ contain breaking changes.
 
 ## Unreleased
 
+- Fixed: the padlock on a selected node that cannot move during a drag sits inside the
+  node's top-right corner instead of over its edge.
 - Changed: a drag on the empty interior of a group's frame moves the group instead of
   panning; Shift or Ctrl/Cmd still start a marquee there.
 - Changed: a member leaves its group by drag only while Ctrl (Cmd on Apple systems) is held,

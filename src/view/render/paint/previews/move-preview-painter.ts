@@ -61,16 +61,32 @@ function shiftNode(e: NodeEntry, dx: number, dy: number): NodeEntry {
   };
 }
 
+/** Gap between the padlock and the body's edges, in screen pixels. */
+const LOCK_INSET_PX = 4;
+
+/**
+ * Where the padlock of a node that stays in place goes: inside the top-right corner of its
+ * body, so it reads as part of that node and is never cut off by the body's edge. Sizes are
+ * constant in screen pixels.
+ */
+export function lockMarkerBox(
+  body: Rect<"world">,
+  zoom: number,
+): { readonly x: number; readonly y: number; readonly size: number } {
+  const unit = 1 / zoom;
+  const size = LOCK_SIZE_PX * unit;
+  const inset = LOCK_INSET_PX * unit;
+  return { x: body.x + body.w - inset - size, y: body.y + inset, size };
+}
+
 function drawLock(
   ctx: CanvasRenderingContext2D,
   e: NodeEntry,
   frame: PaintFrame,
 ): void {
   const unit = 1 / frame.viewport.zoom;
-  const s = LOCK_SIZE_PX * unit;
   const b = e.hitBounds;
-  const x = b.x + b.w - s;
-  const y = b.y - s * 0.4;
+  const { x, y, size: s } = lockMarkerBox(e.bodyBounds, frame.viewport.zoom);
   ctx.lineWidth = 1.5 * unit;
   ctx.strokeStyle = frame.theme.warning;
   ctx.fillStyle = frame.theme.background;
