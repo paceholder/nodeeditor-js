@@ -230,6 +230,8 @@ export function mount(root: HTMLElement): () => void {
     painters,
     theme: themeFor(currentScheme()),
     initialFit: true,
+    // Drag a wire near one of its ends to move that end to another port.
+    input: { toolOptions: { reconnect: {} } },
   });
   view.setConnectionChooser(choicePicker(view));
   const offScheme = watchScheme((scheme) =>

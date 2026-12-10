@@ -21,6 +21,10 @@ import { ValueSliders } from "./value-slider.js";
 
 type ThemeChoice = "page" | "dark" | "light";
 
+// Drag a wire near one of its ends to move that end to another port. Kept outside the
+// component, so a render passes the same object and the view is not updated for nothing.
+const INPUT = { toolOptions: { reconnect: {} } } as const;
+
 function useScheme(): Scheme {
   const [scheme, setScheme] = useState(currentScheme);
   useEffect(() => watchScheme(setScheme), []);
@@ -97,6 +101,7 @@ export function App(props: {
           painters={painters}
           theme={light ? LIGHT_EDITOR_THEME : {}}
           initialFit
+          input={INPUT}
         >
           <ValueSliders
             model={model}

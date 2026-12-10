@@ -225,6 +225,8 @@ export function mount(root: HTMLElement): () => void {
     assets: { resolve: resolvePicture },
     theme: themeFor(currentScheme()),
     initialFit: true,
+    // Drag a wire near one of its ends to move that end to another port.
+    input: { toolOptions: { reconnect: {} } },
   });
   let scheme = currentScheme();
   const offScheme = watchScheme((next) => {

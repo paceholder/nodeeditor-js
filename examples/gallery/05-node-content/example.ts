@@ -101,6 +101,8 @@ export function mount(root: HTMLElement): () => void {
     painters,
     theme: themeFor(currentScheme()),
     initialFit: true,
+    // Drag a wire near one of its ends to move that end to another port.
+    input: { toolOptions: { reconnect: {} } },
   });
   const offScheme = watchScheme((scheme) =>
     view.setTheme(themeFor(scheme), { replace: true }),

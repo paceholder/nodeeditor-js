@@ -150,6 +150,8 @@ export function mount(root: HTMLElement): () => void {
     initialFit: true,
     input: {
       keymap: [...DEFAULT_KEYMAP, { chord: "F", command: COMMAND_IDS.fitAll }],
+      // Drag a wire near one of its ends to move that end to another port.
+      toolOptions: { reconnect: {} },
     },
   });
   const offScheme = watchScheme(() =>
