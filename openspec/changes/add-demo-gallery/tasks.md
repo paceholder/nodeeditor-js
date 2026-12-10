@@ -16,7 +16,7 @@ commit.
 
 - [x] 2.1 Demo 5, node content: custom painter and HTML overlay
 - [x] 2.2 Demo 6, groups, with the icon legend and the membership readout
-- [ ] 2.3 Demo 7, themes and two views of one model
+- [x] 2.3 Demo 7, themes and two views of one model
 - [ ] 2.4 Demo 8, host and saving: lock, read-only nodes, JSON save and load, delegated creation and the duplicate intent with the intent log
 - [x] 2.5 Demo 9, React app: only what React adds: React sliders inside Red, Green and Blue nodes (`NodeOverlay`, one undo step per drag), a React readout in a Colour node that shows what arrives at each input and the mixed colour, computed by the page from the wires (the library has no data flow), and an inspector that edits the selected node's title and value both ways, with the undo and redo stack; each panel part names its hook; remove `examples/react` and its scripts, and point the docs to the gallery page
 - [x] 2.6 Performance as gallery page 10 in the same layout: what it measures, the node count, how to read the numbers

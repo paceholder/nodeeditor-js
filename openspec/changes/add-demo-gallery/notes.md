@@ -178,3 +178,17 @@ the marquee and move ghosts, not a host's payload edit, so the live-control entr
   - The frame's padlock and pin are drawn by the default frame painter and not exported as
     shapes or icons, so the legend redraws them as small SVGs by hand
     (`examples/gallery/06-groups/icons.ts`); they can drift if the painter changes.
+- Two views of one model (demo 7): nothing extra is needed. Each view is a `mountView` on
+  the same model with its own registries and theme; an edit in one shows in the other at
+  once, undo works from either, and viewport and selection stay per view. Gaps:
+  - Keys after a panel control: on a press the view takes focus only when the focused
+    element is not a text field, and it counts every `INPUT` as one, radio buttons,
+    checkboxes and sliders included. After a user picks a theme with a radio button, a
+    click on the canvas leaves focus on the radio button, so `Cmd+Z` and `F` do nothing
+    until the user clicks elsewhere. The demo calls `view.element.focus()` after each
+    setting (as demos 1, 2 and 4 do). Treating only text-like inputs as text fields would
+    remove that.
+  - Port label font is not a theme token: the theme's `font` changes node titles, but port
+    labels use `createPortGlyphPainter({ labelFont })`, fixed when the painter is made. A
+    palette with its own font would leave port labels in the old one unless the host also
+    replaces the glyph painter, so the demo's palettes change colours and widths only.
