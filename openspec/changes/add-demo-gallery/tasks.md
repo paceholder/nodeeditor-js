@@ -7,7 +7,7 @@ commit.
 
 - [x] 1.1 Add `examples/gallery`: Vite config scanning demo folders, catalog, index page, the side panel layout and its minimal style, the smoke test `examples/gallery/gallery.browser.test.ts` and the public-API import test; make `demo:site` build the gallery into `demo-dist/`, and add `demo:site:preview` that serves the built site on port 4173; port the old findings that still hold into `notes.md`; verify typecheck, both tests and `npm run demo:site`
 - [x] 1.2 Demo 1, first graph, with the undo and redo stack in the panel; verify the smoke test and by hand in the browser
-- [ ] 1.3 Demo 2, icons and symbols with tint swatches; verify the smoke test and by hand
+- [x] 1.3 Demo 2, icons and symbols with tint swatches; verify the smoke test and by hand
 - [ ] 1.4 Demo 3, connections, with routing and reconnect settings and a legend of kinds; verify the smoke test and by hand
 - [ ] 1.5 Demo 4, ports and rules, with the port legend, the rules table and the refusal log; verify the smoke test and by hand
 - [x] 1.6 Index cards with screenshots: `scripts/screenshots.mjs` (`npm run screenshots`) shoots the editor area of every demo in the light and the dark scheme into `examples/gallery/thumbs/`; the index shows each demo as a card with its thumbnail for the current scheme; a test names a demo without both thumbnails

@@ -79,3 +79,13 @@ the marquee and move ghosts, not a host's payload edit, so the live-control entr
   (`examples/gallery/01-first-graph/describe-change.ts`): titles from the reader, and for
   deleted entities from the records the patch's removes carry. About 90 lines of host code
   for what a label hook on the gestures would give.
+- Icon tint by default (demo 2): `DEFAULT_THEME` sets no `iconTint`, so an SVG drawn in
+  `currentColor` comes out black, nearly invisible on the dark default background. Every
+  host with monochrome icons picks a tint per light and dark scheme itself; the demo's
+  "theme default" swatch is its own grey. A default tint that follows `textColor` would
+  make `currentColor` icons work without a setting.
+- Mirror axes and the model's fields (demo 2): the model stores quarter turns and one
+  `mirrored` flag, applied as mirror then rotate. A top-to-bottom mirror, or a left-to-right
+  mirror of a turned node, therefore also changes `rotation` (for example `R` then `M` reads
+  270 degrees and mirrored). Correct, but a host that shows "rotation" to people has to
+  explain it or convert it to the on-screen orientation.

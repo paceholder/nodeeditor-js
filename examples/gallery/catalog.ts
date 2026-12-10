@@ -22,4 +22,12 @@ export const DEMOS: readonly DemoInfo[] = [
       "keyboard shortcuts, a context menu and grid snapping, with the undo stack beside it.",
     load: () => import("./01-first-graph/example.js"),
   },
+  {
+    dir: "02-icons-and-symbols",
+    title: "Icons and symbols",
+    summary:
+      "Image-symbol nodes from SVG and raster pictures, one SVG in several tints, and " +
+      "rotating and mirroring a symbol with its ports.",
+    load: () => import("./02-icons-and-symbols/example.js"),
+  },
 ];
