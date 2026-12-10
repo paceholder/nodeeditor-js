@@ -42,8 +42,17 @@ Later queue from the roadmap; each needs a proposal before work starts, roughly 
 - HTML node content for small graphs: a node type that declares `render: "html"`. The library
   keeps geometry, ports, selection and connections; React draws only the node's inside in one
   overlay layer. Needs a documented node-count limit and an owner decision on scope.
-- Detaching a selected orthogonal wire: route editing claims the press although the detach cue
-  is shown. Needs an owner decision on which wins near an end.
+- Easier editing of orthogonal wires. Seen: dragging an end segment leaves the part under the
+  pointer in place and adds a loop further along; moving a node after a manual edit can fold
+  the wire back or through its own node. Also: unedited segments shift and bends pile up,
+  editing needs a selection first, the handles are confusing, and reset is hard to find.
+  Near an end of a selected wire, a route handle wins over pulling the end off (the hover cue
+  now agrees, since 0.4.0); whether that is the right order is part of this. Needs
+  discussion with the owner before a proposal.
+- Connection kind follows the port's `typeKey` unless the connection rules set one; a kind
+  with nothing registered uses the `"default"` painter and route editor. The demo then shows
+  pipe against signal wires instead of the made-up delayed link. Needs discussion with the
+  owner before a proposal.
 - Taking a member out of a group by touch: a double press and hold on a member, then drag, to
   leave the group (touch has no modifier key). Idea from the owner; needs a decision.
 - Waypoints on connections
