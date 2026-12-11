@@ -69,17 +69,19 @@ type Entry = keyof typeof ENTRIES;
  * host legend or custom painter draws the same padlock and pin as the library.
  * Overlay pointer modes added one type name to view (`OverlayPointerMode`), the type of the
  * new `pointer` field on overlay anchors.
+ * The default icon tint added one name and one value to advanced (`iconTintOf`), so a custom
+ * painter that draws icons uses the same rule as the image-symbol preset.
  */
 const MAX_NAMES: Record<Entry, number> = {
   core: 325,
   view: 145,
-  advanced: 99,
+  advanced: 100,
   react: 26,
 };
 const MAX_VALUES: Record<Entry, number> = {
   core: 116,
   view: 20,
-  advanced: 51,
+  advanced: 52,
   react: 16,
 };
 

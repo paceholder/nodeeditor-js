@@ -9,7 +9,12 @@ import { createAssetService } from "../assets/asset-service.js";
 import type { NodePaintInput } from "../registries/painter-types.js";
 import { createPainterRegistries } from "../registries/painters.js";
 import { DEFAULT_THEME } from "../theme/tokens.js";
-import { detailLevel, detailPolicy, portsVisible } from "./level-of-detail.js";
+import {
+  atLeastDetail,
+  detailLevel,
+  detailPolicy,
+  portsVisible,
+} from "./level-of-detail.js";
 import {
   DEFAULT_Z_ORDER,
   EMPTY_VIEW_STATE,
@@ -148,5 +153,16 @@ describe("level of detail", () => {
     expect(calls).toContain(`fillStyle=${DEFAULT_THEME.error}`);
     expect(detailPolicy(0.01, DEFAULT_THEME).selection).toBe(true);
     expect(detailPolicy(0.01, DEFAULT_THEME).diagnostics).toBe(true);
+  });
+});
+
+describe("node content follows the level of detail", () => {
+  it("levels are ordered full, reduced, minimal, overview, and overview admits every level", () => {
+    expect(atLeastDetail("full", "full")).toBe(true);
+    expect(atLeastDetail("reduced", "full")).toBe(false);
+    expect(atLeastDetail("reduced", "minimal")).toBe(true);
+    for (const level of ["full", "reduced", "minimal", "overview"] as const) {
+      expect(atLeastDetail(level, "overview")).toBe(true);
+    }
   });
 });

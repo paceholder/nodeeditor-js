@@ -13,6 +13,7 @@
 import type { NodeRecord, Payload, Rect } from "../../../core/index.js";
 import { drawPlaceholder } from "../primitives/placeholder.js";
 import type { NodePainter } from "../registries/painter-types.js";
+import { iconTintOf } from "../theme/resolve-style.js";
 
 export interface ImageSymbolPainterOptions {
   /** Asset reference of a node; defaults to a string `asset` field of its payload. */
@@ -70,9 +71,7 @@ export function createImageSymbolPainter(
     paint(ctx, { node, bounds, style, detail, unit, assets }) {
       const ref = assetOf(node);
       const result = ref
-        ? // Without a tint of its own, a `currentColor` icon takes the text colour, so it
-          // shows on the theme's background (black would vanish on a dark theme).
-          assets.drawAsset(ref, bounds, style.iconTint ?? style.textColor)
+        ? assets.drawAsset(ref, bounds, iconTintOf(style))
         : "failed";
       if (result === "failed") {
         drawPlaceholder(ctx, bounds, style, detail, unit, {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { resolveStyle } from "./resolve-style.js";
+import { iconTintOf, resolveStyle } from "./resolve-style.js";
 import { DEFAULT_THEME, mergeTheme } from "./tokens.js";
 
 describe("resolveStyle", () => {
@@ -52,5 +52,24 @@ describe("resolveStyle", () => {
     expect(next.entityOverrides).not.toHaveProperty("n7");
     expect(resolveStyle(next, { type: "pump", id: "n7" })).toBe(next);
     expect(theme.typeOverrides).toHaveProperty("pump"); // base untouched
+  });
+});
+
+describe("default icon tint", () => {
+  it("an icon takes the style's text colour unless a tint is set, by the theme or an override", () => {
+    const theme = mergeTheme(DEFAULT_THEME, {
+      entityOverrides: {
+        n2: { iconTint: "#ff8800" },
+        n3: { textColor: "#00ff00" },
+      },
+    });
+    const of = (id: string) =>
+      iconTintOf(resolveStyle(theme, { type: "t", id }));
+    expect(of("n1")).toBe(DEFAULT_THEME.textColor);
+    expect(of("n2")).toBe("#ff8800");
+    expect(of("n3")).toBe("#00ff00");
+    expect(iconTintOf(mergeTheme(DEFAULT_THEME, { iconTint: "#123456" }))).toBe(
+      "#123456",
+    );
   });
 });

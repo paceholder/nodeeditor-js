@@ -68,6 +68,18 @@ export function detailLevel(zoom: number, theme: LevelTokens): DetailLevel {
   return "full";
 }
 
+const DETAIL_RANK: Readonly<Record<DetailLevel, number>> = {
+  overview: 0,
+  minimal: 1,
+  reduced: 2,
+  full: 3,
+};
+
+/** True when `level` shows at least as much as `min` (full > reduced > minimal > overview). */
+export function atLeastDetail(level: DetailLevel, min: DetailLevel): boolean {
+  return DETAIL_RANK[level] >= DETAIL_RANK[min];
+}
+
 export function detailPolicy(zoom: number, theme: LevelTokens): DetailPolicy {
   return POLICIES[detailLevel(zoom, theme)];
 }

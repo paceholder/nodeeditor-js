@@ -17,7 +17,7 @@
  * Messages are for people (the connect preview shows them): ports by label and nodes by
  * title, an ID only when there is nothing else. Codes and entity IDs carry the facts.
  */
-import type { PortId } from "../../base/ids/ids.js";
+import type { NodeId, PortId } from "../../base/ids/ids.js";
 import { rejectionOf } from "../../base/result.js";
 import type { GraphReader } from "../../data/model/reader.js";
 import type { PortRecord } from "../../data/model/records.js";
@@ -43,10 +43,15 @@ const refuse = (
   rejection: rejectionOf(code, message, entities),
 });
 
+/** A node's title, or its type when it has none. */
+function nodeName(graph: GraphReader, id: NodeId): string {
+  const node = graph.getNode(id);
+  return node?.title ?? node?.type ?? id;
+}
+
 /** `"in" of Mixer`, or `port p3 of Mixer` for a port without a label. */
 function portName(graph: GraphReader, port: PortRecord): string {
-  const node = graph.getNode(port.node);
-  const owner = node?.title ?? node?.type ?? port.node;
+  const owner = nodeName(graph, port.node);
   return port.label
     ? `"${port.label}" of ${owner}`
     : `port ${port.id} of ${owner}`;
@@ -133,10 +138,9 @@ export function createDefaultConnectionPolicy(
         );
       }
       if (!selfLoops && a.node === b.node) {
-        const node = graph.getNode(a.node);
         return refuse(
           "self-loop",
-          `Two ports of ${node?.title ?? node?.type ?? a.node} cannot be joined`,
+          `Two ports of ${nodeName(graph, a.node)} cannot be joined`,
           [a.node],
         );
       }
