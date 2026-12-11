@@ -1,10 +1,7 @@
-/* HTML controls inside nodes (node-controls.ts). The view sets pointer-events: auto inline
-   on every attached overlay element (hence the !important), so the wrapper, which reaches
-   over the title bar, is made transparent and only the real control takes input: a press
-   on the title bar still selects and drags the node. */
+/* HTML controls inside nodes (node-controls.ts). Only the button and the field take a
+   press; a press on the rest of the wrapper, which reaches over the title bar, selects and
+   drags the node, as the view does for content anchored to a node. */
 .g-node-control {
-  /* biome-ignore lint/complexity/noImportantStyles: the view sets this inline */
-  pointer-events: none !important;
   /* Below the 28-unit title bar, at the left of the body. */
   padding: 38px 0 0 10px;
   font-size: 12px;
@@ -17,7 +14,6 @@
 }
 .g-node-control button,
 .g-node-control input {
-  pointer-events: auto;
   box-sizing: border-box;
   height: 24px;
   font: inherit;

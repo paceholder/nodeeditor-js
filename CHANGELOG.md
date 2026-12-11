@@ -6,6 +6,16 @@ contain breaking changes.
 
 ## Unreleased
 
+- Changed: HTML content on a node (`overlay.attach` with a `node` anchor, React
+  `NodeOverlay`) no longer blocks the node. Only controls in it take a press (form fields,
+  buttons, links, editable text, elements marked `data-nodeeditor-control`); a press, wheel
+  turn or hover anywhere else acts on the canvas, so the node can be selected and dragged
+  through its content. Overlay anchors and `NodeOverlay` take `pointer: "controls" | "all"`;
+  `"all"` keeps every press, and stays the default for world and viewport anchors (menus,
+  popovers). New type `OverlayPointerMode`.
+- Changed: only fields that take typed text keep the editor from taking focus and keys. After
+  a click on a checkbox, radio button, slider or button in the page, a press on the canvas
+  gives the editor focus and its shortcuts work.
 - Changed: a selected node that a drag cannot move shows a padlock badge on its top-right
   corner (the group frame's padlock at the same size, on a disc in the warning colour), in one row with the error and warning badges, for as long as the drag lasts; the
   dashed outline the move preview drew around it is gone. Painters see it as

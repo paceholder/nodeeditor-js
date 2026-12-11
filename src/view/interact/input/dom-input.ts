@@ -18,7 +18,7 @@ import { createAutoPanDriver } from "./auto-pan-driver.js";
 import type { DomInput, DomInputDeps } from "./dom-input-types.js";
 import { createEffectRunner } from "./effect-runner.js";
 import { createIdleCursor } from "./idle-cursor.js";
-import { isOverlayContent, isTextTarget } from "./input-scope.js";
+import { isTypingTarget, targetRole } from "./input-scope.js";
 import { createKeyInput } from "./key-input.js";
 import {
   BUTTONS,
@@ -149,11 +149,17 @@ export function attachDomInput(
 
   const onPointerDown = (e: PointerEvent): void => {
     track(e);
-    if (!BUTTONS.has(e.button) || isOverlayContent(e.target, deps.overlay)) {
+    // Controls in the overlay and overlays that keep every press handle their own; the
+    // rest of a node's content acts as the canvas underneath.
+    if (
+      !BUTTONS.has(e.button) ||
+      targetRole(e.target, deps.overlay) !== "canvas"
+    ) {
       return;
     }
-    // Focus first so keyboard shortcuts follow the pointer; never steal from text fields.
-    if (!isTextTarget(doc.activeElement) || doc.activeElement === root) {
+    // Focus first so keyboard shortcuts follow the pointer; never steal from a field
+    // being typed into (a checkbox or a slider is not one).
+    if (!isTypingTarget(doc.activeElement) || doc.activeElement === root) {
       root.focus({ preventScroll: true });
     }
     const touchAt = viewportAt(e);
@@ -190,12 +196,12 @@ export function attachDomInput(
       const limit = dragThreshold(deps.context().options, pointerTypeOf(e));
       press.dragged = distancePx({ x: e.clientX, y: e.clientY }, press) > limit;
     }
-    // Host content in the overlay (a popover, the controls) is not the canvas: the pointer
-    // moving over it neither picks the node underneath nor ends the current hover, so a
-    // popover anchored to a node can be entered.
+    // A popover or a control in the overlay is not the canvas: the pointer moving over it
+    // neither picks the node underneath nor ends the current hover, so a popover anchored
+    // to a node can be entered. The rest of a node's content hovers as the canvas.
     if (
       e.pointerType === "mouse" &&
-      !isOverlayContent(e.target, deps.overlay)
+      targetRole(e.target, deps.overlay) === "canvas"
     ) {
       deps.hover.move(e.clientX, e.clientY);
     }
@@ -216,7 +222,7 @@ export function attachDomInput(
   // a right-click): the browser may never deliver the release, so the press ends now,
   // whether or not a context-menu listener is registered. A drag is never disturbed.
   const onContextMenu = (e: MouseEvent): void => {
-    if (isOverlayContent(e.target, deps.overlay)) return;
+    if (targetRole(e.target, deps.overlay) !== "canvas") return;
     if (router.activePointer === undefined || press?.dragged === true) return;
     cancel("context-menu");
   };
@@ -241,7 +247,7 @@ export function attachDomInput(
 
   const onWheel = (e: WheelEvent): void => {
     const at = deps.coords(e.clientX, e.clientY);
-    if (!at || isOverlayContent(e.target, deps.overlay)) return;
+    if (!at || targetRole(e.target, deps.overlay) !== "canvas") return;
     const result = route(
       wheelInputOf(e, at.viewport, root.clientHeight, deps.platform),
     );

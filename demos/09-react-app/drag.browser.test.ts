@@ -84,10 +84,12 @@ describe("host content inside a node does not stop the node from being moved", (
       // The Colour node by a point of its body that the React readout covers.
       const box = colour.getBoundingClientRect();
       const body = { x: box.left + box.width / 2, y: box.top + box.height / 2 };
+      // The readout covers this point; the view passes a press that misses its controls
+      // on to the node.
       expect(
         colour.contains(document.elementFromPoint(body.x, body.y)),
-        "the readout lets a press through to the node",
-      ).toBe(false);
+        "the readout covers the point",
+      ).toBe(true);
       await drag(body, { x: -40, y: 30 });
       const afterColour = gap();
       expect(afterRed.x - afterColour.x, "Colour moved left").toBeGreaterThan(

@@ -21,7 +21,7 @@
  * clipboard asynchronously before a paste event, so guessing that "no event came" after
  * some delay would race the real event. Hosts without the events use `view.clipboard`.
  */
-import { isOverlayContent, isTextTarget } from "../input/input-scope.js";
+import { isOverlayContent, isTypingTarget } from "../input/input-scope.js";
 
 /** The kind of clipboard event and the command it runs. */
 export type ClipboardCommandId = "edit.copy" | "edit.cut" | "edit.paste";
@@ -60,7 +60,7 @@ export function attachClipboardEvents(
     const active = doc.activeElement;
     if (!active || !root.contains(active)) return false;
     if (deps.overlay && isOverlayContent(active, deps.overlay)) return false;
-    return !isTextTarget(active) && !isTextTarget(e.target);
+    return !isTypingTarget(active) && !isTypingTarget(e.target);
   };
 
   const bound = deps.bound ?? (() => true);

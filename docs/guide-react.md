@@ -281,10 +281,14 @@ Rules and limits:
 - **Absent node.** While the node is absent the slot is hidden and `onNodeGone` fires once.
   Nothing throws. Only a removal counts: unmounting the editor, or giving it another model,
   does not call `onNodeGone`, and a node that was never in the model does not either.
-- **Input isolation.** A press on overlay content never starts a pan, a selection or a node
-  move, and keys typed in a field inside it never run graph commands such as delete.
-- **Wheel.** The wheel over overlay content does not zoom the canvas, so a scrollable
-  popover scrolls. The wheel over empty overlay area still zooms.
+- **Pointer input.** By default (`pointer="controls"`) only controls in the content take a
+  press: form fields, buttons, links, editable text, and elements marked
+  `data-nodeeditor-control`. A press, a wheel turn or a hover anywhere else acts on the node
+  underneath, so the node can still be selected and dragged through its content. With
+  `pointer="all"` the content keeps every press and the wheel, as a popover or a scrollable
+  list needs.
+- **Keys.** Keys pressed in the content (a focused button, a text field) never run graph
+  commands such as delete.
 - **Scope.** The overlay layer is for a handful of nodes at a time, such as the hovered or
   selected node. It is not a way to draw a React component inside every node of a large
   graph; node bodies are painted on the canvas.

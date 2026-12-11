@@ -13,7 +13,7 @@ import {
   type ConnectionChoice,
   createConnectionChoice,
 } from "./interact/choice/connection-choice.js";
-import { isOverlayContent } from "./interact/input/input-scope.js";
+import { isOverlayContent, targetRole } from "./interact/input/input-scope.js";
 import { gestureChangeOf } from "./interact/tools/gesture-change.js";
 import type {
   ChoiceRelease,
@@ -80,7 +80,10 @@ export function attachViewConnectionChoice(
     e.stopImmediatePropagation();
   };
   const onPointerDown = (e: PointerEvent): void => {
-    if (!choice.pending() || isOverlayContent(e.target, deps.overlay)) return;
+    // A press on the canvas, or on overlay content that passes presses to it, cancels.
+    if (!choice.pending() || targetRole(e.target, deps.overlay) !== "canvas") {
+      return;
+    }
     choice.cancel();
     e.preventDefault();
     e.stopImmediatePropagation();

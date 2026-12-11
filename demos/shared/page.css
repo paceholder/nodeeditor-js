@@ -210,21 +210,6 @@ kbd {
   font-size: 0.95em;
 }
 
-/* Host content inside a node must not take the press that selects and moves the node: the
-   view sets pointer-events: auto on every attached overlay element (inline, hence the
-   !important), so the wrapper and the content are made transparent and only the real
-   control takes input. */
-div:has(> .g-node-slider),
-div:has(> .g-node-readout),
-.g-node-slider,
-.g-node-readout {
-  /* biome-ignore lint/complexity/noImportantStyles: the view sets this inline */
-  pointer-events: none !important;
-}
-.g-node-slider input {
-  pointer-events: auto;
-}
-
 /* A control drawn inside a node by the host. */
 .g-node-slider {
   display: flex;
