@@ -8,20 +8,21 @@ change is proposed, reprioritized, finished or archived.
 
 | # | Change | Open tasks | Next step |
 | - | ------ | ---------- | --------- |
-| 1 | [`add-docking`](changes/add-docking/proposal.md) | 10 of 10 | Ready to start |
-| 2 | [`fix-safari-clipboard`](changes/fix-safari-clipboard/proposal.md) | 16 of 16 | Owner decides the scope; needs a real Safari |
-| 3 | [`add-host-integration-checks`](changes/add-host-integration-checks/proposal.md) | 25 of 25 | Ready to start |
-| 4 | [`cache-picking-polylines`](changes/cache-picking-polylines/proposal.md) | 9 of 9 | Owner decides the thresholds |
-| 5 | [`close-archive-gaps`](changes/close-archive-gaps/proposal.md) | 19 of 19 | Needs a reference machine and memory ceiling |
-| 6 | [`add-keyboard-navigation`](changes/add-keyboard-navigation/proposal.md) | 15 of 15 | Owner approval (widens the accessibility decision) |
+| 1 | [`fix-gallery-findings`](changes/fix-gallery-findings/proposal.md) | 0 of 10 | Owner review, then archive |
+| 2 | [`add-docking`](changes/add-docking/proposal.md) | 10 of 10 | Ready to start |
+| 3 | [`fix-safari-clipboard`](changes/fix-safari-clipboard/proposal.md) | 16 of 16 | Owner decides the scope; needs a real Safari |
+| 4 | [`add-host-integration-checks`](changes/add-host-integration-checks/proposal.md) | 25 of 25 | Ready to start |
+| 5 | [`cache-picking-polylines`](changes/cache-picking-polylines/proposal.md) | 9 of 9 | Owner decides the thresholds |
+| 6 | [`close-archive-gaps`](changes/close-archive-gaps/proposal.md) | 19 of 19 | Needs a reference machine and memory ceiling |
+| 7 | [`add-keyboard-navigation`](changes/add-keyboard-navigation/proposal.md) | 15 of 15 | Owner approval (widens the accessibility decision) |
 
 ## Ideas
 
 Roughly in order; each needs a proposal first.
 
-1. Library fixes found by the gallery: a default icon tint, `NodeOverlay` blocking node drags,
-   refusal reasons naming port IDs, a validator refusal drawn as a padlock, editor keys lost
-   after a click on a checkbox or radio button (see [the gallery notes](changes/archive/2026-12-11-add-demo-gallery/notes.md))
+1. More library fixes from the gallery (see [the gallery notes](changes/archive/2026-12-11-add-demo-gallery/notes.md)):
+   a light theme preset, overlays hidden by level of detail, history labels with names,
+   a body rectangle for painters
 2. Research: three styling tiers (global, node type, single node) and harmonizing them with
    QtNodes
 3. Port-aligned snapping
