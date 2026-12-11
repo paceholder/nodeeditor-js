@@ -6,6 +6,10 @@ contain breaking changes.
 
 ## Unreleased
 
+- Changed: HTML content on a node follows the level of detail like the painters: a node
+  anchor (and React `NodeOverlay`) shows its element at full detail only. Overlay anchors take
+  `minDetail`; `"overview"` shows the element at every zoom. World and viewport anchors keep
+  showing at every zoom.
 - Changed: HTML content on a node (`overlay.attach` with a `node` anchor, React
   `NodeOverlay`) no longer blocks the node. Only controls in it take a press (form fields,
   buttons, links, editable text, elements marked `data-nodeeditor-control`); a press, wheel

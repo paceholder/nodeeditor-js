@@ -287,6 +287,9 @@ Rules and limits:
   underneath, so the node can still be selected and dragged through its content. With
   `pointer="all"` the content keeps every press and the wheel, as a popover or a scrollable
   list needs.
+- **Level of detail.** The content shows at full detail only, like the painters' text, so
+  zoomed out it goes away. `minDetail="overview"` keeps it at every zoom, as a popover
+  beside a node wants.
 - **Keys.** Keys pressed in the content (a focused button, a text field) never run graph
   commands such as delete.
 - **Scope.** The overlay layer is for a handful of nodes at a time, such as the hovered or

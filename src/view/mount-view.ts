@@ -42,7 +42,7 @@ import { createAssetService } from "./render/assets/asset-service.js";
 import { createGestureBitmap } from "./render/paint/gesture-bitmap.js";
 import { createInteractionLayer } from "./render/paint/interaction-layer.js";
 import { createLayerPainter } from "./render/paint/layer-painter.js";
-import { portsVisible } from "./render/paint/level-of-detail.js";
+import { detailLevel, portsVisible } from "./render/paint/level-of-detail.js";
 import {
   createIdSet,
   createPreviewHost,
@@ -120,6 +120,7 @@ export function mountView(
     layer: stack.overlay,
     viewport: () => viewport.get(),
     scene: () => scene,
+    detail: () => detailLevel(viewport.get().zoom, theme),
     // A node dragged by a move preview is drawn at the offset; the scene still has it at rest.
     nodeOffset: (node) => {
       const shown = previews.current();

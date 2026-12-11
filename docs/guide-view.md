@@ -964,6 +964,11 @@ Which parts of an element take pointer input follows its `pointer` mode:
 - `"all"`, the default for `world` and `viewport` anchors: the element keeps every press and
   the wheel, as a menu made of plain `div` items or a scrollable popover needs.
 
+Content on a node follows the level of detail like the painters: by default a `node`
+anchor shows its element at full detail only, so zoomed out it goes away with the painters'
+text. `minDetail` picks another level (`"reduced"`, `"minimal"`, or `"overview"` for every
+zoom), as a popover beside a node wants. World and viewport anchors show at every zoom.
+
 Keys pressed in overlay content (a button in a host menu, a text field) run no graph
 shortcut or clipboard command in either mode. So Escape or Delete in a host menu reaches
 only the menu; close it and call `view.element.focus()` to give the keyboard back to the
