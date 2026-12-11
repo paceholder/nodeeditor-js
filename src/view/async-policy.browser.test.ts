@@ -174,6 +174,27 @@ describe("pending target resolution in a mounted view", () => {
     });
   });
 
+  it("a host's own refusal commits nothing and reaches the host as connection-rejected with its code", async () => {
+    const { model, calls, first } = setup();
+    const { pointer, rejected } = first;
+    await frames();
+    dragTo(pointer, false);
+    await calls[0]?.answer({
+      valid: false,
+      rejection: rejectionOf("host-refused", "The plant refuses this link", [
+        "bL",
+      ]),
+    });
+    await frames();
+    pointer.up(...TO);
+    await frames();
+    expect(model.reader.connections()).toHaveLength(0);
+    expect(rejected[0]?.rejection).toMatchObject({
+      code: "host-refused",
+      message: "The plant refuses this link",
+    });
+  });
+
   it("panning works while a verdict is pending: a press elsewhere cancels the wait", async () => {
     const { model, calls, first } = setup();
     const { view, pointer } = first;

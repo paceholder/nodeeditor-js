@@ -21,7 +21,7 @@ export interface StyleTokens {
   readonly textColor: string;
   /**
    * Colour for `currentColor` in a node's monochrome SVG icon, passed by the image-symbol
-   * painter to `drawAsset`. Unset: the icon is drawn as it is.
+   * painter to `drawAsset`. Unset: the theme's `textColor`.
    */
   readonly iconTint?: string;
   /** Canvas font shorthand in world units (it scales with the node). */

@@ -294,10 +294,9 @@ export function mount(root: HTMLElement): () => void {
   ]);
   addLegend(legend, "Targets while dragging", [
     [badge("compatible", ""), "may connect"],
-    [badge("incompatible", ""), "refused"],
+    [badge("incompatible", ""), "refused, by a rule or the host"],
     [badge("occupied", ""), "limit reached"],
     [badge("pending", ""), "waiting for the host"],
-    [badge("unavailable", ""), "refused by the host"],
     [badge("choice", ""), "pick a kind"],
   ]);
   addLegend(legend, "Links", [

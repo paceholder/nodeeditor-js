@@ -184,7 +184,7 @@ describe("image-symbol preset", () => {
   });
 });
 
-describe("tinted monochrome icons in the image-symbol preset", () => {
+describe("tinted monochrome icons and the default icon tint in the image-symbol preset", () => {
   const GLYPH = `<svg xmlns="http://www.w3.org/2000/svg" width="100" height="60"><rect width="100" height="60" fill="currentColor"/></svg>`;
 
   async function mountGlyph(theme?: { readonly iconTint: string }) {
@@ -218,10 +218,11 @@ describe("tinted monochrome icons in the image-symbol preset", () => {
     expect(view.assets.stats().resolves).toBe(1);
   });
 
-  it("without the token the icon is drawn as it is", async () => {
+  it("without the token a currentColor icon takes the theme's text colour", async () => {
     const { view, centre } = await mountGlyph();
     await until(() => view.assets.stats().rasterizations >= 1);
     await frames(6);
-    near(centre(), [0, 0, 0]);
+    // The default theme's text colour, #e6e9ef.
+    near(centre(), [0xe6, 0xe9, 0xef]);
   });
 });

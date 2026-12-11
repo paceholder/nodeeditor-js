@@ -211,3 +211,72 @@ describe("attachment limits", () => {
     expect(model.reader.connections()).toHaveLength(1);
   });
 });
+
+describe("refusal reasons in words", () => {
+  function labelled() {
+    const model = makeModel();
+    model.registry.register({
+      type: "mixer",
+      label: "Mixer",
+      defaultSize: { width: 1, height: 1 },
+      ports: () => [
+        { direction: "input", typeKey: "signal", label: "a" },
+        { direction: "output", typeKey: "signal", label: "out" },
+      ],
+    });
+    model.registry.register({
+      type: "speaker",
+      label: "Speaker",
+      defaultSize: { width: 1, height: 1 },
+      ports: () => [{ direction: "input", typeKey: "signal", label: "in" }],
+    });
+    const mixer = make(model, "mixer");
+    const out = make(model, "speaker");
+    model.updateNode(mixer.node, { title: "Mixer" });
+    model.updateNode(out.node, { title: "Output" });
+    return { model, mixer, out };
+  }
+  const message = (outcome: PolicyOutcome) =>
+    outcome.kind === "reject" ? outcome.rejection.message : "";
+
+  it("a full input is named by its label and its node's title, not by IDs", () => {
+    const { model, mixer, out } = labelled();
+    expect(model.connect(end(mixer, 1), end(out)).status).toBe("accepted");
+    const second = make(model, "source");
+    const outcome = createDefaultConnectionPolicy().evaluate(
+      { from: end(second), to: end(out) },
+      model.reader,
+    );
+    expect(code(outcome)).toBe("capacity-exhausted");
+    expect(message(outcome)).toBe('Input "in" of Output is full');
+    if (outcome.kind === "reject") {
+      expect(outcome.rejection.entities).toEqual([end(out).port]);
+    }
+  });
+
+  it("a direction mismatch names both ports and both nodes in words", () => {
+    const { model, mixer, out } = labelled();
+    const outcome = createDefaultConnectionPolicy().evaluate(
+      { from: end(mixer, 0), to: end(out) },
+      model.reader,
+    );
+    expect(code(outcome)).toBe("direction-mismatch");
+    expect(message(outcome)).toBe(
+      'Cannot connect input "a" of Mixer to input "in" of Output',
+    );
+  });
+
+  it("a port without a label falls back to its ID and a node without a title to its type", () => {
+    const model = makeModel();
+    const src = make(model, "source");
+    const dst = make(model, "sink");
+    expect(model.connect(end(src), end(dst)).status).toBe("accepted");
+    const outcome = createDefaultConnectionPolicy().evaluate(
+      { from: end(make(model, "source")), to: end(dst) },
+      model.reader,
+    );
+    expect(message(outcome)).toBe(
+      `Input port ${end(dst).port} of sink is full`,
+    );
+  });
+});
