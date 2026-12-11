@@ -15,7 +15,10 @@ import {
   type Viewport,
   worldToViewport,
 } from "../../../core/index.js";
-import type { DetailLevel } from "../../render/paint/level-of-detail.js";
+import {
+  atLeastDetail,
+  type DetailLevel,
+} from "../../render/paint/level-of-detail.js";
 import { POINTER_MODE_ATTRIBUTE } from "../input/input-scope.js";
 import { type OverlayPlacement, placeAtNode } from "./placement.js";
 
@@ -64,6 +67,8 @@ export type OverlayAnchor =
       readonly point: Point<"viewport">;
       /** Default `"all"`. */
       readonly pointer?: OverlayPointerMode;
+      /** Shown at this level of detail and above. Default `"overview"`: at every zoom. */
+      readonly minDetail?: DetailLevel;
     };
 
 export interface OverlayHandle {
@@ -132,7 +137,7 @@ export function createOverlayHost(deps: OverlayDeps): OverlayHost {
     const { anchor } = slot;
     const v = deps.viewport();
     const spot =
-      slot.visible && shownAt(anchor, deps.detail())
+      slot.visible && atLeastDetail(deps.detail(), minDetailOf(anchor))
         ? resolve(anchor, v)
         : undefined;
     if (!spot) {
@@ -161,13 +166,13 @@ export function createOverlayHost(deps: OverlayDeps): OverlayHost {
       element.style.top = "0";
       element.style.transformOrigin = "0 0";
       element.style.pointerEvents = "auto";
-      element.setAttribute(POINTER_MODE_ATTRIBUTE, pointerMode(anchor));
+      element.setAttribute(POINTER_MODE_ATTRIBUTE, pointerModeOf(anchor));
       deps.layer.append(element);
       place(slot);
       return {
         setAnchor(next) {
           slot.anchor = next;
-          element.setAttribute(POINTER_MODE_ATTRIBUTE, pointerMode(next));
+          element.setAttribute(POINTER_MODE_ATTRIBUTE, pointerModeOf(next));
           place(slot);
         },
         setVisible(visible) {
@@ -195,21 +200,11 @@ export function createOverlayHost(deps: OverlayDeps): OverlayHost {
 }
 
 /** Content on a node is part of the node; menus and popovers keep every press. */
-export function pointerMode(anchor: OverlayAnchor): OverlayPointerMode {
+export function pointerModeOf(anchor: OverlayAnchor): OverlayPointerMode {
   return anchor.pointer ?? (anchor.kind === "node" ? "controls" : "all");
 }
 
-const DETAIL_RANK: Readonly<Record<DetailLevel, number>> = {
-  overview: 0,
-  minimal: 1,
-  reduced: 2,
-  full: 3,
-};
-
 /** Content on a node shows at full detail by default; other anchors at every zoom. */
-function shownAt(anchor: OverlayAnchor, level: DetailLevel): boolean {
-  const min =
-    (anchor.kind === "viewport" ? undefined : anchor.minDetail) ??
-    (anchor.kind === "node" ? "full" : "overview");
-  return DETAIL_RANK[level] >= DETAIL_RANK[min];
+export function minDetailOf(anchor: OverlayAnchor): DetailLevel {
+  return anchor.minDetail ?? (anchor.kind === "node" ? "full" : "overview");
 }

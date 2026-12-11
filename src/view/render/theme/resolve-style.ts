@@ -57,3 +57,11 @@ export function resolveGroupStyle(
       : undefined;
   return named ? { ...theme, ...named } : theme;
 }
+
+/**
+ * The colour for `currentColor` in a monochrome icon: the style's icon tint, or its text
+ * colour when no tint is set, so an icon shows on the theme's background by default.
+ */
+export function iconTintOf(style: ResolvedStyle): string {
+  return style.iconTint ?? style.textColor;
+}
