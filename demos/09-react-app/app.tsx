@@ -34,8 +34,6 @@ function useScheme(): Scheme {
 function Settings(props: {
   readonly theme: ThemeChoice;
   readonly onTheme: (choice: ThemeChoice) => void;
-  readonly scale: boolean;
-  readonly onScale: (on: boolean) => void;
 }) {
   const choices: readonly (readonly [ThemeChoice, string])[] = [
     ["page", "Follow the page"],
@@ -43,38 +41,25 @@ function Settings(props: {
     ["light", "Light"],
   ];
   return (
-    <>
-      <div className="g-setting">
-        <span>Editor theme</span>
-        <div className="g-radios">
-          {choices.map(([value, label]) => (
-            <label key={value}>
-              <input
-                type="radio"
-                name="theme"
-                checked={props.theme === value}
-                onChange={() => props.onTheme(value)}
-              />{" "}
-              {label}
-            </label>
-          ))}
-        </div>
-        <p className="g-help">
-          The <code>theme</code> prop; no remount.
-        </p>
+    <div className="g-setting">
+      <span>Editor theme</span>
+      <div className="g-radios">
+        {choices.map(([value, label]) => (
+          <label key={value}>
+            <input
+              type="radio"
+              name="theme"
+              checked={props.theme === value}
+              onChange={() => props.onTheme(value)}
+            />{" "}
+            {label}
+          </label>
+        ))}
       </div>
-      <div className="g-setting">
-        <label>
-          <input
-            type="checkbox"
-            checked={props.scale}
-            onChange={(e) => props.onScale(e.currentTarget.checked)}
-          />{" "}
-          Sliders scale with zoom
-        </label>
-        <p className="g-help">Off: a slider keeps its size.</p>
-      </div>
-    </>
+      <p className="g-help">
+        The <code>theme</code> prop; no remount.
+      </p>
+    </div>
   );
 }
 
@@ -86,7 +71,6 @@ export function App(props: {
   const { model, geometry, painters } = props.demo;
   const scheme = useScheme();
   const [choice, setChoice] = useState<ThemeChoice>("page");
-  const [scale, setScale] = useState(true);
   const light = choice === "light" || (choice === "page" && scheme === "light");
   return (
     <EditorProvider>
@@ -99,24 +83,11 @@ export function App(props: {
           initialFit
           input={INPUT}
         >
-          <ValueSliders
-            model={model}
-            scale={scale}
-            color={light ? "#1f1f24" : "#e8e9ec"}
-          />
-          <ColourReadouts
-            model={model}
-            scale={scale}
-            color={light ? "#1f1f24" : "#e8e9ec"}
-          />
+          <ValueSliders model={model} color={light ? "#1f1f24" : "#e8e9ec"} />
+          <ColourReadouts model={model} color={light ? "#1f1f24" : "#e8e9ec"} />
         </NodeEditor>
         {createPortal(
-          <Settings
-            theme={choice}
-            onTheme={setChoice}
-            scale={scale}
-            onScale={setScale}
-          />,
+          <Settings theme={choice} onTheme={setChoice} />,
           props.settings,
         )}
         {createPortal(

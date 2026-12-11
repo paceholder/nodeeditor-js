@@ -10,7 +10,6 @@ import { nodeAccent, nodeValue, withValue } from "./model.js";
 
 export function ValueSliders(props: {
   readonly model: GraphModel;
-  readonly scale: boolean;
   /** Text colour, to match the editor's theme rather than the page's. */
   readonly color: string;
 }) {
@@ -18,7 +17,7 @@ export function ValueSliders(props: {
   // Pinned to the body's top-left corner, the origin a scaled overlay grows from, so the
   // slider keeps its place in the node at every zoom; its padding clears the title bar.
   return ids.map((id) => (
-    <NodeOverlay key={id} node={id} placement="top-left" scale={props.scale}>
+    <NodeOverlay key={id} node={id} placement="top-left" scale>
       <div className="g-node-slider" style={{ color: props.color }}>
         <ValueSlider model={props.model} id={id} />
       </div>

@@ -15,12 +15,11 @@ import { nodeValue } from "./model.js";
 
 export function ColourReadouts(props: {
   readonly model: GraphModel;
-  readonly scale: boolean;
   readonly color: string;
 }) {
   const ids = useNodesOfType(props.model, "colour");
   return ids.map((id) => (
-    <NodeOverlay key={id} node={id} placement="top-left" scale={props.scale}>
+    <NodeOverlay key={id} node={id} placement="top-left" scale>
       <div className="g-node-readout" style={{ color: props.color }}>
         <Readout model={props.model} id={id} />
       </div>
