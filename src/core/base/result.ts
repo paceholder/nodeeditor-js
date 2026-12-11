@@ -52,6 +52,8 @@ export type RejectionCode =
   | "choice-required"
   | "pending-validation"
   // Host validator
+  /** A host validator refused a connection for a reason of its own (shown as incompatible). */
+  | "host-refused"
   | "validator-failed"
   | "validator-timeout"
   | "validator-stale"

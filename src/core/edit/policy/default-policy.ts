@@ -13,6 +13,9 @@
  *
  * Cycles through different nodes are never checked, so they are allowed. Hosts replace
  * the policy object, or wrap this one and delegate to it.
+ *
+ * Messages are for people (the connect preview shows them): ports by label and nodes by
+ * title, an ID only when there is nothing else. Codes and entity IDs carry the facts.
  */
 import type { PortId } from "../../base/ids/ids.js";
 import { rejectionOf } from "../../base/result.js";
@@ -39,6 +42,22 @@ const refuse = (
   kind: "reject",
   rejection: rejectionOf(code, message, entities),
 });
+
+/** `"in" of Mixer`, or `port p3 of Mixer` for a port without a label. */
+function portName(graph: GraphReader, port: PortRecord): string {
+  const node = graph.getNode(port.node);
+  const owner = node?.title ?? node?.type ?? port.node;
+  return port.label
+    ? `"${port.label}" of ${owner}`
+    : `port ${port.id} of ${owner}`;
+}
+
+/** The direction word in front of a port name: `input "in" of Mixer`. */
+const directed = (graph: GraphReader, port: PortRecord) =>
+  `${port.direction} ${portName(graph, port)}`;
+
+const capitalized = (text: string) =>
+  text.charAt(0).toUpperCase() + text.slice(1);
 
 function occupied(
   graph: GraphReader,
@@ -102,7 +121,7 @@ export function createDefaultConnectionPolicy(
       if (!undirected && !forward && !backward) {
         return refuse(
           "direction-mismatch",
-          `Cannot connect ${a.direction} port ${a.id} to ${b.direction} port ${b.id}`,
+          `Cannot connect ${directed(graph, a)} to ${directed(graph, b)}`,
           [a.id, b.id],
         );
       }
@@ -114,9 +133,12 @@ export function createDefaultConnectionPolicy(
         );
       }
       if (!selfLoops && a.node === b.node) {
-        return refuse("self-loop", `Ports of node ${a.node} cannot be joined`, [
-          a.node,
-        ]);
+        const node = graph.getNode(a.node);
+        return refuse(
+          "self-loop",
+          `Two ports of ${node?.title ?? node?.type ?? a.node} cannot be joined`,
+          [a.node],
+        );
       }
       const swap = backward;
       const [src, dst] = swap ? [b, a] : [a, b];
@@ -126,7 +148,7 @@ export function createDefaultConnectionPolicy(
       ) {
         return refuse(
           "duplicate-connection",
-          `Ports ${src.id} and ${dst.id} are already connected`,
+          `${capitalized(portName(graph, src))} and ${portName(graph, dst)} are already connected`,
           [src.id, dst.id],
         );
       }
@@ -134,7 +156,7 @@ export function createDefaultConnectionPolicy(
         if (occupied(graph, port, proposal)) {
           return refuse(
             "capacity-exhausted",
-            `Port ${port.id} has no free attachment`,
+            `${capitalized(directed(graph, port))} is full`,
             [port.id],
           );
         }

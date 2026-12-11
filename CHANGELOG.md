@@ -16,6 +16,12 @@ contain breaking changes.
 - Changed: only fields that take typed text keep the editor from taking focus and keys. After
   a click on a checkbox, radio button, slider or button in the page, a press on the canvas
   gives the editor focus and its shortcuts work.
+- Changed: the default connection policy's messages name ports by label and nodes by title
+  ("Input "in" of Output is full") instead of IDs; codes and entity IDs are unchanged.
+- New: rejection code `host-refused` for a validator's own reason; the connect preview shows
+  it as an incompatible target with the host's message, not as a padlock.
+- Changed: a `currentColor` icon in an image-symbol node takes the theme's `textColor` when
+  the theme sets no `iconTint`, instead of black.
 - Changed: a selected node that a drag cannot move shows a padlock badge on its top-right
   corner (the group frame's padlock at the same size, on a disc in the warning colour), in one row with the error and warning badges, for as long as the drag lasts; the
   dashed outline the move preview drew around it is gone. Painters see it as

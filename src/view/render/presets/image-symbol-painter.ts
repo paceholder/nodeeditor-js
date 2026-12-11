@@ -70,7 +70,9 @@ export function createImageSymbolPainter(
     paint(ctx, { node, bounds, style, detail, unit, assets }) {
       const ref = assetOf(node);
       const result = ref
-        ? assets.drawAsset(ref, bounds, style.iconTint)
+        ? // Without a tint of its own, a `currentColor` icon takes the text colour, so it
+          // shows on the theme's background (black would vanish on a dark theme).
+          assets.drawAsset(ref, bounds, style.iconTint ?? style.textColor)
         : "failed";
       if (result === "failed") {
         drawPlaceholder(ctx, bounds, style, detail, unit, {

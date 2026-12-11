@@ -224,7 +224,7 @@ const model = createGraphModel({
     const answer = await res.json();
     return answer.ok
       ? { valid: true }
-      : { valid: false, rejection: rejectionOf("capability-denied", answer.message, [proposal.to.port]) };
+      : { valid: false, rejection: rejectionOf("host-refused", answer.message, [proposal.to.port]) };
   },
   timeoutMs: 5000,   // there is no default: without it a silent server leaves the proposal pending
 });

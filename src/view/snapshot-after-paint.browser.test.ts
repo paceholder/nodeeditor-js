@@ -45,7 +45,8 @@ describe("snapshot after painting", () => {
     cleanup(() => view.dispose());
     await until(() => view.assets.stats().rasterizations >= 1);
     await frames(4);
-    expect(view.assets.status("sym")).toBe("ready");
+    // Drawn with the default icon tint, the theme's text colour.
+    expect(view.assets.status("sym", view.theme().textColor)).toBe("ready");
 
     const after = exportSnapshot(model);
     expect(checkJson(after, "snapshot")).toBeUndefined();

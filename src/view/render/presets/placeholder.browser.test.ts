@@ -74,7 +74,10 @@ describe("placeholder painter", () => {
       assets: { resolve: async () => Promise.reject(new Error("404")) },
     });
     cleanup(() => view.dispose());
-    await until(() => view.assets.status("gone") === "failed");
+    // Asked with the default icon tint, the theme's text colour.
+    await until(
+      () => view.assets.status("gone", view.theme().textColor) === "failed",
+    );
     await frames(5);
     const canvas = view.canvases.scene;
     expect(pixelAt(canvas, 150, 100)[3]).toBeGreaterThan(0);

@@ -144,7 +144,7 @@ export function createHostValidator(
           resolve({
             valid: false,
             rejection: rejectionOf(
-              "capability-denied",
+              "host-refused",
               "The host accepts no new links into the Logger",
               [proposal.to.port],
             ),

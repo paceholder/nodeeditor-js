@@ -31,6 +31,7 @@ const POLICY_CODES: ReadonlySet<RejectionCode> = new Set([
   "duplicate-connection",
   "capacity-exhausted",
   "pending-validation",
+  "host-refused",
   "validator-failed",
   "validator-timeout",
   "validator-stale",
