@@ -62,8 +62,7 @@ export function addSettings(
   const bitmap = addCheckbox(
     parent,
     "Gesture bitmap",
-    "While you pan or zoom, redraw the last frame scaled instead of painting every node, " +
-      "then paint once when the view rests.",
+    "While you pan or zoom, scale the last frame; paint when it rests.",
     false,
     options.onBitmap,
   );
@@ -79,9 +78,7 @@ export function addSettings(
   const stop = addButton(actionRow, "Stop", options.onStop);
   stop.disabled = true;
   parent.append(
-    help(
-      "Each run drives the view for a few seconds and adds one line under State.",
-    ),
+    help("Each run takes a few seconds and adds a line under State."),
   );
 
   return {

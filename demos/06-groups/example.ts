@@ -40,23 +40,16 @@ export function mount(root: HTMLElement): () => void {
     title: "Groups",
     dir: "06-groups",
     description:
-      "Two named groups and two free nodes. A group's frame is drawn around its members " +
-      "and follows them; dragging the frame moves the whole group. Dropping a free node " +
-      "on a frame adds it, and a member leaves only when you hold " +
-      `\`${mod}\` while dragging it out. Every group edit is one undo step.`,
+      "A group's frame follows its members, and dragging the frame moves them all. " +
+      `Drop a node on a frame to add it; hold \`${mod}\` while dragging to take it out.`,
     tryThis: [
-      "Drag the Intake title strip, border or empty inside: the group moves as one.",
-      "Drag Logger onto the Processing frame. Its border doubles while Logger would " +
-        "join; drop to add it.",
-      `Drag Parser far down: it stays in Intake and the frame stretches. Drag it ` +
-        `again and press \`${mod}\` once it moves: it leaves when dropped outside.`,
-      `Shift + click Logger and Monitor, then press \`${mod}+G\` to group them and type ` +
-        `a title. \`${mod}+Shift+G\` ungroups the selected group.`,
+      "Drag the Intake frame: the group moves as one.",
+      "Drop Logger on the Processing frame to add it.",
+      `Drag Parser out with \`${mod}\` held: it leaves Intake.`,
+      `Select Logger and Monitor, press \`${mod}+G\` and type a title.`,
       "Double-click a group's title to rename it.",
-      "Click the padlock on Intake, then drag Reader: the whole group moves, and no node " +
-        "can join or leave.",
-      "Click the pin on Processing, then drag its frame: the view pans. Its members still " +
-        "move on their own.",
+      "Lock Intake with its padlock, then drag Reader.",
+      "Pin Processing, then drag its frame: the view pans.",
     ],
   });
 
@@ -156,8 +149,7 @@ export function mount(root: HTMLElement): () => void {
   addCheckbox(
     settings,
     "Join and leave by drag",
-    "Off: a drop never changes membership, and only the commands do. The " +
-      "groups.dragMembership tool option, changed with view.setToolOptions.",
+    "Off: only the commands change membership. A tool option.",
     true,
     (on) => {
       view.setToolOptions({ groups: { dragMembership: on } });
@@ -167,7 +159,7 @@ export function mount(root: HTMLElement): () => void {
   const lockBox = addCheckbox(
     settings,
     "Lock Intake",
-    "The same as its padlock: model.setGroupLocked. Its members move only together.",
+    "Same as its padlock: members move only together.",
     false,
     (on) => {
       model.setGroupLocked(intake, on);
@@ -177,7 +169,7 @@ export function mount(root: HTMLElement): () => void {
   const pinBox = addCheckbox(
     settings,
     "Pin Processing",
-    "The same as its pin: model.setGroupPinned. The frame stays put and a drag on it pans.",
+    "Same as its pin: the frame stays put.",
     false,
     (on) => {
       model.setGroupPinned(processing, on);

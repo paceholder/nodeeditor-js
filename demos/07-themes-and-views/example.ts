@@ -56,12 +56,11 @@ export function mount(root: HTMLElement): () => void {
     title: "Themes and two views",
     dir: "07-themes-and-views",
     description:
-      "Two views mounted on one model. The model holds the nodes, the wires and the undo " +
-      "history, so an edit in one view shows in the other at once. Each view has its own " +
-      "viewport, selection and theme. A theme is plain data: colours and widths.",
+      "Two views of one model: an edit in one shows in the other at once. Each view " +
+      "has its own zoom, selection and theme.",
     tryThis: [
       "Drag a node in the left view and watch it move in the right one.",
-      "Select a node in the left view, then another in the right: each keeps its own selection.",
+      "Select different nodes in each view.",
       "Turn the wheel over one view: only that view zooms.",
       `Press \`${mod}+Z\` in either view: there is one undo history.`,
       "Pick another theme for each view below.",

@@ -60,8 +60,7 @@ function Settings(props: {
           ))}
         </div>
         <p className="g-help">
-          The <code>theme</code> prop of NodeEditor: a new value repaints the
-          view without remounting it.
+          The <code>theme</code> prop; no remount.
         </p>
       </div>
       <div className="g-setting">
@@ -73,10 +72,7 @@ function Settings(props: {
           />{" "}
           Sliders scale with zoom
         </label>
-        <p className="g-help">
-          The <code>scale</code> prop of NodeOverlay; off, a slider keeps its
-          size.
-        </p>
+        <p className="g-help">Off: a slider keeps its size.</p>
       </div>
     </>
   );
@@ -129,13 +125,8 @@ export function App(props: {
             <div className="g-part">
               <h3>Colour · NodeOverlay, useNode</h3>
               <p className="g-help">
-                Computed by this page from the wires: the library stores the
-                graph; propagating values is the host's job. Each input row
-                reads its Value node with useNode; which node is wired to which
-                input is read from the model after each change event
-                (graph-hooks.ts); a slider's value while it is dragged comes
-                from a small React context (drag-values.tsx); the mix itself is
-                in mix.ts.
+                Computed by this page from the wires, not by the library
+                (mix.ts).
               </p>
             </div>
             <UndoList model={model} />

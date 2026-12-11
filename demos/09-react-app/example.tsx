@@ -12,20 +12,14 @@ export function mount(root: HTMLElement): () => void {
     title: "React app",
     dir: "09-react-app",
     description:
-      "What React adds: components inside nodes, and two-way editing of node data with " +
-      "undo. Red, Green and Blue hold a value each, set with a React slider in the node or " +
-      "a React form in the panel; a React readout in the Colour node shows what arrives " +
-      "and the mixed colour. The library has no data flow: it stores nodes, ports and " +
-      "wires, and this page computes the colour from the wires, as a host would. The model " +
-      "is the store: components read it through hooks built on React's " +
-      "useSyncExternalStore, so no Redux or other store is needed. Only the value while " +
-      "you drag lives in React state, shared through a small context, until the release " +
-      "commits it to the model.",
+      "React components inside nodes and in the panel, all editing the same model with " +
+      "undo. The model is the store: hooks read it, so no other store is needed. The " +
+      "page mixes the colour from the wires.",
     tryThis: [
-      "Drag the slider in Red: the Colour node follows the slider as you drag; the whole drag is one undo step.",
-      "Select the wire from Blue and press `Delete`: the Colour node shows b as not connected (0). Then wire Green's out to b: the colour changes at once.",
-      "Select Green and type a new title or value in the inspector, then press `Enter`.",
-      `Press \`${mod}+Z\`: the slider, the canvas, the form and the colour all step back.`,
+      "Drag the slider in Red: one drag, one undo step.",
+      "Delete the wire from Blue, then wire Green into b.",
+      "Select Green and edit it in the inspector.",
+      `Press \`${mod}+Z\`: everything steps back together.`,
     ],
   });
   addReactLegend(page, mod);

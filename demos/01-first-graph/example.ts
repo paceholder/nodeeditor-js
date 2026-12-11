@@ -45,19 +45,16 @@ export function mount(root: HTMLElement): () => void {
     title: "First graph",
     dir: "01-first-graph",
     description:
-      "Four node types with typed ports, mounted in a view with the built-in tools: pan, " +
-      "zoom, select, move, connect, copy and paste, the keyboard shortcuts and a context " +
-      "menu. Every edit is one step in the undo history.",
+      "A model holds the nodes and wires; a view draws them and handles mouse and " +
+      "keyboard. Every edit is one step in the undo history.",
     tryThis: [
       "Drag empty space to pan; turn the wheel to zoom.",
-      "Drag from the square level port of Source B to the square cutoff port of the Filter. " +
-        "Try a round port instead: the types differ, so it is refused.",
-      "Click a node and drag it; `Shift` + click adds to the selection, `Shift` + drag on " +
-        "empty space draws a selection box.",
+      "Wire Source B's square level port to the Filter's cutoff. A round port is refused.",
+      "Drag a node. `Shift` + click adds to the selection; `Shift` + drag draws a box.",
       `Copy with \`${mod}+C\` and paste at the pointer with \`${mod}+V\`.`,
-      "Drag a wire close to one of its ends: that end comes off; drop it on another port.",
+      "Drag a wire near its end and drop that end on another port.",
       "Right-click a node or empty space for the context menu.",
-      `Watch the undo stack below while you edit, then press \`${mod}+Z\`.`,
+      `Watch the undo stack below, then press \`${mod}+Z\`.`,
     ],
   });
 
@@ -180,7 +177,7 @@ export function mount(root: HTMLElement): () => void {
   addCheckbox(
     page.section("settings"),
     "Snap to grid",
-    `Moved nodes land on a ${GRID_STEP}-unit grid. Hold \`Alt\` to skip it for one drag.`,
+    `Nodes land on a ${GRID_STEP}-unit grid. \`Alt\` skips it for one drag.`,
     false,
     (on) => {
       view.setToolOptions({ gridStep: on ? GRID_STEP : undefined });

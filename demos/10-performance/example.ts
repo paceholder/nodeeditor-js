@@ -59,13 +59,11 @@ export function mount(root: HTMLElement): () => void {
     title: "Performance",
     dir: "10-performance",
     description:
-      "A generated graph of 100 to 50,000 nodes with about two connections each, drawn " +
-      "on a canvas with the default tools. The numbers show how often the view paints, " +
-      "how long a frame takes, and how many nodes and wires it painted or skipped as " +
-      "outside the view. Stress runs pan, zoom, move and stream edits for a few seconds.",
+      "A generated graph of 100 to 50,000 nodes. The numbers show how often the view " +
+      "paints, how long a frame takes, and what it skipped off screen.",
     tryThis: [
       "Pan and zoom the 1,000-node graph and watch the frame rate and the slow frames.",
-      "Load 10,000 nodes, zoom out: below a zoom level nodes turn into plain outlines.",
+      "Load 10,000 nodes and zoom out: nodes turn into outlines.",
       "Run Zoom sweep with and without the gesture bitmap and compare the results.",
       "Leave the view alone: painting stops, and the painted frames read idle.",
     ],
