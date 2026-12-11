@@ -60,20 +60,14 @@ export function mount(root: HTMLElement): () => void {
     title: "Ports and rules",
     dir: "04-ports-and-rules",
     description:
-      "Ports have a direction (input, output or undirected), a type and a limit. The " +
-      "connection policy decides what may connect and gives a reason when it refuses; a " +
-      "host validator can answer later, and the Logger's ports change at run time.",
+      "A port has a direction, a type and a limit. Rules decide what may connect and " +
+      "say why not; a host can also answer later, like a server.",
     tryThis: [
-      "Drag from the square alarm port of Sensor B to the round value port of Controller " +
-        "B: the types differ, so the target shows a cross and the reason.",
-      "Drag Sensor B's value to Controller B's value and pick a kind; the target shows an " +
-        "hourglass until the host answers. Averaged links are dashed.",
-      "Drag Controller B's command to the Display: its input takes one connection and has " +
-        "one, so it is refused with a ring.",
-      "Join the bus ports of the two Controllers, starting from either one: undirected " +
-        "ports have no input or output end.",
-      "Tick “Refuse links into the Logger” and drag Sensor B's alarm to the Logger: the " +
-        "hourglass, then a padlock with the host's reason.",
+      "Drag Sensor B's alarm to Controller B's value: a cross and the reason.",
+      "Drag Sensor B's value to Controller B's value and pick a kind.",
+      "Drag Controller B's command to the Display: it is full, so a ring.",
+      "Join the two bus ports, from either end.",
+      "Tick “Refuse links into the Logger”, then wire into the Logger.",
       `Add an entry to the Logger, connect it, then press \`${mod}+Z\`.`,
     ],
   });
@@ -243,8 +237,7 @@ export function mount(root: HTMLElement): () => void {
   addSlider(
     settings,
     "Validator delay",
-    "How long the host takes to answer. The target shows an hourglass meanwhile; each " +
-      "pair of ports is asked once, then the answer is cached.",
+    "How long the host takes to answer; an hourglass shows meanwhile.",
     { min: 0, max: 2000, step: 100 },
     START_DELAY_MS,
     (ms) => `${ms} ms`,
@@ -255,8 +248,7 @@ export function mount(root: HTMLElement): () => void {
   addCheckbox(
     settings,
     "Refuse links into the Logger",
-    "The host validator refuses every new link into the Logger. Answers already cached " +
-      "stay until the Logger changes, so the Logger's subtitle is updated too.",
+    "The host's rule, checked after the library's own.",
     false,
     (on) => {
       service.refuseLogger = on;
@@ -283,8 +275,7 @@ export function mount(root: HTMLElement): () => void {
   const help = document.createElement("p");
   help.className = "g-help";
   help.textContent =
-    "Changes the Logger's ports with setPorts; removing a port deletes its connections. " +
-    "Each change is one undo step.";
+    "Ports change at run time; a removed port takes its wires.";
   settings.append(help);
   const updateButtons = () => {
     const count = entryCount(graph, logger);
@@ -328,10 +319,7 @@ export function mount(root: HTMLElement): () => void {
   );
   const limits = document.createElement("p");
   limits.className = "g-help";
-  limits.textContent =
-    "Rows are the port a link starts from, columns the port it ends on. Outputs join " +
-    "inputs, undirected ports join undirected ports. Controller and Display inputs take " +
-    "one link; Logger entries, outputs and bus ports take any number.";
+  limits.textContent = "Rows: where a link starts. Columns: where it ends.";
   const logHeading = document.createElement("h3");
   logHeading.textContent = "Refusals and host answers";
   state.append(rulesHeading, rules, limits, logHeading);

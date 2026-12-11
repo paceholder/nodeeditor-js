@@ -97,17 +97,13 @@ export function mount(root: HTMLElement): () => void {
     title: "Icons and symbols",
     dir: "02-icons-and-symbols",
     description:
-      "Image-symbol nodes: a picture with ports placed on it. Three SVG symbols drawn in " +
-      "`currentColor` take the theme's icon tint; the valve appears three times, twice " +
-      "with a tint of its own. The gauge is a PNG and keeps its colours. Rotating or " +
-      "mirroring a node turns its picture, ports and wire ends together.",
+      "A symbol node is a picture with ports on it. SVG symbols take the theme's icon " +
+      "tint unless a node has its own; a PNG keeps its colours. Rotating or mirroring " +
+      "turns the picture, its ports and the wires together.",
     tryThis: [
-      "Click a symbol to select it.",
-      "Press `R` to rotate it a quarter turn clockwise, `Shift+R` back; `M` mirrors it " +
-        "left to right, `Shift+M` top to bottom. Watch the wires follow the ports.",
-      "Pick a theme icon tint below: the pump, the tanks and the theme-tint valve change " +
-        "colour, the valves with their own tint keep it, and the PNG gauge stays as it is.",
-      "Watch the state below: rotation, mirroring and tint of the selected symbol.",
+      "Select a symbol and press `R` to rotate it, `M` to mirror it.",
+      "Pick another icon tint below: the amber and teal valves and the PNG gauge keep theirs.",
+      "Watch the state below for the selected symbol.",
     ],
   });
 
@@ -268,7 +264,7 @@ export function mount(root: HTMLElement): () => void {
   const tintHelp = document.createElement("p");
   tintHelp.className = "g-help";
   tintHelp.textContent =
-    "Changes every icon that has no tint of its own. Sets the iconTint theme token with view.setTheme; the SVGs are loaded once, and each tint is a new image made from the same text.";
+    "Every icon without its own tint. The iconTint theme token.";
   tintSetting.append(tintLabel, radios, tintHelp);
   settings.append(tintSetting);
 
@@ -302,7 +298,7 @@ export function mount(root: HTMLElement): () => void {
   const transformHelp = document.createElement("p");
   transformHelp.className = "g-help";
   transformHelp.textContent =
-    "Run the nodes.rotate and nodes.mirror commands on the selection, the same as the keys; each press is one undo step.";
+    "The same as the keys; each press is one undo step.";
   transform.append(transformHelp, status);
   settings.append(transform);
 

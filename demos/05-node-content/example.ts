@@ -43,22 +43,18 @@ export function mount(root: HTMLElement): () => void {
     title: "Node content",
     dir: "05-node-content",
     description:
-      "Two ways to put content in a node. A custom node painter draws on the canvas: the " +
-      "Lamp's bulb and the Tank's water. It is fast for thousands of nodes and stays crisp " +
-      "at any zoom, but it cannot take input. A plain HTML element in the view's overlay, " +
-      "anchored to a node, is a real control: the Switch's button and the Level's number " +
-      "field. The view moves it with the node; use it for inputs, and keep it to a few " +
-      "nodes. Each edit changes the node's payload, one undo step. The library has no " +
-      "data flow: it stores nodes, ports and wires, and this page reads the wires to light " +
-      "a lamp or fill a tank, as a host would.",
+      "Two ways to put content in a node. A painter draws on the canvas: fast, but it " +
+      "takes no input (the bulb, the water). An HTML element sits on the node and is a " +
+      "real control (the button, the number field). The page, not the library, reads " +
+      "the wires to light the lamp.",
     tryThis: [
       "Click Off on Switch 2: Lamp 2 lights up.",
-      "Type 85 in the Level's field and press `Enter`: the Tank fills to 85 %.",
-      "Drag a Switch by its title or its body around the button: the button moves with it. Pan and zoom too.",
-      "Wire Switch 2 into Lamp 1 as well: either switch now lights it.",
+      "Type 85 in the Level's field and press `Enter`.",
+      "Drag a Switch: its button moves with it.",
+      "Wire Switch 2 into Lamp 1 too: either switch lights it.",
       `Press \`${mod}+Z\`: the last edit steps back, the control and the painting with it.`,
-      "Zoom out below full detail: the bulb, the water and the HTML controls go together; the nodes stay as plain cards.",
-      "Tick Outline the HTML parts: a dashed line marks every HTML element; the rest is canvas.",
+      "Zoom out: painted and HTML content hide together.",
+      "Tick Outline the HTML parts to see what is HTML.",
     ],
   });
 
@@ -123,7 +119,7 @@ export function mount(root: HTMLElement): () => void {
   addCheckbox(
     settings,
     "Show the HTML controls",
-    "Without them the switches and the level cannot be changed: a canvas painter draws, it takes no input.",
+    "Without them nothing can be changed: a painter takes no input.",
     show,
     (on) => {
       show = on;
@@ -133,7 +129,7 @@ export function mount(root: HTMLElement): () => void {
   addCheckbox(
     settings,
     "Outline the HTML parts",
-    "A dashed line around every HTML element in the editor. Everything else is drawn on the canvas.",
+    "Dashed lines mark HTML; the rest is canvas.",
     false,
     (on) => page.editor.classList.toggle("g-outline-html", on),
   );

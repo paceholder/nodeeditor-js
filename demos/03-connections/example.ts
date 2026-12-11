@@ -54,18 +54,14 @@ export function mount(root: HTMLElement): () => void {
     title: "Connections",
     dir: "03-connections",
     description:
-      "Wires of three kinds, each with its own line style. The routing setting shapes " +
-      "every wire as a curve or with horizontal and vertical segments; a selected " +
-      "orthogonal wire can be reshaped segment by segment, and with reconnect on, " +
-      "dragging near a wire's end moves that end to another port.",
+      "Wires of three kinds, each with its own line style. Wires can be curves or " +
+      "right-angled segments that you reshape by hand.",
     tryThis: [
-      "Switch routing to orthogonal: every wire is redrawn at once, and nothing is added to the undo history.",
-      "Click a wire to select it, then drag one of its square grips sideways. Drag the " +
-        "diamond on a long segment to break it into a step. Double-click a filled grip to free it.",
-      "Drag the Output end of the Merge → Output wire (near Output) and drop it on the " +
-        "free port of Monitor.",
-      "Pull a wire's end off and drop it on empty space, once with each on empty drop " +
-        "setting: the wire stays, or is deleted.",
+      "Switch routing to Orthogonal: every wire is redrawn.",
+      "Select a wire and drag a square grip sideways; a diamond adds a step.",
+      "Double-click a filled grip to free it.",
+      "Drag the Merge → Output wire near Output and drop it on Monitor.",
+      "Drop a pulled-off end on empty space, with each On empty drop choice.",
       `Undo any of these with \`${mod}+Z\`.`,
     ],
   });
@@ -211,8 +207,7 @@ export function mount(root: HTMLElement): () => void {
   addRadios<Routing>(
     settings,
     "Routing",
-    "Replaces the router of every kind in view.routes; all wires are redrawn at once. " +
-      "Pinned segments are kept and used again when orthogonal comes back.",
+    "For every wire. Not an undo step. `view.routes`",
     [
       ["curved", "Curved"],
       ["orthogonal", "Orthogonal"],
@@ -228,8 +223,7 @@ export function mount(root: HTMLElement): () => void {
   const reconnectBox = addCheckbox(
     settings,
     "Reconnect",
-    "Dragging a wire near one of its ends pulls that end off, to drop it on another port. " +
-      "The reconnect tool option, changed with view.setToolOptions.",
+    "Drag a wire near its end to move that end. A tool option.",
     true,
     (on) => {
       view.setToolOptions({ reconnect: reconnectOptions(on) });
@@ -240,8 +234,7 @@ export function mount(root: HTMLElement): () => void {
   const dropRadios = addRadios<EmptyDrop>(
     settings,
     "On empty drop",
-    "What releasing a pulled-off end on empty space does: keep the wire as it was, or " +
-      "delete it (one undo step).",
+    "Keep the wire, or delete it.",
     [
       ["cancel", "Cancel"],
       ["delete", "Delete"],
