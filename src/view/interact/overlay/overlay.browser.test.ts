@@ -228,6 +228,41 @@ describe("overlay placement and node rectangle", () => {
     return { model, host, view };
   }
 
+  it("content on a node shows at full detail only, unless its anchor asks for less", async () => {
+    const { view } = setup(1);
+    const inside = box();
+    const beside = box();
+    const menu = box();
+    view.overlay.attach(inside, { kind: "node", node: nodeId("a") });
+    view.overlay.attach(beside, {
+      kind: "node",
+      node: nodeId("a"),
+      placement: "top",
+      minDetail: "overview",
+    });
+    view.overlay.attach(menu, {
+      kind: "world",
+      point: { x: 10, y: 10 } as never,
+    });
+    await frames();
+    expect([inside, beside, menu].map((e) => e.style.display)).toEqual([
+      "",
+      "",
+      "",
+    ]);
+    // Below full detail the node's content goes with the painters' text.
+    view.viewport.set({ zoom: 0.4, panX: 30, panY: 20 });
+    await frames();
+    expect([inside, beside, menu].map((e) => e.style.display)).toEqual([
+      "none",
+      "",
+      "",
+    ]);
+    view.viewport.set({ zoom: 1, panX: 30, panY: 20 });
+    await frames();
+    expect(inside.style.display).toBe("");
+  });
+
   it("Placement above a node: centred above the body at the offset, zoomed", async () => {
     for (const zoom of [0.5, 2]) {
       const { view } = setup(zoom);
@@ -237,6 +272,8 @@ describe("overlay placement and node rectangle", () => {
         node: nodeId("a"),
         placement: "top",
         offset: 6,
+        // A popover beside a node stays at every zoom.
+        minDetail: "overview",
       });
       await frames();
       const rect = view.nodeRect(nodeId("a"));

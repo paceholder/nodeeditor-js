@@ -13,7 +13,6 @@ import {
   mountView,
   type ThemeInput,
 } from "@paceholder/nodeeditor-js/view";
-import { detailLevel } from "@paceholder/nodeeditor-js/view/advanced";
 import { addCheckbox, addLegend, swatch } from "../shared/controls.js";
 import { createDemoPage } from "../shared/page.js";
 import {
@@ -104,15 +103,11 @@ export function mount(root: HTMLElement): () => void {
     view.setTheme(themeFor(scheme), { replace: true }),
   );
 
-  // 4. The HTML controls (node-controls.ts). Overlays are DOM, outside the level of detail
-  // the painters follow, so the page hides them at the same zoom as the painters drop their
-  // content: below full detail. Painted and HTML content go together.
+  // 4. The HTML controls (node-controls.ts). Like the painters' content, the view shows
+  // content on a node at full detail only, so painted and HTML content go together.
   let show = true;
-  const fullDetail = () =>
-    detailLevel(view.viewport.get().zoom, view.theme()) === "full";
-  const options = () => ({ visible: show && fullDetail() });
+  const options = () => ({ visible: show });
   const controls = attachNodeControls(model, view, options());
-  const offViewport = view.on("viewport", () => controls.update(options()));
 
   // 5. Settings.
   const settings = page.section("settings");
@@ -187,7 +182,6 @@ export function mount(root: HTMLElement): () => void {
   return () => {
     offSelection();
     offChange();
-    offViewport();
     controls.dispose();
     offScheme();
     view.dispose();

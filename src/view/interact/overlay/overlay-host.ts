@@ -15,6 +15,7 @@ import {
   type Viewport,
   worldToViewport,
 } from "../../../core/index.js";
+import type { DetailLevel } from "../../render/paint/level-of-detail.js";
 import { POINTER_MODE_ATTRIBUTE } from "../input/input-scope.js";
 import { type OverlayPlacement, placeAtNode } from "./placement.js";
 
@@ -34,6 +35,8 @@ export type OverlayAnchor =
       readonly scale?: boolean;
       /** Default `"all"`. */
       readonly pointer?: OverlayPointerMode;
+      /** Shown at this level of detail and above. Default `"overview"`: at every zoom. */
+      readonly minDetail?: DetailLevel;
     }
   | {
       /** A spot on the node's body bounds; hidden while the node is absent. */
@@ -49,6 +52,11 @@ export type OverlayAnchor =
       readonly offset?: number;
       /** Default `"controls"`: presses that miss a control reach the node. */
       readonly pointer?: OverlayPointerMode;
+      /**
+       * Shown at this level of detail and above. Default `"full"`: zoomed out, content on a
+       * node goes away with the painters' text. `"overview"` shows it at every zoom.
+       */
+      readonly minDetail?: DetailLevel;
     }
   | {
       /** A fixed point of the view (a context menu): it stays put while the view pans and zooms. */
@@ -78,6 +86,8 @@ export interface OverlayDeps {
   readonly layer: HTMLElement;
   readonly viewport: () => Viewport;
   readonly scene: () => GeometryScene | undefined;
+  /** The level of detail the painters draw at now. */
+  readonly detail: () => DetailLevel;
   /** Where a node is drawn now, relative to the scene: the drag offset of a previewed move. */
   readonly nodeOffset?: (node: NodeId) => Vec2 | undefined;
 }
@@ -121,7 +131,10 @@ export function createOverlayHost(deps: OverlayDeps): OverlayHost {
     const { style } = slot.element;
     const { anchor } = slot;
     const v = deps.viewport();
-    const spot = slot.visible ? resolve(anchor, v) : undefined;
+    const spot =
+      slot.visible && shownAt(anchor, deps.detail())
+        ? resolve(anchor, v)
+        : undefined;
     if (!spot) {
       style.display = "none";
       return;
@@ -184,4 +197,19 @@ export function createOverlayHost(deps: OverlayDeps): OverlayHost {
 /** Content on a node is part of the node; menus and popovers keep every press. */
 export function pointerMode(anchor: OverlayAnchor): OverlayPointerMode {
   return anchor.pointer ?? (anchor.kind === "node" ? "controls" : "all");
+}
+
+const DETAIL_RANK: Readonly<Record<DetailLevel, number>> = {
+  overview: 0,
+  minimal: 1,
+  reduced: 2,
+  full: 3,
+};
+
+/** Content on a node shows at full detail by default; other anchors at every zoom. */
+function shownAt(anchor: OverlayAnchor, level: DetailLevel): boolean {
+  const min =
+    (anchor.kind === "viewport" ? undefined : anchor.minDetail) ??
+    (anchor.kind === "node" ? "full" : "overview");
+  return DETAIL_RANK[level] >= DETAIL_RANK[min];
 }

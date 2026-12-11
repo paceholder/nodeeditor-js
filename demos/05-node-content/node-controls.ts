@@ -7,7 +7,7 @@ import type { OverlayHandle, ViewHandle } from "@paceholder/nodeeditor-js/view";
 import { isOn, LEVEL, levelValue, SWITCH, withField } from "./model.js";
 
 export interface ControlOptions {
-  /** Shown at all (the page also hides them when zoomed out). */
+  /** Shown at all (the view also hides them when zoomed out). */
   readonly visible: boolean;
 }
 
