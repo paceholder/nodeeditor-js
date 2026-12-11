@@ -194,7 +194,8 @@ so it is one history entry; if the graph changed meanwhile, for example the
 target's last slot was taken, it is rejected and nothing is created.
 
 **Cancelling.** Escape (from the editor or from the host's picker in the overlay), a press
-on the canvas outside overlay content (consumed, so it starts no pan or selection),
+on the canvas, or on overlay content that passes presses to it (consumed, so it starts no
+pan or selection),
 removal of the source or target node or port, a document reset, replacing the chooser,
 and `dispose()` cancel it: the signal aborts, the preview clears, and a later answer is
 ignored. A declined, failing or unknown answer also commits nothing. Blur does not
@@ -576,8 +577,9 @@ pass-through.
 **Gestures.** A right press starts no tool. A press that has not passed its drag
 threshold when the menu opens (a macOS Ctrl+click, a long-press) is cancelled with the
 `"context-menu"` reason, so it neither selects on release nor drags. During a drag past
-the threshold no event is raised and the drag continues. Events from text fields, IME
-composition and host overlay content raise nothing (section 7).
+the threshold no event is raised and the drag continues. Events from fields being typed
+into, IME composition, controls in overlay content and overlays that keep every press raise
+nothing (section 7).
 
 **Touch and pan-first.** The long-press is armed only for touch (pens report their
 barrel button through `contextmenu`). Moving beyond the touch drag threshold (6 px)

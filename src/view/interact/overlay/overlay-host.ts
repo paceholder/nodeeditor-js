@@ -3,7 +3,8 @@
  *
  * Host elements (inline editors, menus, node bodies in DOM) live in a div stacked over the
  * canvases. The slot itself ignores pointer input; an attached element takes input only
- * while it is visible. Each element is positioned by a transform computed from its anchor
+ * while it is visible, and its pointer mode says which parts of it keep a press (the input
+ * layer reads it from the element's `data-nodeeditor-pointer` attribute). Each element is positioned by a transform computed from its anchor
  * and the current viewport, one pass per frame and only when elements exist.
  */
 import {
@@ -14,7 +15,16 @@ import {
   type Viewport,
   worldToViewport,
 } from "../../../core/index.js";
+import { POINTER_MODE_ATTRIBUTE } from "../input/input-scope.js";
 import { type OverlayPlacement, placeAtNode } from "./placement.js";
+
+/**
+ * Which parts of an overlay element take pointer input. `"controls"`: only controls in it
+ * (form fields, buttons, links, editable text, elements marked `data-nodeeditor-control`);
+ * a press, wheel or hover anywhere else acts on the canvas underneath. `"all"`: the whole
+ * element, as a menu or a popover needs.
+ */
+export type OverlayPointerMode = "controls" | "all";
 
 export type OverlayAnchor =
   | {
@@ -22,6 +32,8 @@ export type OverlayAnchor =
       readonly point: Point<"world">;
       /** Scale the element with zoom (origin top-left). Default: constant size. */
       readonly scale?: boolean;
+      /** Default `"all"`. */
+      readonly pointer?: OverlayPointerMode;
     }
   | {
       /** A spot on the node's body bounds; hidden while the node is absent. */
@@ -35,11 +47,15 @@ export type OverlayAnchor =
        * ("top", "bottom", "left", "right"). Constant at any zoom; default 0.
        */
       readonly offset?: number;
+      /** Default `"controls"`: presses that miss a control reach the node. */
+      readonly pointer?: OverlayPointerMode;
     }
   | {
       /** A fixed point of the view (a context menu): it stays put while the view pans and zooms. */
       readonly kind: "viewport";
       readonly point: Point<"viewport">;
+      /** Default `"all"`. */
+      readonly pointer?: OverlayPointerMode;
     };
 
 export interface OverlayHandle {
@@ -132,11 +148,13 @@ export function createOverlayHost(deps: OverlayDeps): OverlayHost {
       element.style.top = "0";
       element.style.transformOrigin = "0 0";
       element.style.pointerEvents = "auto";
+      element.setAttribute(POINTER_MODE_ATTRIBUTE, pointerMode(anchor));
       deps.layer.append(element);
       place(slot);
       return {
         setAnchor(next) {
           slot.anchor = next;
+          element.setAttribute(POINTER_MODE_ATTRIBUTE, pointerMode(next));
           place(slot);
         },
         setVisible(visible) {
@@ -161,4 +179,9 @@ export function createOverlayHost(deps: OverlayDeps): OverlayHost {
     },
   };
   return host;
+}
+
+/** Content on a node is part of the node; menus and popovers keep every press. */
+export function pointerMode(anchor: OverlayAnchor): OverlayPointerMode {
+  return anchor.pointer ?? (anchor.kind === "node" ? "controls" : "all");
 }

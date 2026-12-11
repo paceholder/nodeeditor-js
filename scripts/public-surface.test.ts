@@ -67,10 +67,12 @@ type Entry = keyof typeof ENTRIES;
  * a custom view can place the icon).
  * Shared icons added two names and two values to advanced (`drawPadlock`, `drawPin`), so a
  * host legend or custom painter draws the same padlock and pin as the library.
+ * Overlay pointer modes added one type name to view (`OverlayPointerMode`), the type of the
+ * new `pointer` field on overlay anchors.
  */
 const MAX_NAMES: Record<Entry, number> = {
   core: 325,
-  view: 144,
+  view: 145,
   advanced: 99,
   react: 26,
 };

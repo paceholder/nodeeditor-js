@@ -954,10 +954,20 @@ By default an element keeps its size on screen; `scale: true` scales it with zoo
 `viewport` anchor ignores pan and zoom entirely, which is what a menu wants. The view
 repositions overlay elements once per painted frame, only if any are attached.
 
-Overlay content handles its own input: presses on it start no gesture, and keys pressed
-in it (a button in a host menu, a text field) run no graph shortcut or clipboard command.
-So Escape or Delete in a host menu reaches only the menu; close it and call
-`view.element.focus()` to give the keyboard back to the editor.
+Which parts of an element take pointer input follows its `pointer` mode:
+
+- `"controls"`, the default for a `node` anchor: only controls in it take a press, the wheel
+  or the hover (form fields, buttons, links, editable text, and anything marked with the
+  `data-nodeeditor-control` attribute, such as a custom slider). A press anywhere else acts
+  on the canvas underneath, so content on a node does not stop the node from being selected
+  or dragged, and gives the editor focus.
+- `"all"`, the default for `world` and `viewport` anchors: the element keeps every press and
+  the wheel, as a menu made of plain `div` items or a scrollable popover needs.
+
+Keys pressed in overlay content (a button in a host menu, a text field) run no graph
+shortcut or clipboard command in either mode. So Escape or Delete in a host menu reaches
+only the menu; close it and call `view.element.focus()` to give the keyboard back to the
+editor.
 
 A popover next to a node is one attach call with a placement; the element needs no
 measuring, because the placement shifts it by a share of its own size:

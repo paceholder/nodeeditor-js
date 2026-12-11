@@ -71,6 +71,7 @@ export type {
 export type {
   OverlayAnchor,
   OverlayHandle,
+  OverlayPointerMode,
 } from "./interact/overlay/overlay-host.js";
 export type { OverlayPlacement } from "./interact/overlay/placement.js";
 export type { PresenceEntry } from "./interact/overlay/presence.js";

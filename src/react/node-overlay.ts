@@ -10,6 +10,7 @@ import type {
   OverlayAnchor,
   OverlayHandle,
   OverlayPlacement,
+  OverlayPointerMode,
 } from "../view/index.js";
 import { useEditor, useEditorSlot } from "./editor-context.js";
 import { useNode } from "./use-entity.js";
@@ -23,6 +24,12 @@ export interface NodeOverlayProps {
   /** Scale the content with zoom instead of keeping its size. */
   readonly scale?: boolean;
   /**
+   * Which parts take pointer input. Default `"controls"`: only form fields, buttons, links
+   * and elements marked `data-nodeeditor-control`; a press elsewhere selects or drags the
+   * node underneath. `"all"`: the whole content keeps every press.
+   */
+  readonly pointer?: OverlayPointerMode;
+  /**
    * Called once when the anchored node is removed from the model while the editor shows
    * it. Unmounting the editor or swapping its model is not a removal.
    */
@@ -35,6 +42,7 @@ function anchorOf(
     placement?: OverlayPlacement | undefined;
     offset?: number | undefined;
     scale?: boolean | undefined;
+    pointer?: OverlayPointerMode | undefined;
   },
 ): OverlayAnchor {
   return {
@@ -43,11 +51,12 @@ function anchorOf(
     ...(p.placement !== undefined && { placement: p.placement }),
     ...(p.offset !== undefined && { offset: p.offset }),
     ...(p.scale !== undefined && { scale: p.scale }),
+    ...(p.pointer !== undefined && { pointer: p.pointer }),
   };
 }
 
 export function NodeOverlay(props: NodeOverlayProps): ReactNode {
-  const { node, placement, offset, scale } = props;
+  const { node, placement, offset, scale, pointer } = props;
   const anchor = useRef(anchorOf(props));
   const view = useEditor();
   const [slot, setSlot] = useState<HTMLElement | null>(null);
@@ -67,9 +76,9 @@ export function NodeOverlay(props: NodeOverlayProps): ReactNode {
   }, [view]);
 
   useEffect(() => {
-    anchor.current = anchorOf({ node, placement, offset, scale });
+    anchor.current = anchorOf({ node, placement, offset, scale, pointer });
     handle.current?.setAnchor(anchor.current);
-  }, [node, placement, offset, scale]);
+  }, [node, placement, offset, scale, pointer]);
 
   const { model } = useEditorSlot();
   const present = useNode(node) !== undefined;

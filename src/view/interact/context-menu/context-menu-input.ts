@@ -13,8 +13,8 @@ import {
 } from "../../../core/index.js";
 import {
   isOverlayContent,
-  isTextTarget,
   shouldHandleKey,
+  targetRole,
 } from "../input/input-scope.js";
 import { modifiersOf, pointerTypeOf } from "../input/pointer-input.js";
 import type { SelectionModel } from "../selection/selection-model.js";
@@ -84,8 +84,8 @@ export function attachContextMenuInput(
   // swallowed, so one key press raises one event.
   let swallowNative = false;
 
-  const foreign = (e: Event) =>
-    isOverlayContent(e.target, deps.overlay) || isTextTarget(e.target);
+  // Only the canvas, or overlay content that passes presses to it, opens the menu.
+  const foreign = (e: Event) => targetRole(e.target, deps.overlay) !== "canvas";
 
   function viewportToClient(p: Point<"viewport">) {
     const r = root.getBoundingClientRect();
