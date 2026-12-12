@@ -58,6 +58,18 @@ describe("requirement codes", () => {
     expect(found).toEqual([]);
   });
 
+  it("no tracked file name outside the archived baseline names a requirement or a use case", () => {
+    const names = execFileSync("git", ["ls-files", "-z"], { encoding: "utf8" })
+      .split("\0")
+      .filter((f) => f !== "" && !f.startsWith("docs/archive/"))
+      .filter(
+        (f) =>
+          linesWithCodes(f).length > 0 ||
+          /(?<![a-z])uc-[0-9]+(?![a-z0-9])/i.test(f),
+      );
+    expect(names).toEqual([]);
+  });
+
   it("no tracked text file outside the archived baseline holds a requirement code", () => {
     const tracked = execFileSync("git", ["ls-files", "-z"], {
       encoding: "utf8",
