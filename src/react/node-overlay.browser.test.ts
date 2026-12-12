@@ -91,6 +91,20 @@ describe("node overlay", () => {
     expect(label?.textContent).toBe("from-host");
   });
 
+  it.each([
+    [undefined, "none"],
+    ["overview" as const, ""],
+  ])(
+    "zoomed out, content with minDetail %s is displayed as %j",
+    async (minDetail, display) => {
+      const { view } = await mount(minDetail ? { minDetail } : {});
+      view.viewport.set({ zoom: 0.4, panX: 30, panY: 20 });
+      await frames();
+      const element = view.overlayElement.firstElementChild as HTMLElement;
+      expect(element.style.display).toBe(display);
+    },
+  );
+
   it("Overlay unmount: the element leaves the overlay layer", async () => {
     const { view, rerender } = await mount({});
     await frames();

@@ -119,4 +119,24 @@ describe("connection-rejected", () => {
     expect(rejected).toEqual([{ rejection: refusal, source: "gesture" }]);
     expect(model.reader.connections()).toHaveLength(0);
   });
+
+  it("a refusal of a view command is reported with source command", async () => {
+    const refusal = rejectionOf("capacity-exhausted", "The host says no", [
+      "aR",
+    ]);
+    const { model, rejected, view } = setup(
+      (m) =>
+        Object.assign(Object.create(m), {
+          undo: () => ({
+            ok: false,
+            status: "rejected",
+            operationId: "op-test" as OperationId,
+            rejection: refusal,
+          }),
+        }) as never,
+    );
+    view.commands.run("history.undo");
+    expect(rejected).toEqual([{ rejection: refusal, source: "command" }]);
+    expect(model.reader.connections()).toHaveLength(0);
+  });
 });

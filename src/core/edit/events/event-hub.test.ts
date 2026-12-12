@@ -74,6 +74,20 @@ describe("reentrancy", () => {
     expect(log).toEqual(["1", "failure:change"]);
   });
 
+  it("the failure event carries the error the handler threw", () => {
+    const hub = createEventHub();
+    const boom = new Error("boom");
+    const errors: unknown[] = [];
+    hub.on("change", () => {
+      throw boom;
+    });
+    hub.on("failure", (f) => {
+      if (f.source === "handler") errors.push(f.error);
+    });
+    hub.emit("change", change(1));
+    expect(errors).toEqual([boom]);
+  });
+
   it("handler error inside a failure handler reaches onHandlerError without looping", () => {
     const errors: unknown[] = [];
     const hub = createEventHub({ onHandlerError: (e) => errors.push(e) });

@@ -1,8 +1,9 @@
 /// <reference types="@vitest/browser-playwright" />
 import { describe, expect, it } from "vitest";
+import { userEvent } from "vitest/browser";
 import { nodeId } from "../core/index.js";
 import { buildModel, twoPortNode } from "../core/space/scene/scene-fixtures.js";
-import { cleanupScope, frames, makeHost } from "./browser-support.js";
+import { cleanupScope, frames, makeHost, selNode } from "./browser-support.js";
 import { mouse } from "./interact/input/input-test-support.js";
 import type { OverlayAnchor } from "./interact/overlay/overlay-host.js";
 import { mountView } from "./mount-view.js";
@@ -137,5 +138,22 @@ describe("overlay pointer modes", () => {
     mouse(view).down(420, 250);
     mouse(view).up(420, 250);
     expect(document.activeElement).toBe(view.element);
+  });
+});
+
+describe("keys typed into a field on a node", () => {
+  it("letters and Delete go to the field: the selected node is not rotated, mirrored or deleted", async () => {
+    const { model, view } = setup();
+    const field = document.createElement("input");
+    view.overlay.attach(field, { kind: "node", node: nodeId("a") });
+    view.selection.replace([selNode("a")]);
+    await frames();
+    field.focus();
+    await userEvent.keyboard("rm{Delete}");
+    expect(field.value).toBe("rm");
+    const node = model.reader.getNode(nodeId("a"));
+    expect(model.reader.nodes()).toHaveLength(2);
+    expect(node?.rotation ?? 0).toBe(0);
+    expect(node?.mirrored ?? false).toBe(false);
   });
 });

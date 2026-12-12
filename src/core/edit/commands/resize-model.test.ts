@@ -97,6 +97,20 @@ describe("resizing through the model", () => {
     expect(viewOnly.reader.getNode(a.id)?.size).toEqual(SIZE);
   });
 
+  it("a model-wide capability default applies where nothing closer decides: it refuses a move, and the type's own resize opt-in wins over it", () => {
+    const { model, a } = tankModel({
+      capabilityDefaults: { move: false, resize: false },
+    });
+    const refused = model.moveNodes([{ node: a.id, position: { x: 5, y: 5 } }]);
+    expect(refused.status === "rejected" && refused.rejection.code).toBe(
+      "capability-denied",
+    );
+    expect(model.reader.getNode(a.id)?.position).toEqual({ x: 0, y: 0 });
+    expect(model.resizeNode(a.id, { width: 80, height: 40 }).status).toBe(
+      "accepted",
+    );
+  });
+
   it("Load keeps sizes outside new limits, and undo restores the stored size", () => {
     const { model, a } = tankModel();
     const snapshot = exportSnapshot(model);
