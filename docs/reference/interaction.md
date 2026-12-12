@@ -2,29 +2,31 @@
 
 Audience: application developers who configure or extend input, and contributors who write tools.
 
-How a mounted view turns pointer, wheel and keyboard input into selections, moves,
-connections and viewport changes. Everything here ships with `mountView()` on by default;
-`input: false` turns it off. For rendering see [view.md](../guides/view.md), for the
-model side [using-the-model.md](../guides/using-the-model.md), for the layering
-[architecture.md](../concepts/architecture.md).
+This page answers how a mounted [view](../glossary.md#view) turns pointer, wheel and
+keyboard input into selections, moves, connections and viewport changes, and which
+gestures, shortcuts and options it offers. Everything here ships with `mountView()`, on by
+default; `input: false` turns it off. For drawing see [the view guide](../guides/view.md),
+for the model side [using the model](../guides/using-the-model.md), and for how the parts
+fit together [the architecture page](../concepts/architecture.md#7-interaction-tools).
 
-If you know QtNodes: there is no `QGraphicsItem` event handling. A *tool* is a small
-state machine that receives normalized input and returns *effects*; a runner executes them.
-The tool never touches the DOM or the model, so every tool is tested headlessly. A drag is
-a preview on the interaction layer until release, then one command (one patch, one undo
-step), like a `QUndoCommand` pushed once per mouse release instead of once per move.
+A *tool* is a small state machine that receives normalized input and returns *effects*; a
+runner executes them. A tool never touches the DOM or the model, so every tool is tested
+without a browser. A drag is a preview on the interaction layer until release, then one
+[command](../glossary.md#command): one [patch](../glossary.md#patch), one undo step.
 
 ## 1. The pieces
+
+This section answers which parts handle input and how one input travels through them.
 
 | Piece | Role |
 | ----- | ---- |
 | DOM input adapter (`attachDomInput`) | The only code that sees DOM events. Converts them to `ToolInput`, executes the effects, maps every cancellation source to `cancel`. |
 | Tool router (`createToolRouter`) | Holds the single active gesture, picks the tool on press by fixed precedence, ignores other pointers while a gesture runs. |
-| Tools | `pan`, `resize`, `reconnect`, `connect`, `select-move`, `empty-pan`, `marquee`: `{ idle, accepts, transition, isIdle, autoPans? }` over a discriminated-union state. |
+| Tools | `pan`, `resize`, `connect`, `route-edit`, `reconnect`, `group-frame`, `select-move`, `empty-pan`, `marquee`: `{ idle, accepts, transition, isIdle, autoPans?, involved? }` over a discriminated-union state (section 9). |
 | Auto-pan driver (`createAutoPanDriver`) | Pans the view by animation frames while a drag is near an edge, and replays the last pointer-move so the preview follows (section 5a). |
-| Effect runner (`createEffectRunner`) | Executes `capture`/`release`, `preview`, `commit`, `select`, `viewport` and `cursor` effects in order. |
+| Effect runner (`createEffectRunner`) | Executes the effects in order: `capture`/`release`, `preview`, `commit`, `select`, `viewport`, `cursor`, and the few that hand work to the view (`choose`, `request-verdict`, `validate-wait`, `reject`, `edit-group-title`). |
 | Selection model | View-local, ordered, with a primary entry. Dropped entities leave it when the model commits their removal. |
-| Command registry | Stable command IDs shared by shortcuts, the API and host menus. |
+| Command registry | Stable command IDs shared by shortcuts, the API and the app's menus. |
 | Context-menu input (`attachContextMenuInput`) | Beside the DOM input adapter: turns right-click, touch long-press and the menu key into the `context-menu` event (section 7a). |
 
 How one input travels through them. On a press the router asks the tools in precedence
@@ -36,20 +38,22 @@ bypasses the tools, so zooming also works in the middle of a drag.
 flowchart TB
   dom["DOM events<br/>pointer, wheel, key, blur, visibilitychange"] --> adapter["DOM input adapter (attachDomInput)<br/>the only DOM code: client to world, modifiers"]
   adapter -- "ToolInput" --> router["tool router<br/>one active gesture, one pointer"]
-  router -- "pointer-down" --> order["first tool that accepts:<br/>1 pan, 2 resize, 3 reconnect, 4 connect,<br/>5 select-move, 6 empty-pan, 7 marquee"]
+  router -- "pointer-down" --> order["first tool that accepts:<br/>1 pan, 2 resize, 3 connect, 4 route-edit,<br/>5 reconnect, 6 group-frame, 7 select-move,<br/>8 empty-pan, 9 marquee"]
   order --> tool["active tool<br/>transition(state, input, ctx), pure"]
   router -- "move, up, cancel" --> tool
   router -- "wheel" --> wheel["wheelZoom"]
   tool -- "effects" --> runner["effect runner"]
   wheel -- "viewport effect" --> runner
-  runner --> host["host: pointer capture, preview, commit (one command),<br/>selection, viewport, cursor"]
+  runner --> out["the view: pointer capture, preview, commit (one command),<br/>selection, viewport, cursor"]
 ```
 
 A press nobody accepts (the right button, by default) returns `handled: false`, and the
 adapter leaves the browser's default alone. The right button belongs to the context menu
-(section 7a): either the host's, through `view.on("context-menu")`, or the browser's.
+(section 7a): either the app's, through `view.on("context-menu")`, or the browser's.
 
 ## 2. Gestures
+
+This section answers what each pointer gesture does by default.
 
 | Gesture | What happens |
 | ------- | ------------ |
@@ -58,11 +62,11 @@ adapter leaves the browser's default alone. The right button belongs to the cont
 | Ctrl/Cmd+click | Toggle in the selection. |
 | Click empty canvas | Clear the selection (Shift or Ctrl/Cmd keeps it). |
 | Drag a node | Move it, or the whole selection if it was selected. With `gridStep` set, the top-left corner of the dragged node's displayed box (after rotation) snaps to the grid and the other selected nodes follow by the same offset; hold Alt to suppress snapping. Selected nodes the drag cannot move stay put and show a padlock badge on their top-right corner until the drag ends. |
-| Click or drag a group's title strip, border or blank interior | Select the group, or move all its members. See `guides/groups.md`. |
+| Click or drag a group's title strip, border or blank interior | Select the group, or move all its members. See [groups](../guides/groups.md). |
 | Drop a node on a group frame | The node joins the group on release, in the same undo step as the move. |
 | Drag a member out holding Ctrl/Cmd | The member leaves its group on release. Without the key it stays and the frame follows. |
 | Click a group's padlock or pin; double-click its title | Lock or unlock; pin or unpin; edit the title in place. |
-| Drag a pinned group | Scroll the view. |
+| Drag a pinned group | Scroll the view. Its blank interior behaves as empty canvas. |
 | Drag from a port | Connect (section 4). |
 | Drag a wire near one of its ends | Pull that end off and move it to another port (section 4d). Off by default; a press on a port with room still draws a new wire, and a press on a full port with one wire pulls that wire off. |
 | Drag the resize handle | Resize the single selected node with the opposite screen corner fixed (section 4a). Shift keeps the aspect ratio. |
@@ -72,8 +76,8 @@ adapter leaves the browser's default alone. The right button belongs to the cont
 | Wheel | Zoom around the cursor (section 5). |
 | Right button | Not claimed: the browser's context menu works as usual. |
 
-People pan far more often than they rubber-band, so a plain drag on empty canvas pans, as
-in React Flow and QtNodes, and the marquee takes a modifier. `emptyDrag: "marquee"`
+People pan far more often than they rubber-band, so a plain drag on empty canvas pans and
+the marquee takes a modifier. `emptyDrag: "marquee"`
 switches to the CAD-style convention instead: a plain drag draws the marquee and panning
 needs Space or the middle button.
 
@@ -89,6 +93,8 @@ submits one `resizeNode`.
 
 ## 3. Marquee convention
 
+This section answers which entities a marquee selects.
+
 The marquee follows the CAD convention, and its outline says which mode is active so the
 mode never depends on color alone:
 
@@ -103,6 +109,9 @@ The `marquee` tool option fixes one mode for every drag: `"direction"` (default)
 
 ## 4. Connecting ports
 
+This section answers how a drag from a port becomes a connection, and what the badges on
+candidate ports mean.
+
 The connect tool arms on a press on a port and starts after the drag threshold. A dashed
 provisional wire follows the pointer. Ports inside their capture radius (a CSS-pixel
 distance, so it looks the same at every zoom and pixel ratio) are *candidates*. Each is
@@ -112,15 +121,16 @@ glyph, so the state never depends on color alone:
 | State | Glyph | Meaning |
 | ----- | ----- | ------- |
 | compatible | check | The policy accepts. A small dot on the badge marks a port that already has connections its limit still allows. |
-| incompatible | cross | The policy rejects (type, direction, self-loop, duplicate...). The reason is printed beside the hovered port. |
+| incompatible | cross | The policy rejects (type, direction, self-loop, duplicate...), or the connection validator refused (for example with `host-refused`, a backend's own reason). The reason is printed beside the hovered port. |
 | occupied | ring | The port's attachment limit is used up. |
 | unavailable | padlock | A capability denies connecting. |
-| pending | hourglass | The policy has not decided yet: a host validator has not answered (section 4c). |
-| choice | fork | The policy offers several alternatives (for example two connection kinds); a host chooser picks one (section 4b). |
+| pending | hourglass | The policy has not decided yet: the connection validator has not answered (section 4c). |
+| choice | fork | The policy offers several alternatives (for example two connection kinds); the app's chooser picks one (section 4b). |
 
-The wire snaps to the nearest candidate that is compatible, a choice, or (when a host
-validator is installed) pending (screen distance, ties by pick order). Releasing on a compatible port submits exactly one `connect`
-command; the planner checks it again at submission. Releasing anywhere else, pressing Escape, losing the pointer or
+The wire snaps to the nearest candidate that is compatible, a choice, or (when a
+connection validator is installed) pending, by screen distance, ties by pick order.
+Releasing on a compatible port submits exactly one `connect` command; the planner checks it
+again at submission. Releasing anywhere else, pressing Escape, losing the pointer or
 removing the source port cancels the gesture and submits nothing, so no dangling
 connection can exist. The cursor turns to `not-allowed` while the nearest candidate is
 refused or undecided.
@@ -139,7 +149,7 @@ sequenceDiagram
   participant T as Connect tool
   participant C as Tool context
   participant P as Planner and policy
-  participant H as Effect host
+  participant H as View (effects)
   U->>T: press on a port (the router picks connect)
   Note over T: pressed, nothing drawn yet
   U->>T: move past the drag threshold
@@ -168,127 +178,12 @@ sequenceDiagram
   end
 ```
 
-## 4b. Choosing between policy alternatives
-
-Sometimes the policy cannot pick for the user: one port pair allows two connection kinds,
-or a connection with or without a converter node. It then answers `choice` with keyed
-alternatives. The library ships no picker; a host installs one async function:
-
-```ts
-mountView(container, { model, input: { chooseConnection: myChooser } });
-view.setConnectionChooser(myChooser); // or later; undefined removes it
-```
-
-**Which port is never a question.** As in QtNodes, where the topmost item under the
-cursor wins, the existing deterministic order decides the target: ports in the capture
-radius, nearest first, ties in pick order, and the first one that is compatible or a
-choice is the target. Overlapping ports therefore resolve without a dialog, exactly as
-before. The chooser is asked only when that target's policy answer is `choice`, and its
-options are that target's alternatives, in policy order, under the policy's own keys.
-
-**Pending.** After the release the gesture is over (the pointer is up, capture released)
-but the choice is pending: the preview stays frozen on the ports, nothing is committed,
-and graph shortcuts do nothing, the same rule as during a drag. The chooser gets
-`{ source, target, options, client, viewport, world, signal }` and returns an option key,
-or `undefined` to decline, synchronously or as a promise. Choosing commits one `connect`
-command that names the key (`choice`), planned and validated again like any other,
-so it is one history entry; if the graph changed meanwhile, for example the
-target's last slot was taken, it is rejected and nothing is created.
-
-**Cancelling.** Escape (from the editor or from the host's picker in the overlay), a press
-on the canvas, or on overlay content that passes presses to it (consumed, so it starts no
-pan or selection),
-removal of the source or target node or port, a document reset, replacing the chooser,
-and `dispose()` cancel it: the signal aborts, the preview clears, and a later answer is
-ignored. A declined, failing or unknown answer also commits nothing. Blur does not
-cancel, because the picker may take focus. There is no timeout; a host that wants one
-combines `AbortSignal.timeout` with the signal and resolves `undefined`.
-
-**Without a chooser** a choice is never picked silently. The target shows the fork glyph,
-and releasing there commits nothing. A port the policy accepts directly connects as
-always, chooser or not.
-
-```mermaid
-sequenceDiagram
-  autonumber
-  participant U as User
-  participant T as connect tool
-  participant X as choice controller
-  participant H as host chooser
-  participant M as model
-  U->>T: release over a port whose policy offers two kinds
-  T-->>X: effect choose {source, target, options = its alternatives, at} (preview kept)
-  X->>H: chooser(request with signal)
-  Note over X,H: pending: shortcuts off, Escape / new press / removal / dispose cancel
-  H-->>X: "key of option 2"
-  X->>X: token current, not aborted
-  X->>M: commit connect {from, to, connectionKind, choice}
-  M->>M: plan via policy (choice key), validate, submit
-  M-->>U: one history entry
-  X-->>U: preview cleared
-```
-
-**With a host validator** the picked alternative is a plan nobody has judged, so the
-controller does not commit at once. If the model plans the pick as pending it enters a
-`verifying` state of the same choice (same token, abort signal and cancellations, which
-include the rule above for the ports and nodes of the picked connection, reported as
-`gesture-cancelled`; the choice's own commit is not a cancellation): it
-redraws the preview with the target pending, asks the verdict driver for the picked plan
-(`requestCommand`) and waits. When a verdict settles it plans again; once the plan is no
-longer pending it clears the preview and commits the one `connect`. A refusal is then
-reported by the model's result as a `connection-rejected` event, like any other commit.
-Only afterwards does it tell the driver the wait is over, because ending forgets failed
-verdicts and the commit must still see them. The router already ended the connect gesture
-at the release, so the mount layer does not end the driver's gesture while a choice is open.
-
-Demo 4's policy offers a choice of link kinds; `demos/04-ports-and-rules/choice-picker.ts`
-is the picker.
-
-## 4c. Waiting for a host verdict
-
-With a host validator (guides/using-the-model.md), a target whose answer is unknown is
-`pending`. The connect tool asks the host once per pair through a `request-verdict` effect
-(the mount layer calls the model's verdict service; tools stay pure), and a `verdict` input
-re-reads the target whenever any answer settles, so the badge changes with no pointer move.
-
-A release on a pending target moves the tool to `awaiting`: no pointer is down (the router
-reports none, hover resumes, capture is released), the preview stays at the release point,
-nothing is committed, and a `validate-wait` effect makes sure the pair has been asked. The
-answer decides:
-
-| Answer | Result |
-| ------ | ------ |
-| accepted | one `connect` command, validated again at commit, one history entry |
-| refused or failed | nothing committed, preview cleared, `connection-rejected` event |
-| still unknown | the wait continues |
-
-Escape, a press (which cancels the wait and then starts normally), a lock, a reset,
-disposal and the removal of either port (`involved` of the awaiting state) cancel the
-wait, abort the request when no one else wants it, and ignore a later answer. Blur, a hidden
-tab, a lost pointer capture and a pointer cancel do not, since no pointer is down. When a
-gesture ends, any way, failed answers are forgotten, so the next drag over the same pair asks
-again.
-
-## 4d. Moving a wire's end
-
-With the `reconnect` tool option on (it is off by default), dragging a connection near
-one of its ends (within a quarter of its length, and at least 24 CSS pixels) pulls that end
-off; the middle of the wire is left alone. Hovering such a place fades that end of the wire,
-the part that would come loose, and shows a grab point on it. Past the drag threshold the
-stored wire is hidden and a provisional wire runs from the end that stays to the pointer.
-Candidate ports use the states of
-section 4, judged with the wire being moved passed to the policy as replaced. Releasing on a
-compatible port submits one `reconnect` (the ID is kept, one undo restores it). Releasing on
-empty space keeps the wire, or deletes it with `onEmptyDrop: "delete"`. Escape, a lost
-pointer and any change to the wire or its fixed end cancel. A press on a port with room draws a
-new connection; a full port never does: with one wire it pulls that wire off, with several it
-starts nothing. Details and options are in
-[view.md](../guides/view.md#reconnecting-a-wires-end).
-
 ## 4a. Resizing a node
 
+This section answers where the resize handle appears and what a resize drag does.
+
 Resizing is opt-in per node type (`capabilities: { resize: true }`, see
-[using-the-model.md](../guides/using-the-model.md#resizing)). When exactly one node is
+[using the model](../guides/using-the-model.md#resizing)). When exactly one node is
 selected (and no connection), and the capability probe says it may resize, the view
 draws **one handle**: an 8 x 8 CSS-pixel square inside the body at the corner that is
 bottom-right on screen, whatever the rotation and mirroring. Hovering it shows the
@@ -307,10 +202,138 @@ and a press on the corner moves as usual.
 one selected node whose type asked for it, and ports normally sit on edges. If a port
 does sit on that corner, the handle wins inside its 8 px square (the router asks the
 resize tool first) and the port still connects from the rest of its capture circle. A
-press never starts both. This follows the predecessor Qt editor, which also has one
-corner grip on resizable nodes only, instead of eight handles on every node.
+press never starts both. One corner grip on resizable nodes only, instead of eight
+handles on every node, keeps the corners free for ports.
+
+## 4b. Choosing between policy alternatives
+
+This section answers what happens when the connection policy offers several ways to
+connect.
+
+Sometimes the policy cannot pick for the user: one port pair allows two connection kinds,
+or a connection with or without a converter node. It then answers `choice` with keyed
+alternatives. The library ships no picker; the app installs one async function:
+
+```ts
+mountView(container, { model, input: { chooseConnection: myChooser } });
+view.setConnectionChooser(myChooser); // or later; undefined removes it
+```
+
+**Which port is never a question.** The usual deterministic order decides the target:
+ports in the capture radius, nearest first, ties in pick order, and the first one that is
+compatible or a choice is the target. Overlapping ports therefore resolve without a
+dialog. The chooser is asked only when that target's policy answer is `choice`, and its
+options are that target's alternatives, in policy order, under the policy's own keys.
+
+**Pending.** After the release the gesture is over (the pointer is up, capture released)
+but the choice is pending: the preview stays frozen on the ports, nothing is committed,
+and graph shortcuts do nothing, the same rule as during a drag. The chooser gets
+`{ source, target, options, client, viewport, world, signal }` and returns an option key,
+or `undefined` to decline, synchronously or as a promise. Choosing commits one `connect`
+command that names the key (`choice`), planned and validated again like any other,
+so it is one history entry; if the graph changed meanwhile, for example the
+target's last slot was taken, it is rejected and nothing is created.
+
+**Cancelling.** Escape (from the editor or from the app's picker in the overlay), a press
+on the canvas, or on overlay content that passes presses to it (consumed, so it starts no
+pan or selection),
+removal of the source or target node or port, a document reset, replacing the chooser,
+and `dispose()` cancel it: the signal aborts, the preview clears, and a later answer is
+ignored. A declined, failing or unknown answer also commits nothing. Blur does not
+cancel, because the picker may take focus. There is no timeout; an app that wants one
+combines `AbortSignal.timeout` with the signal and resolves `undefined`.
+
+**Without a chooser** a choice is never picked silently. The target shows the fork glyph,
+and releasing there commits nothing. A port the policy accepts directly connects as
+always, chooser or not.
+
+```mermaid
+sequenceDiagram
+  autonumber
+  participant U as User
+  participant T as connect tool
+  participant X as choice controller
+  participant H as app's chooser
+  participant M as model
+  U->>T: release over a port whose policy offers two kinds
+  T-->>X: effect choose {source, target, options = its alternatives, at} (preview kept)
+  X->>H: chooser(request with signal)
+  Note over X,H: pending: shortcuts off, Escape / new press / removal / dispose cancel
+  H-->>X: "key of option 2"
+  X->>X: token current, not aborted
+  X->>M: commit connect {from, to, connectionKind, choice}
+  M->>M: plan via policy (choice key), validate, submit
+  M-->>U: one history entry
+  X-->>U: preview cleared
+```
+
+**With a connection validator** the picked alternative is a plan nobody has judged, so the
+controller does not commit at once. If the model plans the pick as pending it enters a
+`verifying` state of the same choice (same token, abort signal and cancellations, which
+include the rule above for the ports and nodes of the picked connection, reported as
+`gesture-cancelled`; the choice's own commit is not a cancellation): it
+redraws the preview with the target pending, asks the verdict driver for the picked plan
+(`requestCommand`) and waits. When a verdict settles it plans again; once the plan is no
+longer pending it clears the preview and commits the one `connect`. A refusal is then
+reported by the model's result as a `connection-rejected` event, like any other commit.
+Only afterwards does it tell the driver the wait is over, because ending forgets failed
+verdicts and the commit must still see them. The router already ended the connect gesture
+at the release, so the mount layer does not end the driver's gesture while a choice is open.
+
+Demo 4's policy offers a choice of link kinds; `demos/04-ports-and-rules/choice-picker.ts`
+is the picker.
+
+## 4c. Waiting for a validator's verdict
+
+This section answers what the connect tool does while an asynchronous connection
+validator has not answered.
+
+With a connection validator (`connectionValidator`, the app's own asynchronous check, see
+[connecting](../guides/using-the-model.md#3-connecting-and-what-a-rejection-looks-like)),
+a target whose answer is unknown is `pending`. The connect tool asks the validator once
+per pair through a `request-verdict` effect
+(the mount layer calls the model's verdict service; tools stay pure), and a `verdict` input
+re-reads the target whenever any answer settles, so the badge changes with no pointer move.
+
+A release on a pending target moves the tool to `awaiting`: no pointer is down (the router
+reports none, hover resumes, capture is released), the preview stays at the release point,
+nothing is committed, and a `validate-wait` effect makes sure the pair has been asked. The
+answer decides:
+
+| Answer | Result |
+| ------ | ------ |
+| accepted | one `connect` command, validated again at commit, one history entry |
+| refused or failed | nothing committed, preview cleared, `connection-rejected` event with the validator's rejection (for example `host-refused`, the backend's own reason) |
+| still unknown | the wait continues |
+
+Escape, a press (which cancels the wait and then starts normally), a lock, a reset,
+disposal and the removal of either port (`involved` of the awaiting state) cancel the
+wait, abort the request when no one else wants it, and ignore a later answer. Blur, a hidden
+tab, a lost pointer capture and a pointer cancel do not, since no pointer is down. When a
+gesture ends, any way, failed answers are forgotten, so the next drag over the same pair asks
+again.
+
+## 4d. Moving a wire's end
+
+This section answers how a connection's end is pulled off and dropped on another port.
+
+With the `reconnect` tool option on (it is off by default), dragging a connection near
+one of its ends (within a quarter of its length, and at least 24 CSS pixels) pulls that end
+off; the middle of the wire is left alone. Hovering such a place fades that end of the wire,
+the part that would come loose, and shows a grab point on it. Past the drag threshold the
+stored wire is hidden and a provisional wire runs from the end that stays to the pointer.
+Candidate ports use the states of
+section 4, judged with the wire being moved passed to the policy as replaced. Releasing on a
+compatible port submits one `reconnect` (the ID is kept, one undo restores it). Releasing on
+empty space keeps the wire, or deletes it with `onEmptyDrop: "delete"`. Escape, a lost
+pointer and any change to the wire or its fixed end cancel. A press on a port with room draws a
+new connection; a full port never does: with one wire it pulls that wire off, with several it
+starts nothing. Details and options are in
+[the view guide](../guides/view.md#reconnecting-a-wires-end).
 
 ## 5. Navigation
+
+This section answers how the wheel, pinch and pan move the viewport.
 
 - **Wheel** zooms around the cursor by `exp(-deltaY * wheelSensitivity)`, clamped to the
   zoom limits (the supported range, narrowed by the view's `zoomLimits` option). Line and page wheel deltas are normalized to pixels.
@@ -322,8 +345,8 @@ corner grip on resizable nodes only, instead of eight handles on every node.
   when no key is held. A Control-wheel therefore zooms in every mode, by
   `exp(-deltaY * pinchSensitivity)` (default 0.01) with each event's delta clamped to ±10, so
   a mouse notch with Control zooms by about 10 %. It is always consumed over the canvas, even
-  at a zoom limit, so the browser never zooms the page instead. The sensitivity has not been
-  tuned on a physical trackpad yet; adjust `pinchSensitivity` if pinching feels slow.
+  at a zoom limit, so the browser never zooms the page instead. Raise `pinchSensitivity` if
+  pinching feels slow.
 - Other wheel events are consumed (`preventDefault`) only when the viewport really changed.
   At a zoom limit, or in scroll mode without the modifier, the page scrolls normally.
 - **Touch pinch.** A second finger on the view cancels the gesture the first one started
@@ -337,6 +360,8 @@ corner grip on resizable nodes only, instead of eight handles on every node.
   (section 6); an empty graph or an empty selection is a successful no-op.
 
 ### 5a. Auto-pan
+
+This section answers when the view scrolls by itself during a drag.
 
 While a node drag, connection drag, marquee or resize is active and the pointer is inside
 the 32 px band along an edge of the view (or outside the view, where capture keeps the
@@ -361,6 +386,8 @@ pan. Pan gestures (middle button, Space, plain drags on empty canvas) never auto
 
 ## 6. Commands and the default keymap
 
+This section answers which commands the view offers and which keys run them.
+
 Every command has a stable ID and a localizable `labelKey` (`command.<id>`). The view
 exposes them as `view.commands.run(id, args?)`, `availability(id, args?)`, `list()` and
 `register(command)`. A shortcut and an API call run the same command, so they produce the
@@ -375,7 +402,7 @@ an unavailable command returns the reason (for example a capability denial).
 | `selection.selectAll` | Select every node and connection. |
 | `selection.clear` | Clear the selection. |
 | `nodes.nudge` | Move the selected, movable nodes by `{ dx, dy }` world units: one move command. |
-| `route.reset` | Remove all pinned route segments of the selected connections: one command. Unavailable when none of them has any (see [view.md](../guides/view.md#route-editors-shaping-a-wire-segment-by-segment)). |
+| `route.reset` | Remove all pinned route segments of the selected connections: one command. Unavailable when none of them has any (see [the view guide](../guides/view.md#route-editors-shaping-a-wire-segment-by-segment)). |
 | `nodes.rotate` | Turn the selected nodes a quarter turn, `{ turns: 1 }` clockwise or `{ turns: -1 }`, each about its own centre: one command. Nodes that may not rotate are left out; with none left it is unavailable with the capability reason. |
 | `nodes.mirror` | Mirror the selected nodes in screen axes, `{ axis: "horizontal" }` (left and right swap) or `{ axis: "vertical" }` (top and bottom), each about its own centre: one command. Locked nodes are left out as for rotate. |
 | `view.fitAll` | Fit the whole graph in view. |
@@ -387,6 +414,9 @@ an unavailable command returns the reason (for example a capability denial).
 | `edit.cut` | Copy, then delete like `edit.delete`: one history entry. Unavailable when the delete would be refused; then nothing is copied. |
 | `edit.paste` | Paste `{ text }` from a native paste event, or else the in-app buffer, as one history entry; the new entities become the selection. Unavailable with an empty buffer, or when the dry run refuses (read-only, policy, types). |
 | `edit.duplicate` | Copy the selected nodes one placement step away, as one history entry; the copy becomes the selection. |
+| `group.create` | Put the selected nodes into a new group, `{ title?, style? }`: one history entry. The new group becomes the selection and its title editor opens. Unavailable without a selected node. |
+| `group.ungroup` | Remove the selected groups and the groups of the selected nodes; the members stay where they are. Unavailable when there is none. |
+| `group.rename` | Set the title of the one selected group, `{ title }`, or open the title editor without it. Unavailable unless exactly one group is selected. |
 
 Default keymap (`DEFAULT_KEYMAP`). `Mod` is Cmd on macOS and Ctrl elsewhere; the platform
 is detected once at mount, or set with `input.platform`:
@@ -412,8 +442,8 @@ is detected once at mount, or set with `input.platform`:
 | Mod+Shift+G | `group.ungroup` |
 | F2 | `group.rename`: edit the title of the one selected group |
 
-Single-letter keys are safe: text fields, contentEditable and IME composition never reach
-the keymap (section 7), and Mod+R stays the browser's reload. Replace or extend the map
+Single-letter keys are safe: keys typed into a field and IME composition never reach the
+keymap (section 7), and Mod+R stays the browser's reload. Replace or extend the map
 with `input.keymap`, for example
 `[...DEFAULT_KEYMAP, { chord: "F", command: "view.fitAll" }]`. Chords are `+`-joined
 modifiers (`Mod`, `Ctrl`, `Shift`, `Alt`) then a key. Keys are ignored while a gesture is
@@ -421,12 +451,13 @@ running: one gesture is one history entry.
 
 The keymap is the single source of truth for the keyboard and the browser's Edit menu.
 Remove a binding and that command has no key, including the clipboard commands (see the
-native route below). The command API (`view.commands.run`) and host menus still run it.
+native route below). The command API (`view.commands.run`) and the app's menus still run
+it.
 
 A command registered under an existing ID replaces the built-in one for every route that
-runs the ID: its shortcut, the native clipboard event and any menu. This is how a host
+runs the ID: its shortcut, the native clipboard event and any menu. This is how the app
 takes over `edit.copy`, `edit.cut`, `edit.paste` or `edit.duplicate` (recipe in
-[view.md](../guides/view.md#clipboard-copy-cut-paste-duplicate)). The remover returned by
+[the view guide](../guides/view.md#clipboard-copy-cut-paste-duplicate)). The remover returned by
 `register` leaves the ID empty; it does not bring the built-in back. Remount the view for
 that. A command receives a context with `model`, `reader`, `selection`, `view` and, while
 a mouse or pen pointer is over the view, `pointer`: its world position, the point the
@@ -442,8 +473,8 @@ Mod+Z still undoes there.
 
 ### Clipboard shortcuts: the native route
 
-Reading and writing the clipboard works differently in browsers than in Qt, where
-`QClipboard` is always there:
+This section answers how the copy, cut and paste keys reach the system clipboard. A
+browser offers three routes:
 
 | Route | Read (paste) | Write (copy) | Prompt | Where it works |
 | --- | --- | --- | --- | --- |
@@ -460,8 +491,8 @@ like any other binding.
 
 The bridge runs a command only while the keymap binds at least one chord to it. Unbind
 `edit.cut` and a `cut` event runs nothing and keeps the browser's default, whether it came
-from Mod+X, the Edit menu, or another platform chord such as Shift+Delete. A host no longer
-needs to stop these events itself. A paste event's text decides what happens:
+from Mod+X, the Edit menu, or another platform chord such as Shift+Delete. The app does not
+need to stop these events itself. A paste event's text decides what happens:
 
 1. Text that carries the fragment marker is pasted.
 2. Other text pastes nothing and the result is `not-a-fragment`. The in-app buffer is not
@@ -472,12 +503,13 @@ it fires `paste`, so "no event came within N ms" can never be told apart from "t
 slow", and guessing wrong pastes twice. The key-down alone therefore does nothing; the
 event alone runs the command, so one shortcut is always one command. A browser or
 embedding page that fires no clipboard event on a focused non-editable element gets no
-keyboard copy and paste; the host can still call `view.clipboard` (`copy()`, `paste()` from the
+keyboard copy and paste; the app can still call `view.clipboard` (`copy()`, `paste()` from the
 in-app buffer, `pasteFromSystem()`, `exportText`/`importText`).
 
 Browsers aim clipboard events at the focused element only when it is editable, so the
-bridge listens on the document and acts only while focus is inside this editor's root and
-not in a text field. A text field in the overlay therefore keeps its own copy and paste.
+bridge listens on the document and acts only while focus is inside this editor's root, not
+in a field being typed into and not in app content placed in the overlay. A text field in
+the overlay therefore keeps its own copy and paste.
 
 Without a pointer over the view, repeated pastes land at the original position plus one,
 two, three placement steps (default 20 world units, `input.clipboard.step`). With the
@@ -486,15 +518,31 @@ the mouse adds the growing step, so copies cascade instead of stacking.
 
 ## 7. Scoping: which events belong to the editor
 
-- The view root is focusable (`tabindex=0`) and takes focus when pressed. Keyboard
-  listeners sit on the root, not on `window`, so two editors on one page never share
-  shortcuts: only the focused one reacts.
-- Key events from `input`, `textarea`, `select` and `contentEditable` elements (overlay
-  editors included) are left alone, and so are keys during IME composition.
-- Pointer presses on host DOM placed in the overlay start no gesture, and key presses
-  there (a button in a host menu) run no tool key, no shortcut and no clipboard command.
-  Escape or Delete in a host menu therefore never clears or deletes the selection; the
-  host closes its menu and returns focus with `view.element.focus()`.
+This section answers which pointer and key events the editor acts on, and what ends a
+gesture early.
+
+- The view root is focusable (`tabindex=0`) and takes focus when pressed, unless a field
+  being typed into has focus. Keyboard listeners sit on the root, not on `window`, so two
+  editors on one page never share shortcuts: only the focused one reacts.
+- Keys typed into a field are left alone, and so are keys during IME composition. A field
+  is a text-like `input` (text, search, email, URL, phone, password, number, and the date
+  and time types), a `textarea`, a `select` or editable content, inside the overlay or
+  outside it. A checkbox, radio button, range or button is not a field.
+- Keys pressed in app content placed in the overlay (a button in the app's menu) run no
+  tool key, no shortcut and no clipboard command. Escape or Delete in such a menu therefore
+  never clears or deletes the selection; the app closes its menu and returns focus with
+  `view.element.focus()`.
+- Pointer input on app content in the overlay depends on the element's pointer mode, the
+  `pointer` field of its anchor ([the view guide](../guides/view.md) shows overlays):
+  - `"controls"` (the default for an element anchored to a node): only controls in it keep
+    the press, wheel and hover: form fields, buttons, links, labels, editable text, and
+    elements marked `data-nodeeditor-control`. A press anywhere else in the element acts on
+    the canvas underneath, so it selects or drags the node.
+  - `"all"` (the default for world and viewport anchors, such as a menu or a popover): the
+    whole element keeps every press, wheel and hover, and starts no gesture.
+- An overlay element shows only at its `minDetail` level of detail and above (default
+  `"full"` for a node anchor, so content on a node goes away when zoomed out with the
+  painters' text; `"overview"` for the others). A hidden element takes no input.
 - Cancellation sources: `pointercancel`, `lostpointercapture`, Escape, window `blur`, the
   document becoming hidden, a model `reset` (the whole document replaced, for example by
   `loadSnapshot`), a `contextmenu` event on a press that has not started dragging
@@ -514,12 +562,13 @@ Model reset and change are not DOM events: the view forwards them from the model
 change is judged by what the gesture involves: each tool says which nodes, ports and
 connections its running gesture involves (`Tool.involved(state)`), and the router cancels
 the gesture when one of them is removed or changed, from any origin: a local edit by the
-host, an undo or redo, or an external change. Tools compute what they write from the
+app code, an undo or redo, or an external change (for example a
+[sync](../glossary.md#sync)). Tools compute what they write from the
 gesture's start, so a change they did not make would otherwise be overwritten on release.
 The reason is `"entity-removed"`, `"external-change"` for an external change, or
 `"entity-changed"` for the rest. A change of anything else leaves the gesture running, and
-the gesture's own commit never cancels it (the gesture has ended when its commit runs). A
-host that streams local updates to the node being dragged therefore cancels the drag. A lock
+the gesture's own commit never cancels it (the gesture has ended when its commit runs). App
+code that streams local updates to the node being dragged therefore cancels the drag. A lock
 ends a gesture with the reason `"locked"`.
 
 ```mermaid
@@ -540,15 +589,17 @@ flowchart LR
 
 ## 7a. Context menu
 
-The library ships no menu. It raises an event with everything a host needs to build and
-place its own, the way React Flow offers `onNodeContextMenu` and Cytoscape a separate menu
-plugin. A menu item is then just a command: `view.commands.run(id, args)`, with the same
+This section answers how the app builds its own context menu.
+
+The library ships no menu. It raises an event with everything the app needs to build and
+place its own. A menu item is then just a command: `view.commands.run(id, args)`, with the same
 availability text, patch and undo step as the shortcut.
 
 ```ts
 const off = view.on("context-menu", (e) => {
   // e.target: { kind: "node", node } | { kind: "port", node, port }
-  //         | { kind: "connection", connection, member? } | { kind: "canvas" }
+  //         | { kind: "connection", connection, member? } | { kind: "group", group }
+  //         | { kind: "canvas" }
   // e.hits (ordered, topmost first), e.selection, e.invocation, e.modifiers,
   // e.client / e.viewport / e.world
 });
@@ -562,7 +613,7 @@ menu key, Chrome on Android after a long touch).
 
 **Target.** The first hit of the normal pick at the point, the same pick and order a
 click uses (ports hidden at low zoom are not hit), so a menu and a click always
-agree. `hits` holds the whole ordered list for a host that wants to offer "which one?"
+agree. `hits` holds the whole ordered list for an app that wants to offer "which one?"
 on coincident wires.
 
 **Selection rule.** A right-click or long-press on an entity that is not selected makes
@@ -608,7 +659,7 @@ sequenceDiagram
   participant C as context-menu input
   participant R as router
   participant S as selection
-  participant H as host listener
+  participant H as app's listener
   participant M as model
   U->>C: contextmenu (right-click on node B)
   C->>C: listener? not overlay or text? not dragging?
@@ -622,23 +673,27 @@ sequenceDiagram
   M-->>U: one history entry (undo as for the shortcut)
 ```
 
-Demo 1 (`demos/01-first-graph/context-menu.ts`) has a complete host menu in about a
+Demo 1 (`demos/01-first-graph/context-menu.ts`) has a complete menu in about a
 hundred lines: items from `view.commands.list()` with disabled entries showing the
 availability reason, arrow keys, Escape and click-away.
 
 ## 7b. The view lock
 
+This section answers what still works while a view is locked.
+
 A view can be locked (`locked: true` at mount, `view.setLocked(value)` later; the `"lock"`
-event reports changes, see [view.md](../guides/view.md#the-view-lock)). A locked view
+event reports changes, see [the view guide](../guides/view.md#the-view-lock)). A locked view
 refuses editing and keeps viewing: the move, resize, connect and route-editing gestures
 start nothing, `edit.delete`, `edit.cut`, `edit.paste`, `edit.duplicate` and every command
 that edits are unavailable with the reason "The view is locked", while selection, copy,
 fit, reset, pan, zoom and hover work as before. Locking cancels a gesture in progress (and a
 pending connection choice) without committing; unlocking cancels nothing. A command
 registered with `allowWhenLocked: true` runs while locked; any other registered command is
-refused, so a host command that edits stays blocked by default.
+refused, so an app command that edits stays blocked by default.
 
 ## 8. Options
+
+This section answers which input options `mountView` takes.
 
 ```ts
 mountView(container, {
@@ -657,20 +712,29 @@ mountView(container, {
 `autoPan` (section 5a; `false` turns it off), `doubleClickMs` (the gap that makes two
 presses on a route handle a double-click, default 500) and `longPressMs` (section 7a; `false` turns
 the touch long-press off). `reconnect` (section 4d) is off unless set to an object.
-Snapping is off unless `gridStep` is set. A move snaps the node's top-left corner, so a node whose size is not a multiple of the step has its right and bottom edges off the grid; size nodes in grid steps to align them. Nudging by the arrow keys moves by whole steps and keeps the alignment the node had. Options can change while the view runs:
+`groups` sets how group frames respond: `{ dragMembership, titleEditor }`, both on by
+default (dropping a node on a frame changes its group; double-click and F2 open the
+built-in title editor, otherwise the view raises `group-title-edit` for the app's own), or
+`false` to leave frames painted but not interactive.
+
+Snapping is off unless `gridStep` is set. A move snaps the node's top-left corner, so a
+node whose size is not a multiple of the step has its right and bottom edges off the grid;
+size nodes in grid steps to align them. Nudging by the arrow keys moves by whole steps and
+keeps the alignment the node had. Options can change while the view runs:
 `view.setToolOptions({ gridStep: undefined })` turns snapping off from the next input
 event, patches merge key by key, and `view.toolOptions()` returns what is in effect (the
 plain demo's "Snap to grid" checkbox and G key do exactly this).
 
 `input.tools` replaces the tool list (router precedence order); `defaultToolSlots()` gives
-the built-in order: pan, resize, connect, route-edit, reconnect, group-frame, select-move, empty-pan, marquee. Resize sits
-before connect so a press on the resize handle never connects (section 4a); reconnect sits
-after connect and route-edit, so ports win and a route handle edits the route, and before
-select-move so a press near a wire's end pulls that end off (section 4d);
-connect sits
-before select-move so a press on a port connects instead of moving the node; empty-pan only sees
-presses nothing else claimed, and lets Shift or Ctrl/Cmd presses fall through to the
-marquee. Editing needs a model that offers
+the built-in order: pan, resize, connect, route-edit, reconnect, group-frame, select-move,
+empty-pan, marquee. Resize sits before connect so a press on the resize handle never
+connects (section 4a). Connect sits before select-move so a press on a port connects
+instead of moving the node. Reconnect sits after connect and route-edit, so ports win and a
+route handle edits the route, and before select-move so a press near a wire's end pulls
+that end off (section 4d). Group-frame takes a click on a frame's padlock or pin and a
+double-click on its title before select-move sees them. Empty-pan only sees presses nothing
+else claimed, and lets Shift or Ctrl/Cmd presses fall through to the marquee. Editing needs
+a model that offers
 the command API (a `GraphModel` does); a read-only model still allows selection, pan and
 zoom. The `view.selection` handle reads and changes the selection by entity kind and ID
 (the view guide, "The selection: entities, not keys"), and the `"selection"` event reports every
@@ -678,14 +742,21 @@ change.
 
 ## 9. Writing a tool
 
-A tool is `Tool<S>`: `idle` state, `accepts(press, ctx)`, `transition(state, input, ctx)`
-returning `{ state, effects }`, `isIdle(state)`, and optionally `autoPans(state)` (true
-in the states that drag something the view should auto-pan for), and `involved(state)`: the
-IDs of the nodes, ports and connections a gesture in that state reads or will write, so the
-router can cancel it when one of them is removed or changed. The tool context is
-read-only: `pick`, `reader`, `scene`, `selection`, `zoom`, `can(action, id)`,
-`sizeLimits(id)`, `evaluateConnection(from, to)` and `options`. Commit at most one command per gesture and always return to idle on
-commit or cancel; the router cancels for you when an entity you listed in `involved` goes away. Pointer input carries `buttons`, the held buttons as DOM pointer events report them (1 primary, 2 secondary, 4 middle).
+This section answers what a custom tool implements and what it may read.
+
+A tool is `Tool<S>`: an `id`, an `idle` state, `accepts(press, ctx)`,
+`transition(state, input, ctx)` returning `{ state, effects }`, `isIdle(state)`, and
+optionally `autoPans(state)` (true in the states that drag something the view should
+auto-pan for) and `involved(state)`: the IDs of the nodes, ports and connections a gesture
+in that state reads or will write, so the router can cancel it when one of them is removed
+or changed. The tool context is read-only: `pick`, `reader`, `scene`, `selection`,
+`viewport`, `zoom`, `zoomRange`, `can(action, id)`, `sizeLimits(id)`,
+`evaluateConnection(from, to)`, `evaluateReconnect(connection, end, target)`,
+`canDetach(connection)`, `options`, and a few fields the built-in tools need
+(`chooserInstalled`, `verdictsInstalled`, `routeEditors`, `reroute`). Commit at most one
+command per gesture and always return to idle on commit or cancel; the router cancels for
+you when an entity you listed in `involved` goes away. Pointer input carries `buttons`, the
+held buttons as DOM pointer events report them (1 primary, 2 secondary, 4 middle).
 The tool contract (`Tool`, `ToolContext`, `ToolInput`, `ToolEffect`, `toolSlot`, the built-in
 tools) is exported from `@paceholder/nodeeditor-js/view/advanced` and may change before 1.0;
 the main view entry keeps `ToolSlot`, `defaultToolSlots` and the options. The headless harness

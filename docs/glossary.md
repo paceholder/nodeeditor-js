@@ -44,6 +44,14 @@ turn pointer and keyboard input into commands. A view keeps no graph of its own;
 selection and the viewport belong to the view, not to the graph. See
 [rendering in the browser](guides/view.md).
 
+### Layer
+
+One of the three canvases a view stacks: the background (the grid), the scene (group
+frames, connections, nodes and ports) and the interaction layer (drag previews, the
+marquee, presence). Each is redrawn on its own, only when something it shows changed. A DOM
+overlay for HTML elements sits on top. See
+[the three layers](guides/view.md#the-three-layers).
+
 ## The four kinds of entity
 
 ### Node
@@ -133,7 +141,7 @@ only the difference, as one change. It is not a reset: selection, history and ge
 untouched entities survive. Edits go the other way, on the [edit path](#edit-path),
 through `onSubmit`. See
 [the sync path and the edit path](concepts/architecture.md#the-sync-path-and-the-edit-path) and
-[syncing](guides/synced-model.md#6-syncing-snapshots).
+[syncing](guides/synced-model.md#3-syncing-the-backends-graph).
 
 ### Sync path
 
@@ -155,21 +163,21 @@ code sends it to the backend, and the answer comes back through the promise or
 What the backend has agreed to: the last synced graph, plus the edits the backend accepted
 since. `model.confirmedReader()` reads it, and saving and exporting use it, so an edit the
 backend has not answered is never written. See
-[the synced-model guide](guides/synced-model.md#1-the-flow).
+[the synced-model guide](guides/synced-model.md#1-who-talks-to-the-backend).
 
 ### Displayed state
 
 The confirmed state plus the pending edits that still apply, in the order they were made.
 It is what the view shows, and `model.reader` reads it. On a local model the displayed and
 the confirmed state are the same. See
-[the synced-model guide](guides/synced-model.md#1-the-flow).
+[the synced-model guide](guides/synced-model.md#1-who-talks-to-the-backend).
 
 ### Pending edit
 
 An edit the backend has not answered yet. `model.pendingEdits()` lists them in the order
 they were made, each `pending`, `conflicted` (it no longer applies after a sync) or
 `unknown` (the answer was lost). See
-[pending edits](guides/synced-model.md#7-pending-edits-conflicts-and-unknown-outcomes).
+[pending edits](guides/synced-model.md#5-pending-edits-conflicts-and-unknown-outcomes).
 
 ## A word with a narrow meaning
 

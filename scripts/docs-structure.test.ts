@@ -1,15 +1,24 @@
-import { readdirSync, readFileSync, statSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import { existsSync, readFileSync, statSync } from "node:fs";
 import { dirname, join, normalize, relative } from "node:path";
 import { describe, expect, it } from "vitest";
 
-/** The documentation pages: every Markdown file under docs/ except the archive. */
+/**
+ * The documentation pages: every tracked Markdown file under docs/ except the archive. A
+ * local untracked note in the folder is not a page.
+ */
 const DOCS = "docs";
 const README =
   "https://github.com/paceholder/nodeeditor-js/blob/main/README.md";
 
-const pages = readdirSync(DOCS, { recursive: true, encoding: "utf8" })
-  .map((f) => join(DOCS, f).split("\\").join("/"))
-  .filter((f) => f.endsWith(".md") && !f.startsWith(`${DOCS}/archive/`))
+const pages = execFileSync("git", ["ls-files", "-z", DOCS], {
+  encoding: "utf8",
+})
+  .split("\0")
+  .filter(
+    (f) =>
+      f.endsWith(".md") && !f.startsWith(`${DOCS}/archive/`) && existsSync(f),
+  )
   .sort();
 
 const text = new Map(pages.map((p) => [p, readFileSync(p, "utf8")]));

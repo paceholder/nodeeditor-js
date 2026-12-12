@@ -2,21 +2,31 @@
 
 Audience: application developers who add the library to an application.
 
-How an application gets `@paceholder/nodeeditor-js`: what to depend on, what the install builds, which
-Node version is needed, and how to keep one copy of React. The package has four entry points
-(`@paceholder/nodeeditor-js`, `@paceholder/nodeeditor-js/view`, `@paceholder/nodeeditor-js/view/advanced`,
-`@paceholder/nodeeditor-js/react`); it is ESM only and ships its type declarations.
+This page answers how your application gets `@paceholder/nodeeditor-js`: what to depend on,
+what the install builds, which TypeScript and Node settings work, and how to keep one copy of
+React. The package is ESM only, ships its type declarations and has four entry points:
 
-## 1. The consumption path
+| Entry point | What it holds |
+| --- | --- |
+| `@paceholder/nodeeditor-js` | the core: the [model](../glossary.md#model), commands, the file format; runs without a browser |
+| `@paceholder/nodeeditor-js/view` | what you need to show a model in the browser and customize it |
+| `@paceholder/nodeeditor-js/view/advanced` | the view's building blocks, for custom tools and painters |
+| `@paceholder/nodeeditor-js/react` | the React components and hooks |
 
-From the npm registry (see [releasing.md](../contributing/releasing.md) for how versions are
-published):
+The [architecture page](../concepts/architecture.md#1-the-big-picture) explains how they
+depend on each other.
+
+## 1. Where to install it from
+
+This section answers which kinds of dependency work and when to use each.
+
+From the npm registry, which is the normal way:
 
 ```bash
 npm install @paceholder/nodeeditor-js
 ```
 
-To try unreleased work, a host can depend on the repository at GitHub, pinned to a tag or
+To try work that is not released yet, depend on the repository on GitHub, pinned to a tag or
 to a commit:
 
 ```json
@@ -27,58 +37,74 @@ to a commit:
 }
 ```
 
-Pin to a tag or a full commit hash, never to a branch, so every install gets the same
-code. A tag works for a host only after the tag has been pushed to the repository.
+Pin to a tag or a full commit hash, never to a branch, so every install gets the same code.
+A tag works only after it has been pushed to the repository.
 
-Other ways in, by how far they reach:
+Two more ways, for local work:
 
-- A packed tarball (`npm pack`, then `npm install ./paceholder-nodeeditor-js-<version>.tgz`) installs
-  the same files a registry would. Use it to try a build on one machine.
-- A folder link (`npm install ../nodeeditor-js`, or a workspace link) points at the
-  developer's checkout. It works only on a machine where that folder exists, so it does not
-  suit containers or CI. Read the React note in section 4 before using it.
-- The npm registry: the package is published as `@paceholder/nodeeditor-js`.
+- **A packed tarball.** Run `npm pack` in a checkout, then
+  `npm install ./paceholder-nodeeditor-js-<version>.tgz`. It installs the same files the
+  registry would. Use it to try a build on one machine.
+- **A folder link.** `npm install ../nodeeditor-js`, or a workspace link, points at a
+  checkout on your disk. It works only on a machine where that folder exists, so it does not
+  suit containers or CI. Read [section 4](#4-react) before you use it with React.
+
+How versions reach the registry is described in [releasing](../contributing/releasing.md).
 
 ## 2. What the install builds
 
-`dist/` is not committed. A git dependency runs the package's `prepare` script (`tsup`)
-when it is installed, and npm installs the library's development dependencies first so the
-build tools (`tsup` and TypeScript) exist at that moment. The result is `dist/` with
-JavaScript and `.d.ts` files for every entry point, with no manual build step.
+This section answers where the built files come from when you install from git.
 
-The install therefore needs network access to fetch those development dependencies and
-takes a few seconds longer than a registry install. With npm 10, a production-only install
-(`--omit=dev`) and an install with `--ignore-scripts` both still produced `dist/` for the
-git dependency, because npm builds git packages itself. Other package managers were not
-checked; if one skips the build, install the packed tarball instead (`npm ci` and
-`npm run build` in a checkout, then `npm pack`).
+`dist/` is not committed. A git dependency runs the package's `prepare` script (`tsup`) when
+it is installed. npm first installs the library's development dependencies, so the build
+tools (`tsup` and TypeScript) are there at that moment. The result is `dist/`, with
+JavaScript and `.d.ts` files for every entry point. You run no build step yourself.
+
+So a git install needs network access for those development dependencies, and it takes a few
+seconds longer than a registry install. If your package manager skips the build, install the
+packed tarball instead: run `npm ci`, `npm run build` and `npm pack` in a checkout.
 
 ## 3. TypeScript and Node versions
 
-TypeScript finds the types of the four entry points through the package `exports` map, so
+This section answers which compiler settings and Node versions work.
+
+TypeScript finds the types of the four entry points through the package's `exports` map. So
 `tsconfig.json` needs `"moduleResolution": "bundler"` (for code a bundler builds), or
 `"node16"` or `"nodenext"` (for code Node runs). The old `"node"` setting (also called
 `node10`) does not read `exports` and reports the entry points as not found.
 
-Built files run on Node 20 and later; `engines` says so. The build, the headless tests and
-the install check were checked on Node 20. A host that builds with Vite needs the Node
-version its own Vite release asks for, which can be newer.
+The built files run on Node 20 and later; the package's `engines` field says so. CI builds and
+tests the library on Node 20 and Node 22. If your app builds with Vite, use the Node version
+your Vite release asks for, which can be newer.
 
 ## 4. React
 
-React 19 or newer is an optional peer dependency (`react` and `react-dom`). Core and view
-install and build without it. The library never bundles React, so a host that imports
-`@paceholder/nodeeditor-js/react` brings its own copy and ends up with exactly one. When a bundler
-links the library from a folder, it can find a second copy of React next to the linked
-source; tell the bundler to resolve one copy (dedupe or alias) as described in
-[react.md](react.md).
+This section answers how to get exactly one copy of React into your bundle.
+
+React 19 or newer is an optional peer dependency (`react` and `react-dom`). The core and the
+view install and build without it. The library never bundles React: when your app imports
+`@paceholder/nodeeditor-js/react`, it brings its own copy, and the bundle holds exactly one.
+
+A folder link is the exception. The bundler can find a second copy of React next to the
+linked source. Tell the bundler to resolve one copy (dedupe or alias), as described in the
+[React guide](react.md).
 
 ## 5. Checking an install
 
+This section answers how the repository proves that the package installs.
+
 `node scripts/install-check.mjs` in this repository builds, packs and installs the package
-into throwaway projects: the tarball with and without React, a linked folder with and
-without the bundler's dedupe setting, and a git URL pinned to a commit in an empty project.
-Each project imports every entry point, builds with Vite and type-checks with `tsc`. It is
-not part of `npm test` because it installs packages from the network.
+into throwaway projects:
+
+- the tarball with React: all four entry points import, build with Vite and type-check with
+  `tsc`, and the bundle holds one React;
+- the tarball without React: the core and the view install, build and type-check;
+- a linked folder: with the bundler's dedupe setting the bundle holds one React, and without
+  it the check sees two (which shows the check can fail);
+- a git URL pinned to a commit, in an empty project: the install builds `dist/` with types,
+  and all four entry points import.
+
+The check is not part of `npm test`, because it installs packages from the network; CI runs
+it as a separate job.
 
 Previous: [Architecture](../concepts/architecture.md) | Next: [The core model](core-model.md)

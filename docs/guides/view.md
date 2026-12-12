@@ -2,25 +2,25 @@
 
 Audience: application developers who show a model in the browser.
 
-A tutorial for application developers: show a graph model on screen, give node types a
-look, load symbol pictures, theme the result, and read back what is under the pointer.
-Everything here uses two entry points: `@paceholder/nodeeditor-js` for the model, geometry and other
-core names, and `@paceholder/nodeeditor-js/view` for the browser view. Each name has exactly one
-import path. The building blocks the view is assembled from (frame scheduler,
-DOM input, tool router, layer painters, fallback painters) are in
-`@paceholder/nodeeditor-js/view/advanced`; mounting and customizing an editor never needs them. For the model side read [using-the-model.md](using-the-model.md);
-for how the layers fit together read [architecture.md](../concepts/architecture.md); for the
-coordinate spaces and picking rules read [geometry.md](../reference/geometry.md).
+This page answers how to show a [model](../glossary.md#model) in the browser: mount a
+[view](../glossary.md#view), give node types a look, theme it, load pictures, put HTML on
+it, and follow what the user does.
 
-If you know QtNodes: `mountView()` plays the role of `QGraphicsView` plus the scene
-setup around it, but the "scene" is not a list of `QGraphicsItem`s. It is a derived
-projection of the model that the view builds and owns. A node painter is the counterpart
-of `QGraphicsItem::paint()` (or QtNodes' `AbstractNodePainter`), and a node geometry is the
-counterpart of `boundingRect()`/`shape()`. Interaction tools (selection, drag, connect,
-shortcuts) are not part of this guide: see [interaction.md](../reference/interaction.md). This guide
-covers the correct, fast, themeable *display*, panning, zooming and picking.
+Everything here uses two entry points: `@paceholder/nodeeditor-js` for the model, geometry
+and other core names, and `@paceholder/nodeeditor-js/view` for the browser view. Each name
+has exactly one import path. The building blocks the view is assembled from (frame
+scheduler, DOM input, tool router, layer painters, fallback painters) are in
+`@paceholder/nodeeditor-js/view/advanced`; mounting and customizing an editor never needs
+them.
+
+Related pages: [using the model](using-the-model.md) for the model side,
+[architecture](../concepts/architecture.md) for how the parts fit together,
+[geometry](../reference/geometry.md) for coordinate spaces and picking, and
+[interaction](../reference/interaction.md) for tools, gestures and shortcuts.
 
 ## 1. Mounting a view
+
+This section answers how to put a model on the page and take it off again.
 
 ```ts
 import { createGraphModel } from "@paceholder/nodeeditor-js";
@@ -37,96 +37,115 @@ const view = mountView(container, {
 ```
 
 `mountView(container, options)` fills `container` with its own DOM and returns a
-`ViewHandle`. Give the container a size (a block with a height, or a flex child); a
-zero-size container is legal, it simply paints nothing until it has bounds.
+`ViewHandle`. Give the container a size (a block with a height, or a flex child). A
+zero-size container is allowed: it paints nothing until it has a size.
 
 All options are optional:
 
 | Option            | Meaning |
 | ----------------- | ------- |
-| `model`           | Anything with the graph reader plus `change`/`reset` events (a `GraphModel` fits). Without it the scene stays empty. |
+| `model`           | Anything with the graph [reader](../glossary.md#reader) plus `change` and `reset` events (a `GraphModel` or a synced model fits). Without it the scene stays empty. |
 | `geometry`        | A `GeometryRegistry` (outline, hit shape, port anchors per node type). A fresh one is created if omitted. |
-| `painters`        | A `PainterRegistries` set (node, port glyph, connection, background painters). A fresh one with fallbacks is created if omitted. |
-| `theme`           | A theme patch applied over `DEFAULT_THEME` (section 6). |
-| `assets`          | `{ resolve, budgetBytes?, maxSvgChars? }`: the host's asset resolver and cache budget (section 5). |
+| `painters`        | A `PainterRegistries` set (node, port glyph, connection, group frame and background painters). A fresh one with fallbacks is created if omitted. |
+| `theme`           | A theme patch applied over `DEFAULT_THEME` ([section 4](#4-themes-and-overrides)). |
+| `assets`          | `{ resolve, budgetBytes?, maxSvgChars? }`: your asset resolver and the cache budget ([section 5](#5-assets-pictures-without-the-library-fetching-anything)). |
 | `zOrder`          | Paint order of `"connection"`, `"node"`, `"port"`, bottom to top. Default: connections, nodes, ports. |
-| `viewState`       | `{ isSelected(id), isHovered(id), isUnconfirmed?(id), isBlocked?(id), placeholders?() }` merged with the view's own selection and hover, and with what a snapshot model reports as unconfirmed. Default: nothing extra. |
-| `input`           | Tools, keymap and platform, or `false` for none (see [interaction.md](../reference/interaction.md)). Default: the built-in tools and keymap. |
-| `routes`          | A `RouteRegistry`: how each connection kind's path is shaped (Bezier unless you register another router; see "Routes"). |
-| `routeEditors`    | A `RouteEditorRegistry`: the editors that let a user drag a wire's segments (see "Route editors"). |
+| `viewState`       | `{ isSelected(id), isHovered(id), isHidden?(id), isUnconfirmed?(id), isBlocked?(id), placeholders?() }`, merged with the view's own selection and hover, and with what a synced model reports as unconfirmed. Default: nothing extra. |
+| `input`           | Tools, tool options, keymap, platform, clipboard options and the connection chooser, or `false` for no input (see [interaction](../reference/interaction.md)). Default: the built-in tools and keymap. |
+| `routes`          | A `RouteRegistry`: how each connection kind's path is shaped (Bezier unless you register another router; [section 9](#9-wires-routes-route-editors-and-moving-an-end)). |
+| `routeEditors`    | A `RouteEditorRegistry`: the editors that let a user drag a wire's segments ([section 9](#route-editors-shaping-a-wire-segment-by-segment)). |
+| `verdicts`        | Where connection verdicts come from. Default: the model's own `verdicts`, present when it was created with a `connectionValidator` ([verdicts](#verdicts-connecting-while-a-validator-decides)). |
 | `initialViewport` | `{ zoom, panX, panY }`. |
-| `zoomLimits`      | `{ min?, max? }`: narrows the supported zoom range for this view (section 9). |
-| `initialFit`      | `true` or `{ paddingPx, maxZoom }`: fit the content once when the container first has a size; skipped when `initialViewport` is given (section 9). |
-| `locked`          | Start with editing refused (see "The view lock"). Default: unlocked. |
-| `gestureBitmap`   | `{ minVisible?, settleMs?, maxZoomRatio?, maxUncovered? }`: reuse the last scene frame as a picture while panning or zooming a large visible set (section 7). Off when absent. |
+| `zoomLimits`      | `{ min?, max? }`: narrows the zoom range for this view ([section 8](#8-viewport-picking-and-coordinate-conversion)). |
+| `initialFit`      | `true` or `{ paddingPx, maxZoom }`: fit the content once when the container first has a size; skipped when `initialViewport` is given ([section 8](#8-viewport-picking-and-coordinate-conversion)). |
+| `locked`          | Start with editing refused ([the view lock](#the-view-lock)). Default: unlocked. |
+| `label`           | The accessible name of the editor. Default: "Node editor". |
+| `gestureBitmap`   | `{ minVisible?, settleMs?, maxZoomRatio?, maxUncovered? }`: reuse the last scene frame as a picture while panning or zooming a large visible set ([section 7](#reusing-the-last-frame-during-a-gesture)). Off when absent. |
 | `frameClock`      | Test seam replacing `requestAnimationFrame`. |
 
 Nothing touches the browser at import time, so you can import this module while
-server-rendering; the DOM work starts inside `mountView()`.
+server-rendering. The DOM work starts inside `mountView()`.
+
+The view never copies the graph. It subscribes to the model's committed changes, so undo,
+redo, reloads and edits from any source repaint it with no extra code. Several views may
+show one model; each owns its own viewport, selection, theme and caches.
+
+### Accessibility
 
 The root (`view.element`) has the role `application` (the editor handles its own keys, so
 screen readers pass them through), the role description "node editor" and the accessible
-name "Node editor"; pass a localized or more specific name as the `label` mount option
-(`mountView(el, { label: "Circuit diagram" })`) and rename a mounted view with
-`view.setLabel(name)` (no argument restores the default). The canvases
-are hidden from assistive technology. Keyboard navigation between nodes is not there yet.
-
-The view never copies the graph. It subscribes to the model's *committed* changes, so
-undo, redo, reloads and edits from any source repaint it with no extra code. Several views
-may show one model; each owns its own viewport, theme and caches.
+name "Node editor". Pass a localized or more specific name with the `label` option
+(`mountView(el, { label: "Circuit diagram" })`), and rename a mounted view with
+`view.setLabel(name)`; no argument restores the default. The canvases are hidden from
+assistive technology.
 
 ### Disposing
 
 ```ts
-view.dispose(); // idempotent
+view.dispose(); // safe to call twice
 ```
 
 `dispose()` removes every observer, event listener, pending frame request, model
-subscription, cached bitmap and DOM node the view created. Call it when the host component
-unmounts (the demo does it in its hot-reload hook). `view.disposed` tells you whether it
-already happened. This is the web equivalent of destroying the `QGraphicsView` and its
-scene: there is no garbage collector for a pending animation frame or a `ResizeObserver`,
-so leaks are explicit.
+subscription, cached bitmap and DOM node the view created. Call it when the component
+that holds the view unmounts (the demos do it in their hot-reload hook). `view.disposed`
+tells you whether it already happened. Nothing else frees a pending animation frame or a
+`ResizeObserver`, so a view that is not disposed leaks.
 
 ## 2. Why Canvas2D, and why three canvases
 
-You have two broad ways to draw a node editor in a browser:
+This section answers how the view draws, what each [layer](../glossary.md#layer) holds,
+and when each one is redrawn.
 
-- **DOM or SVG elements, one per node and wire.** Convenient: the browser does hit testing,
-  styling and text layout, and it is the best fit for editable widgets. The cost is that
-  every element is a retained object the browser must style, lay out and composite. Thousands
-  of nodes with several ports and wires each means tens of thousands of elements, and a pan
-  or zoom touches all of them. In Qt terms: it is as if every `QGraphicsItem` were a full
-  `QWidget` with its own style sheet.
-- **Canvas2D, immediate mode.** A `<canvas>` is a bitmap you paint into with a `QPainter`-like
-  API (`ctx.fillRect`, `ctx.stroke`, `ctx.drawImage`, `ctx.setTransform`). There are no
-  per-item objects, so cost scales with what you actually draw, and we only draw what is
-  visible. The price: the browser knows nothing about your items, so hit testing, text
-  editing and accessibility are your job. We answer those with the headless geometry
-  scene (picking) and a DOM overlay (editors, menus).
+There are two broad ways to draw a node editor in a browser:
 
-This library uses Canvas2D for the graph and plain DOM only for the few elements that need
-it.
+- **DOM or SVG elements, one per node and wire.** The browser does hit testing, styling
+  and text layout, and it is the best fit for editable widgets. But every element is a
+  retained object the browser must style, lay out and composite. Thousands of nodes with
+  several ports and wires each means tens of thousands of elements, and a pan or a zoom
+  touches all of them.
+- **Canvas2D.** A `<canvas>` is a bitmap you paint into with calls such as `ctx.fillRect`,
+  `ctx.stroke`, `ctx.drawImage` and `ctx.setTransform`. There are no objects per item, so
+  the cost follows what is actually drawn, and the view draws only what is visible. The
+  browser knows nothing about the items, so hit testing, text editing and accessibility
+  are the library's job: picking uses the headless geometry scene, and editors and menus
+  go in a DOM overlay.
+
+This library draws the graph with Canvas2D and uses plain DOM only for the few elements
+that need it.
+
+### The three layers
+
+The view stacks three canvases and one DOM element. Each canvas is a layer: it is cleared
+and redrawn as a whole, and only when something it shows has changed.
+
+| Layer | What it draws | Redrawn when |
+| ----- | ------------- | ------------ |
+| **background** (bottom) | The grid (or your background painter). | Pan, zoom, theme. |
+| **scene** | Group frames, connections, nodes, port glyphs, and the selection outlines and badges on top. | A committed model change, pan, zoom, theme, a painter or geometry registration, an asset that became ready or failed. |
+| **interaction** | Transient drawing: drag previews, the marquee, connection candidates, the resize handle, other users' presence, your own interaction painters. | A tool or presence changes, or you call `view.interaction.invalidate()`. |
+| **overlay** (top, DOM) | Real HTML elements: inline editors, menus, popovers, content on a node ([section 6](#6-overlays-html-content-on-the-view)). | Repositioned once per painted frame, only when elements are attached. |
+
+The layers are separate so that the expensive part is not redrawn when only a cheap part
+changes. Dragging a connection preview or a marquee redraws the interaction canvas, not
+the thousands of nodes on the scene canvas underneath; a model edit redraws the scene but
+not the grid.
 
 ```mermaid
 flowchart TB
-  overlay["<b>overlay</b> (DOM div)<br/>inline editors, menus, tooltips<br/><i>pointer-transparent except attached elements</i>"]
-  interaction["<b>interaction</b> canvas<br/>drag ghosts, marquee, presence<br/><i>repaints when a tool or presence invalidates it</i>"]
-  scene["<b>scene</b> canvas<br/>connections, nodes, port glyphs<br/><i>repaints on model edits, pan, zoom, theme, assets</i>"]
-  background["<b>background</b> canvas<br/>grid<br/><i>repaints on pan, zoom, theme</i>"]
+  overlay["<b>overlay</b> (DOM div)<br/>inline editors, menus, popovers<br/><i>pointer-transparent except attached elements</i>"]
+  interaction["<b>interaction</b> canvas<br/>drag previews, marquee, presence<br/><i>redrawn when a tool or presence invalidates it</i>"]
+  scene["<b>scene</b> canvas<br/>group frames, connections, nodes, port glyphs<br/><i>redrawn on model edits, pan, zoom, theme, assets</i>"]
+  background["<b>background</b> canvas<br/>grid<br/><i>redrawn on pan, zoom, theme</i>"]
   overlay ~~~ interaction ~~~ scene ~~~ background
 ```
 
-Why split into layers? A Qt analogy is `QGraphicsView::setBackgroundBrush`/`drawForeground`
-plus item caching: the expensive part must not be redrawn when only a cheap part changes.
-Dragging a connection preview or a marquee repaints the interaction canvas, not the
-thousands of nodes underneath. The stack is a `position: relative` root `div` with three
-absolutely positioned canvases and the overlay `div`; you reach them as `view.element`,
-`view.canvases` and `view.overlayElement` if you need to attach listeners.
+The stack is a `position: relative` root `div` with three absolutely positioned canvases
+and the overlay `div`. You reach them as `view.element`, `view.canvases` and
+`view.overlayElement` if you need to attach listeners.
 
 ### Redrawn only when dirty, once per frame, never when idle
 
-A browser paints on a display refresh (usually 60 times a second) and offers
+A browser paints on each display refresh (usually 60 times a second) and offers
 `requestAnimationFrame(cb)` to run code just before the next paint. The view uses it like
 this:
 
@@ -139,9 +158,7 @@ this:
 4. If nothing is dirty, no frame is requested. There is no render loop, so an idle editor
    uses no CPU.
 
-Fifty model changes in one tick therefore cost one scene repaint. This is like
-`QWidget::update()` coalescing into one paint event, except that here the layers are
-separate.
+Fifty model changes in one tick therefore cost one scene repaint.
 
 ```mermaid
 sequenceDiagram
@@ -161,14 +178,14 @@ sequenceDiagram
   S->>S: clear dirty set, lay out overlay elements, record stats
 ```
 
-What dirties what:
+What marks which layer dirty:
 
 | Event                                   | Dirty layers |
 | --------------------------------------- | ------------ |
 | Committed model change, `reset`, geometry registration change | scene |
 | Pan, zoom (`viewport.set/panBy/zoomAt`) | background, scene (interaction too while presence or a resize handle is shown) |
 | `setTheme`                              | background, scene |
-| Painter registry change                 | scene (background slot: background) |
+| Painter registry change                 | scene (the background slot: background) |
 | Asset became ready or failed            | scene |
 | Container resized or pixel ratio changed | all three, painted at once (see below) |
 | Hover moved to or from a node whose painter sets `repaintOnHover` | scene (otherwise nothing) |
@@ -179,31 +196,35 @@ What dirties what:
 You can force a repaint with `view.invalidate("scene")` (any of `"background"`, `"scene"`,
 `"interaction"`).
 
-### Pixel ratio and Retina backing stores
+### Pixel ratio and sharp lines
 
-A canvas has two sizes: the CSS size on the page and the *backing store*, the actual grid
-of pixels. On a Retina/HiDPI display the device pixel ratio (DPR) is 2 or more: one CSS pixel
-is a 2x2 block of physical pixels. If the backing store were only CSS-sized, the browser
-would stretch it and everything would look blurry. The view therefore sizes every canvas to
-`cssSize x dpr` and applies a device matrix, so you draw in CSS-pixel and world units while
-the lines stay crisp. Where the browser reports the exact device-pixel box of the container
-(Chromium), that box is used, because `cssSize x dpr` rounded can land one pixel off the
-pixels the browser snapped the element to, which blurs lines at ratios such as 1.25 or 1.5.
+A canvas has two sizes: its CSS size on the page and its *backing store*, the actual grid
+of pixels. On a HiDPI display the device pixel ratio (DPR) is 2 or more: one CSS pixel is a
+2x2 block of physical pixels. A backing store of only the CSS size would be stretched and
+look blurry. The view therefore sizes every canvas to `cssSize x dpr` and applies a device
+matrix, so you draw in CSS-pixel and world units while the lines stay sharp. Where the
+browser reports the exact device-pixel box of the container (Chromium), the view uses that
+box, because `cssSize x dpr` rounded can land one pixel off the pixels the browser snapped
+the element to, which blurs lines at ratios such as 1.25 or 1.5.
+
 Each canvas's backing area is capped at 16 777 216 pixels (4096 x 4096), the per-canvas
 limit of iOS Safari, beyond which a canvas is silently blank there; above it the effective
-ratio is lowered and painting follows it. The DPR is watched: dragging the window to another
-monitor, or browser zoom, resizes the backing stores and repaints. `view.metrics()` returns
-the current `{ width, height, dpr }` (the effective ratio) if you want to check.
+ratio is lowered and painting follows it. The view watches the DPR: moving the window to
+another monitor, or browser zoom, resizes the backing stores and repaints.
+`view.metrics()` returns the current `{ width, height, dpr }` (the effective ratio).
 
 Resizing a canvas clears it. The view repaints all three layers inside the resize
-observation, which runs after layout and before the browser paints, so a resize never shows
-a blank frame. Grid lines are placed on device-pixel centres, so they stay one device pixel
-wide at fractional ratios.
+observation, which runs after layout and before the browser paints, so a resize never
+shows a blank frame. Grid lines are placed on device-pixel centres, so they stay one device
+pixel wide at fractional ratios.
 
-## 3. Geometry and painters are separate registrations
+## 3. Giving node types a look: geometry and painters
 
-Following the QtNodes split between geometry and painter, a node type needs two independent
-registrations. Neither requires the other to change.
+This section answers how a node type gets its shape and its look, and how to write your
+own painter.
+
+A node type needs two independent registrations, and neither requires the other to
+change:
 
 ```ts
 import {
@@ -232,214 +253,36 @@ painters.connections.replace("default", createConnectionPainter({ arrowhead: tru
 const view = mountView(container, { model, geometry, painters });
 ```
 
-- **Geometry** (core, headless) answers body bounds, hit shape, painted bounds and port
+- **Geometry** (core, headless) gives the body bounds, hit shape, painted bounds and port
   anchors in node-local space. Picking and culling use it, so they work without a browser.
-- **Painters** (view) only draw. There are four slots: `nodes` keyed by node type,
-  `portGlyphs` keyed by the port's `typeKey`, `connections` keyed by connection `kind`, and a
-  single `background` slot (default: the grid, `paintGrid` from `@paceholder/nodeeditor-js/view/advanced`).
-- The default grid keeps a steady on-screen density. When zooming out brings its lines
-  closer than 8 CSS px, it steps up by `gridMajorEvery` (with the defaults: 20, then 100,
-  then 500 world units …), and the finer lines of each level fade in as they open up.
-  QtNodes draws fixed 15 and 150 scene-unit grids and gets away with it because its
-  default zoom range stops at 0.3; here the zoom goes far lower for large graphs, so the
-  grid has to adapt.
+- **Painters** (view) only draw. There are five slots: `nodes` keyed by node type,
+  `portGlyphs` keyed by the port's `typeKey`, `connections` keyed by connection `kind`,
+  the single `group` slot for group frames (see [groups](groups.md)), and the single
+  `background` slot (default: the grid, `paintGrid` from
+  `@paceholder/nodeeditor-js/view/advanced`).
+- The default grid keeps a steady density on screen. When zooming out brings its lines
+  closer than 8 CSS pixels, it steps up by `gridMajorEvery` (with the defaults: 20, then
+  100, then 500 world units, and so on), and the finer lines of each level fade in as they
+  open up. So the grid stays readable at any zoom.
 - Lookups never fail. An unregistered node type gets the placeholder painter, an
   unregistered port type a round dot, an unregistered connection kind a plain stroked path.
 - `register(key, painter)` returns a `Result` and rejects `duplicate-type`; `replace`
-  overwrites. Changing a registration after mount repaints automatically (`view.painters`
+  overwrites. Changing a registration after mount repaints by itself (`view.painters`
   and `view.geometry` are the same objects you passed in).
 
 Painters are *pure*: they write pixels and nothing else, keep no state between calls and
 never write to the model. Any cache (such as text measurement) belongs to the painter
-instance, not to a module.
+instance, not to a module. Painters never load images or fetch anything themselves; they
+ask the `assets` drawer ([section 5](#5-assets-pictures-without-the-library-fetching-anything)).
 
-### Routes: how a connection's path is shaped
-
-The path itself comes from a third registration, separate from geometry and painters: a
-**route registry** keyed by connection kind (core, so the headless scene uses it too).
-Without one, every connection is a cubic Bezier as before.
-
-```ts
-import {
-  createOrthogonalRouter,
-  createRouteRegistry,
-} from "@paceholder/nodeeditor-js";
-
-const routes = createRouteRegistry(); // unregistered kinds: Bezier
-routes.register("signal", createOrthogonalRouter({ cornerRadius: 6 }));
-routes.register("bus", createOrthogonalRouter({ clearance: 40 }));
-
-const view = mountView(container, { model, geometry, painters, routes });
-```
-
-- `createOrthogonalRouter({ clearance, cornerRadius })` draws horizontal and vertical
-  segments with the fewest bends. `clearance` (default 20 world units) is how far a wire
-  leaves and enters each port along its facing direction before turning; ports facing
-  each other closer than twice that meet halfway. `cornerRadius` (default 0, sharp)
-  rounds the corners; a radius too large for a short segment is reduced to fit. The
-  rounded path is the one that is picked and culled, not only the one that is drawn.
-- `createStraightRouter()` and `createBezierRouter()` are the other built-ins. A host
-  that wants every unregistered kind orthogonal passes
-  `createRouteRegistry({ default: createOrthogonalRouter() })`.
-- `view.routes` is the registry (the one you passed, or a fresh one). Switching a kind
-  live recomputes only that kind's paths and repaints the scene layer; it is not an
-  edit, so nothing goes into the undo history:
-
-  ```ts
-  checkbox.addEventListener("change", () => {
-    view.routes.replace(
-      "default",
-      checkbox.checked ? createOrthogonalRouter() : createBezierRouter(),
-    );
-  });
-  ```
-
-- Drag previews follow the same routes: a moved or resized node's wires keep their
-  kind's shape on every frame. The provisional wire of a connection drag uses
-  `routes.defaultRouter`, because the kind is decided only when the connection is
-  committed (sometimes by a chooser); set the default to orthogonal if all your wires
-  are.
-- An orthogonal wire keeps clear of its own two nodes (around them, or between them when
-  they are far enough apart) but not of other nodes yet. Each path carries an outcome,
-  passed to connection painters as `route` in `ConnectionPaintInput`:
-  `{ status: "complete" | "provisional" | "unroutable", clearOf: "nothing" |
-  "endpoint-nodes" }`. When no shape avoids both endpoint nodes (for example when they
-  overlap) the best one is drawn anyway with status `unroutable`; the library draws no
-  mark for it, so a custom painter can, for instance with a dash:
-
-  ```ts
-  painters.connections.replace("signal", {
-    paint(ctx, input) {
-      if (input.route.status === "unroutable") ctx.setLineDash([2, 2]);
-      base.paint(ctx, input); // e.g. createConnectionPainter()
-    },
-  });
-  ```
-
-The connection painter needs no change for orthogonal wires: `tracePath` draws a
-polyline with `lineTo` and `arcTo`, endpoint dots sit on the ports, the arrowhead points
-along the last segment and a dash runs continuously around the corners.
-
-### Route editors: shaping a wire segment by segment
-
-Pointer mechanics for reshaping a wire are a fourth registration, per connection kind
-and independent of the router and the path painter. A **route editor** says which
-handles a connection offers, how a press finds one, which constraints a drag produces
-and what a double-click does. The library supplies one for orthogonal wires:
-
-```ts
-import {
-  createOrthogonalSegmentEditor,
-  createRouteEditorRegistry,
-  mountView,
-} from "@paceholder/nodeeditor-js/view";
-
-const routes = createRouteRegistry();
-routes.register("signal", createOrthogonalRouter({ cornerRadius: 6 }));
-const routeEditors = createRouteEditorRegistry();
-routeEditors.register("signal", createOrthogonalSegmentEditor());
-
-mountView(container, { model, routes, routeEditors });
-```
-
-- Select an orthogonal wire: a small square grip appears on **every** segment, the first
-  and the last included. A grip is filled when the segment is pinned and outlined when it
-  is free. Hovering a segment shows the resize cursor.
-- Drag a segment perpendicular to its direction. The wire is re-routed live (the preview
-  lives on the interaction layer, like move previews); on release one history entry
-  "Edit route" stores a **pinned segment** at the new coordinate. Earlier pins are kept.
-  Escape cancels. A press on a handle never moves nodes or changes the selection. The
-  short stub at each port stays fixed: dragging the first or last segment (or the only
-  segment of a straight wire) makes the router add a step after the stub.
-- A **diamond** next to a square (16 CSS px along the segment toward its later end) shows
-  on segments at least 48 CSS px long on screen (`splitMinPx` in the editor options).
-  Dragging it breaks the segment at the diamond into a step: the part before stays, a
-  new perpendicular segment appears, the part after follows the pointer. One entry adds
-  two bends; repeated breaks can build any orthogonal path between the two stubs. The
-  diamond shows the move cursor.
-- On release the editor drops every pin whose removal leaves the routed path unchanged,
-  so dragging a step back into line removes its bends, and a drag that ends where it
-  started stores nothing and adds no history entry. The editor learns about routing
-  through the `reroute` callback of its context, not through the route registry.
-- The orthogonal router then runs the wire through its pins in order and only adapts the
-  free segments. A pin keeps its coordinate when a node moves; if that puts it behind a
-  port, the wire gains bends to reach the port from its facing direction.
-- Double-click a pinned segment to free it (one history entry, other pins stay). The
-  second press must come within `toolOptions.doubleClickMs` (default 500) and the drag
-  threshold of the first. Double-clicking a free segment does nothing.
-- `route.reset` (no default key; "Reset route" in the plain demo's context menu) removes
-  every pin from the selected wires in one entry. It is unavailable when none of them has
-  a pin.
-- Pins follow the wire: copy, paste and duplicate shift them by the placement offset,
-  and a move that carries both end nodes shifts them too (one end alone leaves them).
-- A kind without a registered editor behaves as before: a press selects, a drag does
-  nothing. A host can register its own editor for a kind (`routeEditors.replace`) and its
-  router and painter stay untouched. `RouteEditor` is `handles`, `hit`, `drag`,
-  `activate` and `cursor` (handles carry a `role`, `move` or `split`; `handles` and `hit`
-  get the zoom, `drag` also gets `reroute`); constraints are `{ kind: "segment", orientation, at }` in
-  world coordinates, ordered from the `from` end.
-- Limits: there are no waypoints, no snapping of segments, and Bezier or straight kinds have no
-  editor. Pinned routes ignore the bodies of unrelated nodes, like automatic routing.
-
-### Reconnecting a wire's end
-
-Dragging a connection **close to one of its ends** pulls that end off, and dropping it on
-another port moves it there. The connection keeps its ID, kind and route pins; only the endpoint changes.
-No selection is needed. The tool is **off by default** because it gives a drag on a
-connection a meaning. Turn it on with an object (an empty one takes the defaults):
-
-```ts
-mountView(container, {
-  model,
-  input: { toolOptions: { reconnect: { onEmptyDrop: "cancel" } } },
-});
-```
-
-- A connection can be grabbed only in a **grab zone** at each end: a quarter of its drawn
-  length, measured along the path, and at least 24 CSS pixels. The middle is left alone: a
-  press there selects the wire, with no cue and no `grab` cursor.
-- Hovering a grab zone (away from ports and nodes) fades that whole zone, the part that
-  comes loose, and shows a small grab point on the path under the pointer. The faded part
-  stays the same as the pointer moves within the zone, and a dashed wire keeps its dashes. On a wire so short that
-  the zones meet, the exact middle takes the `to` end. The cursor is `grab`. A
-  connection the capability model or the view lock forbids detaching shows nothing.
-- Drag past the drag threshold. The stored wire is hidden from the scene while the gesture
-  lasts, and a provisional wire runs from the end that stays to the pointer. Candidate ports
-  show the same states as the connect gesture; the policy judges each one with the wire
-  being moved passed as replaced, so a port the wire already occupies is compatible and a
-  duplicate check does not count it.
-- Release on a compatible port: one `reconnect` command, one history entry, one undo.
-  Releasing on the port the end came from commits nothing. Releasing on a refused port
-  keeps the wire and raises `connection-rejected` with the reason.
-- Release on empty space: `onEmptyDrop: "cancel"` (the default) keeps the wire;
-  `"delete"` deletes it as one history entry. Escape, a lost pointer, and any committed
-  change to the wire, its fixed end or that port's node cancel the gesture
-  (`gesture-cancelled` names the reason), and the old wire is drawn again. A host validator
-  is waited for exactly as in the connect gesture.
-- **A press on a port depends on whether it is full.** A port with room starts a new wire
-  (connect tool). A port that has reached its `limit` never starts one, since the default
-  policy could only refuse the drop; the check uses the limit alone, before the policy is
-  asked. If the full port holds exactly one wire, that wire's end at the port is pulled off
-  (the same gesture, with the same preview and drop rules). If it holds several, or the
-  `reconnect` option is off, the press starts no wire and acts on the node (a drag moves
-  it); the wire to detach is grabbed on the wire itself. A click on a full port selects its
-  node. A press on a node belongs to the node. A press with
-  Shift, Alt or the platform modifier is left to selection and snapping. A click without
-  dragging selects the wire as before.
-- Precedence: the reconnect tool comes after the connect tool and route editing, so a port
-  wins, and the handle of a selected orthogonal wire edits the route (hovering it shows the
-  route cursor and no grab cue, even inside a grab zone); any other press in a grab zone
-  pulls that end off.
-- Limits: one connection at a time, no keyboard version, and no chooser for a policy
-  that offers several alternatives (nothing is committed and the choice cue is shown).
-  Touch has no hover, so the cue is not shown there. Route pins are not reset by a
-  reconnect. `reconnectTool` is exported from `@paceholder/nodeeditor-js/view/advanced` for
-  hosts that build their own tool list.
+How a connection's path is shaped is a third registration, the route registry; it is
+covered with the other wire settings in
+[section 9](#9-wires-routes-route-editors-and-moving-an-end).
 
 ### The image-symbol preset
 
-An image-symbol node is a picture (SVG or raster) with ports placed anywhere on it. This is
-the primary preset, meant for physical-system schematics. Three pieces cooperate:
+An image-symbol node is a picture (SVG or raster) with ports placed anywhere on it, meant
+for physical-system schematics. Three pieces work together:
 
 1. The node type declares its ports with a `placement`: fractions of the body box, `0..1`,
    in the *unrotated* frame. `{ x: 0, y: 0.5 }` is the middle of the left edge,
@@ -466,8 +309,10 @@ model.createNode("tank", { x: 130, y: 250 }, {
 
 The painter finds the picture through the node's payload field `asset` by default; pass
 `createImageSymbolPainter({ assetOf: (node) => ... })` to read it elsewhere. The value is an
-opaque reference your asset resolver understands (section 5), never a URL the library
-fetches itself.
+opaque reference your asset resolver understands
+([section 5](#5-assets-pictures-without-the-library-fetching-anything)), never a URL the
+library fetches itself. The painter draws a monochrome SVG icon in the `iconTint` colour
+([section 4](#4-themes-and-overrides)).
 
 **Rotation and mirroring.** The node's `rotation` (quarter turns) and `mirrored` flag are
 model fields set by `model.rotateNodes([id], 1)` and `model.mirrorNodes([id])`. Painting,
@@ -483,34 +328,34 @@ its ports and connections.
 
 ### The card preset
 
-A card is a rounded body with a title bar and port rows below it (or ports along the top and
-bottom edges when vertical): the conventional QtNodes look. `createCardGeometry()` and
-`createCardPainter()` ship as a pair; the painter reads an optional secondary label from the
-payload field `subtitle` (override with `secondaryOf`), fits text with a cached measurer, and
-hides the secondary label at reduced detail. Keep the bar heights in agreement: the painter's
-`titleHeight` option and the geometry's `titleHeight` both default to 28.
+A card is a rounded body with a title bar and port rows below it (or ports along the top
+and bottom edges when vertical). `createCardGeometry()` and `createCardPainter()` ship as a
+pair. The painter reads an optional secondary label from the payload field `subtitle`
+(override with `secondaryOf`), fits text with a cached measurer, and hides the secondary
+label at reduced detail. Keep the bar heights in agreement: the painter's `titleHeight`
+option and the geometry's `titleHeight` both default to 28.
 
 ### Placeholders
 
-`placeholderNodePainter` (a hatched, dashed box with a "?" and the title or type name) is the
-fallback for node types without a painter, so a document that contains a type your app does
-not know still opens and stays editable. `drawPlaceholder(...)` is exported for
+`placeholderNodePainter` (a hatched, dashed box with a "?" and the title or type name) is
+the fallback for node types without a painter, so a document that contains a type your app
+does not know still opens and stays editable. `drawPlaceholder(...)` is exported for
 painters that want the same look for their own error state. `boxNodePainter` is a plain
-rounded box with a centered title, handy while prototyping. All three come from
+rounded box with a centred title, handy while prototyping. All three come from
 `@paceholder/nodeeditor-js/view/advanced`.
 
 ### Writing a custom node painter
 
-A `NodePainter` is an object with one method. The context transform is already set to
-*node-local* space (origin at the body center, one unit per world unit), and the context is
-saved and restored around the call, so you do not need to undo your changes. This is
-`QGraphicsItem::paint()` with the painter already translated, rotated and clipped.
+A `NodePainter` is an object with one method, `paint(ctx, input)`. The context transform
+is already set to *node-local* space (origin at the body centre, one unit per world unit,
+rotated and mirrored with the node), and the context is saved and restored around the
+call, so you do not need to undo your changes.
 
 ```ts
 import type { Payload } from "@paceholder/nodeeditor-js";
 import type { NodePainter } from "@paceholder/nodeeditor-js/view";
 
-// The payload is host data (JSON); read the one field this painter understands.
+// The payload is the app's own JSON data; read the one field this painter understands.
 function levelOf(payload: Payload): number {
   if (typeof payload !== "object" || payload === null || Array.isArray(payload)) return 0;
   const v = (payload as { readonly [k: string]: Payload }).level;
@@ -553,179 +398,93 @@ The input object (`NodePaintInput`) carries:
 | ---------- | ------- |
 | `node`     | The `NodeRecord` (type, title, payload, status, ...). Read-only. |
 | `bounds`   | Body box in node-local space. |
-| `style`    | `ResolvedStyle`: theme tokens after type and entity overrides (section 6). |
-| `detail`   | `DetailPolicy`: whether to draw the title and secondary labels (section 7). |
+| `style`    | `ResolvedStyle`: theme tokens after type and entity overrides ([section 4](#4-themes-and-overrides)). |
+| `detail`   | `DetailPolicy`: whether to draw the title and secondary labels ([section 7](#7-level-of-detail)). |
 | `unit`     | Local units per CSS pixel when line widths are screen-space, else 1. Multiply pixel-sized strokes by it. |
 | `assets`   | `AssetDrawer`; `assets.drawAsset(ref, rect, tint?)` returns `"drawn"`, `"pending"` or `"failed"`. |
-| `state`    | `{ selected, hovered, unconfirmed, blocked, diagnostics }` from the view state and the node's `status`. `hovered` is current whenever the scene paints; set `repaintOnHover: true` on the painter if it draws hover, so a hover change repaints the scene (otherwise it does not, since no built-in painter draws hover). `unconfirmed` is true while an edit of the node awaits an external authority's answer (a snapshot model's `unconfirmed()`); no built-in painter draws it. `blocked` is true while the node is selected but the current drag cannot move it; the scene layer draws its padlock badge, so a painter need not. |
+| `state`    | `{ selected, hovered, unconfirmed, blocked, diagnostics }`, from the view state and the node's `status`. |
+
+About `state`:
+
+- `hovered` is current whenever the scene paints. A hover change repaints the scene only
+  for a painter that sets `repaintOnHover: true`, since no built-in painter draws hover.
+  To show hover without a scene repaint, draw it on the interaction layer
+  ([hover](#hover-which-entity-is-under-the-pointer)).
+- `unconfirmed` is true while an edit of the node waits for the backend's answer (a
+  [synced model](../glossary.md#synced-model)'s `unconfirmed()`). No built-in painter draws
+  it; the look is yours.
+- `blocked` is true while the node is selected but the current drag cannot move it. The
+  scene layer draws a padlock badge for it (below), so a painter need not.
+
+### Port glyph and connection painters
 
 Port glyph painters run in *world* space and receive `port`, `position`, an outward unit
-`normal`, `style`, `detail`, `unit` and `unconfirmed`. Unlike node and connection painters they are **not**
-wrapped in their own `save`/`restore`: a canvas `save`/`restore` pair copies and restores
-the whole drawing state (transform, clip, colors, line style, font, shadow, ...), and with
-tens of thousands of ports on screen that copy was a measurable part of the frame. The
-scene layer sets `fillStyle` (the port fill), `strokeStyle` (the port stroke) and
-`lineWidth` (`unit`) before every glyph and restores once after all ports. A glyph painter
-may change those three freely; if it changes anything else (the transform, a clip, line
-dash, global alpha, a shadow), it must restore that itself before returning, or wrap its
-own body in `ctx.save()`/`ctx.restore()`. Connection painters also run in world space and
-receive the `connection`, its `path` (`PathGeometry`), `style`, `detail`, `unit`,
-`selected` and `unconfirmed`. Selection outlines and node badges are drawn by the scene layer *after*
-your painter, so no painter or detail level can hide them.
+`normal`, `style`, `detail`, `unit` and `unconfirmed`. They are **not** wrapped in their own
+`save`/`restore`: a canvas `save`/`restore` pair copies and restores the whole drawing
+state (transform, clip, colours, line style, font, shadow, ...), and with tens of thousands
+of ports on screen that copy is a measurable part of the frame. The scene layer sets
+`fillStyle` (the port fill), `strokeStyle` (the port stroke) and `lineWidth` (`unit`) before
+every glyph and restores once after all ports. A glyph painter may change those three
+freely; if it changes anything else (the transform, a clip, line dash, global alpha, a
+shadow), it must restore that itself before returning, or wrap its own body in
+`ctx.save()`/`ctx.restore()`.
+
+Connection painters also run in world space, inside their own `save`/`restore`, and
+receive the `connection`, its `path` (`PathGeometry`), the `route` outcome
+([section 9](#routes-how-a-connections-path-is-shaped)), `style`, `detail`, `unit`,
+`selected` and `unconfirmed`.
+
+Selection outlines and node badges are drawn by the scene layer *after* your painter, so no
+painter or detail level can hide them.
+
+### Badges
 
 Node badges are round filled discs of constant size on screen, in one row on the node's top
-edge: the first is centred on the body's top-right corner, the next ones further left with a
-small gap between discs. They
-are drawn in the node's own space, so they turn with a rotated node. An `error` or `warning`
-`status` gives a plain dot in the theme's `error` or `warning` colour. A selected node that
-the current drag cannot move (the view is locked, or a capability denies the move) gets a padlock badge for the duration of the drag, first in the row: a
-larger disc in the `warning` colour holding a closed padlock, the same icon at the same size
-and line width as a group frame's padlock (its box side is the group frame metric
-`lockSizePx`), drawn in whichever of `background` and `textColor` contrasts more with the disc.
-Badges differ by shape and size, not only colour. Only the
-scene layer repaints for it, once when the drag starts and once when it ends.
+edge: the first is centred on the body's top-right corner, the next ones further left with
+a small gap between discs. They are drawn in the node's own space, so they turn with a
+rotated node. An `error` or `warning` `status` gives a plain dot in the theme's `error` or
+`warning` colour.
+
+A selected node that the current drag cannot move (the view is locked, or a capability
+denies the move) gets a padlock badge for the duration of the drag, first in the row: a
+larger disc in the `warning` colour holding a closed padlock. It is the same icon, at the
+same size and line width, as a group frame's padlock (its box side is the group frame
+metric `lockSizePx`), drawn in whichever of `background` and `textColor` contrasts more with
+the disc. Badges differ by shape and size, not only by colour. Only the scene layer repaints
+for the padlock, once when the drag starts and once when it ends.
+
+### When a painter throws
 
 A painter that throws does not break the view. The canvas state saved before the call is
 restored (a clip it set is gone), the rest of the frame paints, and every layer paint starts
 from a reset context. The error goes to `view.on("paint-error", ({ layer, error }) => ...)`,
 once per layer per frame; with no listener it is rethrown asynchronously, so it still
-reaches the console. A painter that throws is not called again for that node or connection
-until the entity changes, the painter is replaced or the theme changes, so it is reported once,
-not on every frame. A node whose painter failed is drawn as a dashed outline in the theme's
-`error` colour with an error badge; a failed connection is drawn as a dashed line in that
-colour. A port glyph that throws loses only its own glyph, and is not called again for that port
-under the same conditions.
+reaches the console.
 
-Painters should not load images or fetch anything themselves. Ask the `assets` drawer.
+A painter that threw is not called again for that node or connection until the entity
+changes, the painter is replaced or the theme changes, so it is reported once, not on every
+frame. Meanwhile the entity shows an error state: a node is drawn as a dashed outline in the
+theme's `error` colour with an error badge, and a connection as a dashed line in that
+colour. A port glyph that throws loses only its own glyph, and is not called again for that
+port under the same conditions.
 
-## 4. The coordinate chain, in one paragraph
+### The coordinate chain
 
-Per painted node the scene layer sets one matrix, `device . viewport . node`, then calls
-your painter. So inside a node painter you work in node-local units; inside port and
+For each painted node the scene layer sets one matrix, `device . viewport . node`, then
+calls your painter. So inside a node painter you work in node-local units; inside port and
 connection painters in world units; in the background painter in CSS pixels
 (`frame.viewportToDevice`). The same chain feeds picking and anchors, which is why a
-rotated symbol cannot have a port drawn in one place and clickable in another. The
-spaces are described in [geometry.md](../reference/geometry.md).
+rotated symbol cannot have a port drawn in one place and clickable in another. The spaces
+are described in [geometry](../reference/geometry.md).
 
-## 5. Assets: pictures without the library fetching anything
+## 4. Themes and overrides
 
-Painters refer to pictures by an opaque *reference* string (for example `"pump-symbol"`).
-The host decides what it means by supplying a resolver. The library never fetches a URL
-on its own, so it cannot be turned into a request proxy, and hosts keep full control over
-authentication, caching and storage.
+This section answers how to change colours, line widths and fonts, for the whole view, for
+one kind of entity or for one entity.
 
-```ts
-const view = mountView(container, {
-  model,
-  assets: { resolve: resolveAsset },
-});
-
-async function resolveAsset(ref: string) {
-  const url = ASSET_URLS[ref];
-  if (!url) throw new Error(`unknown asset ${ref}`);
-  const res = await fetch(url);
-  if (!res.ok) throw new Error(`asset ${ref}: HTTP ${res.status}`);
-  return { kind: "svg", text: await res.text() } as const;
-}
-```
-
-The resolver returns an `AssetSource`: `{ kind: "svg", text }` or `{ kind: "blob", blob }`
-(PNG, WebP and so on). A URL is deliberately not a source kind. A rejection marks the asset
-failed.
-
-```mermaid
-flowchart TD
-  paint["painter calls assets.drawAsset(ref, rect)"] --> known{"asset known?"}
-  known -- no --> resolve["host resolver(ref)<br/>async"]
-  resolve -- rejected --> failed["failed<br/>(diagnostic, placeholder shown)"]
-  resolve -- source --> svg{"SVG?"}
-  svg -- yes --> screen{"safety screen"}
-  screen -- unsafe --> failed
-  screen -- ok --> decode["decode to an image"]
-  svg -- "no (blob)" --> decode
-  decode -- error --> failed
-  decode --> ready["ready: decoded source kept"]
-  ready --> bucket{"bitmap for this<br/>zoom bucket cached?"}
-  bucket -- yes --> draw["drawImage from cache"]
-  bucket -- no --> raster["rasterize bucket in background"]
-  raster --> near["meanwhile draw nearest cached bucket, or nothing"]
-  raster --> cache["store in LRU cache,<br/>repaint scene"]
-```
-
-Key behaviors:
-
-- **Non-blocking.** `drawAsset` never waits. It returns `"pending"` while the request is in
-  flight (the painter draws nothing or a lower-resolution bucket), and the scene repaints
-  by itself when the asset becomes ready or fails.
-- **SVG safety screening.** SVG is markup, and markup can carry active content. Before
-  decoding, the text is parsed and rejected if it is larger than `maxSvgChars` (default
-  1 MiB), declares entities, is not well-formed, or contains `script`, `foreignObject`,
-  `iframe`, `object`, `embed`, `link`, `meta`, `base` and similar elements, `on*` event
-  attributes, or any reference other than an in-document `#fragment` or inline
-  `data:image/` (including external `url(...)` and `@import`), and `set` or `animate`
-  elements that target `href`. A blob is screened as SVG when its media type starts with
-  `image/svg+xml` (so `image/svg+xml;charset=utf-8` is too). A rejected asset gets code
-  `"unsafe"`. The screen is a second layer: the real isolation is that SVG is decoded only
-  through an image element, and browsers run no script and fetch nothing for SVG used as an
-  image. If your host needs a different policy, sanitize inside your resolver.
-  `screenSvg(text)` is exported if you want to run the same check yourself. An SVG's
-  intrinsic size (its `width` and `height`, else its `viewBox`) is scaled down, keeping the
-  aspect ratio, to at most 4096 on the longer side, so a declared size of 30 000 cannot claim
-  the budget.
-- **Why bitmaps.** Drawing an SVG through Canvas2D means decoding and rasterizing its vector
-  data. Doing that for every node on every frame during a pan would be far too slow. Instead
-  each SVG is rasterized once into an `ImageBitmap` (a ready-to-blit pixel buffer in the
-  browser's own memory) and each frame just copies it with `drawImage`. This is the web
-  counterpart of `QGraphicsItem::DeviceCoordinateCache`: render once, blit many times, and
-  invalidate when the scale changes.
-- **Zoom buckets.** Re-rasterizing at every zoom step would defeat the cache, so bitmaps are
-  rendered only at power-of-two multiples (1/8x to 16x) of the picture's intrinsic size,
-  chosen from `zoom * devicePixelRatio`, and capped at 4096 pixels on the long side for every
-  source, raster pictures included. Smooth
-  zooming reuses a handful of bitmaps. When zoom crosses into a new bucket the nearest
-  cached bitmap is drawn scaled while the sharper one is prepared, so there is no blank
-  flash.
-- **Bounded memory.** Bitmaps live in a least-recently-used cache with a byte budget
-  (`budgetBytes`, default 64 MiB). Bitmaps count `width x height x 4`; decoded sources count
-  too, an SVG by its text (two bytes per character) and a raster picture by its pixels.
-  Evicted bitmaps are `close()`d immediately so their memory returns at once. What the frame
-  being painted and the last painted frame drew is pinned and never evicted, so a visible set
-  larger than the budget does not thrash: the cache goes over budget instead and
-  `stats().overBudget` says so, with `stats().pinnedBytes` telling how much the frames need
-  (raise `budgetBytes` if it stays). An asset whose last bitmap is evicted keeps its decoded
-  source, so drawing it again rasterizes without calling your resolver; only assets drawn in
-  neither of those frames are released whole when bitmaps alone cannot make room. A host
-  that uses `createAssetService` on its own must call `endFrame()` after each frame.
-- **Tinted icons.** An SVG drawn through an image cannot inherit a colour, so `currentColor`
-  in it comes out black. `drawAsset(ref, rect, tint)` replaces `currentColor` with the tint
-  before decoding. Each tint is cached as its own image, but your resolver is called once per
-  reference, so a theme change costs no host work. Only plain CSS colours are accepted
-  (`#rgb`, `#rrggbb`, `#rrggbbaa`, and `rgb()`, `rgba()`, `hsl()`, `hsla()` with numbers); any
-  other text, a colour name included, is ignored and the icon is drawn untinted. A raster
-  picture ignores the tint. The image-symbol painter passes the `iconTint` theme token
-  (section 6). `status(ref, tint)` reports one tint; `retry` and `invalidate` cover them all.
-- **Failures are sticky.** A failed asset is not retried every frame. Inspect and recover
-  through the handle:
-
-```ts
-view.assets.status("pump-symbol");   // "unrequested" | "resolving" | "decoding" | "ready" | "failed"
-view.assets.status("pump-symbol", "#e6e9ef"); // the same for one tint
-view.assets.diagnostics();           // [{ ref, code, message }], code: "no-resolver" | "resolve-failed" | "unsafe" | "decode-failed"
-view.assets.retry("pump-symbol");    // forget the failure and load again
-view.assets.invalidate("pump-symbol"); // forget a ready (or failed) asset: the next draw resolves it again
-view.assets.invalidate();            // the same for every asset, for a swapped symbol library
-view.assets.setResolver(newResolve); // failed assets become eligible again; undefined removes the resolver
-view.assets.stats();                 // { resolves, rasterizations, cacheBytes, cacheEntries, sourceBytes, pinnedBytes, overBudget }
-```
-
-Without a resolver nothing is loaded and every asset reads as failed with `"no-resolver"`.
-
-## 6. Themes and overrides
-
-A theme is plain data (`ThemeTokens`): colors, line widths, fonts, grid spacing, selection
-color, port shape, and the level-of-detail thresholds. There is no style-sheet machinery;
-think of it as a `QPalette` that painters read through `style`. Each view owns its theme,
-so two views of one model can look different.
+A theme is plain data (`ThemeTokens`): colours, line widths, fonts, grid spacing, selection
+colour, port shape, and the level-of-detail thresholds. Painters read it through `style`.
+Each view owns its theme, so two views of one model can look different.
 
 ```ts
 const view = mountView(container, {
@@ -738,15 +497,6 @@ view.setTheme({ gridSpacing: 40 });          // patch; scalars replace
 ```
 
 `setTheme` repaints the background and scene layers and never touches geometry.
-
-`iconTint` (unset by default) colours monochrome SVG icons: the image-symbol painter draws
-`currentColor` in the picture with it (section 5). Set it per theme, or per node type or node
-through the overrides below; a theme change recolours the icons without reloading them.
-
-Group frames have their own tokens (`groupFill`, `groupStroke`, `groupTitleColor`,
-`groupRadius`, `groupJoin`) and a `groupStyles` table of named styles that a group's
-`style` key selects; the frame painter is the single slot `painters.group`. See
-`groups.md`.
 
 Overrides tailor individual node types, port types, connection kinds or single entities:
 
@@ -777,7 +527,211 @@ Style values are in the units named in `tokens.ts`: with `screenSpaceLines: true
 default) line widths and port radii are CSS pixels and stay constant on screen at any zoom;
 set it to `false` to let them scale with the graph.
 
+**Icon colour.** `iconTint` is the colour of `currentColor` in a monochrome SVG icon: the
+image-symbol painter passes it to `drawAsset`
+([tinted icons](#5-assets-pictures-without-the-library-fetching-anything)). When it is
+unset, the style's `textColor` is used. Set it in the theme, or per node type or node
+through the overrides; a theme change recolours the icons without reloading them. A painter
+of your own gets the same colour with `iconTintOf(style)` from
+`@paceholder/nodeeditor-js/view/advanced`.
+
+**Group frames** have their own tokens (`groupFill`, `groupStroke`, `groupTitleColor`,
+`groupRadius`, `groupJoin`) and a `groupStyles` table of named styles that a group's
+`style` key selects; the frame painter is the single slot `painters.group`. The frame, its
+lock and pin icons and the styles are described in
+[groups](groups.md#5-painting-and-styles).
+
+## 5. Assets: pictures without the library fetching anything
+
+This section answers how pictures reach a painter, how they are kept fast and safe, and how
+to recover from a failed one.
+
+Painters refer to pictures by an opaque *reference* string (for example `"pump-symbol"`).
+Your app code decides what it means by supplying a resolver. The library never fetches a
+URL on its own, so it cannot be turned into a request proxy, and your app keeps full
+control over authentication, caching and storage.
+
+```ts
+const view = mountView(container, {
+  model,
+  assets: { resolve: resolveAsset },
+});
+
+async function resolveAsset(ref: string) {
+  const url = ASSET_URLS[ref];
+  if (!url) throw new Error(`unknown asset ${ref}`);
+  const res = await fetch(url);
+  if (!res.ok) throw new Error(`asset ${ref}: HTTP ${res.status}`);
+  return { kind: "svg", text: await res.text() } as const;
+}
+```
+
+The resolver returns an `AssetSource`: `{ kind: "svg", text }` or `{ kind: "blob", blob }`
+(PNG, WebP and so on). A URL is deliberately not a source kind. A rejected promise marks
+the asset failed. Without a resolver nothing is loaded and every asset reads as failed with
+`"no-resolver"`.
+
+```mermaid
+flowchart TD
+  paint["painter calls assets.drawAsset(ref, rect)"] --> known{"asset known?"}
+  known -- no --> resolve["your resolver(ref)<br/>async"]
+  resolve -- rejected --> failed["failed<br/>(diagnostic, placeholder shown)"]
+  resolve -- source --> svg{"SVG?"}
+  svg -- yes --> screen{"safety screen"}
+  screen -- unsafe --> failed
+  screen -- ok --> decode["decode to an image"]
+  svg -- "no (blob)" --> decode
+  decode -- error --> failed
+  decode --> ready["ready: decoded source kept"]
+  ready --> bucket{"bitmap for this<br/>zoom bucket cached?"}
+  bucket -- yes --> draw["drawImage from cache"]
+  bucket -- no --> raster["rasterize bucket in background"]
+  raster --> near["meanwhile draw nearest cached bucket, or nothing"]
+  raster --> cache["store in LRU cache,<br/>repaint scene"]
+```
+
+How the asset service behaves:
+
+- **Non-blocking.** `drawAsset` never waits. It returns `"pending"` while the request is in
+  flight (the painter draws nothing or a lower-resolution bucket), and the scene repaints
+  by itself when the asset becomes ready or fails.
+- **SVG safety screening.** SVG is markup, and markup can carry active content. Before
+  decoding, the text is parsed and rejected if it is larger than `maxSvgChars` (default
+  1 MiB), declares entities, is not well-formed, or contains `script`, `foreignObject`,
+  `iframe`, `object`, `embed`, `link`, `meta`, `base` and similar elements, `on*` event
+  attributes, or any reference other than an in-document `#fragment` or inline
+  `data:image/` (including external `url(...)` and `@import`), and `set` or `animate`
+  elements that target `href`. A blob is screened as SVG when its media type starts with
+  `image/svg+xml` (so `image/svg+xml;charset=utf-8` is too). A rejected asset gets code
+  `"unsafe"`. The screen is a second line of defence: the real isolation is that SVG is
+  decoded only through an image element, and browsers run no script and fetch nothing for
+  SVG used as an image. If your app needs a different policy, sanitize inside your
+  resolver. `screenSvg(text)` is exported if you want to run the same check yourself. An
+  SVG's intrinsic size (its `width` and `height`, else its `viewBox`) is scaled down,
+  keeping the aspect ratio, to at most 4096 on the longer side, so a declared size of
+  30 000 cannot claim the budget.
+- **Bitmaps.** Drawing an SVG through Canvas2D means decoding and rasterizing its vector
+  data, far too slow for every node on every frame of a pan. Instead each picture is
+  rasterized once into an `ImageBitmap` (a ready-to-copy pixel buffer in the browser's own
+  memory), and each frame just copies it with `drawImage`.
+- **Zoom buckets.** Rasterizing again at every zoom step would defeat the cache, so bitmaps
+  are made only at power-of-two multiples (1/8x to 16x) of the picture's intrinsic size,
+  chosen from `zoom * devicePixelRatio`, and capped at 4096 pixels on the long side for
+  every source, raster pictures included. Smooth zooming reuses a handful of bitmaps. When
+  zoom crosses into a new bucket the nearest cached bitmap is drawn scaled while the sharper
+  one is prepared, so there is no blank flash.
+- **Bounded memory.** Bitmaps live in a least-recently-used cache with a byte budget
+  (`budgetBytes`, default 64 MiB). Bitmaps count `width x height x 4`; decoded sources count
+  too, an SVG by its text (two bytes per character) and a raster picture by its pixels.
+  Evicted bitmaps are `close()`d at once so their memory returns. What the frame being
+  painted and the last painted frame drew is pinned and never evicted, so a visible set
+  larger than the budget does not thrash: the cache goes over budget instead and
+  `stats().overBudget` says so, with `stats().pinnedBytes` telling how much the frames need
+  (raise `budgetBytes` if it stays). An asset whose last bitmap is evicted keeps its decoded
+  source, so drawing it again rasterizes without calling your resolver; only assets drawn in
+  neither of those frames are released whole when bitmaps alone cannot make room. App code
+  that uses `createAssetService` on its own must call `endFrame()` after each frame.
+- **Tinted icons.** An SVG drawn through an image cannot inherit a colour, so `currentColor`
+  in it would come out black. `drawAsset(ref, rect, tint)` replaces `currentColor` with the
+  tint before decoding. Each tint is cached as its own image, but your resolver is called
+  once per reference, so a theme change costs your app no work. Only plain CSS colours are
+  accepted (`#rgb`, `#rrggbb`, `#rrggbbaa`, and `rgb()`, `rgba()`, `hsl()`, `hsla()` with
+  numbers); any other text, a colour name included, is ignored and the icon is drawn
+  untinted. A raster picture ignores the tint. The image-symbol painter passes the theme's
+  `iconTint` ([section 4](#4-themes-and-overrides)).
+- **Failures are sticky.** A failed asset is not retried every frame. Inspect and recover
+  through the handle:
+
+```ts
+view.assets.status("pump-symbol");   // "unrequested" | "resolving" | "decoding" | "ready" | "failed"
+view.assets.status("pump-symbol", "#e6e9ef"); // the same for one tint
+view.assets.diagnostics();           // [{ ref, code, message }], code: "no-resolver" | "resolve-failed" | "unsafe" | "decode-failed"
+view.assets.retry("pump-symbol");    // forget the failure and load again (every tint)
+view.assets.invalidate("pump-symbol"); // forget a ready (or failed) asset: the next draw resolves it again
+view.assets.invalidate();            // the same for every asset, for a swapped symbol library
+view.assets.setResolver(newResolve); // failed assets become eligible again; undefined removes the resolver
+view.assets.stats();                 // { resolves, rasterizations, cacheBytes, cacheEntries, sourceBytes, pinnedBytes, overBudget }
+```
+
+## 6. Overlays: HTML content on the view
+
+This section answers how to put real HTML elements (an inline editor, a popover, a menu,
+a control on a node) over the canvas, and which of them take pointer input.
+
+Overlay elements are DOM nodes that follow the viewport. They sit in a `div` above the
+canvases that ignores pointer input, while an attached element takes it as its `pointer`
+mode says (below).
+
+```ts
+const input = document.createElement("input");
+const handle = view.overlay.attach(input, { kind: "node", node: pump.id });
+handle.setVisible(false); // display: none, so it cannot block input
+handle.setAnchor({ kind: "world", point: point<"world">(100, 40), scale: true });
+handle.dispose();
+```
+
+(`point` comes from `@paceholder/nodeeditor-js`.) There are three anchors:
+
+| Anchor | Where the element sits | `pointer` default | `minDetail` default |
+| ------ | ---------------------- | ----------------- | ------------------- |
+| `{ kind: "node", node, placement?, offset?, scale? }` | On the node's body bounds; hidden while the node is absent. | `"controls"` | `"full"` |
+| `{ kind: "world", point, scale? }` | At a world point; it pans and zooms with the graph. | `"all"` | `"overview"` (every zoom) |
+| `{ kind: "viewport", point }` | At a fixed spot of the view, ignoring pan and zoom, as a context menu wants. | `"all"` | `"overview"` (every zoom) |
+
+By default an element keeps its size on screen; `scale: true` scales it with zoom. The
+view repositions overlay elements once per painted frame, and only if any are attached.
+
+**Placement on a node.** A node anchor sits at the top-left corner of the body by default.
+`placement` puts it elsewhere: an edge (`"top"`, `"bottom"`, `"left"`, `"right"`) sits it
+outside the body, centred on that edge; `"center"` sits it on the middle; a corner
+(`"top-left"`, `"top-right"`, `"bottom-left"`, `"bottom-right"`) pins the element's same
+corner to the node's corner. `offset` is the gap in CSS pixels for the edge placements,
+constant at any zoom. A popover next to a node is therefore one call, with no measuring,
+because the placement shifts the element by a share of its own size:
+
+```ts
+view.overlay.attach(popover, {
+  kind: "node",
+  node: pump.id,
+  placement: "top", // centred above the body
+  offset: 8,        // 8 CSS pixels clear of it
+});
+view.nodeRect(pump.id); // DOMRect-shaped, in client pixels, or undefined
+```
+
+`view.nodeRect` gives the body bounds as a plain value with `x`, `y`, `width`, `height`,
+`top`, `left`, `right` and `bottom`, the shape of a `DOMRect`. A floating-UI library can use
+it as a virtual reference element with no adapter:
+`{ getBoundingClientRect: () => view.nodeRect(pump.id) }`.
+
+**Pointer input.** Which parts of an element take pointer input follows its `pointer`
+mode:
+
+- `"controls"`, the default for a `node` anchor: only controls in it take a press, the wheel
+  or the hover (form fields, buttons, links, editable text, and anything marked with the
+  `data-nodeeditor-control` attribute, such as a custom slider). A press anywhere else acts
+  on the canvas underneath, so content on a node does not stop the node from being selected
+  or dragged, and the press gives the editor focus.
+- `"all"`, the default for `world` and `viewport` anchors: the element keeps every press and
+  the wheel, as a menu made of plain `div` items or a scrollable popover needs.
+
+**Level of detail.** Content on a node follows the [level of detail](#7-level-of-detail)
+like the painters: by default a `node` anchor shows its element at full detail only, so
+zoomed out it goes away with the painters' text. `minDetail` picks another level
+(`"reduced"`, `"minimal"`, or `"overview"` for every zoom), as a popover beside a node
+wants. World and viewport anchors show at every zoom unless you set `minDetail`.
+
+**Keys.** Keys pressed in overlay content (a button in your menu, a text field) run no
+graph shortcut or clipboard command, in either pointer mode. So Escape or Delete in your
+menu reaches only the menu; close it and call `view.element.focus()` to give the keyboard
+back to the editor.
+
+The overlay is meant for a handful of elements at a time, such as the hovered or selected
+node. Node bodies themselves are painted on the canvas.
+
 ## 7. Level of detail
+
+This section answers what the view leaves out when zoomed out, and how to tune it.
 
 At low zoom, text is unreadable noise and costs time. The view derives a `DetailPolicy`
 from the zoom and three theme thresholds: `lodReducedBelow` (default 0.6),
@@ -791,13 +745,15 @@ from the zoom and three theme thresholds: `lodReducedBelow` (default 0.6),
 | `overview` | < 0.15          | no      | no  | the scene layer, in batches |
 
 Painters receive the policy as `detail` and decide what to skip. Selection, diagnostics and
-connection endpoints are typed as the literal `true` in every level: they can never be
-switched off by zoom. `detailLevel(zoom, theme)` and `detailPolicy(zoom, theme)` are exported
-from `@paceholder/nodeeditor-js/view/advanced` if your own code needs the same decision.
+connection endpoints are typed as the literal `true` in every level: zoom can never switch
+them off. Overlay content on a node follows the same levels
+([section 6](#6-overlays-html-content-on-the-view)). `detailLevel(zoom, theme)` and
+`detailPolicy(zoom, theme)` are exported from `@paceholder/nodeeditor-js/view/advanced` if
+your own code needs the same decision.
 
-The same thresholds as a strip, zooming out from left to right. Ports follow a fourth,
-separate token, `lodHidePortsBelow`; its default happens to equal `lodMinimalBelow`, but
-the two can be set independently.
+Ports follow a fourth, separate token, `lodHidePortsBelow`. Its default equals
+`lodMinimalBelow`, but the two can be set independently. The thresholds as a strip,
+zooming out from left to right:
 
 ```mermaid
 flowchart LR
@@ -814,16 +770,14 @@ flowchart LR
   always["every level: selection, diagnostics,<br/>connection endpoints, connections"]
 ```
 
-`DetailLevel` is the union `"full" | "reduced" | "minimal" | "overview"`. If your code has an
-exhaustive `switch` over it (with a `never` check in the default branch), adding `overview`
-made that switch fail to compile until you add the case. That is intended: the compiler
-points at every place that has to decide what the new level means. A painter itself never
-sees `overview`, because no painter is called at that level.
+`DetailLevel` is the union `"full" | "reduced" | "minimal" | "overview"`. An exhaustive
+`switch` over it (with a `never` check in the default branch) must handle all four. A
+painter itself never sees `overview`, because no painter is called at that level.
 
 ### The overview level
 
-When the whole graph fits on screen, F-LARGE (10k nodes, 20k wires) puts every entity in
-the visible set, and even a trivial painter call per entity adds up. Below
+When the whole of a large graph (say 10,000 nodes and 20,000 wires) fits on screen, every
+entity is in the visible set, and even a trivial painter call per entity adds up. Below
 `lodOverviewBelow` the scene layer therefore stops calling node and connection painters and
 draws the graph itself:
 
@@ -833,23 +787,22 @@ draws the graph itself:
   only a few CSS pixels long on screen (under 3) becomes a straight line. An orthogonal
   wire is drawn with sharp corners, and one whose box is under 12 CSS pixels on screen
   becomes a straight line from its start to its end: it would otherwise stroke three to
-  five segments that are too small to read. Paths still end at the port anchors.
+  five segments too small to read. Paths still end at the port anchors.
 - **Selection outlines and node badges** are drawn per entity after each layer's
   batches, so they stay visible on top.
 
 Why batch? In Canvas2D every `fill()` or `stroke()` call is a separate rasterization
-request with its own fixed cost, comparable to issuing one `QPainter::drawPath` per item
-instead of one per style. Adding thousands of rectangles to one path and filling it once
-lets the browser rasterize them in one go, and the state (colors, line width) is set once
-per group instead of per entity. Groups keep the order in which their first member
-appears in the paint order, so the output is deterministic; the price is that, inside the
-overview, z-order holds between the node and connection layers but not across style
-groups. At that zoom nodes are a few pixels big, so overlaps are not readable anyway.
+request with its own fixed cost. Adding thousands of rectangles to one path and filling it
+once lets the browser rasterize them in one go, and the state (colours, line width) is set
+once per group instead of once per entity. Groups keep the order in which their first
+member appears in the paint order, so the output is deterministic. The price is that,
+inside the overview, z-order holds between the node and connection layers but not across
+style groups. At that zoom nodes are a few pixels big, so overlaps are not readable anyway.
 
 Theme overrides still apply (a type override that changes `nodeFill` gives that type its
 own group). The overview does not look like your custom painter output: icons, rounded
 corners and titles are gone. Set `lodOverviewBelow` to 0 to keep your painters at every
-zoom, at the cost of slower fit-all frames.
+zoom, at the cost of slower frames when everything is visible.
 
 ### Ports hidden when zoomed out
 
@@ -857,20 +810,21 @@ Below `lodHidePortsBelow` (default 0.25) ports disappear: no glyph is painted, a
 skips them. A port glyph is a few CSS pixels wide, so far out it is not a usable target
 anyway, and every visible port costs a painter call.
 
-Picking follows the picture. A press on a spot where a hidden port would be does not start a
-connection; the tools see what lies underneath instead: the node (the press selects and
+Picking follows the picture. A press on a spot where a hidden port would be does not start
+a connection; the tools see what lies underneath instead: the node (the press selects and
 moves it) or, outside the node's body, the empty canvas (the press pans). `view.pick` does
-the same unless you pass `ports: true` (section 9). Zooming back in brings the ports back.
+the same unless you pass `ports: true` ([section 8](#8-viewport-picking-and-coordinate-conversion)).
+Zooming back in brings the ports back.
 
-Setting `lodHidePortsBelow` to 0 keeps ports painted and pickable at every zoom, for hosts
+Setting `lodHidePortsBelow` to 0 keeps ports painted and pickable at every zoom, for apps
 whose users connect while zoomed far out. Connections stay visible at every level.
 
-### Reusing the last frame during a gesture (opt-in)
+### Reusing the last frame during a gesture
 
-Even batched, an exact frame with 30k visible entities takes longer than one display
-period. Interactive drawing programs hide that cost with a trick: while the user is panning
-or zooming, they move a picture of the last frame instead of redrawing, and redraw properly
-when the gesture rests. `gestureBitmap` enables this:
+Even batched, an exact frame with 30,000 visible entities takes longer than one display
+period. The opt-in `gestureBitmap` option hides that cost: while the user pans or zooms,
+the view moves a picture of the last frame instead of redrawing, and redraws properly when
+the gesture rests.
 
 ```ts
 const view = mountView(container, { model, gestureBitmap: {} }); // defaults
@@ -901,103 +855,360 @@ The trade-off is fidelity during the gesture:
   that: once more than this fraction of the view would be uncovered, the frame is exact.
   Zooming out leaves an uncovered border in the same way.
 
-A gesture that never rests (a long continuous pan or zoom sweep) therefore alternates:
-cheap reused frames between bound crossings, an exact frame at each crossing. Raising the
-limits gives more reused frames and a staler picture; lowering them gives sharper frames
-and more exact paints. With fewer than `minVisible` entities on screen the exact paint is
-fast anyway and the copy is not used.
+A gesture that never rests (a long continuous pan or zoom) therefore alternates: cheap
+reused frames between bound crossings, an exact frame at each crossing. Raising the limits
+gives more reused frames and a staler picture; lowering them gives sharper frames and more
+exact paints. With fewer than `minVisible` entities on screen the exact paint is fast anyway
+and the copy is not used.
 
 It is off by default, because what the user sees mid-gesture is then not an exact
 rendering of the model. Turn it on when large visible sets are common and a brief blur is
-acceptable. `renderStats().scenePaints` counts `{ exact, reused }` scene frames so you can
-see how often it engages.
+acceptable. `renderStats().scenePaints` counts `{ exact, reused }` scene frames, so you can
+see how often it engages ([render statistics](#render-statistics)).
 
-## 8. Interaction layer, overlays and presence
+## 8. Viewport, picking and coordinate conversion
 
-**Interaction painters** draw transient things (a connection preview, a marquee, candidate
-highlights). They are ordered and run in world space; change `ctx.setTransform` to
-`frame.viewportToDevice` to draw in CSS pixels. The third argument of `paint` is the view
-state the scene painters read; its `placeholders()` lists the pending creations of a
-snapshot model whose host names nodes (type, requested position, state), which the library
-does not draw. A new placeholder, or an accepted edit that clears an `unconfirmed` flag,
-changes nothing in the read model, so the view does not repaint for it by itself: a host
-that draws them calls `view.invalidate("scene")` or `view.interaction.invalidate()` when it
-hands over or answers an edit.
+This section answers how to read and move the viewport, limit the zoom, and find what is
+under a pointer position.
 
 ```ts
-const remove = view.interaction.add({
-  order: 10, // lower paints first; default 0
-  paint(ctx, frame) {
-    ctx.strokeStyle = frame.theme.selection;
-    ctx.lineWidth = 2 / frame.viewport.zoom;
-    ctx.strokeRect(0, 0, 100, 60);
-  },
+view.viewport.get();                                 // { zoom, panX, panY }
+view.viewport.set({ zoom: 1, panX: 0, panY: 0 });
+view.viewport.panBy(dx, dy);                         // CSS pixels
+view.viewport.zoomAt(point<"viewport">(x, y), 1.1);  // factor, anchored at a viewport point
+```
+
+The setters return a `Result` and reject non-finite input; zoom is clamped to the supported
+range. They repaint by themselves. The mapping is `viewport = world * zoom + pan`.
+
+`view.on("viewport", handler)` tells you when the viewport changed: at most once per
+animation frame, after painting, and not at all when the viewport ended the frame where it
+started. That is the hook for a zoom readout or a minimap, since a pan can move the
+viewport hundreds of times per second.
+
+Two mount options shape the viewport. `zoomLimits: { min, max }` narrows the zoom range
+for this view: wheel and pinch, `zoomAt`, `set` and the fit commands stay inside it, and fit
+never zooms in past `max`. `view.setZoomLimits(limits)` changes the range later (no
+argument restores the absolute bounds) and pulls a zoom that is now outside back inside;
+`view.zoomLimits()` reads it. `initialFit: true` (or `{ paddingPx, maxZoom }`) fits the
+content once, after the container is first measurable; it is skipped when you pass an
+`initialViewport`.
+
+Pointer events give you *client* coordinates (relative to the browser window). Convert them
+with `clientToWorld`, which reads the container's bounding rectangle at call time, so page
+scroll and nested offsets are handled correctly:
+
+```ts
+view.element.addEventListener("pointerdown", (e) => {
+  const at = view.clientToWorld(e.clientX, e.clientY);
+  if (!at.ok) return; // container has zero size: a Result, never NaN
+  console.log(at.value.x, at.value.y);
 });
-view.interaction.invalidate(); // repaint just this layer after your state changed
-remove();                      // adding and removing both request a repaint
 ```
 
-**Overlay elements** are real DOM nodes (an inline text editor, a context menu) that follow
-the viewport. They sit in a div above the canvases that ignores pointer input, while an
-attached element accepts it.
+`pick` answers "what is under this pointer position?" from the geometry scene, never by
+reading pixels:
 
 ```ts
-const input = document.createElement("input");
-const handle = view.overlay.attach(input, { kind: "node", node: pump.id });
-// Anchors: { kind: "world", point, scale? }, { kind: "node", node, scale? }, or
-// { kind: "viewport", point } for a fixed spot on screen (a context menu).
-// A node anchor sits on the node's body bounds and hides while the node is absent. By
-// default it is the top-left corner. `placement` puts it elsewhere: an edge ("top",
-// "bottom", "left", "right") sits it outside the body, centred on that edge, "center" sits
-// it on the middle, and a corner ("top-left", "top-right", "bottom-left", "bottom-right")
-// pins the element's same corner to the node's corner. `offset` is the gap in CSS pixels
-// for the edge placements, constant at any zoom.
-handle.setVisible(false); // display: none, so it cannot block input
-handle.setAnchor({ kind: "world", point: point<"world">(100, 40), scale: true });
-handle.dispose();
+const hits = view.pick(e.clientX, e.clientY, { tolerancePx: 6 });
+const top = hits[0];
+if (top?.kind === "port") console.log("port", top.nodeId, top.portId);
+else if (top?.kind === "node") console.log("node", top.nodeId);
+else if (top?.kind === "connection") console.log("wire", top.connectionId);
 ```
 
-By default an element keeps its size on screen; `scale: true` scales it with zoom. A
-`viewport` anchor ignores pan and zoom entirely, which is what a menu wants. The view
-repositions overlay elements once per painted frame, only if any are attached.
+Candidates come best first (default order: ports, then nodes, then connections; topmost
+within a kind). An empty array means nothing is there, the view is not measurable, or no
+model is bound. **Tolerances are CSS pixels** and are divided by the current zoom
+internally, so a thin wire is as easy to hit at 10% zoom as at 400%. `tolerancePx` (default
+4) is the connection hit distance; the port capture radius comes from the geometry (default
+8). Pass `order` to change the priority per call. You do not pass `zoom`; the view supplies
+it. Below the theme's `lodHidePortsBelow` the view also passes `ports: false`, so hidden
+ports are never returned; pass `{ ports: true }` to score them anyway (for example, for a
+tooltip that names the port under the pointer at any zoom).
 
-Which parts of an element take pointer input follows its `pointer` mode:
+## 9. Wires: routes, route editors and moving an end
 
-- `"controls"`, the default for a `node` anchor: only controls in it take a press, the wheel
-  or the hover (form fields, buttons, links, editable text, and anything marked with the
-  `data-nodeeditor-control` attribute, such as a custom slider). A press anywhere else acts
-  on the canvas underneath, so content on a node does not stop the node from being selected
-  or dragged, and gives the editor focus.
-- `"all"`, the default for `world` and `viewport` anchors: the element keeps every press and
-  the wheel, as a menu made of plain `div` items or a scrollable popover needs.
+This section answers how a connection's path is shaped, how a user reshapes it, and how a
+user moves one of its ends to another port. The gestures themselves are listed in
+[interaction](../reference/interaction.md).
 
-Content on a node follows the level of detail like the painters: by default a `node`
-anchor shows its element at full detail only, so zoomed out it goes away with the painters'
-text. `minDetail` picks another level (`"reduced"`, `"minimal"`, or `"overview"` for every
-zoom), as a popover beside a node wants. World and viewport anchors show at every zoom.
+### Routes: how a connection's path is shaped
 
-Keys pressed in overlay content (a button in a host menu, a text field) run no graph
-shortcut or clipboard command in either mode. So Escape or Delete in a host menu reaches
-only the menu; close it and call `view.element.focus()` to give the keyboard back to the
-editor.
-
-A popover next to a node is one attach call with a placement; the element needs no
-measuring, because the placement shifts it by a share of its own size:
+The path comes from a third registration, separate from geometry and painters: a **route
+registry** keyed by connection kind. It is core code, so the headless scene uses it too.
+Without one, every connection is a cubic Bezier.
 
 ```ts
-view.overlay.attach(popover, {
-  kind: "node",
-  node: pump.id,
-  placement: "top", // centred above the body
-  offset: 8,        // 8 CSS pixels clear of it
+import {
+  createOrthogonalRouter,
+  createRouteRegistry,
+} from "@paceholder/nodeeditor-js";
+
+const routes = createRouteRegistry(); // unregistered kinds: Bezier
+routes.register("signal", createOrthogonalRouter({ cornerRadius: 6 }));
+routes.register("bus", createOrthogonalRouter({ clearance: 40 }));
+
+const view = mountView(container, { model, geometry, painters, routes });
+```
+
+- `createOrthogonalRouter({ clearance, cornerRadius })` draws horizontal and vertical
+  segments with the fewest bends. `clearance` (default 20 world units) is how far a wire
+  leaves and enters each port along its facing direction before turning; ports facing
+  each other closer than twice that meet halfway. `cornerRadius` (default 0, sharp)
+  rounds the corners; a radius too large for a short segment is reduced to fit. The
+  rounded path is the one that is picked and culled, not only the one that is drawn.
+- `createStraightRouter()` and `createBezierRouter()` are the other built-ins. To make
+  every unregistered kind orthogonal, pass
+  `createRouteRegistry({ default: createOrthogonalRouter() })`.
+- `view.routes` is the registry (the one you passed, or a fresh one). Switching a kind
+  live recomputes only that kind's paths and repaints the scene layer. It is not an
+  edit, so nothing goes into the undo history:
+
+  ```ts
+  checkbox.addEventListener("change", () => {
+    view.routes.replace(
+      "default",
+      checkbox.checked ? createOrthogonalRouter() : createBezierRouter(),
+    );
+  });
+  ```
+
+- Drag previews follow the same routes: a moved or resized node's wires keep their
+  kind's shape on every frame. The provisional wire of a connection drag uses
+  `routes.defaultRouter`, because the kind is decided only when the connection is
+  committed (sometimes by a chooser); set the default to orthogonal if all your wires
+  are.
+- An orthogonal wire keeps clear of its own two nodes (around them, or between them when
+  they are far enough apart), but not of other nodes. Each path carries an outcome,
+  passed to connection painters as `route` in `ConnectionPaintInput`:
+  `{ status: "complete" | "provisional" | "unroutable", clearOf: "nothing" |
+  "endpoint-nodes" }`. When no shape avoids both endpoint nodes (for example when they
+  overlap) the best one is drawn anyway with status `unroutable`. The library draws no
+  mark for it, so a custom painter can, for instance with a dash:
+
+  ```ts
+  painters.connections.replace("signal", {
+    paint(ctx, input) {
+      if (input.route.status === "unroutable") ctx.setLineDash([2, 2]);
+      base.paint(ctx, input); // e.g. createConnectionPainter()
+    },
+  });
+  ```
+
+The connection painter needs no change for orthogonal wires: `tracePath` draws a
+polyline with `lineTo` and `arcTo`, endpoint dots sit on the ports, the arrowhead points
+along the last segment and a dash runs continuously around the corners.
+
+### Route editors: shaping a wire segment by segment
+
+The pointer handling for reshaping a wire is a fourth registration, per connection kind,
+independent of the router and the path painter. A **route editor** says which handles a
+connection offers, how a press finds one, which constraints a drag produces and what a
+double-click does. The library supplies one for orthogonal wires:
+
+```ts
+import {
+  createOrthogonalSegmentEditor,
+  createRouteEditorRegistry,
+  mountView,
+} from "@paceholder/nodeeditor-js/view";
+
+const routes = createRouteRegistry();
+routes.register("signal", createOrthogonalRouter({ cornerRadius: 6 }));
+const routeEditors = createRouteEditorRegistry();
+routeEditors.register("signal", createOrthogonalSegmentEditor());
+
+mountView(container, { model, routes, routeEditors });
+```
+
+- Select an orthogonal wire: a small square grip appears on **every** segment, the first
+  and the last included. A grip is filled when the segment is pinned and outlined when it
+  is free. Hovering a segment shows the resize cursor.
+- Drag a segment perpendicular to its direction. The wire is routed again live (the
+  preview is on the interaction layer, like move previews); on release one history entry
+  "Edit route" stores a **pinned segment** at the new coordinate. Earlier pins are kept.
+  Escape cancels. A press on a handle never moves nodes or changes the selection. The
+  short stub at each port stays fixed: dragging the first or last segment (or the only
+  segment of a straight wire) makes the router add a step after the stub.
+- A **diamond** next to a square (16 CSS pixels along the segment toward its later end)
+  shows on segments at least 48 CSS pixels long on screen (`splitMinPx` in the editor
+  options). Dragging it breaks the segment at the diamond into a step: the part before
+  stays, a new perpendicular segment appears, the part after follows the pointer. One
+  entry adds two bends; repeated breaks can build any orthogonal path between the two
+  stubs. The diamond shows the move cursor.
+- On release the editor drops every pin whose removal leaves the routed path unchanged,
+  so dragging a step back into line removes its bends, and a drag that ends where it
+  started stores nothing and adds no history entry. The editor learns about routing
+  through the `reroute` callback of its context, not through the route registry.
+- The orthogonal router then runs the wire through its pins in order and adapts only the
+  free segments. A pin keeps its coordinate when a node moves; if that puts it behind a
+  port, the wire gains bends to reach the port from its facing direction.
+- Double-click a pinned segment to free it (one history entry; other pins stay). The
+  second press must come within `toolOptions.doubleClickMs` (default 500) and the drag
+  threshold of the first. Double-clicking a free segment does nothing.
+- The `route.reset` command (no default key) removes every pin from the selected wires in
+  one entry. It is unavailable when none of them has a pin.
+- Pins follow the wire: copy, paste and duplicate shift them by the placement offset,
+  and a move that carries both end nodes shifts them too (one end alone leaves them).
+- On a kind without a registered editor, a press selects the wire and a drag does
+  nothing. You can register your own editor for a kind (`routeEditors.replace`) and its
+  router and painter stay untouched. `RouteEditor` is `handles`, `hit`, `drag`,
+  `activate` and `cursor` (handles carry a `role`, `move` or `split`; `handles` and `hit`
+  get the zoom, `drag` also gets `reroute`); constraints are
+  `{ kind: "segment", orientation, at }` in world coordinates, ordered from the `from` end.
+- Limits: there are no waypoints and no snapping of segments, and Bezier or straight kinds
+  have no editor. Pinned routes ignore the bodies of unrelated nodes, like automatic
+  routing.
+
+### Reconnecting a wire's end
+
+Dragging a connection **close to one of its ends** pulls that end off, and dropping it on
+another port moves it there. The connection keeps its ID, kind and route pins; only the
+endpoint changes. No selection is needed. The tool is **off by default** because it gives a
+drag on a connection a meaning. Turn it on with an object (an empty one takes the
+defaults):
+
+```ts
+mountView(container, {
+  model,
+  input: { toolOptions: { reconnect: { onEmptyDrop: "cancel" } } },
 });
-view.nodeRect(pump.id); // DOMRect-shaped, in client pixels, or undefined
 ```
 
-`view.nodeRect` gives the body bounds as a plain value with `x`, `y`, `width`, `height`,
-`top`, `left`, `right` and `bottom`, the shape of a `DOMRect`. A floating-UI library can use
-it as a virtual reference element with no adapter:
-`{ getBoundingClientRect: () => view.nodeRect(pump.id) }`.
+- A connection can be grabbed only in a **grab zone** at each end: a quarter of its drawn
+  length, measured along the path, and at least 24 CSS pixels. The middle is left alone: a
+  press there selects the wire, with no cue and no `grab` cursor.
+- Hovering a grab zone (away from ports and nodes) fades that whole zone, the part that
+  comes loose, and shows a small grab point on the path under the pointer. The faded part
+  stays the same as the pointer moves within the zone, and a dashed wire keeps its dashes.
+  On a wire so short that the zones meet, the exact middle takes the `to` end. The cursor
+  is `grab`. A connection that the capabilities or the view lock forbid detaching shows
+  nothing.
+- Drag past the drag threshold. The stored wire is hidden from the scene while the gesture
+  lasts, and a provisional wire runs from the end that stays to the pointer. Candidate
+  ports show the same states as in the connect gesture; the policy judges each one with the
+  wire being moved passed as replaced, so a port the wire already occupies is compatible
+  and a duplicate check does not count it.
+- Release on a compatible port: one `reconnect` command, one history entry, one undo.
+  Releasing on the port the end came from commits nothing. Releasing on a refused port
+  keeps the wire and raises `connection-rejected` with the reason.
+- Release on empty space: `onEmptyDrop: "cancel"` (the default) keeps the wire;
+  `"delete"` deletes it as one history entry. Escape, a lost pointer, and any committed
+  change to the wire, its fixed end or that port's node cancel the gesture
+  (`gesture-cancelled` names the reason), and the old wire is drawn again. A connection
+  validator is waited for exactly as in the connect gesture
+  ([verdicts](#verdicts-connecting-while-a-validator-decides)).
+- **A press on a port depends on whether it is full.** A port with room starts a new wire
+  (connect tool). A port that has reached its `limit` never starts one, since the default
+  policy could only refuse the drop; the check uses the limit alone, before the policy is
+  asked. If the full port holds exactly one wire, that wire's end at the port is pulled off
+  (the same gesture, with the same preview and drop rules). If it holds several, or the
+  `reconnect` option is off, the press starts no wire and acts on the node (a drag moves
+  it); the wire to detach is then grabbed on the wire itself. A click on a full port
+  selects its node. A press on a node belongs to the node. A press with Shift, Alt or the
+  platform modifier is left to selection and snapping. A click without dragging selects
+  the wire.
+- Precedence: the reconnect tool comes after the connect tool and route editing, so a port
+  wins, and the handle of a selected orthogonal wire edits the route (hovering it shows the
+  route cursor and no grab cue, even inside a grab zone); any other press in a grab zone
+  pulls that end off.
+- Limits: one connection at a time, no keyboard version, and no chooser for a policy
+  that offers several alternatives (nothing is committed and the choice cue is shown).
+  Touch has no hover, so the cue is not shown there. Route pins are not reset by a
+  reconnect. `reconnectTool` is exported from `@paceholder/nodeeditor-js/view/advanced` for
+  app code that builds its own tool list.
+
+## 10. Selection, the view lock and auto-pan
+
+This section answers how to read and change the selection, how to make a view read-only,
+and how to tune the panning at the view's edge during a drag. All three belong to the
+view, never to the model.
+
+### The selection: entities, not keys
+
+`view.selection` names entities by kind and ID. `nodes()`, `connections()`, `groups()` and
+`primary()` read it (`primary` is the entity selected last, as `{ kind, id }`); `state()`
+returns them all as one value; `size` counts them; `has(entity)` and `isSelected(id)` ask
+about one entity. `replace`, `add` and `toggle` take a list of
+`{ kind: "node" | "connection" | "group", id }` and return whether the selection changed;
+`clear()` empties it. Entities that leave the model drop out on their own.
+
+```ts
+view.selection.replace([{ kind: "node", id: pump.id }]);
+view.selection.add([{ kind: "connection", id: pipe.id }]);
+const { nodes, connections, groups, primary } = view.selection.state();
+```
+
+Every change raises the `"selection"` event with the same value as `state()`.
+
+### The view lock
+
+A locked view refuses editing and keeps viewing. Start locked with the `locked` mount
+option, or switch at run time with `view.setLocked(value)`; `view.locked` reads it. While
+locked, move, resize, connect, route editing, delete, cut, paste and duplicate do nothing,
+and the matching commands are unavailable with the reason "The view is locked". Selection,
+copy, fit, reset, pan, zoom and hover keep working. Locking ends a gesture in progress
+without committing it; unlocking ends none, so a pan under way carries on.
+
+The `"lock"` event, `view.on("lock", ({ locked }) => ...)`, fires on every change. The lock
+belongs to the view, not the model: it never enters history or a saved document, never
+loosens what the model's own permissions allow, and code that edits the model directly is
+not blocked. A command you register yourself is refused while the view is locked unless it
+is registered with `allowWhenLocked: true` (the built-in selection, view and copy commands
+are):
+
+```ts
+view.commands.register({
+  id: "app.focusNode",
+  labelKey: "command.app.focusNode",
+  allowWhenLocked: true, // it only looks, so a locked view may still run it
+  availability: () => ({ available: true }),
+  run: () => ({ ok: true, value: { changed: false } }),
+});
+```
+
+### Auto-pan
+
+Auto-pan during node, connection, marquee and resize drags is on by default. Tune it or
+turn it off through the tool options, at mount or later:
+
+```ts
+mountView(container, {
+  model,
+  input: { toolOptions: { autoPan: { edgePx: 48, maxSpeedPxPerSecond: 900 } } },
+});
+view.setToolOptions({ autoPan: false });
+```
+
+The defaults are `edgePx: 32` and `maxSpeedPxPerSecond: 600`. Auto-pan requests animation
+frames through the view's frame clock only while a drag sits in an edge band, and none once
+the drag ends; see [interaction](../reference/interaction.md#5a-auto-pan).
+
+## 11. View events
+
+This section answers what the view tells your app code, and how to react to hover, context
+menus, connection choices and connection verdicts.
+
+### One channel
+
+Everything you can follow arrives through `view.on(type, handler)`, which returns the
+unsubscribe function:
+
+| Event | When it fires |
+| ----- | ------------- |
+| `"viewport"` | The viewport changed, at most once per frame ([section 8](#8-viewport-picking-and-coordinate-conversion)). |
+| `"selection"` | The selection or its primary entity changed; same value as `view.selection.state()`. |
+| `"hover"` | The entity under a resting pointer changed (below). |
+| `"lock"` | The view lock changed. |
+| `"availability"` | What a command can do changed for a reason no other event reports: a command was registered or removed, the clipboard buffer was filled, or the zoom limits moved. |
+| `"connection-rejected"` | A connection was refused ([verdicts](#verdicts-connecting-while-a-validator-decides)). |
+| `"gesture-cancelled"` | A gesture ended because of something other than the user ([verdicts](#verdicts-connecting-while-a-validator-decides)). |
+| `"paint-error"` | A painter threw ([section 3](#when-a-painter-throws)). |
+| `"context-menu"` | The user asked for a context menu (below). |
+| `"group-title-edit"` | The user asked to edit a group's title while the built-in title editor is off (see [groups](groups.md)). |
+
+There is no other subscription style on the viewport or the selection.
 
 ### Hover: which entity is under the pointer
 
@@ -1012,69 +1223,15 @@ view.hover.get(); // the current target, or null
 The event fires when the entity under a resting mouse changes, at most once per animation
 frame (moves only record a position; one pick runs per frame), never while a gesture is in
 flight, and once more when a gesture ends, for whatever is then under the pointer. The
-target is a node, a port (only while ports are visible at the current zoom) or a connection,
-by stable ID. A node's event carries its rectangle on screen. A hovered entity that leaves
-the model raises a leave event. Delays and popover content are the host's: start a timer on
-enter and cancel it on leave. The same state feeds the `hovered` flag that painters receive
-(a hover change repaints the scene only for painters that set `repaintOnHover`; to show
-hover without a scene repaint, draw it on the interaction layer from this event).
-Hover needs editing input; with `input: false` nothing is tracked. The pointer moving over
-host content in the overlay layer (a popover, the controls panel) is not over the canvas: it
-neither hovers the node underneath nor ends the current hover, so a popover anchored to a
-node can be entered without closing.
+target is a node, a port (only while ports are visible at the current zoom) or a
+connection, by stable ID. A node's event carries its rectangle on screen. A hovered entity
+that leaves the model raises a leave event. Delays and popover content are yours: start a
+timer on enter and cancel it on leave.
 
-### The selection: entities, not keys
-
-`view.selection` names entities by kind and ID. `nodes()`, `connections()`, `groups()` and `primary()`
-read it (`primary` is the entity selected last, as `{ kind, id }`), `state()` returns all
-three as one value, and `has(entity)` and `isSelected(id)` ask about one entity. `replace`,
-`add` and `toggle` take a list of `{ kind: "node" | "connection" | "group", id }` and return whether
-the selection changed; `clear()` empties it. Entities that leave the model drop out on
-their own. The view's internal key strings (used by the tools) never appear here.
-
-```ts
-view.selection.replace([{ kind: "node", id: pump.id }]);
-view.selection.add([{ kind: "connection", id: pipe.id }]);
-const { nodes, connections, primary } = view.selection.state();
-```
-
-### The view lock
-
-A locked view refuses editing and keeps viewing. Start locked with the `locked` mount
-option, or switch at run time with `view.setLocked(value)`; `view.locked` reads it. While
-locked, move, resize, connect, route editing, delete, cut, paste and duplicate do nothing,
-and the matching commands are unavailable with the reason "The view is locked". Selection,
-copy, fit, reset, pan, zoom and hover keep working. Locking ends a gesture in progress
-without committing it; unlocking ends none, so a pan under way carries on.
-
-The `"lock"` event, `view.on("lock", ({ locked }) => ...)`, fires on every change. The lock
-belongs to the view, not the model: it never enters history or a snapshot, never loosens
-what the model's own permissions allow, and code that edits the model directly is not
-blocked. A command you register yourself is refused while the view is locked unless it is
-registered with `allowWhenLocked: true` (selection, view and copy commands are).
-
-```ts
-view.commands.register({
-  id: "app.focusNode",
-  labelKey: "command.app.focusNode",
-  allowWhenLocked: true, // it only looks, so a locked view may still run it
-  availability: () => ({ available: true }),
-  run: () => ({ ok: true, value: { changed: false } }),
-});
-```
-
-### View events: one channel
-
-Everything a host can follow arrives through `view.on(type, handler)`, which returns the
-unsubscribe function: `"viewport"` (see section 9), `"selection"` (the same value as
-`view.selection.state()`: node IDs, connection IDs and the primary, raised when any of them
-changes), `"hover"`, `"lock"`, `"availability"` (what a command
-can do changed because a command was registered or removed, the clipboard buffer was
-filled, or the zoom limits moved), `"connection-rejected"` (a connection was refused;
-see "Host verdicts" below), `"gesture-cancelled"` (a gesture ended because of something other
-than the user), `"paint-error"` (a painter threw; section 3) and `"context-menu"`. There is no
-other subscription style on the viewport or the selection; the selection model's own `on`
-is internal to the view.
+The same state feeds the `hovered` flag that painters receive. Hover needs editing input:
+with `input: false` nothing is tracked. The pointer over your own content in the overlay (a
+popover, a controls panel) is not over the canvas: it neither hovers the node underneath
+nor ends the current hover, so a popover anchored to a node can be entered without closing.
 
 ### Context menus: a hook, not a component
 
@@ -1083,7 +1240,7 @@ touch long-press and the menu key or Shift+F10, and returns an unsubscribe funct
 any listener is registered the browser's own menu is suppressed; without one nothing
 changes. An unselected entity under the pointer becomes the selection first, so a menu
 item is just a command run on the selection
-([interaction.md](../reference/interaction.md#7a-context-menu) has the full rules).
+([interaction](../reference/interaction.md#7a-context-menu) has the full rules).
 
 ```ts
 view.on("context-menu", (e) => {
@@ -1119,16 +1276,17 @@ Escape and click-away. Touch long-press waits `toolOptions.longPressMs` (default
 
 ### Connection choices: a chooser, not a picker
 
-When a connection is released on a port for which the policy offers several
-alternatives (see using-the-model.md, "When the policy offers a choice"), the view
-asks one host function and waits. Without one it commits nothing and the port shows a
-fork glyph. Which port was hit is never asked: the usual nearest-first order decides
-([interaction.md](../reference/interaction.md#4b-choosing-between-policy-alternatives)).
+When a connection is released on a port for which the policy offers several alternatives
+(see [connecting](using-the-model.md#3-connecting-and-what-a-rejection-looks-like) in the
+model guide), the view asks one function of yours and waits. Without one it commits
+nothing and the port shows a fork glyph. Which port was hit is never asked: the usual
+nearest-first order decides
+([interaction](../reference/interaction.md#4b-choosing-between-policy-alternatives)).
 
 ```ts
 view.setConnectionChooser(async ({ options, world, signal }) => {
   // options: [{ key, connectionKind, label, plan }], in policy order
-  const picker = buildPickerList(options);           // host DOM
+  const picker = buildPickerList(options);           // your DOM
   const handle = view.overlay.attach(picker, { kind: "world", point: world });
   try {
     return await new Promise<string | undefined>((resolve) => {
@@ -1146,95 +1304,64 @@ view.setConnectionChooser(undefined); // remove it again (cancels a pending choi
 The same function can go in `input.chooseConnection` at mount. While it is pending, the
 preview stays, graph shortcuts do nothing, and the chosen connection is validated again
 when it is committed. A thrown error, a rejected promise, an unknown key or `undefined`
-commit nothing. With a host validator installed (see "Host verdicts" below), the chosen
+commit nothing. With a connection validator installed (next section), the chosen
 alternative is judged before it connects: the target shows as pending, the connection is
-created when the verdict arrives, a refusal reaches `connection-rejected`, and Escape, a
-press elsewhere, locking, a reset and `dispose()` cancel the wait like they cancel the
+created when the verdict arrives, and a refusal reaches `connection-rejected`. Escape, a
+press elsewhere, locking, a reset and `dispose()` cancel that wait like they cancel the
 choice, and so do the removal of a port or node of the picked connection and an external
-change of one (reported as `gesture-cancelled`, as for a drag). The commit of the choice
-itself does not cancel it. `demos/04-ports-and-rules/choice-picker.ts` is a complete
-picker with a demo policy.
+change to one (reported as `gesture-cancelled`, as for a drag). The commit of the choice
+itself does not cancel it. `demos/04-ports-and-rules/choice-picker.ts` is a complete picker
+with a demo policy.
 
-**Presence** shows other users' cursors and selections. The host supplies the data in world
-coordinates; the view draws it on the interaction layer and never touches the model or its
-history.
+### Verdicts: connecting while a validator decides
 
-```ts
-view.setPresence([
-  { id: "u1", kind: "cursor", at: point<"world">(220, 140), color: "#e91e63", label: "Ann" },
-  { id: "u2", kind: "selection", nodes: [pump.id], color: "#03a9f4" },
-]);
-view.setPresence([]); // clear
-```
-
-Cursor glyphs keep their size on screen; selection outlines are dashed boxes around the
-nodes' bodies. (`point` comes from `@paceholder/nodeeditor-js`.)
-
-**The resize handle** is a built-in interaction painter at order 20: above gesture
-previews (10), below presence (100). It draws an 8 x 8 CSS-pixel grip inside the screen
-bottom-right corner of the single selected node whose type opted in to resizing
-(`capabilities: { resize: true }`), follows the preview frame while that node is being
-resized, and hides during a move. Its geometry (`resizeHandleOf` in
-`@paceholder/nodeeditor-js/view/advanced`) is the same function the resize tool picks with, so the
-`nwse-resize` hover cursor, the drawing and the press always agree. A host assembling its
-own view from building blocks adds it with `createResizeHandlePainter(source)` or wires
-selection, probe and preview in one call with `createResizeHandles(deps)`.
-
-**Auto-pan** during node, connection, marquee and resize drags is on by default. Tune or
-turn it off through the tool options, at mount or later:
-
-```ts
-mountView(container, {
-  model,
-  input: { toolOptions: { autoPan: { edgePx: 48, maxSpeedPxPerSecond: 900 } } },
-});
-view.setToolOptions({ autoPan: false });
-```
-
-It requests animation frames through the view's frame clock (`frameClock`) only while a
-drag sits in an edge band, and none once the drag ends; see
-[interaction.md](../reference/interaction.md#5a-auto-pan).
-
-### Host verdicts: connecting while a service decides
-
-When the model has a host validator (using-the-model.md, "When a host service has to
-approve a connection"), a connect drag shows a target whose answer is unknown as **pending**:
-the hourglass badge, different in shape from the check, cross and fork badges. The view asks
+When the model has a connection validator (`connectionValidator`, see
+[connecting](using-the-model.md#3-connecting-and-what-a-rejection-looks-like) in the model
+guide), a connect drag shows a target whose answer is not known yet as **pending**: the
+hourglass badge, different in shape from the check, cross and fork badges. The view asks
 the validator once for that pair, and the badge turns compatible or refused as soon as the
 answer arrives, without the pointer moving.
 
-- Releasing on a pending target keeps the preview where it was released and commits nothing.
-  An accepted answer then makes one connection (one undo step); a refused or failed one
-  commits nothing and reports the reason. No pointer is down while it waits, so you can
-  hover, pan and zoom.
-- **Escape, a new press, a lock, a document reset, disposal, and the removal of either
-  port** end the wait, abort the request and ignore a late answer. A press on another port
-  starts a new connect gesture at once. Blur and a hidden tab do not end it.
-- **`"connection-rejected"`** carries `{ rejection, source }`, with the code, message and
-  affected IDs, and `source: "gesture"` (a pointer gesture) or `"command"` (the result of a
-  view command such as paste). It fires for a verdict, for a policy refusal on release over a
-  refused port, and for a commit the model refuses. The host shows it in its own surface:
+- Releasing on a pending target keeps the preview where it was released and commits
+  nothing. An accepted answer then makes one connection (one undo step); a refused or
+  failed one commits nothing and reports the reason. No pointer is down while it waits, so
+  the user can hover, pan and zoom.
+- Escape, a new press, a lock, a document reset, disposal, and the removal of either port
+  end the wait, abort the request and ignore a late answer. A press on another port starts
+  a new connect gesture at once. Blur and a hidden tab do not end it. The tool's states are
+  in [interaction](../reference/interaction.md).
+- **`"connection-rejected"`** carries `{ rejection, source }`: the code (for example
+  `"host-refused"` when the validator refused for a reason of its own), the message and the
+  affected IDs, and `source: "gesture"` (a pointer gesture) or `"command"` (a view command
+  such as paste, or an undo or redo the policy refuses). It fires for a verdict, for a
+  policy refusal on release over a refused port, and for a commit the model refuses. Show
+  it in your own UI:
 
   ```ts
   view.on("connection-rejected", ({ rejection }) => statusLine.show(rejection.message));
   ```
 
 - **`"gesture-cancelled"`** carries `{ reason, ids }`: `"entity-removed"`,
-  `"external-change"` or `"entity-changed"` (an entity the gesture uses was removed, changed
-  by an external change, or changed by a local edit, undo or redo it did not make, with its
-  ID), `"locked"` or `"reset"`. Escape and the user's own actions are not reported.
-- The view reads the verdicts from `model.verdicts`; the mount option `verdicts` passes
-  another service (a host with an external adapter). Several views on one model share a
-  request, and disposing one aborts a request only when no other view wants it.
+  `"external-change"` or `"entity-changed"` (an entity the gesture uses was removed,
+  changed by an external change, or changed by a local edit, undo or redo it did not make,
+  with its ID), `"locked"` or `"reset"`. Escape and the user's own actions are not reported.
+- The view reads the verdicts from `model.verdicts`. The mount option `verdicts` passes
+  another verdict service, for a model that has none of its own. Several views on one model
+  share a request, and disposing one aborts a request only when no other view wants it.
 
 Demo 4 (`demos/04-ports-and-rules/rules.ts`) wires a delayed validator that can refuse
 new links into the Logger.
 
+## 12. Clipboard and your own commands
+
+This section answers what the view's clipboard offers beyond the keyboard, and how to hand
+a clipboard command to your own code.
+
 ### Clipboard: copy, cut, paste, duplicate
 
 With an editable model the keyboard does it all (Mod+C, X, V, D; see
-[interaction.md](../reference/interaction.md#clipboard-shortcuts-the-native-route)).
-`view.clipboard` covers what a host adds around it:
+[interaction](../reference/interaction.md#clipboard-shortcuts-the-native-route)).
+`view.clipboard` covers what your app adds around it:
 
 ```ts
 // Export / import dialog: the path that works when the browser denies clipboard access.
@@ -1247,8 +1374,8 @@ const outcome = await view.clipboard.pasteFromSystem();
 if (!outcome.ok && outcome.rejection.code === "clipboard-unavailable") showImportDialog();
 
 // Every paste and duplicate, from any route: what was created and what was left out.
-// A paste an external authority has not decided yet reports `status: "pending"`; if the
-// authority refuses it later, a second event carries its rejection unchanged.
+// On a synced model a paste the backend has not answered yet reports `status: "pending"`;
+// if the backend refuses it later, a second event carries its rejection unchanged.
 view.clipboard.on("paste", (o) => {
   if (o.ok && o.value.excluded.length > 0) notify(o.value.excluded);
   if (!o.ok) notify(o.rejection.message);
@@ -1258,21 +1385,21 @@ view.clipboard.on("clipboard-error", (e) => console.warn(e.message));
 
 `view.commands.run("edit.copy")` and the other clipboard commands also work from code.
 Copy from code fills the view's in-app buffer at once and starts
-`navigator.clipboard.writeText` best-effort; a refusal comes back through
+`navigator.clipboard.writeText` on a best-effort basis; a refusal comes back through
 `on("clipboard-error")`, never as an exception. `edit.paste` from code pastes the in-app
 buffer. `navigator.clipboard` is read when the view mounts, never at import, and
 `input.clipboard.system: false` keeps everything in-app.
 
-The trade-offs, for a reader coming from `QClipboard`: the only prompt-free way to read
-the clipboard is the browser's own `paste` event, which fires only for a real key press,
-so the keyboard shortcuts use it. The async API is fine for writing but makes reading
-prompt (Chromium) or show a "Paste" button (Firefox, Safari). Custom MIME types are not
-portable, so the fragment travels as JSON text with a format marker
-([format.md](../reference/format.md#9-clipboard-envelope)); that same text pastes into another tab and
-serves as the export format. Each view owns its own buffer; the system clipboard is the
-shared channel.
+Why it works this way: the only prompt-free way to read the clipboard is the browser's own
+`paste` event, which fires only for a real key press, so the keyboard shortcuts use it. The
+async Clipboard API is fine for writing, but reading through it prompts (Chromium) or shows
+a "Paste" button (Firefox, Safari). Custom MIME types are not portable, so the fragment
+travels as JSON text with a format marker
+([format](../reference/format.md#9-clipboard-envelope)); that same text pastes into another
+tab and serves as the export format. Each view owns its own buffer; the system clipboard is
+the shared channel.
 
-#### Routing the clipboard to the host
+#### Routing the clipboard to the app code
 
 The keymap decides which clipboard commands the keyboard and the browser's Edit menu run.
 To turn one off, leave its chord out of `input.keymap`; its native event then does nothing.
@@ -1294,7 +1421,7 @@ const remove = view.commands.register({
   run(args, ctx) {
     // A "Paste here" menu passes { at }; a shortcut leaves the pointer in the context.
     const at = (args as { at?: Point<"world"> } | undefined)?.at ?? ctx.pointer;
-    backend.duplicate(ctx.selection.nodeIds(), at); // the backend pushes the new snapshot
+    backend.duplicate(ctx.selection.nodeIds(), at); // the app code then syncs the new graph
     return { ok: true, value: { changed: false } };
   },
 });
@@ -1304,79 +1431,86 @@ const remove = view.commands.register({
   and absent otherwise.
 - Copy and cut receive `{ sink }` from a native event: call `sink(text)` synchronously to
   put your own text on the system clipboard. Paste receives `{ text }`.
-- Return `{ changed: false }`: the change arrives later, when you push the snapshot.
+- Return `{ changed: false }`: the change arrives later, when your app code calls
+  `model.syncGraph(graph, revision)` with the backend's new graph.
 - A replacement without `allowWhenLocked: true` is refused while the view is locked, like
-  any host command.
+  any command you register.
 - The remover leaves the ID empty; the built-in does not come back. A remount does bring
   it back and drops your command, so register again after a remount. With React, register
   in an effect keyed on the view.
 
-You often do not need any of this. With a snapshot model whose host names nodes
-(`nodeCreation: "delegated"`, see [synced-model.md](synced-model.md#9-node-creation-by-the-store)),
-copy and paste stay on the client with JSON on the system clipboard, so several clients
-can paste into each other with no server-side buffer. A paste reaches the host as one
+You often do not need any of this. With a synced model whose backend names new nodes
+(`nodeCreation: "delegated"`, see [the synced-model guide](synced-model.md)), copy and
+paste stay on the client with JSON on the system clipboard, so several clients can paste
+into each other with no server-side buffer. A paste reaches the app code as one
 `create-fragment` intent, and a duplicate as one `duplicate` intent that carries only IDs
 and an offset, for the backend to copy in one operation.
 
-## 9. Viewport, picking and coordinate conversion
+## 13. Advanced: drawing on the interaction layer, and measuring
+
+This section answers how to draw transient things of your own, show other users, and
+measure what the view does.
+
+### Interaction painters
+
+Interaction painters draw transient things (a connection preview, a marquee, candidate
+highlights). They are ordered and run in world space; set `ctx.setTransform` to
+`frame.viewportToDevice` to draw in CSS pixels.
 
 ```ts
-view.viewport.get();                                 // { zoom, panX, panY }
-view.viewport.set({ zoom: 1, panX: 0, panY: 0 });
-view.viewport.panBy(dx, dy);                         // CSS pixels
-view.viewport.zoomAt(point<"viewport">(x, y), 1.1);  // factor, anchored at a viewport point
-```
-
-The setters return a `Result` and reject non-finite input; zoom is clamped to the supported
-range. They repaint by themselves. The viewport is `viewport = world * zoom + pan`.
-
-`view.on("viewport", handler)` tells you when the viewport changed: at most once per animation
-frame, after painting, and not at all when the viewport ended the frame where it started.
-That is the hook for a zoom readout or a minimap, since a pan can move it hundreds of times
-per second.
-
-Two mount options shape the viewport. `zoomLimits: { min, max }` narrows the supported zoom
-range for this view: wheel and pinch, `zoomAt`, `set` and the fit commands stay inside it, and
-fit never zooms in past `max`. `view.setZoomLimits(limits)` changes the range later (no argument
-restores the absolute bounds) and pulls a zoom that is now outside back inside;
-`view.zoomLimits()` reads it. `initialFit: true` (or `{ paddingPx, maxZoom }`) fits the
-content once, after the container is first measurable; it is skipped when you pass an
-`initialViewport`.
-
-Pointer events give you *client* coordinates (relative to the browser window). Convert them
-with `clientToWorld`, which reads the container's bounding rect at call time, so page
-scroll and nested offsets are handled correctly:
-
-```ts
-view.element.addEventListener("pointerdown", (e) => {
-  const at = view.clientToWorld(e.clientX, e.clientY);
-  if (!at.ok) return; // container has zero size: a Result, never NaN
-  console.log(at.value.x, at.value.y);
+const remove = view.interaction.add({
+  order: 10, // lower paints first; default 0
+  paint(ctx, frame) {
+    ctx.strokeStyle = frame.theme.selection;
+    ctx.lineWidth = 2 / frame.viewport.zoom;
+    ctx.strokeRect(0, 0, 100, 60);
+  },
 });
+view.interaction.invalidate(); // repaint just this layer after your state changed
+remove();                      // adding and removing both request a repaint
 ```
 
-`pick` answers "what is under this pointer position?" using the geometry scene, not by
-reading pixels (the counterpart of `QGraphicsScene::items(pos)`):
+The built-in gesture previews paint at order 10, the resize handle at 20 and presence at
+100.
+
+The third argument of `paint` is the view state the scene painters read. Its
+`placeholders()` lists the pending node creations of a synced model whose backend names
+new nodes (type, requested position, state); the library does not draw them. A new
+placeholder, or an accepted edit that clears an `unconfirmed` flag, changes nothing in the
+graph the view reads, so the view does not repaint for it by itself. If you draw them, call
+`view.invalidate("scene")` or `view.interaction.invalidate()` when your app code hands over
+or answers an edit.
+
+### Presence
+
+Presence shows other users' cursors and selections. Your app code supplies the data in
+world coordinates; the view draws it on the interaction layer and never touches the model
+or its history.
 
 ```ts
-const hits = view.pick(e.clientX, e.clientY, { tolerancePx: 6 });
-const top = hits[0];
-if (top?.kind === "port") console.log("port", top.nodeId, top.portId);
-else if (top?.kind === "node") console.log("node", top.nodeId);
-else if (top?.kind === "connection") console.log("wire", top.connectionId);
+view.setPresence([
+  { id: "u1", kind: "cursor", at: point<"world">(220, 140), color: "#e91e63", label: "Ann" },
+  { id: "u2", kind: "selection", nodes: [pump.id], color: "#03a9f4" },
+]);
+view.setPresence([]); // clear
 ```
 
-Candidates come best first (default order: ports, then nodes, then connections; topmost
-within a kind). An empty array means nothing is there, or the view is not measurable, or no
-model is bound. **Tolerances are CSS pixels** and are divided by the current zoom
-internally, so a thin wire is as easy to hit at 10% zoom as at 400%. `tolerancePx` (default
-4) is the connection hit distance; port capture radius comes from the geometry (default 8).
-Pass `order` to change the interactive priority per call. You do not pass `zoom`; the view
-supplies it. Below the theme's `lodHidePortsBelow` the view also passes `ports: false`, so
-hidden ports are never returned; pass `{ ports: true }` to score them anyway (for example,
-for a tooltip that names the port under the pointer at any zoom).
+Cursor glyphs keep their size on screen; selection outlines are dashed boxes around the
+nodes' bodies.
 
-## 10. Render statistics
+### The resize handle
+
+The resize handle is a built-in interaction painter at order 20: above gesture previews,
+below presence. It draws an 8 x 8 CSS-pixel grip inside the screen bottom-right corner of
+the single selected node whose type opted in to resizing (`capabilities: { resize: true }`),
+follows the preview frame while that node is being resized, and hides during a move. Its
+geometry (`resizeHandleOf` in `@paceholder/nodeeditor-js/view/advanced`) is the same function
+the resize tool picks with, so the `nwse-resize` hover cursor, the drawing and the press
+always agree. App code that assembles its own view from building blocks adds it with
+`createResizeHandlePainter(source)`, or wires selection, probe and preview in one call with
+`createResizeHandles(deps)`.
+
+### Render statistics
 
 ```ts
 const s = view.renderStats();
@@ -1396,7 +1530,9 @@ that began after the call has painted. `view.geometryStats()` reports the geomet
 work counters (useful to check that a theme change recomputed no geometry), and
 `view.invalidate(...)` plus `view.assets.stats()` complete the debugging surface.
 
-## 11. Complete examples
+## 14. Complete examples
+
+This section answers where to find working code.
 
 The demos in `demos/` are complete, runnable pages, one idea each; `npm run demo` serves
 them with live reload, and the site built from `main` is at
