@@ -31,7 +31,7 @@ Roughly in order; each needs a proposal first.
 5. Easier editing of orthogonal wires (needs discussion)
 6. Connection kind from the port's `typeKey` (needs discussion)
 7. A read-only list of history entries, and host labels for gesture history entries
-8. Dropping content from outside the editor
+8. Dropping content from outside the editor (a palette item drag with a ghost and guides)
 9. Leaving a group by touch (owner's idea, needs a decision)
 10. HTML node content for small graphs (needs a scope decision)
 11. Icon cache memory outside the budget
@@ -41,7 +41,7 @@ Roughly in order; each needs a proposal first.
 15. Obstacle avoidance in routing
 16. Replace node, keeping compatible connections
 17. Alignment guides while moving
-18. Animation hook
+18. Animation hook, including animated flow along wires (honouring reduced motion)
 19. Minimap
 20. Firefox and Safari verification
 21. Test gaps left from the spec audit: Escape while a submitted edit waits for the host, a
@@ -49,7 +49,8 @@ Roughly in order; each needs a proposal first.
     on overlay padding giving focus, a hidden container, focus kept in an overlay field; a
     painter that always throws is retried every frame and its node gets no error state (a
     bug); a check that lists requirements no test names; spec wording that contradicts itself
-    (routing obstacles, port states, targeted repaint, diagnostics fields)
+    (routing obstacles, port states, targeted repaint, diagnostics fields); an interrupt matrix (every cancel source for every
+    editing tool); a permission change in the middle of a gesture or a pending edit
 22. One GitHub Pages site for the docs and the demo gallery (VitePress over `docs/`, TypeDoc API reference, the gallery under `/demos/`); after `rework-documentation`
 23. Replacing the document while a view is mounted: check what survives (HTML content on
     nodes, selection, viewport, open menus, a running gesture), test it and write it down
@@ -58,7 +59,20 @@ Roughly in order; each needs a proposal first.
 25. Two views of one model with HTML content on the same node: each view has its own layer;
     test it and document it
 26. Connection end markers (arrows) as a decoration of the path painter, at either end and
-    per connection kind, never part of the connection policy
+    per connection kind (kinds can share one router), never part of the connection policy
+27. Contract statements missing from the specs (from the old baseline, one proposal): what the
+    library does not do (workflow execution, value propagation, scheduling, units, nested
+    graphs); typed contracts instead of property lookups; hiding a wire never deletes the
+    connection; drawing and picking never change model data; how long read snapshots and
+    subscribed values stay valid; a backend's changes are announced, never applied silently;
+    undirected ports need an opt-in policy; equal labels never imply matching keys; arbitrary
+    HTML content is not rasterized or moved to the GPU; Canvas2D as a validated decision
+28. Fine-grained subscriptions for React: read a slice of the model and re-render only when
+    that slice changes
+29. Transient wires and markers drawn by the app that are not in the model (presence of other
+    users, previews)
+30. Several wires between the same two ports drawn with parallel offsets (not built; check what
+    happens today)
 
 ## Housekeeping
 
