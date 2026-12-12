@@ -13,7 +13,7 @@
 
 ## 3. Docs
 
-- [ ] 3.1 Document the proxy, its focus move and the option in `docs/guide-view.md`, and replace the unverified Safari note in the docs with the checklist result; verify `npm run lint` and a read-through
+- [ ] 3.1 Document the proxy, its focus move and the option in `docs/guides/view.md`, and replace the unverified Safari note in the docs with the checklist result; verify `npm run lint` and a read-through
 
 ## 4. Manual verification checklist (no WebKit in CI)
 

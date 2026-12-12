@@ -1,12 +1,14 @@
 # Guide: a host that owns the document
 
+Audience: application developers whose graph is kept by a backend.
+
 A tutorial for application developers whose graph lives in a store of their own (a remote
 service, a database, an in-memory model of another application) rather than in the
 editor. The editor keeps showing and editing the graph as usual; the store decides what is
 kept. Everything here uses the public entry point `@paceholder/nodeeditor-js` and runs in
-plain Node. Read [guide-using-the-model.md](guide-using-the-model.md) first: commands,
+plain Node. Read [using-the-model.md](using-the-model.md) first: commands,
 results, events and patches work the same way here. For the reasons behind the design read
-section 5 of [architecture.md](architecture.md).
+section 5 of [architecture.md](../concepts/architecture.md).
 
 The code is in `src/core/test-support/host-store/`: a store of two lists (nodes and links)
 behind a fake asynchronous transport, the mapping from edits to store calls, and a test
@@ -251,7 +253,7 @@ undo entry.
 
 Sync your whole document whenever it may have changed: after every change notification,
 after a reconnect, on a timer. Convert it to a graph snapshot (the shape of
-[format.md](format.md)) first; your store keeps its own format.
+[format.md](../reference/format.md)) first; your store keeps its own format.
 
 ```ts
 async function refresh() {
@@ -338,7 +340,7 @@ model.on("resync-requested", async ({ operationId }) => {
 `model.unconfirmed()` returns the node, port and connection IDs that a displayed edit
 still awaiting you touches. A mounted view passes it to painters as the `unconfirmed`
 flag, and `placeholders()` (section 9) to interaction painters; no built-in painter draws
-either, so the look is yours ([guide-view.md](guide-view.md)). An accepted edit and a new
+either, so the look is yours ([view.md](view.md)). An accepted edit and a new
 placeholder change nothing in the read model and publish no model event, so the view does
 not repaint for them by itself: a painter that shows the flag needs
 `view.invalidate("scene")` (or `view.interaction.invalidate()` for placeholders) when your
@@ -441,7 +443,7 @@ and groups exist and that the node types may be created, and refuses while the m
 read-only.
 
 To take over copy, cut or paste as well, replace those commands in the view instead
-([guide-view.md](guide-view.md#routing-the-clipboard-to-the-host)).
+([view.md](view.md#routing-the-clipboard-to-the-host)).
 
 With `nodeCreation: "local"` the editor names nodes and ports with your generator and a
 creation is an ordinary submission (a `create-node` intent with the node and its ports);
@@ -451,7 +453,7 @@ A model-wide refusal of creation (`readOnly`, `capabilityDefaults: { create: fal
 node type with `creatable: false`) is reported before any hand-over: your `onDelegate` is not
 called, no placeholder is shown and no ID is used. A type with `creatable: true` is exempt
 from `create: false`. Nodes you add through a synced snapshot are never refused
-([guide-using-the-model.md](guide-using-the-model.md#resizing) explains the defaults).
+([using-the-model.md](using-the-model.md#resizing) explains the defaults).
 
 ## 10. How every answer settles
 
@@ -493,3 +495,5 @@ Further rules:
   (`connectionValidator`) can ask your service before a connection is made, and your
   store still has the last word when the edit arrives.
 - No built-in look for unconfirmed entities or placeholders.
+
+Previous: [Groups](groups.md) | Next: [Interaction](../reference/interaction.md)

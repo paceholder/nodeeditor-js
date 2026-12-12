@@ -1,5 +1,7 @@
 # Guide: groups
 
+Audience: application developers who frame nodes in groups.
+
 A group is a visual frame around some nodes, with a title and a lock. It organizes a
 graph for the person reading it and changes nothing about ports, connections or what the
 graph means. This guide covers the model side first (it works without a browser), then
@@ -190,7 +192,7 @@ model.groupNodes([a, b], { title: "To review", style: "note" });
 ## 6. Saving, and hosts that own the document
 
 The snapshot lists groups in `groups` and each member node names its group in `group`
-(see `docs/format.md`). Both are omitted when unused and the format version is unchanged,
+(see `docs/reference/format.md`). Both are omitted when unused and the format version is unchanged,
 so documents without groups are exactly as before.
 
 A host that owns the document (`createSyncedModel`) receives a group edit as an ordinary
@@ -200,4 +202,6 @@ otherwise the groups disappear with the next sync. A host that does not want gro
 refuses those edits and the client rolls back. `decodeIntents` reports group operations
 under the `other` intent. When the host names nodes, the create-fragment intent of a paste
 lists the copied groups by key and each node's group key, and the duplicate intent lists
-the IDs of the copied groups (see `docs/guide-host-authority.md`).
+the IDs of the copied groups (see `docs/guides/synced-model.md`).
+
+Previous: [React](react.md) | Next: [Synced models](synced-model.md)

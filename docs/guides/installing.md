@@ -1,5 +1,7 @@
 # Guide: installing the library in an application
 
+Audience: application developers who add the library to an application.
+
 How an application gets `@paceholder/nodeeditor-js`: what to depend on, what the install builds, which
 Node version is needed, and how to keep one copy of React. The package has four entry points
 (`@paceholder/nodeeditor-js`, `@paceholder/nodeeditor-js/view`, `@paceholder/nodeeditor-js/view/advanced`,
@@ -7,7 +9,7 @@ Node version is needed, and how to keep one copy of React. The package has four 
 
 ## 1. The consumption path
 
-From the npm registry (see [guide-releasing.md](guide-releasing.md) for how versions are
+From the npm registry (see [releasing.md](../contributing/releasing.md) for how versions are
 published):
 
 ```bash
@@ -69,7 +71,7 @@ install and build without it. The library never bundles React, so a host that im
 `@paceholder/nodeeditor-js/react` brings its own copy and ends up with exactly one. When a bundler
 links the library from a folder, it can find a second copy of React next to the linked
 source; tell the bundler to resolve one copy (dedupe or alias) as described in
-[guide-react.md](guide-react.md).
+[react.md](react.md).
 
 ## 5. Checking an install
 
@@ -78,3 +80,5 @@ into throwaway projects: the tarball with and without React, a linked folder wit
 without the bundler's dedupe setting, and a git URL pinned to a commit in an empty project.
 Each project imports every entry point, builds with Vite and type-checks with `tsc`. It is
 not part of `npm test` because it installs packages from the network.
+
+Previous: [Architecture](../concepts/architecture.md) | Next: [The core model](core-model.md)

@@ -110,17 +110,17 @@ canvas is created after mount in the browser.
 ## Documentation
 
 - [Reading order](https://github.com/paceholder/nodeeditor-js/blob/main/docs/index.md): where to start, with a glossary.
-- [Architecture](https://github.com/paceholder/nodeeditor-js/blob/main/docs/architecture.md):
+- [Architecture](https://github.com/paceholder/nodeeditor-js/blob/main/docs/concepts/architecture.md):
   how the library is put together and why.
-- [Using the model](https://github.com/paceholder/nodeeditor-js/blob/main/docs/guide-using-the-model.md)
-  and [the core model](https://github.com/paceholder/nodeeditor-js/blob/main/docs/guide-core-model.md).
-- [Rendering in the browser](https://github.com/paceholder/nodeeditor-js/blob/main/docs/guide-view.md)
-  and [interaction](https://github.com/paceholder/nodeeditor-js/blob/main/docs/interaction.md).
-- [Using the editor from React](https://github.com/paceholder/nodeeditor-js/blob/main/docs/guide-react.md).
-- [Installing in an application](https://github.com/paceholder/nodeeditor-js/blob/main/docs/guide-installing.md),
+- [Using the model](https://github.com/paceholder/nodeeditor-js/blob/main/docs/guides/using-the-model.md)
+  and [the core model](https://github.com/paceholder/nodeeditor-js/blob/main/docs/guides/core-model.md).
+- [Rendering in the browser](https://github.com/paceholder/nodeeditor-js/blob/main/docs/guides/view.md)
+  and [interaction](https://github.com/paceholder/nodeeditor-js/blob/main/docs/reference/interaction.md).
+- [Using the editor from React](https://github.com/paceholder/nodeeditor-js/blob/main/docs/guides/react.md).
+- [Installing in an application](https://github.com/paceholder/nodeeditor-js/blob/main/docs/guides/installing.md),
   including git-tag installs.
-- [Geometry](https://github.com/paceholder/nodeeditor-js/blob/main/docs/geometry.md) and
-  [the snapshot format](https://github.com/paceholder/nodeeditor-js/blob/main/docs/format.md).
+- [Geometry](https://github.com/paceholder/nodeeditor-js/blob/main/docs/reference/geometry.md) and
+  [the snapshot format](https://github.com/paceholder/nodeeditor-js/blob/main/docs/reference/format.md).
 - [Contributing](https://github.com/paceholder/nodeeditor-js/blob/main/CONTRIBUTING.md) and
   [security policy](https://github.com/paceholder/nodeeditor-js/blob/main/SECURITY.md).
 

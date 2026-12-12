@@ -1,5 +1,7 @@
 # Guide: releasing to npm
 
+Audience: the maintainer who publishes to npm.
+
 How the owner publishes `@paceholder/nodeeditor-js`. The first publish is manual from a
 laptop; later releases are staged by the release workflow when a version tag is pushed and
 go live when the owner approves them on npmjs.com.
@@ -98,3 +100,5 @@ the format).
 - A staged version that should not go live is removed with Reject on the "Staged Packages"
   tab or `npm stage reject <stage-id>`. A staged version holds its version number like a
   published one, so reject it before the same version is staged again.
+
+Previous: [Geometry](../reference/geometry.md)

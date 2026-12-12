@@ -1,13 +1,15 @@
 # Guide: the core graph model
 
+Audience: contributors, and anyone who wants the internals under the public API.
+
 A hands-on tour of the code implemented by the `add-graph-model-core` change:
 results and errors, IDs, records, the store, and reading the graph. Read
-[architecture.md](architecture.md) first for the big picture.
+[architecture.md](../concepts/architecture.md) first for the big picture.
 
 > **Audience.** This tour uses internal modules (`createGraphStore`, `createGraphReader`)
 > because it explains what everything else is built on. Library users never call the store
 > directly: they use the public API (`createGraphModel`, commands, patches, undo), which
-> is covered in [guide-using-the-model.md](guide-using-the-model.md). Read that one first
+> is covered in [using-the-model.md](using-the-model.md). Read that one first
 > if you just want to build on the library.
 
 All examples run as-is in a Vitest test inside `src/core/data/model/`.
@@ -250,6 +252,8 @@ through these checks.
 ## Where next
 
 - `src/core/data/model/*.test.ts`: each requirement ID has tests named after it.
-- [guide-using-the-model.md](guide-using-the-model.md): the public API on top of this store.
+- [using-the-model.md](using-the-model.md): the public API on top of this store.
 - `openspec/changes/archive/2026-10-30-add-patches-and-history/design.md`: how patches, events and undo sit
   on top of this store.
+
+Previous: [Installing](installing.md) | Next: [Using the model](using-the-model.md)

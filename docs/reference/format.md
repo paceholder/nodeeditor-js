@@ -1,5 +1,7 @@
 # Document and snapshot format
 
+Audience: anyone who saves, loads or exchanges graphs outside the live model.
+
 This document describes the files and objects that carry a graph outside the live model:
 the **graph snapshot** (a plain object) and the **document** (versioned JSON text that
 wraps a snapshot). Requirements: the snapshot requirements and the serialization requirements in
@@ -295,3 +297,5 @@ Why plain text and not a custom MIME type: the async Clipboard API only guarante
 hands them back only to pages of the same origin. Text works in every supported browser,
 across tabs and origins, and doubles as the export/import format. Pasting into a text
 editor shows JSON, which is acceptable.
+
+Previous: [Interaction](interaction.md) | Next: [Geometry](geometry.md)
