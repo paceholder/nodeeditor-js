@@ -89,3 +89,22 @@ describe("themes", () => {
     expect(pixelAt(view.canvases.scene, 150, 75)).toEqual([0, 255, 0, 255]);
   });
 });
+
+describe("viewports", () => {
+  it("panning one view leaves the other view of the same model where it was", async () => {
+    const model = buildModel([twoPortNode("a", 100, 75, { w: 60, h: 30 })]);
+    const mount = () => {
+      const view = mountView(makeHost(200, 150), { model });
+      cleanup(() => view.dispose());
+      return view;
+    };
+    const first = mount();
+    const second = mount();
+    await frames();
+    const before = second.viewport.get();
+    first.viewport.panBy(40, 25);
+    await frames();
+    expect(first.viewport.get().panX).toBe(before.panX + 40);
+    expect(second.viewport.get()).toEqual(before);
+  });
+});

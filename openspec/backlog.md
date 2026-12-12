@@ -43,6 +43,12 @@ Roughly in order; each needs a proposal first.
 18. Animation hook
 19. Minimap
 20. Firefox and Safari verification
+21. Test gaps left from the spec audit: Escape while a submitted edit waits for the host, a
+    route made unroutable by pins, a host refusing a group creation, menus at overview, a press
+    on overlay padding giving focus, a hidden container, focus kept in an overlay field; a
+    painter that always throws is retried every frame and its node gets no error state (a
+    bug); a check that lists requirements no test names; spec wording that contradicts itself
+    (routing obstacles, port states, targeted repaint, diagnostics fields)
 
 ## Housekeeping
 

@@ -20,6 +20,7 @@ describe("verifyConnections", () => {
     const dst = make(model, "sink");
     const first = model.connect(end(src), end(dst));
     if (first.status !== "unverified") throw new Error(first.status);
+    expect(first.reason).toMatch(/validate/i);
     await model.verifyConnections(first.missing);
     expect(calls()).toBe(1);
     expect(model.connect(end(src), end(dst)).status).toBe("accepted");
