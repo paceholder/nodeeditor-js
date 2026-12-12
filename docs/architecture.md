@@ -8,6 +8,160 @@ Requirements live in `openspec/specs/` and are referenced here by their titles (
 `the rule that patches are the core change primitive`, ...). Planned work lives in `openspec/changes/`. Where this document
 describes something not implemented yet, it says **(planned)** and names the change.
 
+## Where the code runs
+
+The words below are defined in the [glossary](glossary.md).
+
+The whole library runs in the page, next to your [app code](glossary.md#app-app-code). It
+never opens a network connection. When the real document lives in a
+[backend](glossary.md#backend) (a server, a database, or another program), your app code is
+the only code that talks to it. The chain is always the same, in this order:
+
+**backend → app code → [synced model](glossary.md#synced-model) → [view](glossary.md#view)**
+
+With a [local model](glossary.md#local-model) there is no backend: the model keeps the
+graph itself, and the chain is just app code, model, view.
+
+```mermaid
+flowchart LR
+  backend[("<b>Backend</b><br/>server, database or another program<br/><i>keeps the real document</i>")]
+  subgraph page["The page (browser)"]
+    app["<b>App code</b><br/>yours: creates the model and the view,<br/>talks to the backend"]
+    subgraph lib["The library: no network access"]
+      model["<b>Synced model</b><br/>graph, commands, history, events"]
+      view["<b>View</b><br/>canvases, tools, input"]
+    end
+  end
+  backend <-->|"your own requests,<br/>in your own protocol"| app
+  app --> model
+  model --> view
+```
+
+A backend that lives in the same page (a database in the browser, say) changes nothing in
+this picture: the app code still sits between it and the model.
+
+### The two directions
+
+Data crosses between your app code and a synced model in two directions:
+
+- **In**: the app code reads the backend's graph and calls `model.syncGraph(graph, revision)`.
+  The model works out what differs from what it shows and applies only that, as one change.
+  The graph has the JSON shape of [format.md](format.md); `revision` is the backend's own
+  token for that version, so an older read that arrives late is ignored.
+- **Out**: each edit the user makes is shown at once, then handed to the app's `onSubmit`
+  callback. The app code sends it to the backend and answers with the backend's verdict:
+  by returning it from `onSubmit`, or later with `model.settle(operationId, answer)`. The
+  answer is `accepted`, `rejected` (with a rejection) or `unknown`.
+
+```mermaid
+flowchart LR
+  backend[("Backend")]
+  app["App code"]
+  model["Synced model"]
+  view["View"]
+  backend -- "in: the stored graph" --> app
+  app -- "in: syncGraph(graph, revision)" --> model
+  model -- "shows" --> view
+  view -- "user edits, as commands" --> model
+  model -- "out: onSubmit(submission)" --> app
+  app -- "out: the edit" --> backend
+  backend -.->|"out: stored or refused"| app
+  app -.->|"out: the answer (returned, or settle)"| model
+```
+
+The model never calls the backend and the backend never calls the model. The view only
+talks to the model: it reads the displayed state and runs commands.
+
+### A drag on a local model
+
+```mermaid
+sequenceDiagram
+  actor U as User
+  participant V as View
+  participant M as Local model
+  U->>V: press on a node and drag
+  V->>V: preview on the interaction layer (the model is not touched)
+  U->>V: release
+  V->>M: execute moveNodes
+  M->>M: plan the patch, check it, apply it at once
+  M->>M: one undo entry
+  M-->>V: "change" event (origin local)
+  V->>V: repaint the scene layer
+```
+
+### A drag on a synced model
+
+```mermaid
+sequenceDiagram
+  actor U as User
+  participant V as View
+  participant M as Synced model
+  participant A as App code
+  participant B as Backend
+  U->>V: drag a node and release
+  V->>M: execute moveNodes
+  M->>M: apply to the displayed state, keep it as a pending edit
+  M-->>V: "change" event (origin local): the node is shown moved at once
+  M->>A: onSubmit(submission)
+  A->>B: send the edit (decodeIntents names what it does)
+  B-->>A: stored
+  A-->>M: { status: "accepted" }
+  M->>M: the edit joins the confirmed state (no new event, nothing to repaint)
+```
+
+### An edit the backend refuses
+
+```mermaid
+sequenceDiagram
+  actor U as User
+  participant V as View
+  participant M as Synced model
+  participant A as App code
+  participant B as Backend
+  U->>V: drag a node and release
+  V->>M: execute moveNodes
+  M-->>V: "change" event: the node is shown moved at once
+  M->>A: onSubmit(submission)
+  A->>B: send the edit
+  B-->>A: refused
+  A-->>M: { status: "rejected", rejection }
+  M->>M: displayed state = confirmed state + the other pending edits
+  M-->>V: one "change" event (origin external): the node goes back
+  M-->>A: "failure" event with the rejection, to tell the user
+```
+
+With the default local history, a refused edit also leaves the undo stack. The rollback
+itself is not an undo entry.
+
+### A sync that arrives while an edit waits
+
+```mermaid
+sequenceDiagram
+  actor U as User
+  participant V as View
+  participant M as Synced model
+  participant A as App code
+  participant B as Backend
+  U->>V: drag node n1 and release
+  V->>M: execute moveNodes
+  M-->>V: n1 is shown moved at once (pending edit)
+  M->>A: onSubmit(submission)
+  A->>B: send the edit
+  Note over B: another client moves node n2
+  B-->>A: change notification
+  A->>B: read the whole graph
+  B-->>A: graph and revision 8
+  A->>M: syncGraph(graph, 8)
+  M->>M: the graph becomes the confirmed state,<br/>the pending edit is applied again on top
+  M-->>V: one "change" event (origin external): n2 moves, n1 stays where the user put it
+  B-->>A: the edit is stored
+  A-->>M: { status: "accepted" }
+```
+
+If the pending edit no longer applies to the synced graph (another client deleted n1, say),
+the model drops it from the display, marks it conflicted and publishes a `conflict` event.
+The full rules are in [guide-host-authority.md](guide-host-authority.md).
+
 ## 1. The big picture
 
 ```mermaid
