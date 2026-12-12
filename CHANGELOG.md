@@ -4,7 +4,13 @@ All notable changes to `@paceholder/nodeeditor-js` are listed here. The project 
 [semantic versioning](https://semver.org/); while the version is 0.x, a minor version may
 contain breaking changes.
 
-## Unreleased
+## 0.5.0
+
+HTML controls on nodes, node content that follows the zoom level, a clearer name for the model
+whose document a backend keeps, group pin and a padlock badge. Minor version: breaking for code
+that uses the old names of that model, of the ID counters or of the `history` value (see the
+first entries), for saved files that have the field `idCursor`, and for node content that must stay visible at every zoom
+(pass `minDetail: "overview"`).
 
 - Changed (breaking): the synced model's option value `history: "host"` is `history: "backend"`
   (the backend keeps the undo history). The old value throws an error that names the new one.
