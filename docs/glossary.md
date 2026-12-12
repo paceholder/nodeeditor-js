@@ -1,0 +1,162 @@
+# Glossary
+
+Audience: everyone who reads these pages or the code.\
+Read first: the [README](../README.md) and the [reading order](index.md).\
+Next: [where the code runs](architecture.md#where-the-code-runs).
+
+Each word below has one meaning in these pages. The link after each entry goes to the page
+that explains it most.
+
+## The model and what it holds
+
+### Model
+
+The object you work with. You create it with `createGraphModel()` or
+`createSyncedModel()`, change it through commands and read it through its reader. It holds
+the graph, the undo history and the events. See [using the model](guide-using-the-model.md).
+
+### Graph
+
+The content of a model: its nodes, ports, connections and groups. See
+[what the model stores](architecture.md#3-what-the-model-stores).
+
+### Document
+
+A saved file: the graph, plus the viewport and the selection if you ask for them, as
+versioned JSON text. `saveDocument` writes one and `loadDocument` reads one. See
+[the document format](format.md#2-document).
+
+### Snapshot
+
+A graph as plain JSON (`GraphSnapshot`): the shape of the file format. `exportSnapshot`
+makes one from a model and `loadSnapshot` replaces a model's graph with one. See
+[the graph snapshot](format.md#1-graph-snapshot).
+
+### Reader
+
+Read-only access to a graph (`GraphReader`): look up nodes, ports, connections and groups,
+and the graph's revision. `model.reader` reads the displayed state. On a synced model,
+`model.confirmedReader()` reads the confirmed state. See
+[using the model](guide-using-the-model.md).
+
+### View
+
+What `mountView()` puts on the page: the canvases that draw a model, and the tools that
+turn pointer and keyboard input into commands. A view keeps no graph of its own; the
+selection and the viewport belong to the view, not to the graph. See
+[rendering in the browser](guide-view.md).
+
+## The four kinds of entity
+
+### Node
+
+A box in the graph, with a type, a position, a size and an ordered list of ports
+(`NodeRecord`). Its node type is registered with `createNodeTypeRegistry`. See
+[what the model stores](architecture.md#3-what-the-model-stores).
+
+### Port
+
+A point on a node where connections attach (`PortRecord`). It has a direction (`input`,
+`output` or `undirected`) and a type key that the connection policy compares. See
+[what the model stores](architecture.md#3-what-the-model-stores).
+
+### Connection
+
+A wire from one port to another (`ConnectionRecord`, with `from` and `to` endpoints). It has
+its own ID, so it is never addressed by its two ports. See
+[connecting](guide-using-the-model.md#3-connecting-and-what-a-rejection-looks-like).
+
+### Group
+
+A frame around some nodes, with a title and a lock (`GroupRecord`). A node is in at most
+one group, and a group changes nothing about ports or connections. See
+[groups](guide-groups.md).
+
+## Edits
+
+### Patch
+
+A list of operations on the graph: add, remove, or update with the old and the new value.
+Every change is one patch, and undo applies the inverse patch (`invertPatch`). See
+[the patch underneath](guide-using-the-model.md#8-the-patch-underneath).
+
+### Command
+
+An intent such as "connect these two ports" or "move these nodes" (`Command`). The model
+plans it into a patch, asking the policy where needed; `model.execute(command)` plans and
+applies it. See [how an edit flows](architecture.md#4-how-an-edit-flows).
+
+### Policy
+
+The rules that decide whether a connection may be made (`ConnectionPolicy`; the default is
+`createDefaultConnectionPolicy()`). For a proposed connection it accepts, refuses with a
+reason, offers a choice of plans, or asks to wait. See
+[connecting](guide-using-the-model.md#3-connecting-and-what-a-rejection-looks-like).
+
+### Adapter
+
+The part inside a model that decides whether a patch is accepted (`ModelAdapter`). A local
+model's adapter accepts at once; a synced model's adapter waits for the backend's answer.
+You choose one by calling `createGraphModel()` or `createSyncedModel()`. See
+[who owns the truth](architecture.md#5-who-owns-the-truth-read-model-pending-layer-adapters).
+
+## Backends and synced models
+
+### Backend
+
+The place where the real document lives when the app uses a synced model: a server, a
+database, or another program, remote or in the same page. The library never talks to it.
+See [where the code runs](architecture.md#where-the-code-runs).
+
+### App (app code)
+
+Your code: it embeds the editor, creates the model and the view, and with a synced model it
+is the only code that talks to the backend. See
+[where the code runs](architecture.md#where-the-code-runs).
+
+### Local model
+
+A model made with `createGraphModel()`. It keeps the graph itself, accepts every allowed
+edit at once and keeps its own undo history. See [using the model](guide-using-the-model.md).
+
+### Synced model
+
+A model made with `createSyncedModel()`, for a graph that a backend keeps. It shows each
+edit at once, hands it to the app's `onSubmit` callback and waits for the answer. See
+[the synced-model guide](guide-host-authority.md).
+
+### Sync
+
+Telling a synced model what the backend holds: the app calls
+`model.syncGraph(graph, revision)` with the whole graph, and the model applies only the
+difference, as one change. It is not a reset: selection, history and gestures on untouched
+entities survive. See [syncing](guide-host-authority.md#6-syncing-snapshots).
+
+### Confirmed state
+
+What the backend has agreed to: the last synced graph, plus the edits the backend accepted
+since. `model.confirmedReader()` reads it, and saving and exporting use it, so an edit the
+backend has not answered is never written. See
+[the synced-model guide](guide-host-authority.md#1-the-flow).
+
+### Displayed state
+
+The confirmed state plus the pending edits that still apply, in the order they were made.
+It is what the view shows, and `model.reader` reads it. On a local model the displayed and
+the confirmed state are the same. See
+[the synced-model guide](guide-host-authority.md#1-the-flow).
+
+### Pending edit
+
+An edit the backend has not answered yet. `model.pendingEdits()` lists them in the order
+they were made, each `pending`, `conflicted` (it no longer applies after a sync) or
+`unknown` (the answer was lost). See
+[pending edits](guide-host-authority.md#7-pending-edits-conflicts-and-unknown-outcomes).
+
+## A word with a narrow meaning
+
+### Host
+
+"Host" names neither the backend nor the app. The word appears only in a few
+interface names, such as `CommandHost`, `EffectHost`, `AutoPanHost` and
+`ConnectionChoiceHost`, where it means an object that a command or a tool talks to.
