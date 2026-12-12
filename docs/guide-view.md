@@ -587,7 +587,12 @@ A painter that throws does not break the view. The canvas state saved before the
 restored (a clip it set is gone), the rest of the frame paints, and every layer paint starts
 from a reset context. The error goes to `view.on("paint-error", ({ layer, error }) => ...)`,
 once per layer per frame; with no listener it is rethrown asynchronously, so it still
-reaches the console. A port glyph that throws loses only its own glyph.
+reaches the console. A painter that throws is not called again for that node or connection
+until the entity changes, the painter is replaced or the theme changes, so it is reported once,
+not on every frame. A node whose painter failed is drawn as a dashed outline in the theme's
+`error` colour with an error badge; a failed connection is drawn as a dashed line in that
+colour. A port glyph that throws loses only its own glyph, and is not called again for that port
+under the same conditions.
 
 Painters should not load images or fetch anything themselves. Ask the `assets` drawer.
 

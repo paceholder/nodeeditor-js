@@ -28,12 +28,15 @@ import { deepFreeze } from "../../platform/deep-freeze.js";
 import { rethrowLater } from "../../platform/rethrow-later.js";
 import type { AssetService } from "../assets/asset-service.js";
 import { type PaintFrame, setMatrix } from "../primitives/frame.js";
+import type { DiagnosticBadge } from "../registries/painter-types.js";
 import type { PainterRegistries } from "../registries/painters.js";
 import type { RouteEditorRegistry } from "../registries/route-editor-registry.js";
 import { createStyleLookup } from "../theme/resolve-style.js";
 import {
   diagnosticsOf,
+  drawConnectionFault,
   drawConnectionSelection,
+  drawNodeFault,
   drawNodeSelection,
 } from "./decorations.js";
 import { paintGroupFrames } from "./group-layer.js";
@@ -47,6 +50,7 @@ import {
   paintOverviewConnections,
   paintOverviewNodes,
 } from "./overview-painter.js";
+import type { PainterFaults } from "./painter-faults.js";
 import { drawRouteGrips } from "./route-grips.js";
 
 /** Outcome reported for a path built before routes carried one. */
@@ -97,6 +101,12 @@ export interface SceneLayerDeps {
   /** A painter threw; omitted: the error is rethrown outside the frame. */
   readonly fault?: (error: unknown) => void;
   /**
+   * Painters that already threw for an entity; the scene layer does not call them again for
+   * it and draws an error state instead. Omitted: a painter that throws is called on every
+   * frame.
+   */
+  readonly faults?: PainterFaults;
+  /**
    * Node body bounds in local space per scene entry (entries are replaced when a node
    * changes), so an unchanged node costs no rectangle per frame. Omitted: computed.
    */
@@ -139,22 +149,33 @@ function paintConnections(
     if (!e.path) continue;
     const selected = deps.state.isSelected(e.id);
     const unconfirmed = deps.state.isUnconfirmed?.(e.id) === true;
+    const painter = deps.painters.connections.get(e.record.kind);
+    let broken = deps.faults?.has(e, painter, frame.theme) === true;
     ctx.save();
     try {
       if (selected) drawConnectionSelection(ctx, e.path, frame.theme, unit);
-      deps.painters.connections.get(e.record.kind).paint(ctx, {
-        connection: e.record,
-        path: e.path,
-        route: e.route ?? UNCHECKED_ROUTE,
-        style: style(e.record.kind, e.id),
-        detail,
-        unit,
-        selected,
-        unconfirmed,
-      });
+      if (!broken) {
+        painter.paint(ctx, {
+          connection: e.record,
+          path: e.path,
+          route: e.route ?? UNCHECKED_ROUTE,
+          style: style(e.record.kind, e.id),
+          detail,
+          unit,
+          selected,
+          unconfirmed,
+        });
+      }
     } catch (error) {
       fault(error);
+      deps.faults?.add(e, painter, frame.theme);
+      broken = true;
     } finally {
+      ctx.restore();
+    }
+    if (broken) {
+      ctx.save();
+      drawConnectionFault(ctx, e.path, frame.theme, unit);
       ctx.restore();
     }
     if (selected) {
@@ -180,46 +201,60 @@ function paintNodes(
   const style = createStyleLookup(frame.theme);
   for (const e of list) {
     const bounds = boundsOf(deps, e);
-    const diagnostics = diagnosticsOf(e.record.status);
+    const painter = deps.painters.nodes.get(e.record.type);
+    let broken = deps.faults?.has(e, painter, frame.theme) === true;
     const selected = deps.state.isSelected(e.id);
     const blocked = deps.state.isBlocked?.(e.id) === true;
     const matrix = compose(frame.worldToDevice, e.toWorld);
+    const diagnostics = diagnosticsOf(e.record.status);
     ctx.save();
     try {
       setMatrix(ctx, matrix);
-      deps.painters.nodes.get(e.record.type).paint(ctx, {
-        node: e.record,
-        bounds,
-        style: style(e.record.type, e.id),
-        detail,
-        unit,
-        assets,
-        state: {
-          selected,
-          hovered: deps.state.isHovered(e.id),
-          unconfirmed: deps.state.isUnconfirmed?.(e.id) === true,
-          blocked,
-          diagnostics,
-        },
-      });
+      if (!broken) {
+        painter.paint(ctx, {
+          node: e.record,
+          bounds,
+          style: style(e.record.type, e.id),
+          detail,
+          unit,
+          assets,
+          state: {
+            selected,
+            hovered: deps.state.isHovered(e.id),
+            unconfirmed: deps.state.isUnconfirmed?.(e.id) === true,
+            blocked,
+            diagnostics,
+          },
+        });
+      }
     } catch (error) {
       fault(error);
+      deps.faults?.add(e, painter, frame.theme);
+      broken = true;
     } finally {
       ctx.restore();
     }
     // Always drawn, whatever the painter or detail level did.
     ctx.save();
     setMatrix(ctx, matrix);
+    if (broken) drawNodeFault(ctx, bounds, frame.theme, unit);
     if (selected) drawNodeSelection(ctx, bounds, frame.theme, unit);
     drawNodeBadges(
       ctx,
       bounds,
-      nodeBadges(blocked, diagnostics),
+      nodeBadges(blocked, broken ? withError(diagnostics) : diagnostics),
       frame.theme,
       badgeScale,
     );
     ctx.restore();
   }
+}
+
+/** The badges of a node plus an error dot, unless it already has one. */
+function withError(diagnostics: DiagnosticBadge[]): DiagnosticBadge[] {
+  return diagnostics.some((d) => d.severity === "error")
+    ? diagnostics
+    : [...diagnostics, { severity: "error" }];
 }
 
 /**
@@ -249,8 +284,11 @@ function paintPorts(
       ctx.fillStyle = style.portFill;
       ctx.strokeStyle = style.portStroke;
       ctx.lineWidth = unit;
+      const glyph = deps.painters.portGlyphs.get(port.typeKey);
+      // A glyph that threw is not called again for this port; the port stays undrawn.
+      if (deps.faults?.has(anchor, glyph, frame.theme)) continue;
       try {
-        deps.painters.portGlyphs.get(port.typeKey).paint(ctx, {
+        glyph.paint(ctx, {
           port,
           position: anchor.position,
           normal: anchor.normal,
@@ -261,6 +299,7 @@ function paintPorts(
         });
       } catch (error) {
         fault(error);
+        deps.faults?.add(anchor, glyph, frame.theme);
         ctx.restore();
         ctx.save();
         setMatrix(ctx, frame.worldToDevice);

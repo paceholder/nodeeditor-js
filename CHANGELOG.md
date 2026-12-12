@@ -6,6 +6,11 @@ contain breaking changes.
 
 ## Unreleased
 
+- Fixed: a painter that throws was called again on every frame. It is now skipped for that
+  node, connection or port until the entity changes, the painter is replaced or the theme
+  changes. A failed node shows a dashed outline in the theme's `error` colour with an error
+  badge, and a failed connection a dashed line in that colour. The `paint-error` event is sent
+  once, not on every frame.
 - Fixed: exporting or saving a synced model wrote edits the backend had not confirmed yet. It
   now writes the confirmed state; the model has `confirmedReader()` for it.
 - Changed (breaking): the model whose document a backend keeps has new names.

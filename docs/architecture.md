@@ -322,7 +322,9 @@ and then always draws selection and diagnostic decorations, whatever a painter d
 
 Painters are host code. Every call is isolated: the canvas state is restored after a
 painter that throws, the rest of the frame paints, each layer starts from a reset context,
-and the error is reported through the view's `paint-error` event. QtNodes has no such
+and the error is reported through the view's `paint-error` event. A painter that threw is not
+called again for that entity until the entity, the painter or the theme changes; the entity
+shows an error state meanwhile. QtNodes has no such
 guard because a throwing C++ painter ends the process anyway; in a page one bad painter
 would otherwise leave a clip in place for every later frame.
 
