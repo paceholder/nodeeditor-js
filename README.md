@@ -4,6 +4,10 @@ A general-purpose node editor library for JavaScript and TypeScript, inspired by
 C++/Qt library QtNodes: a headless graph model with patches and undo, a Canvas2D view, and
 React bindings.
 
+> **Alpha.** This is a 0.x version and the API is subject to change: names and options can
+> break between minor versions, without a compatibility layer. Changes are listed in the
+> [changelog](https://github.com/paceholder/nodeeditor-js/blob/main/CHANGELOG.md).
+
 [![The editor: SVG and PNG symbols, canvas-painted content and HTML controls in one graph](https://raw.githubusercontent.com/paceholder/nodeeditor-js/main/docs/images/editor.png)](https://paceholder.github.io/nodeeditor-js/)
 
 Try it in the browser in the [demo gallery](https://paceholder.github.io/nodeeditor-js/),
@@ -17,9 +21,6 @@ which is built from `main`.
   preset with rotate and mirror.
 - **React bindings**: a mount component, a provider and hooks. React 19 is an optional
   peer dependency.
-
-**Stability:** version 0.x. The API may still change between minor versions; changes are
-listed in the [changelog](https://github.com/paceholder/nodeeditor-js/blob/main/CHANGELOG.md).
 
 ESM only, Node 20+, evergreen browsers. TypeScript needs `moduleResolution` set to
 `bundler`, `node16` or `nodenext` in `tsconfig.json` to find the entry points' types.
