@@ -111,7 +111,7 @@ canvas is created after mount in the browser.
 
 - [Reading order](https://github.com/paceholder/nodeeditor-js/blob/main/docs/index.md): where to start, with a glossary.
 - [Architecture](https://github.com/paceholder/nodeeditor-js/blob/main/docs/architecture.md):
-  how the library is put together, with QtNodes comparisons.
+  how the library is put together and why.
 - [Using the model](https://github.com/paceholder/nodeeditor-js/blob/main/docs/guide-using-the-model.md)
   and [the core model](https://github.com/paceholder/nodeeditor-js/blob/main/docs/guide-core-model.md).
 - [Rendering in the browser](https://github.com/paceholder/nodeeditor-js/blob/main/docs/guide-view.md)

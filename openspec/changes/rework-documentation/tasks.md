@@ -8,10 +8,10 @@
 
 - [x] 2.1 `docs/index.md`: the reading order with one line per page, a short "what the library is not" list (workflow execution, value propagation, scheduling, units, nested graphs) and a note on touch and pen support (no pinch gesture on nodes; pinch zoom on the canvas)
 - [x] 2.2 `docs/glossary.md`: model, graph, document, snapshot, backend, app, sync, displayed and confirmed state, pending edit, and the four entity kinds
-- [ ] 2.3 Where the code runs and who talks to the server: deployment and communication diagrams, in the architecture page's opening
-- [ ] 2.4 Sequence diagrams: local drag, synced drag, refused edit, sync while an edit waits
-- [ ] 2.5 Main interfaces and what holds what, as a composition diagram
-- [ ] 2.6 Rework `architecture.md` around these; drop the QtNodes table and size comparison, keep their design principles as plain statements (one job per object; node size owned by the document only; styling in tiers: global, per type, per node)
+- [x] 2.3 Where the code runs and who talks to the server: deployment and communication diagrams, in the architecture page's opening
+- [x] 2.4 Sequence diagrams: local drag, synced drag, refused edit, sync while an edit waits
+- [x] 2.5 Main interfaces and what holds what, as a composition diagram
+- [x] 2.6 Rework `architecture.md` around these; drop the QtNodes table and size comparison, keep their design principles as plain statements (one job per object; node size owned by the document only; styling in tiers: global, per type, per node)
 
 ## 3. Guides and reference
 

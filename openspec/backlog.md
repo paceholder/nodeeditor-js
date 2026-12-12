@@ -8,7 +8,7 @@ change is proposed, reprioritized, finished or archived.
 
 | # | Change | Open tasks | Next step |
 | - | ------ | ---------- | --------- |
-| 1 | [`rework-documentation`](changes/rework-documentation/proposal.md) | 14 of 16 | Reading order and glossary done; next the remaining diagrams and the architecture page |
+| 1 | [`rework-documentation`](changes/rework-documentation/proposal.md) | 12 of 16 | Reading order, glossary, diagrams and the architecture page done; next the guides and reference pages |
 | 2 | [`add-docking`](changes/add-docking/proposal.md) | 10 of 10 | Ready to start |
 | 3 | [`fix-safari-clipboard`](changes/fix-safari-clipboard/proposal.md) | 16 of 16 | Owner decides the scope; needs a real Safari |
 | 4 | [`add-host-integration-checks`](changes/add-host-integration-checks/proposal.md) | 25 of 25 | Ready to start |
