@@ -4,12 +4,12 @@ import { describe, expect, it } from "vitest";
 const readme = readFileSync("README.md", "utf8");
 
 describe("README for the registry page", () => {
-  it("shows a core-and-view example, a React example and the support line", () => {
+  it("shows a core-and-view example, a React example, the alpha notice and the support line", () => {
     expect(readme).toContain("mountView(");
     expect(readme).toContain("createGraphModel(");
     expect(readme).toContain("<NodeEditor");
     expect(readme).toContain("ESM only, Node 20+, evergreen browsers");
-    expect(readme).toMatch(/Stability:/);
+    expect(readme).toMatch(/\*\*Alpha\.\*\*.*subject to change/s);
   });
 
   it("shows the editor in a picture that links to the demo gallery", () => {
