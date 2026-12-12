@@ -1,14 +1,10 @@
 # Architecture
 
-Audience: contributors, and users who want to know what happens under the API.\
-Read first: the [glossary](glossary.md), and the guides for the parts you use
-([using the model](guide-using-the-model.md), [the view](guide-view.md)).\
-Next: [installing](guide-installing.md) if you came for where the code runs; otherwise
-[releasing](guide-releasing.md).
+Audience: contributors, and users who want to know what happens under the API.
 
 This page explains how the library is put together and why. It covers where the code
 runs, the packages and their layers, the main objects and what holds what, the design
-principles, what the [model](glossary.md#model) stores, how an edit flows, who decides
+principles, what the [model](../glossary.md#model) stores, how an edit flows, who decides
 whether an edit is kept, how things are drawn, how input becomes edits, and where each
 part lives in the source tree. The guides show how to use each part; this page links to
 them instead of repeating them.
@@ -16,16 +12,16 @@ them instead of repeating them.
 ## Where the code runs
 
 This section answers where each part runs and which code talks to the backend. The words
-are defined in the [glossary](glossary.md).
+are defined in the [glossary](../glossary.md).
 
-The whole library runs in the page, next to your [app code](glossary.md#app-app-code). It
+The whole library runs in the page, next to your [app code](../glossary.md#app-app-code). It
 never opens a network connection. When the real document lives in a
-[backend](glossary.md#backend) (a server, a database, or another program), your app code is
+[backend](../glossary.md#backend) (a server, a database, or another program), your app code is
 the only code that talks to it. The chain is always the same, in this order:
 
-**backend → app code → [synced model](glossary.md#synced-model) → [view](glossary.md#view)**
+**backend → app code → [synced model](../glossary.md#synced-model) → [view](../glossary.md#view)**
 
-With a [local model](glossary.md#local-model) there is no backend: the model keeps the
+With a [local model](../glossary.md#local-model) there is no backend: the model keeps the
 graph itself, and the chain is just app code, model, view.
 
 ```mermaid
@@ -59,10 +55,10 @@ The backend's graph reaches the screen. This path starts with `syncGraph`:
 
 1. The app code reads the backend's graph, in its own protocol.
 2. The app code calls `model.syncGraph(graph, revision)`. The graph has the JSON shape of
-   [format.md](format.md); `revision` is the backend's own token for that version, so an
+   [format.md](../reference/format.md); `revision` is the backend's own token for that version, so an
    older read that arrives late is ignored.
-3. The synced model updates its [confirmed state](glossary.md#confirmed-state) and its
-   [displayed state](glossary.md#displayed-state): it works out what differs from what it
+3. The synced model updates its [confirmed state](../glossary.md#confirmed-state) and its
+   [displayed state](../glossary.md#displayed-state): it works out what differs from what it
    shows and applies only that, as one change.
 4. The view draws the displayed state.
 
@@ -72,10 +68,10 @@ A user action reaches the backend. This path ends in the hand-over to `onSubmit`
 the answer that comes back:
 
 1. The user acts in the view: drags a node, deletes, connects two ports.
-2. The view turns the gesture into a [command](glossary.md#command) and runs it on the
+2. The view turns the gesture into a [command](../glossary.md#command) and runs it on the
    model.
-3. The model plans a [patch](glossary.md#patch), shows it at once in the displayed state
-   (a [pending edit](glossary.md#pending-edit)), and hands it to the app's `onSubmit`
+3. The model plans a [patch](../glossary.md#patch), shows it at once in the displayed state
+   (a [pending edit](../glossary.md#pending-edit)), and hands it to the app's `onSubmit`
    callback.
 4. The app code sends the edit to the backend.
 5. The backend's answer comes back to the model: as the promise `onSubmit` returned, or
@@ -200,7 +196,7 @@ sequenceDiagram
 
 If the pending edit no longer applies to the synced graph (another client deleted n1, say),
 the model drops it from the display, marks it conflicted and publishes a `conflict` event.
-The full rules are in the [synced-model guide](guide-host-authority.md).
+The full rules are in the [synced-model guide](../guides/synced-model.md).
 
 ## 1. The big picture
 
@@ -225,7 +221,7 @@ layers apart are release gates, not style preferences:
   `document` reference fails the build.
 - **Nothing happens at import time**. Importing the view during server-side
   rendering is safe; browser work starts in `mountView()`.
-- **Views never own data.** Everything a [view](glossary.md#view) shows is derived from
+- **Views never own data.** Everything a [view](../glossary.md#view) shows is derived from
   the model and can be rebuilt from it.
 
 ### Main interfaces and what holds what
@@ -323,7 +319,7 @@ This section answers which rules decide where a piece of code belongs.
   geometry: a node type's geometry registration says where its outline and ports are, and
   a router per connection kind says where a wire runs. The look lives in painters, which
   draw and decide nothing else. Input lives in tools. Rules live in commands and the
-  policy: a command plans an edit, the [policy](glossary.md#policy) and the validators
+  policy: a command plans an edit, the [policy](../glossary.md#policy) and the validators
   decide whether it is allowed. Each is a separate registration, so changing one never
   requires touching another.
 - **Node size is owned by the document.** A node's size is a field of its record, set
@@ -344,7 +340,7 @@ This section answers which rules decide where a piece of code belongs.
 
 ## 3. What the model stores
 
-This section answers what is in the [graph](glossary.md#graph) and what is deliberately
+This section answers what is in the [graph](../glossary.md#graph) and what is deliberately
 left out.
 
 Four kinds of records, all plain immutable objects (`src/core/data/model/records.ts`):
@@ -372,7 +368,7 @@ GroupRecord       id, title, locked, pinned, style?
 What the model deliberately does **not** store: hover, the current drag preview,
 cached geometry, rendered bitmaps, the selection and the viewport. Those live in views,
 and only the selection and the viewport can be saved, in a
-[document](glossary.md#document), when the app asks for them.
+[document](../glossary.md#document), when the app asks for them.
 
 ### Groups
 
@@ -396,7 +392,7 @@ Three choices shape how it is stored:
   missing group.
 
 The group commands, the lock and the pin are described in the
-[groups guide](guide-groups.md#2-commands).
+[groups guide](../guides/groups.md#2-commands).
 
 ### Identity
 
@@ -435,10 +431,10 @@ sequenceDiagram
   end
 ```
 
-- **[Commands](glossary.md#command)** describe intent. A *planner* expands the intent into
+- **[Commands](../glossary.md#command)** describe intent. A *planner* expands the intent into
   a complete patch. "Delete node" must also delete its connections; "connect" must ask the
   connection policy first.
-- **[Patches](glossary.md#patch)** are the core primitive. Each operation records the old
+- **[Patches](../glossary.md#patch)** are the core primitive. Each operation records the old
   and new value, so the inverse patch is mechanical, and a stale update (the old value no
   longer matches) is rejected as a conflict instead of overwriting someone else's edit.
 - **Atomicity**: the whole patch is validated *before* anything changes. Then it lands in
@@ -451,7 +447,7 @@ sequenceDiagram
 - **One gesture = one history entry**. Dragging a node through 200 pointer moves
   produces one patch on release; the intermediate positions are a local preview.
 
-The [using-the-model guide](guide-using-the-model.md#8-the-patch-underneath) shows patches
+The [using-the-model guide](../guides/using-the-model.md#8-the-patch-underneath) shows patches
 with code.
 
 ## 5. Who decides: adapters, confirmed and displayed state
@@ -460,9 +456,9 @@ This section answers who decides whether an edit is kept, and what the view show
 that is not yet known.
 
 The library **always** keeps its own indexed copy of the graph, read through the
-[reader](glossary.md#reader) and used for painting, picking and routing. A frame never
+[reader](../glossary.md#reader) and used for painting, picking and routing. A frame never
 waits on a backend. *Who decides whether an edit is kept* is a separate question,
-answered by the [adapter](glossary.md#adapter):
+answered by the [adapter](../glossary.md#adapter):
 
 ```mermaid
 flowchart LR
@@ -476,15 +472,15 @@ flowchart LR
   read -- synchronous reads --> view["View: paint, pick, route"]
 ```
 
-- **Local adapter**: the in-memory document of a [local model](glossary.md#local-model)
+- **Local adapter**: the in-memory document of a [local model](../glossary.md#local-model)
   (`createGraphModel()`). It accepts synchronously and keeps the undo stack. This is what
   you get with no configuration.
 - **The synced model's adapter** (`createSyncedModel()`, `src/core/io/sync/`): the backend
-  decides. The adapter keeps the [confirmed state](glossary.md#confirmed-state) (the last
+  decides. The adapter keeps the [confirmed state](../glossary.md#confirmed-state) (the last
   sync plus the edits the backend accepted since) apart from the
-  [displayed state](glossary.md#displayed-state), which is the confirmed state plus the
-  [pending edits](glossary.md#pending-edit) that still apply. A
-  [sync](glossary.md#sync) is diffed against what is shown, so selection, gestures and
+  [displayed state](../glossary.md#displayed-state), which is the confirmed state plus the
+  [pending edits](../glossary.md#pending-edit) that still apply. A
+  [sync](../glossary.md#sync) is diffed against what is shown, so selection, gestures and
   pending edits survive it; the pending edits are applied again on top, and one that no
   longer applies is marked conflicted. Each edit goes to the app's `onSubmit` in commit
   order without waiting for earlier answers, and settles as accepted, rejected or unknown
@@ -492,7 +488,7 @@ flowchart LR
   can be left to the backend, which names the node and its ports; connections are always
   named by the model, with an ID generator the app supplies. `decodeIntents` turns a
   submission into named intents (move, connect, reconnect, ...) for the app's calls to the
-  backend. The [synced-model guide](guide-host-authority.md) walks through all of it.
+  backend. The [synced-model guide](../guides/synced-model.md) walks through all of it.
 - **Several users**: the backend decides. The library contains no merge logic: other
   users' edits arrive in a sync as external changes, never enter the local user's undo,
   and the local pending edits are applied again on top of them. Presence (other users'
@@ -502,7 +498,7 @@ flowchart LR
 ## 6. How things get drawn
 
 This section answers how a model becomes pixels: geometry, routing, picking, layers and
-images. The [view guide](guide-view.md) shows each part with code.
+images. The [view guide](../guides/view.md) shows each part with code.
 
 Geometry, routing, picking and the spatial index live in core. The Canvas2D view that uses
 them, with its painters, layers and image cache, lives in `src/view`.
@@ -541,7 +537,7 @@ where it is drawn. Changing a kind's router recomputes only that kind's paths an
 an edit. The orthogonal router picks from a fixed list of candidate shapes checked
 against the two endpoint nodes only, so it stays a function of the two ends; other nodes
 are not obstacles. A user can pin segments of an orthogonal wire with a route editor;
-the pins are stored in the connection's `route`. See [geometry](geometry.md#routing).
+the pins are stored in the connection's `route`. See [geometry](../reference/geometry.md#routing).
 
 ### Finding what is under the pointer
 
@@ -559,7 +555,7 @@ never "read the pixel under the cursor":
 
 The same index answers "what is inside the viewport?" for culling. The view exposes this
 as `view.pick(clientX, clientY)` and `view.clientToWorld(...)`. See
-[geometry](geometry.md#picking).
+[geometry](../reference/geometry.md#picking).
 
 ### Stacked canvases, redrawn only when dirty
 
@@ -595,7 +591,7 @@ Level of detail is a theme decision by zoom: painters are told to drop titles an
 when zoomed out, ports disappear below `lodHidePortsBelow`, and below `lodOverviewBelow`
 the scene layer draws nodes and wires itself in a few style batches, calling no painters.
 An opt-in `gestureBitmap` mount option reuses the last frame as a picture during pans and
-zooms of large visible sets. The [view guide](guide-view.md#7-level-of-detail) explains
+zooms of large visible sets. The [view guide](../guides/view.md#7-level-of-detail) explains
 the trade-offs.
 
 ### Images
@@ -608,7 +604,7 @@ a sharp one is prepared in the background. Least-recently-used bitmaps are evict
 byte budget, except what the last two frames drew. Raster images (PNG, WebP) use the same
 service. The library never fetches anything by itself: the app supplies a resolver, and a
 failed picture shows a placeholder while the node keeps its geometry. See
-[assets](guide-view.md#5-assets-pictures-without-the-library-fetching-anything).
+[assets](../guides/view.md#5-assets-pictures-without-the-library-fetching-anything).
 
 ## 7. Interaction tools
 
@@ -617,7 +613,7 @@ tested without a browser.
 
 Each tool (pan, resize, connect, route edit, reconnect, group frame, select and move,
 empty-canvas pan, marquee, plus wheel zoom) is an explicit state machine;
-[interaction](interaction.md) lists the gestures, commands and keymap. The move tool, for
+[interaction](../reference/interaction.md) lists the gestures, commands and keymap. The move tool, for
 example, simplified:
 
 ```mermaid
@@ -882,5 +878,7 @@ lists each of them; for example `view/test-support/tool-harness.ts` imports
 
 A reading order for the code itself: `base/result.ts` → `base/ids/ids.ts` →
 `base/ids/id-generator.ts` → `data/model/records.ts` → `data/model/store.ts` →
-`data/model/reader.ts`. The [core-model guide](guide-core-model.md) walks through them
+`data/model/reader.ts`. The [core-model guide](../guides/core-model.md) walks through them
 with examples.
+
+Previous: [Glossary](../glossary.md) | Next: [Installing](../guides/installing.md)

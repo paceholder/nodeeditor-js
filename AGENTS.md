@@ -7,9 +7,9 @@ This file provides guidance to coding agents when working with code in this repo
 Early bootstrap, spec-driven with OpenSpec. Requirements live in `openspec/specs/`
 (one capability per directory); planned work lives in `openspec/changes/`. Settled
 product decisions and code conventions are in the `context` of `openspec/config.yaml` —
-read it before designing anything. `docs/architecture.md` explains the design and
-`docs/guide-*.md` walk through implemented code; update them when a change alters what
-they describe. `docs/archive/` holds the original AI-drafted baseline and research
+read it before designing anything. `docs/index.md` gives the reading order,
+`docs/concepts/architecture.md` explains the design and the pages in `docs/guides/` walk
+through implemented code; update them when a change alters what they describe. `docs/archive/` holds the original AI-drafted baseline and research
 notes: history only, not authoritative.
 
 Requirements have plain-English titles and are written to stand alone: define every term in

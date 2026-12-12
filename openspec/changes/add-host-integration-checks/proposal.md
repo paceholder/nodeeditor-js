@@ -76,7 +76,7 @@ the hover repaint on request rule, the initial fit and zoom limits rule, the fit
 
 - Code: small fixes only where a check fails (view render/paint, view input, tools, package.json,
   tsup config); demos (`demos/`);
-  tests; docs (`docs/guide-view.md`, `docs/interaction.md`, `docs/architecture.md` known limits).
+  tests; docs (`docs/guides/view.md`, `docs/reference/interaction.md`, `docs/concepts/architecture.md` known limits).
 - Added requirements other than image-symbol port normals, host-supplied symbol images, selection change origin and shortcut unbinding (fit on first content and label hiding by zoom among them) are provisional until the
   checks confirm a gap; unneeded ones are dropped from the delta before archive. Task 5.2
   enforces that every requirement left in the delta has a test naming its rule in words.

@@ -221,7 +221,7 @@ describe("snapshot diff reports group and membership changes", () => {
 describe("the format document's group example", () => {
   it("validates and loads as written", () => {
     const text = readFileSync(
-      new URL("../../../../docs/format.md", import.meta.url),
+      new URL("../../../../docs/reference/format.md", import.meta.url),
       "utf8",
     );
     const section = text.slice(text.indexOf("### Groups"));

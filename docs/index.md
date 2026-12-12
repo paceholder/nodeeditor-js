@@ -1,8 +1,6 @@
 # Reading order
 
-Audience: everyone new to the library.\
-Read first: the [README](../README.md).\
-Next: the [glossary](glossary.md).
+Audience: everyone new to the library.
 
 Read the pages in this order. Each one assumes the pages above it.
 
@@ -10,33 +8,33 @@ Read the pages in this order. Each one assumes the pages above it.
 
 1. [README](../README.md): what the library is, how to install it, and a first example.
 2. [Glossary](glossary.md): the words these pages use, each with one meaning.
-3. [Where the code runs](architecture.md#where-the-code-runs): the page, your app code, the
+3. [Where the code runs](concepts/architecture.md#where-the-code-runs): the page, your app code, the
    model, the view and the backend, and which side calls which function.
 
 ## Guides, read in order
 
-4. [Installing](guide-installing.md): what to depend on, what the install builds, and
+4. [Installing](guides/installing.md): what to depend on, what the install builds, and
    which Node and TypeScript settings work.
-5. [The core model](guide-core-model.md): results, IDs, records and reading the graph,
+5. [The core model](guides/core-model.md): results, IDs, records and reading the graph,
    the parts everything else is built on.
-6. [Using the model](guide-using-the-model.md): create a graph, edit it, listen to
+6. [Using the model](guides/using-the-model.md): create a graph, edit it, listen to
    changes, undo, save and load.
-7. [The view](guide-view.md): show a model in the browser, give node types a look, load
+7. [The view](guides/view.md): show a model in the browser, give node types a look, load
    pictures, theme the result.
-8. [React](guide-react.md): mount the editor in a React app, read editor state in
+8. [React](guides/react.md): mount the editor in a React app, read editor state in
    components, add controls.
-9. [Groups](guide-groups.md): frames around nodes, in the model and in the view.
-10. [Synced models](guide-host-authority.md): a graph that a backend keeps; answering
+9. [Groups](guides/groups.md): frames around nodes, in the model and in the view.
+10. [Synced models](guides/synced-model.md): a graph that a backend keeps; answering
     edits, syncing, pending edits and conflicts.
 
 ## Reference and contributor pages
 
-11. [Interaction](interaction.md): tools, gestures, shortcuts and navigation.
-12. [Format](format.md): the snapshot and document format, loading, errors and limits.
-13. [Geometry](geometry.md): coordinate spaces, the spatial index and picking.
-14. [Architecture](architecture.md): how the library is put together and why, for
+11. [Interaction](reference/interaction.md): tools, gestures, shortcuts and navigation.
+12. [Format](reference/format.md): the snapshot and document format, loading, errors and limits.
+13. [Geometry](reference/geometry.md): coordinate spaces, the spatial index and picking.
+14. [Architecture](concepts/architecture.md): how the library is put together and why, for
     contributors.
-15. [Releasing](guide-releasing.md): how versions are published to npm, for the
+15. [Releasing](contributing/releasing.md): how versions are published to npm, for the
     maintainer.
 
 ## What the library is not
@@ -56,9 +54,11 @@ press turns into a drag after 3 CSS pixels with a mouse and 6 with touch or a pe
 fingers on the view zoom it and pan it (pinch); a second finger cancels whatever the first
 one started. There is no pinch or rotate gesture for a node. A touch held still raises the
 context-menu event, when the app listens for it. Touch has no hover. See
-[interaction](interaction.md#5-navigation).
+[interaction](reference/interaction.md#5-navigation).
 
 ## Not built yet
 
 Open work is listed in the
 [backlog](https://github.com/paceholder/nodeeditor-js/blob/main/openspec/backlog.md).
+
+Previous: [README](https://github.com/paceholder/nodeeditor-js/blob/main/README.md) | Next: [Glossary](glossary.md)

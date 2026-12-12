@@ -1,21 +1,23 @@
 # Guide: rendering a model in the browser
 
+Audience: application developers who show a model in the browser.
+
 A tutorial for application developers: show a graph model on screen, give node types a
 look, load symbol pictures, theme the result, and read back what is under the pointer.
 Everything here uses two entry points: `@paceholder/nodeeditor-js` for the model, geometry and other
 core names, and `@paceholder/nodeeditor-js/view` for the browser view. Each name has exactly one
 import path. The building blocks the view is assembled from (frame scheduler,
 DOM input, tool router, layer painters, fallback painters) are in
-`@paceholder/nodeeditor-js/view/advanced`; mounting and customizing an editor never needs them. For the model side read [guide-using-the-model.md](guide-using-the-model.md);
-for how the layers fit together read [architecture.md](architecture.md); for the
-coordinate spaces and picking rules read [geometry.md](geometry.md).
+`@paceholder/nodeeditor-js/view/advanced`; mounting and customizing an editor never needs them. For the model side read [using-the-model.md](using-the-model.md);
+for how the layers fit together read [architecture.md](../concepts/architecture.md); for the
+coordinate spaces and picking rules read [geometry.md](../reference/geometry.md).
 
 If you know QtNodes: `mountView()` plays the role of `QGraphicsView` plus the scene
 setup around it, but the "scene" is not a list of `QGraphicsItem`s. It is a derived
 projection of the model that the view builds and owns. A node painter is the counterpart
 of `QGraphicsItem::paint()` (or QtNodes' `AbstractNodePainter`), and a node geometry is the
 counterpart of `boundingRect()`/`shape()`. Interaction tools (selection, drag, connect,
-shortcuts) are not part of this guide: see [interaction.md](interaction.md). This guide
+shortcuts) are not part of this guide: see [interaction.md](../reference/interaction.md). This guide
 covers the correct, fast, themeable *display*, panning, zooming and picking.
 
 ## 1. Mounting a view
@@ -49,7 +51,7 @@ All options are optional:
 | `assets`          | `{ resolve, budgetBytes?, maxSvgChars? }`: the host's asset resolver and cache budget (section 5). |
 | `zOrder`          | Paint order of `"connection"`, `"node"`, `"port"`, bottom to top. Default: connections, nodes, ports. |
 | `viewState`       | `{ isSelected(id), isHovered(id), isUnconfirmed?(id), isBlocked?(id), placeholders?() }` merged with the view's own selection and hover, and with what a snapshot model reports as unconfirmed. Default: nothing extra. |
-| `input`           | Tools, keymap and platform, or `false` for none (see [interaction.md](interaction.md)). Default: the built-in tools and keymap. |
+| `input`           | Tools, keymap and platform, or `false` for none (see [interaction.md](../reference/interaction.md)). Default: the built-in tools and keymap. |
 | `routes`          | A `RouteRegistry`: how each connection kind's path is shaped (Bezier unless you register another router; see "Routes"). |
 | `routeEditors`    | A `RouteEditorRegistry`: the editors that let a user drag a wire's segments (see "Route editors"). |
 | `initialViewport` | `{ zoom, panX, panY }`. |
@@ -603,7 +605,7 @@ your painter. So inside a node painter you work in node-local units; inside port
 connection painters in world units; in the background painter in CSS pixels
 (`frame.viewportToDevice`). The same chain feeds picking and anchors, which is why a
 rotated symbol cannot have a port drawn in one place and clickable in another. The
-spaces are described in [geometry.md](geometry.md).
+spaces are described in [geometry.md](../reference/geometry.md).
 
 ## 5. Assets: pictures without the library fetching anything
 
@@ -744,7 +746,7 @@ through the overrides below; a theme change recolours the icons without reloadin
 Group frames have their own tokens (`groupFill`, `groupStroke`, `groupTitleColor`,
 `groupRadius`, `groupJoin`) and a `groupStyles` table of named styles that a group's
 `style` key selects; the frame painter is the single slot `painters.group`. See
-`guide-groups.md`.
+`groups.md`.
 
 Overrides tailor individual node types, port types, connection kinds or single entities:
 
@@ -1081,7 +1083,7 @@ touch long-press and the menu key or Shift+F10, and returns an unsubscribe funct
 any listener is registered the browser's own menu is suppressed; without one nothing
 changes. An unselected entity under the pointer becomes the selection first, so a menu
 item is just a command run on the selection
-([interaction.md](interaction.md#7a-context-menu-int-11) has the full rules).
+([interaction.md](../reference/interaction.md#7a-context-menu) has the full rules).
 
 ```ts
 view.on("context-menu", (e) => {
@@ -1118,10 +1120,10 @@ Escape and click-away. Touch long-press waits `toolOptions.longPressMs` (default
 ### Connection choices: a chooser, not a picker
 
 When a connection is released on a port for which the policy offers several
-alternatives (see guide-using-the-model.md, "When the policy offers a choice"), the view
+alternatives (see using-the-model.md, "When the policy offers a choice"), the view
 asks one host function and waits. Without one it commits nothing and the port shows a
 fork glyph. Which port was hit is never asked: the usual nearest-first order decides
-([interaction.md](interaction.md#4b-choosing-between-policy-alternatives-int-12)).
+([interaction.md](../reference/interaction.md#4b-choosing-between-policy-alternatives)).
 
 ```ts
 view.setConnectionChooser(async ({ options, world, signal }) => {
@@ -1191,11 +1193,11 @@ view.setToolOptions({ autoPan: false });
 
 It requests animation frames through the view's frame clock (`frameClock`) only while a
 drag sits in an edge band, and none once the drag ends; see
-[interaction.md](interaction.md#5a-auto-pan-int-09).
+[interaction.md](../reference/interaction.md#5a-auto-pan).
 
 ### Host verdicts: connecting while a service decides
 
-When the model has a host validator (guide-using-the-model.md, "When a host service has to
+When the model has a host validator (using-the-model.md, "When a host service has to
 approve a connection"), a connect drag shows a target whose answer is unknown as **pending**:
 the hourglass badge, different in shape from the check, cross and fork badges. The view asks
 the validator once for that pair, and the badge turns compatible or refused as soon as the
@@ -1231,7 +1233,7 @@ new links into the Logger.
 ### Clipboard: copy, cut, paste, duplicate
 
 With an editable model the keyboard does it all (Mod+C, X, V, D; see
-[interaction.md](interaction.md#clipboard-shortcuts-the-native-route)).
+[interaction.md](../reference/interaction.md#clipboard-shortcuts-the-native-route)).
 `view.clipboard` covers what a host adds around it:
 
 ```ts
@@ -1266,7 +1268,7 @@ the clipboard is the browser's own `paste` event, which fires only for a real ke
 so the keyboard shortcuts use it. The async API is fine for writing but makes reading
 prompt (Chromium) or show a "Paste" button (Firefox, Safari). Custom MIME types are not
 portable, so the fragment travels as JSON text with a format marker
-([format.md](format.md#9-clipboard-envelope)); that same text pastes into another tab and
+([format.md](../reference/format.md#9-clipboard-envelope)); that same text pastes into another tab and
 serves as the export format. Each view owns its own buffer; the system clipboard is the
 shared channel.
 
@@ -1310,7 +1312,7 @@ const remove = view.commands.register({
   in an effect keyed on the view.
 
 You often do not need any of this. With a snapshot model whose host names nodes
-(`nodeCreation: "delegated"`, see [guide-host-authority.md](guide-host-authority.md#9-node-creation-by-the-store)),
+(`nodeCreation: "delegated"`, see [synced-model.md](synced-model.md#9-node-creation-by-the-store)),
 copy and paste stay on the client with JSON on the system clipboard, so several clients
 can paste into each other with no server-side buffer. A paste reaches the host as one
 `create-fragment` intent, and a duplicate as one `duplicate` intent that carries only IDs
@@ -1400,3 +1402,5 @@ The demos in `demos/` are complete, runnable pages, one idea each; `npm run demo
 them with live reload, and the site built from `main` is at
 <https://paceholder.github.io/nodeeditor-js/>. Demo 1 (`demos/01-first-graph`) is the
 smallest: a model, a view, a context menu and the undo history.
+
+Previous: [Using the model](using-the-model.md) | Next: [React](react.md)
