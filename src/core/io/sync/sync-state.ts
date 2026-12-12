@@ -2,7 +2,7 @@
  * Internal state shared by the parts of the snapshot adapter.
  *
  * Two stores: `displayed` is the read model everybody reads; `confirmed` holds what the
- * host last said (the last pushed snapshot, advanced by the edits it accepted since). The
+ * host last said (the last synced snapshot, advanced by the edits it accepted since). The
  * pending entries sit between them, in submission order.
  */
 import type { IdCursor, IdGenerator } from "../../base/ids/id-generator.js";
@@ -62,7 +62,7 @@ export interface CreationEntry {
    * becomes unknown, when the host settles the creation again.
    */
   answered: boolean;
-  /** The ID the host named, until a pushed snapshot holds it. */
+  /** The ID the host named, until a synced snapshot holds it. */
   claimed?: NodeId;
   /**
    * The confirmed state when the creation was handed over: a named ID found there
@@ -119,10 +119,10 @@ export interface SyncState {
   readonly generator: IdGenerator;
   cursor: IdCursor;
   readonly codecs: PayloadCodecRegistry | undefined;
-  readonly pushLimits: Partial<SnapshotLimits> | undefined;
+  readonly syncLimits: Partial<SnapshotLimits> | undefined;
   readonly timeoutMs: number | undefined;
   readonly compareRevisions: (a: unknown, b: unknown) => number;
-  /** The host revision of the last applied push that carried one. */
+  /** The host revision of the last applied sync that carried one. */
   lastHostRevision: { readonly value: unknown } | undefined;
   readonly timers: VerdictTimers;
   readonly log: (entry: SyncLogEntry) => void;

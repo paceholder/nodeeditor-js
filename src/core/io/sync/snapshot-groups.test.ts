@@ -13,10 +13,10 @@ const withGroup = (title = "Hosted") => ({
 });
 
 describe("groups in the snapshot: a host that pushes snapshots", () => {
-  it("a pushed snapshot in which two nodes name a new group adds the group, with no local undo entry", () => {
+  it("a synced graph in which two nodes name a new group adds the group, with no local undo entry", () => {
     const { model } = seededModel();
     const seen = watch(model);
-    const pushed = model.pushSnapshot(withGroup());
+    const pushed = model.syncGraph(withGroup());
     expect(pushed.status).toBe("applied");
     expect(model.reader.getGroup(g1)).toEqual({
       id: "G1",
@@ -32,10 +32,10 @@ describe("groups in the snapshot: a host that pushes snapshots", () => {
 
   it("a later push renames the group, and a push without it removes it", () => {
     const { model } = seededModel();
-    model.pushSnapshot(withGroup());
-    model.pushSnapshot(withGroup("Renamed"));
+    model.syncGraph(withGroup());
+    model.syncGraph(withGroup("Renamed"));
     expect(model.reader.getGroup(g1)?.title).toBe("Renamed");
-    model.pushSnapshot(hostSnapshot());
+    model.syncGraph(hostSnapshot());
     expect(model.reader.groups()).toEqual([]);
     expect(model.reader.getNode(nodeId("A"))?.group).toBeUndefined();
   });
@@ -55,10 +55,10 @@ describe("groups in the snapshot: a host that pushes snapshots", () => {
     ]);
   });
 
-  it("refuses a pushed snapshot whose node names a missing group and keeps the shown state", () => {
+  it("refuses a synced graph whose node names a missing group and keeps the shown state", () => {
     const { model } = seededModel();
     const broken = { ...withGroup(), groups: [] };
-    const pushed = model.pushSnapshot(broken);
+    const pushed = model.syncGraph(broken);
     expect(pushed.status).toBe("refused");
     expect(model.reader.groups()).toEqual([]);
     expect(model.reader.nodes()).toHaveLength(2);

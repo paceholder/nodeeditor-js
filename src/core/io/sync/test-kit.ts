@@ -18,17 +18,17 @@ import type {
 import type { DelegatedIntent } from "../../edit/intents/delegated-types.js";
 import type { VerdictTimers } from "../../edit/policy/verdict-env.js";
 import {
-  createSnapshotModel,
-  type SnapshotModel,
-  type SnapshotModelOptions,
-} from "../../snapshot-model.js";
+  createSyncedModel,
+  type SyncedModel,
+  type SyncedModelOptions,
+} from "../../synced-model.js";
 import { createSnapshotAdapter } from "./snapshot-adapter.js";
 import type {
   HostAnswer,
   SnapshotAdapter,
-  SnapshotAdapterBaseOptions,
-  SnapshotCreationOptions,
-  SnapshotHistoryOptions,
+  SyncAdapterBaseOptions,
+  SyncCreationOptions,
+  SyncHistoryOptions,
   SyncLogEntry,
 } from "./sync-types.js";
 
@@ -88,7 +88,7 @@ export function boxRegistry(): NodeTypeRegistry {
   return registry;
 }
 
-/** A pushed snapshot: nodes A at (0,0) and B at (100,0) with one connection. */
+/** A synced graph: nodes A at (0,0) and B at (100,0) with one connection. */
 export function hostSnapshot(
   mutate: (s: {
     nodes: Record<string, unknown>[];
@@ -136,9 +136,9 @@ export interface Seeded {
 
 /** An adapter on a fake host, seeded with `hostSnapshot()`. */
 export function seeded(
-  options: Partial<SnapshotAdapterBaseOptions> &
-    SnapshotHistoryOptions &
-    SnapshotCreationOptions = {},
+  options: Partial<SyncAdapterBaseOptions> &
+    SyncHistoryOptions &
+    SyncCreationOptions = {},
   host: FakeHost = fakeHost(),
 ): Seeded {
   const logs: SyncLogEntry[] = [];
@@ -148,31 +148,31 @@ export function seeded(
     onLog: (entry) => logs.push(entry),
     ...options,
   });
-  const pushed = adapter.pushSnapshot(hostSnapshot());
+  const pushed = adapter.syncGraph(hostSnapshot());
   if (pushed.status !== "applied") throw new Error("seed push failed");
   return { adapter, host, logs };
 }
 
 export interface SeededModel {
-  readonly model: SnapshotModel;
+  readonly model: SyncedModel;
   readonly host: FakeHost;
 }
 
 /** A snapshot model on a fake host, seeded with `hostSnapshot()`. */
 export function seededModel(
   options: Partial<
-    Omit<SnapshotModelOptions, "history" | "nodeCreation" | "onDelegate">
+    Omit<SyncedModelOptions, "history" | "nodeCreation" | "onDelegate">
   > &
-    SnapshotHistoryOptions &
-    SnapshotCreationOptions = {},
+    SyncHistoryOptions &
+    SyncCreationOptions = {},
   host: FakeHost = fakeHost(),
 ): SeededModel {
-  const model = createSnapshotModel({
+  const model = createSyncedModel({
     idGenerator: createCounterIdGenerator(),
     onSubmit: host.onSubmit,
     ...options,
   });
-  const pushed = model.pushSnapshot(hostSnapshot());
+  const pushed = model.syncGraph(hostSnapshot());
   if (pushed.status !== "applied") throw new Error("seed push failed");
   return { model, host };
 }

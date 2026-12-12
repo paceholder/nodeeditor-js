@@ -3,19 +3,19 @@
  *
  * The host answers every submitted edit with the store's verdict, lets the store name new
  * nodes (delegated creation), issues connection IDs that are unique across clients, and
- * pushes a fresh snapshot whenever the store reports a change.
+ * syncs a fresh snapshot whenever the store reports a change.
  */
 import {
   createCounterIdGenerator,
-  createSnapshotModel,
+  createSyncedModel,
   type DelegatedIntent,
   type HostAnswer,
   type IdGenerator,
   nodeId,
-  type PushResult,
   rejectionOf,
-  type SnapshotModel,
   type Submission,
+  type SyncedModel,
+  type SyncResult,
 } from "../../index.js";
 import { mapSubmission, rejectionOfReply } from "./calls.js";
 import { storeRegistry, toSnapshot } from "./convert.js";
@@ -23,7 +23,7 @@ import type { Store, StoreReply } from "./store.js";
 
 /**
  * Connection IDs unique across every client of the store: a counter behind a per-client
- * prefix (`alice.c1`, `alice.c2`, ...). `observe` lets a pushed `alice.c7` advance the
+ * prefix (`alice.c1`, `alice.c2`, ...). `observe` lets a synced `alice.c7` advance the
  * counter, so a client that reconnects under the same prefix does not reuse an ID.
  */
 export function prefixedIds(clientId: string): IdGenerator {
@@ -61,9 +61,9 @@ async function viaTransport(
 }
 
 export interface HostSession {
-  readonly model: SnapshotModel;
-  /** Fetch the store's document and push it, with the store's version as its revision. */
-  refresh(): Promise<PushResult | undefined>;
+  readonly model: SyncedModel;
+  /** Fetch the store's document and sync it, with the store's version as its revision. */
+  refresh(): Promise<SyncResult | undefined>;
   dispose(): void;
 }
 
@@ -116,7 +116,7 @@ export async function openSession(
         : answerOf(reply);
     });
 
-  const model = createSnapshotModel({
+  const model = createSyncedModel({
     registry: storeRegistry(),
     idGenerator: prefixedIds(options.clientId),
     onSubmit,
@@ -125,11 +125,11 @@ export async function openSession(
     timeoutMs: options.timeoutMs ?? 5000,
   });
 
-  async function refresh(): Promise<PushResult | undefined> {
+  async function refresh(): Promise<SyncResult | undefined> {
     const doc = await store.read();
     if (disposed) return undefined;
-    // Reads can come back out of order; a push older than the last one is ignored.
-    return model.pushSnapshot(toSnapshot(doc), doc.version);
+    // Reads can come back out of order; a sync older than the last one is ignored.
+    return model.syncGraph(toSnapshot(doc), doc.version);
   }
 
   const stop = store.onChange(() => void refresh());

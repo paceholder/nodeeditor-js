@@ -17,7 +17,7 @@ Demo 8 (`demos/08-host-and-saving`) shows the same flow in the browser.
 If you know QtNodes: there you would subclass `AbstractGraphModel` and forward every
 `addConnection`/`setNodeData` call to your store, synchronously. Here the editor keeps its
 own read model, shows each edit at once, and hands the edit to you; you answer later, and
-you tell the editor what your store holds by pushing whole snapshots of it.
+you tell the editor what your store holds by syncing whole snapshots of it.
 
 ## 1. The flow
 
@@ -38,12 +38,12 @@ sequenceDiagram
   M-->>U: settled (accepted: nothing to redraw; rejected: rolled back)
   S-->>H: change notification
   H->>S: read the whole document
-  H->>M: pushSnapshot(toSnapshot(doc), doc.version)
+  H->>M: syncGraph(toSnapshot(doc), doc.version)
   M->>M: diff against what is shown, apply as one external change
 ```
 
 Two copies of the graph exist inside the model. The **confirmed state** is what you last
-told it: the last pushed snapshot, advanced by every edit you have accepted since. The
+told it: the last synced snapshot, advanced by every edit you have accepted since. The
 **displayed state** (the read model, `model.reader`) is the confirmed state plus the edits
 still waiting for your answer, in the order they were made. Rendering and picking only
 read the displayed state, so the editor never waits for your store.
@@ -51,9 +51,9 @@ read the displayed state, so the editor never waits for your store.
 ## 2. Creating the model
 
 ```ts
-import { createSnapshotModel } from "@paceholder/nodeeditor-js";
+import { createSyncedModel } from "@paceholder/nodeeditor-js";
 
-const model = createSnapshotModel({
+const model = createSyncedModel({
   registry,                        // the node types your store offers, as usual
   idGenerator: prefixedIds("alice"), // required, section 3
   onSubmit,                        // section 4
@@ -63,18 +63,18 @@ const model = createSnapshotModel({
 });
 ```
 
-`createSnapshotModel` returns a `GraphModel` (every command, `on`, `reader`, views and the
-React bindings work unchanged) plus `pushSnapshot`, `pendingEdits`, `placeholders`,
-`unconfirmed` and `settle`. Further options: `history` (section 8), `pushLimits` (size
-limits of pushed snapshots, section 6), `compareRevisions` (section 6), `payloadCodecs`
-(also decode pushed snapshots), `onLog` (notes about ignored answers and state changes)
+`createSyncedModel` returns a `GraphModel` (every command, `on`, `reader`, views and the
+React bindings work unchanged) plus `syncGraph`, `pendingEdits`, `placeholders`,
+`unconfirmed` and `settle`. Further options: `history` (section 8), `syncLimits` (size
+limits of synced snapshots, section 6), `compareRevisions` (section 6), `payloadCodecs`
+(also decode synced snapshots), `onLog` (notes about ignored answers and state changes)
 and the usual model settings (`connectionPolicy`, `connectionValidator`, `readOnly`,
 `capabilityDefaults`, ...).
 `timeoutMs` is the one wait for everything your host answers: edits, undo and redo,
 creations and the connection validator. There is no default; without it the model waits
 forever.
 
-Start the model with a first push of your document. Until then it is empty.
+Start the model with a first sync of your document. Until then it is empty.
 
 ## 3. Which IDs you issue, and why the generator is yours
 
@@ -101,7 +101,7 @@ export function prefixedIds(clientId: string): IdGenerator {
       const { id, cursor: next } = counter.next(kind, cursor);
       return { id: `${prefix}${id}`, cursor: next };
     },
-    // A pushed alice.c7 advances the counter, so a client that comes back under the
+    // A synced alice.c7 advances the counter, so a client that comes back under the
     // same prefix does not issue alice.c1 again.
     observe(id, cursor) {
       if (!id.startsWith(prefix) || !counter.observe) return cursor;
@@ -138,7 +138,7 @@ transport.
 
 The editor's default connection policy already refuses a connection between ports that
 are connected, unless `createDefaultConnectionPolicy({ parallel: true })` turns that rule
-off. Your store keeps its own rule either way: the editor only knows what you last pushed,
+off. Your store keeps its own rule either way: the editor only knows what you last synced,
 and another client may have connected the pair a moment ago.
 
 Either refusal rolls the connection back like any rejected edit (section 5): it leaves the
@@ -148,7 +148,7 @@ and a gesture on it (dragging one of its ends, say) is cancelled with the reason
 connection validator and your store refuses it afterwards.
 
 A store that cannot keep the editor's connection IDs (one that always assigns its own) is
-not supported. If a pushed snapshot holds the user's new connection under another ID, the
+not supported. If a synced snapshot holds the user's new connection under another ID, the
 editor sees two different connections: it removes its own and adds yours.
 
 ## 4. Answering an edit
@@ -247,25 +247,25 @@ remaining pending edits and applies the difference as one `change` with origin
 `external`, then publishes a `failure` event with your `rejection`. A rollback is not an
 undo entry.
 
-## 6. Pushing snapshots
+## 6. Syncing snapshots
 
-Push your whole document whenever it may have changed: after every change notification,
+Sync your whole document whenever it may have changed: after every change notification,
 after a reconnect, on a timer. Convert it to a graph snapshot (the shape of
 [format.md](format.md)) first; your store keeps its own format.
 
 ```ts
 async function refresh() {
   const doc = await store.read();
-  return model.pushSnapshot(toSnapshot(doc), doc.version);
+  return model.syncGraph(toSnapshot(doc), doc.version);
 }
 ```
 
-A push is **not** a reset, unlike `loadSnapshot`:
+A sync is **not** a reset, unlike `loadSnapshot`:
 
 1. The snapshot is validated with the same validator as `loadSnapshot`, with its size
    limits (`DEFAULT_SNAPSHOT_LIMITS`: 100 000 nodes, 200 000 connections, 1024 ports per
    node, 256 route constraints per connection, a payload depth of 64; raise them with
-   `pushLimits`). Positions must lie within plus or minus 1e7. A problem returns
+   `syncLimits`). Positions must lie within plus or minus 1e7. A problem returns
    `{ ok: false, status: "refused", rejection: [...] }` with JSON paths, and nothing
    changes, pending edits included. A payload codec that fails while diffing is reported
    the same way.
@@ -278,28 +278,28 @@ A push is **not** a reset, unlike `loadSnapshot`:
    equal snapshot changes nothing and publishes nothing.
 
 Entities keep their IDs, so selection, the viewport, history and gestures on untouched
-entities survive. A pushed change never enters the local undo history. A push made from
+entities survive. A synced change never enters the local undo history. A sync made from
 inside an event handler (or from inside `onSubmit`) is queued and applied after the
 current dispatch: it returns `{ status: "queued", settled }`.
 
 **Two kinds of revision.** The library's revision (`model.revision()`, a submission's
 `baseRevision`, `Accepted.revision`, every `change` event) is a plain integer that counts
-the changes of the displayed state: every optimistic edit, rollback, and push that changes
-something adds one; an acceptance adds nothing. The second argument of `pushSnapshot` is
+the changes of the displayed state: every optimistic edit, rollback, and sync that changes
+something adds one; an acceptance adds nothing. The second argument of `syncGraph` is
 *your* token for the snapshot, of any type, and never becomes the library's revision. With
-it, a push older than the last applied one is ignored
+it, a sync older than the last applied one is ignored
 (`{ ok: true, status: "ignored", reason: "stale" }`), which protects you against reads that
-come back out of order. An equal token is applied again, and a push without a token is
+come back out of order. An equal token is applied again, and a sync without a token is
 always applied. Tokens are compared as finite numbers unless you pass
-`compareRevisions(a, b)` (negative when `a` is older). A refused push does not count as
+`compareRevisions(a, b)` (negative when `a` is older). A refused sync does not count as
 applied.
 
-### Gestures and pushes
+### Gestures and syncs
 
-A push is an external change, so the editor's usual rule applies: a gesture continues
-while the push leaves the entities it involves alone, and is cancelled otherwise, with a
+A sync is an external change, so the editor's usual rule applies: a gesture continues
+while the sync leaves the entities it involves alone, and is cancelled otherwise, with a
 `gesture-cancelled` view event naming the entities and the reason: `entity-removed` when
-the push removed one, `external-change` when it changed one. A rollback after your
+the sync removed one, `external-change` when it changed one. A rollback after your
 rejection is an external change too: it cancels a drag of the rolled-back node with
 `external-change`, and a gesture on a rolled-back new connection with `entity-removed`.
 A cancelled gesture submits nothing.
@@ -310,14 +310,14 @@ A cancelled gesture submits nothing.
 `operationId`, `label`, `patch` and `state`:
 
 - `pending`: handed to you, no answer yet; displayed.
-- `conflicted`: it no longer applies to the confirmed state after a push or after you
+- `conflicted`: it no longer applies to the confirmed state after a sync or after you
   refused an earlier edit; not displayed. The model publishes one `conflict` event
   (`operationId`, `reason`, `entities`) so you can tell the user, and keeps the edit
   listed until you answer it.
 - `unknown`: you answered `unknown`, or `timeoutMs` passed without an answer. The edit
-  stays displayed, is re-applied on every push, and is **never handed to you again**: the
+  stays displayed, is re-applied on every sync, and is **never handed to you again**: the
   library does not retry, because it cannot know whether your store applied it. It
-  publishes one `resync-requested` event; fetch the document, push it, find out what
+  publishes one `resync-requested` event; fetch the document, sync it, find out what
   happened, then `settle` the edit.
 
 ```ts
@@ -347,14 +347,14 @@ host hands over or answers an edit, for example at the start and end of `onSubmi
 Choose who keeps the history with `history`:
 
 - `"local"` (the default): the editor keeps a stack of this user's edits in commit order.
-  Pushes never enter it. An edit leaves the stack when you reject it or it becomes
+  Syncs never enter it. An edit leaves the stack when you reject it or it becomes
   conflicted. Undo submits the inverse patch to you like any edit. While the newest edit
   (the one undo would revert) is still pending or unknown, undo is refused with the code
   `edit-pending`, and `historyState().undoReason` says why; it becomes available when you
   answer.
 - `"host"`: your store keeps the history. `onUndo({ operationId })` and `onRedo` answer
   like `onSubmit`, the command is `pending` until they do, and the effect arrives with your
-  next push. `historyState()` is read from your `historyState` provider (availability,
+  next sync. `historyState()` is read from your `historyState` provider (availability,
   labels, reasons) after every change and answer. The editor records no entries, and the
   undo and redo key bindings still run.
 
@@ -385,9 +385,9 @@ const onDelegate = async (intent: DelegatedIntent): Promise<HostAnswer> => {
 };
 ```
 
-The result settles as accepted, with that `nodeId`, once a pushed snapshot holds a node
-with that ID (at once if the last push already did); the node appears as part of that
-push, with the ports you gave it, and adds no history entry. Matching is by the ID only,
+The result settles as accepted, with that `nodeId`, once a synced snapshot holds a node
+with that ID (at once if the last sync already did); the node appears as part of that
+sync, with the ports you gave it, and adds no history entry. Matching is by the ID only,
 so the ID must be the one the node has in your later snapshots, not the ID of the store's
 own operation record: such an ID never matches, and the creation becomes unknown when
 `timeoutMs` passes (the placeholder stays, marked unknown, and a `resync-requested` event
@@ -403,7 +403,7 @@ the placement `offset`, and the fragment's internal connections, all addressed w
 local to the fragment (`node-1`, `port-1`, `connection-1`), since none of them has an ID
 yet. Connections to nodes outside the fragment appear only when the command asked to
 preserve them, with the existing port IDs. Create the nodes, then the connections between
-the ports you named, and answer plain `accepted`; the nodes arrive with your next push.
+the ports you named, and answer plain `accepted`; the nodes arrive with your next sync.
 The editor cannot apply its connection policy to those connections, because their ports
 do not exist yet: **your store owns the policy for connections it creates from a
 fragment**. If your store cannot do it, answer `unsupported-command` with a message of
@@ -433,7 +433,7 @@ when that group is listed; a node whose group is not listed is copied as a free 
 `offset` is what a local duplicate would have added (one placement step from the
 keyboard). Send the IDs to your server, copy the records there as one operation, and
 answer plain `accepted` (no `nodeId`), `rejected` with your rejection, or `unknown`. There
-is no placeholder: the copies appear with the snapshot you push next, and the user's
+is no placeholder: the copies appear with the snapshot you sync next, and the user's
 selection stays on the originals. Before you are called, the editor checks that the nodes
 and groups exist and that the node types may be created, and refuses while the model is
 read-only.
@@ -448,7 +448,7 @@ your store must then keep those IDs too.
 A model-wide refusal of creation (`readOnly`, `capabilityDefaults: { create: false }`, or a
 node type with `creatable: false`) is reported before any hand-over: your `onDelegate` is not
 called, no placeholder is shown and no ID is used. A type with `creatable: true` is exempt
-from `create: false`. Nodes you add through a pushed snapshot are never refused
+from `create: false`. Nodes you add through a synced snapshot are never refused
 ([guide-using-the-model.md](guide-using-the-model.md#resizing) explains the defaults).
 
 ## 10. How every answer settles
@@ -459,30 +459,30 @@ through one table:
 | Edit state | accepted | rejected | unknown |
 | --- | --- | --- | --- |
 | pending | leaves the list; its patch joins the confirmed state; no event | leaves the list; display recomputed in one external change; `failure` event | becomes unknown; `resync-requested` |
-| conflicted | leaves the list; nothing changes (its effect is expected in the next push) | leaves the list; nothing displayed changes; `failure` event | stays conflicted; logged |
+| conflicted | leaves the list; nothing changes (its effect is expected in the next sync) | leaves the list; nothing displayed changes; `failure` event | stays conflicted; logged |
 | unknown | as for pending | as for pending | stays unknown; logged |
 | no such edit (never issued, or already settled) | logged; `settle` returns false | logged; returns false | logged; returns false |
 
 Further rules:
 
 - A second answer for an edit that already has one is logged and changes nothing.
-- If a push already holds the effect of an edit you then reject, the effect stays: your
+- If a sync already holds the effect of an edit you then reject, the effect stays: your
   snapshot wins over your own rejection.
 - `loadSnapshot` (opening another document) is still a reset: every pending edit and
   placeholder settles as rejected with `document-replaced`, without rollback and without
   `failure` events.
 - `dispose()` settles every unsettled result as rejected with `disposed` and publishes
   nothing.
-- Answers, pushes and `settle` calls made from inside an event handler are applied after
+- Answers, syncs and `settle` calls made from inside an event handler are applied after
   the current dispatch.
 
 ## 11. Limits
 
 - Snapshot mode only. Revisioned synchronization (changes tagged with revisions and
   acknowledged by operation ID) is not implemented yet.
-- A push costs time linear in the document size, even when little changed. Measured on a
+- A sync costs time linear in the document size, even when little changed. Measured on a
   laptop for a one-node change: about 8 ms at 500 nodes and 87 ms at 5000 nodes (median),
-  plus about a third when an edit is pending. Push when your document changed, not on
+  plus about a third when an edit is pending. Sync when your document changed, not on
   every frame.
 - The confirmed state is a second copy of the document in memory.
 - No retry or deduplication of unknown outcomes: you settle them.

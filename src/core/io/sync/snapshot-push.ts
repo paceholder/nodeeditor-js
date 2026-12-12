@@ -1,15 +1,15 @@
 /**
- * Snapshot push: an incremental external change, never a reset.
+ * Snapshot sync: an incremental external change, never a reset.
  *
  * 1. Validate with the shared validator and its size limits and decode payloads; a
- *    problem refuses the push with nothing changed. A push whose host revision is older
+ *    problem refuses the sync with nothing changed. A sync whose host revision is older
  *    than the last applied one is then ignored as stale, again with nothing changed and
  *    no event. The host revision is the host's token and never the library's revision.
  * 2. The snapshot is the candidate confirmed state. Rebase the pending edits on a scratch
  *    copy of it: an edit it already holds is skipped, one that no longer applies becomes a
  *    conflict.
  * 3. Diff the displayed read model against that target. A failing payload codec refuses
- *    the push, again with nothing changed; otherwise the candidate becomes confirmed state,
+ *    the sync, again with nothing changed; otherwise the candidate becomes confirmed state,
  *    the conflicts are marked, and the diff is applied as one change of origin `external`.
  *    An empty diff emits nothing. A delegated creation whose named node the snapshot
  *    holds settles accepted.
@@ -30,9 +30,9 @@ import {
   type PendingEntry,
   type SyncState,
 } from "./sync-state.js";
-import type { PushOutcome, PushResult } from "./sync-types.js";
+import type { SyncOutcome, SyncResult } from "./sync-types.js";
 
-const refused = (rejection: readonly SnapshotError[]): PushOutcome => ({
+const refused = (rejection: readonly SnapshotError[]): SyncOutcome => ({
   ok: false,
   status: "refused",
   rejection,
@@ -47,20 +47,20 @@ function isStale(state: SyncState, revision: unknown): boolean {
   );
 }
 
-/** Run one push now. */
+/** Run one sync now. */
 export function pushNow(
   state: SyncState,
   input: unknown,
   revision?: unknown,
-): PushOutcome {
+): SyncOutcome {
   const prepared = prepareLoad({ idGenerator: state.generator }, input, {
-    ...(state.pushLimits ? { limits: state.pushLimits } : {}),
+    ...(state.syncLimits ? { limits: state.syncLimits } : {}),
     ...(state.codecs ? { codecs: state.codecs } : {}),
   });
   if (!prepared.ok) return refused(prepared.rejection);
   if (isStale(state, revision)) {
     state.log({
-      message: "A pushed snapshot older than the last applied one was ignored",
+      message: "A synced graph older than the last applied one was ignored",
     });
     return {
       ok: true,
@@ -98,11 +98,7 @@ export function pushNow(
   let operations = 0;
   state.hub.dispatch(() => {
     operations = applyExternal(state, patch.value);
-    markConflicts(
-      state,
-      conflicts,
-      "it no longer applies to the pushed snapshot",
-    );
+    markConflicts(state, conflicts, "it no longer applies to the synced graph");
     settleArrivals(state);
     state.history.announce();
   });
@@ -114,12 +110,12 @@ export function pushNow(
   };
 }
 
-/** Push now, or after the current dispatch when called from inside a handler. */
+/** Sync now, or after the current dispatch when called from inside a handler. */
 export function pushOrQueue(
   state: SyncState,
   input: unknown,
   revision?: unknown,
-): PushResult {
+): SyncResult {
   if (!state.hub.isDispatching()) return pushNow(state, input, revision);
   return {
     status: "queued",
@@ -130,7 +126,7 @@ export function pushOrQueue(
           {
             ...rejectionOf(
               "disposed",
-              "The model was disposed before this push ran",
+              "The model was disposed before this sync ran",
             ),
             path: "",
           },

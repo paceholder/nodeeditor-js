@@ -553,3 +553,19 @@ Before handing a duplicate to the host, the command SHALL refuse with a structur
 #### Scenario: Invalid duplicate is not handed over
 - **WHEN** a duplicate lists a node or a group that does not exist, or a node whose type cannot be created
 - **THEN** the command is rejected with a structured rejection and the host is not called
+
+### Requirement: Synced model naming
+
+A model whose document an outside owner keeps (a server or a store) SHALL be created with
+`createSyncedModel` and typed `SyncedModel`. The app SHALL bring it up to date with `syncGraph(graph, revision)`, which
+applies the graph as the confirmed state without resetting history or selection, and SHALL
+ignore a graph older than the last one applied. `loadSnapshot` SHALL stay the call that
+replaces a whole document.
+
+#### Scenario: Syncing keeps history
+- **WHEN** the app calls `syncGraph` with a newer graph while the model has history and a pending edit
+- **THEN** the confirmed state is the new graph, the pending edit is replayed over it and history is kept
+
+#### Scenario: An older graph is ignored
+- **WHEN** the app calls `syncGraph` with a revision older than the last one applied
+- **THEN** the call reports it as stale and the model is unchanged

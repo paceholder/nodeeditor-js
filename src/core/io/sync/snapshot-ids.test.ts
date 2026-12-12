@@ -8,7 +8,7 @@ import { type ConnectionId, nodeId, portId } from "../../base/ids/ids.js";
 import { MisuseError } from "../../base/result.js";
 import type { Endpoint } from "../../data/model/records.js";
 import { end, make, makeModel } from "../../edit/commands/test-kit.js";
-import { createSnapshotModel } from "../../snapshot-model.js";
+import { createSyncedModel } from "../../synced-model.js";
 import {
   boxRegistry,
   fakeCreator,
@@ -71,7 +71,7 @@ describe("client-issued connection IDs", () => {
     const { model, host } = seededModel({
       idGenerator: clientGenerator("tab7"),
     });
-    model.pushSnapshot(withC());
+    model.syncGraph(withC());
     const selection = createSelectionModel();
     selection.bindToModel(model);
     const id = connectFrom(model, at("A", "A.out"), at("C", "C.p"));
@@ -81,7 +81,7 @@ describe("client-issued connection IDs", () => {
     host.answer(host.calls[0]?.operationId ?? "", { status: "accepted" });
     await flush();
     const seen = watch(model);
-    const pushed = model.pushSnapshot(
+    const pushed = model.syncGraph(
       withC([{ id, from: at("A", "A.out"), to: at("C", "C.p") }]),
     );
     // No change event, so nothing a gesture or the selection listens to happened.
@@ -102,7 +102,7 @@ describe("identifier generation under a delegating adapter", () => {
       nodeCreation: "delegated",
       onDelegate: creator.onDelegate,
     });
-    model.pushSnapshot(withC());
+    model.syncGraph(withC());
     model.createNode("box", { x: 5, y: 5 });
     model.execute({
       kind: "duplicate",
@@ -124,7 +124,7 @@ describe("globally unique IDs for a host-owned document", () => {
     let made: unknown;
     expect(() => {
       // @ts-expect-error the ID generator is a required option
-      made = createSnapshotModel({ onSubmit: host.onSubmit });
+      made = createSyncedModel({ onSubmit: host.onSubmit });
     }).toThrow(MisuseError);
     expect(made).toBeUndefined();
   });
@@ -132,7 +132,7 @@ describe("globally unique IDs for a host-owned document", () => {
   it("two clients with per-client generators issue different first connection IDs, and one shared push shows both", async () => {
     const one = seededModel({ idGenerator: clientGenerator("client-a") });
     const two = seededModel({ idGenerator: clientGenerator("client-b") });
-    for (const { model } of [one, two]) model.pushSnapshot(withC());
+    for (const { model } of [one, two]) model.syncGraph(withC());
     const first = connectFrom(one.model, at("A", "A.out"), at("C", "C.p"));
     const second = connectFrom(two.model, at("B", "B.in"), at("C", "C.p"));
     expect(first).not.toBe(second);
@@ -145,7 +145,7 @@ describe("globally unique IDs for a host-owned document", () => {
       { id: second, from: at("B", "B.in"), to: at("C", "C.p") },
     ]);
     for (const { model } of [one, two]) {
-      expect(model.pushSnapshot(shared).status).toBe("applied");
+      expect(model.syncGraph(shared).status).toBe("applied");
       // Each client keeps its own connection where it was and adds the other one.
       expect(
         model.reader

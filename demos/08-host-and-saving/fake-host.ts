@@ -3,7 +3,7 @@
 // delete, ...) are accepted at once. New nodes are the host's business: with
 // `nodeCreation: "delegated"` the editor makes no node itself and hands the host an intent
 // (create a node, paste a fragment, duplicate nodes by ID). After a delay the host either
-// refuses, or names the new nodes and ports, pushes its next document, and accepts.
+// refuses, or names the new nodes and ports, syncs its next document, and accepts.
 //
 // The host keeps no store of its own: it accepts every ordinary edit, so the graph the
 // editor shows is what it holds, and its next document is that graph plus the new nodes.
@@ -19,8 +19,8 @@ import {
   nodeId,
   type PortSnapshot,
   rejectionOf,
-  type SnapshotModel,
   type Submission,
+  type SyncedModel,
 } from "@paceholder/nodeeditor-js";
 
 export interface HostSettings {
@@ -31,8 +31,8 @@ export interface HostSettings {
 export interface FakeHost {
   readonly onSubmit: (submission: Submission) => Promise<HostAnswer>;
   readonly onDelegate: (intent: DelegatedIntent) => Promise<HostAnswer>;
-  /** The model the answers are pushed to; set once it exists. */
-  connect(model: SnapshotModel): void;
+  /** The model the answers are synced to; set once it exists. */
+  connect(model: SyncedModel): void;
   dispose(): void;
 }
 
@@ -81,7 +81,7 @@ export function createFakeHost(
   settings: () => HostSettings,
   log: HostLogLine,
 ): FakeHost {
-  let model: SnapshotModel | undefined;
+  let model: SyncedModel | undefined;
   const timers = new Set<ReturnType<typeof setTimeout>>();
   // The host names its nodes, ports and the connections it copies h1, h2, ... It never
   // hands out a name twice, and never one the document already uses (after a load).
@@ -217,14 +217,14 @@ export function createFakeHost(
       }
     }
 
-    // Push first, then answer: a creation settles once a pushed document holds its node.
-    const pushed = model.pushSnapshot({
+    // Sync first, then answer: a creation settles once a synced document holds its node.
+    const synced = model.syncGraph({
       ...doc,
       nodes: [...doc.nodes, ...nodes],
       connections,
     });
-    if (pushed.status === "refused")
-      return refusal(pushed.rejection[0]?.message ?? "Push refused");
+    if (synced.status === "refused")
+      return refusal(synced.rejection[0]?.message ?? "Sync refused");
     return first === undefined
       ? { status: "accepted" }
       : { status: "accepted", nodeId: nodeId(first) };

@@ -1,6 +1,6 @@
 /**
  * Changes to the displayed read model that do not come from a local edit: the patch of a
- * push and the recomputation after a rejection. Both are applied without validators (the
+ * sync and the recomputation after a rejection. Both are applied without validators (the
  * host is the authority) as one committed change of origin `external`, which never enters
  * local history.
  */
@@ -73,7 +73,7 @@ export function markConflicts(
 /**
  * Recompute the display from confirmed state plus the remaining pending entries, after
  * one of them left. Edits that no longer apply are marked conflicted. When a payload
- * codec fails, nothing changes (as for a push) and the failure is returned as text; the
+ * codec fails, nothing changes (as for a sync) and the failure is returned as text; the
  * caller requests a resynchronization, since the display still shows the edit.
  */
 export function redisplay(state: SyncState): string | undefined {

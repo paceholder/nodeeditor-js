@@ -2,7 +2,7 @@
  * Handing a delegated creation to the host.
  *
  * `delegate` registers the creation (and so its placeholder) and calls `onDelegate` while
- * the adapter dispatches, so a push or `settle` made inside the callback is queued. The
+ * the adapter dispatches, so a sync or `settle` made inside the callback is queued. The
  * answer, a malformed answer (which becomes unknown) and the timeout all go through the
  * creation settle rules in `creation-flow.ts`. The timeout runs from the hand-over and
  * covers both the host's answer and the arrival of the node it named.

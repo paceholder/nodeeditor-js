@@ -88,7 +88,7 @@ The concepts a host actually uses are few:
 9. Tools (`defaultToolSlots()` and the tool contract): how input becomes edits.
 10. Selection (`view.selection`): view-local, never in the document.
 
-Status: `createGraphModel()` wires in the local adapter; `createSnapshotModel()` wires in
+Status: `createGraphModel()` wires in the local adapter; `createSyncedModel()` wires in
 the external adapter in snapshot mode, for a host that owns the document. Revisioned
 synchronization is **(planned: Slice D)**, see section 5.
 
@@ -222,12 +222,12 @@ flowchart LR
 - **External adapter**: the host application is the authority, for example a backend
   server. Edits show immediately in the **pending layer** (optimistic); a rejection rolls
   them back. Two modes:
-  - *Snapshot mode* (implemented: `createSnapshotModel`, `src/core/io/sync/`): the host
-    pushes full snapshots (for example after every refetch), and the library diffs them
+  - *Snapshot mode* (implemented: `createSyncedModel`, `src/core/io/sync/`): the host
+    syncs full snapshots (for example after every refetch), and the library diffs them
     against the read model, so selection, gestures and pending edits survive. The
-    adapter stores the confirmed state (the last push plus the edits the host accepted
+    adapter stores the confirmed state (the last sync plus the edits the host accepted
     since) apart from the displayed read model, which is the confirmed state plus the
-    pending edits that still apply; a push rebases them, and one that no longer applies
+    pending edits that still apply; a sync rebases them, and one that no longer applies
     is marked conflicted. Each submission goes to the host's `onSubmit` in commit order
     without waiting for earlier answers, and settles as accepted, rejected or unknown
     (never resubmitted). History can be local or the host's. Node creation can be
@@ -489,10 +489,10 @@ src/core/                                                            (@paceholde
                                  envelope text, paste/duplicate
                                  planners
               sync/              snapshot adapter: pending layer,    implemented
-                                 push and rebase, settling, history,
+                                 sync and rebase, settling, history,
                                  delegated creation
   graph-model.ts                 createGraphModel facade             implemented
-  snapshot-model.ts              createSnapshotModel facade          implemented
+  synced-model.ts              createSyncedModel facade          implemented
   index.ts                       public entry
 src/view/                                                     (@paceholder/nodeeditor-js/view)
   platform/   dom/               layer stack, container metrics      implemented
@@ -542,7 +542,7 @@ flowchart BT
     data --> edit["edit/<br/>policy, capabilities, commands,<br/>history, adapter, events"]
     edit --> space["space/<br/>geometry, routing,<br/>spatial-index, scene"]
     edit --> io["io/<br/>snapshot, fragment, sync"]
-    space & io --> facade["graph-model.ts, snapshot-model.ts,<br/>index.ts"]
+    space & io --> facade["graph-model.ts, synced-model.ts,<br/>index.ts"]
   end
   subgraph view["src/view"]
     platform["platform/<br/>dom, frame scheduler, viewport,<br/>model binding, render stats"] --> render["render/<br/>primitives, theme, assets,<br/>registries, presets, paint"]

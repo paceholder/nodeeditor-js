@@ -21,11 +21,11 @@ describe("conflict reporting, and pending edits rebase on a push", () => {
     const sub = submission(adapter, moveOf(adapter, "A", { x: 50, y: 5 }));
     adapter.submit(sub);
     const seen = watch(adapter);
-    adapter.pushSnapshot(withoutA());
+    adapter.syncGraph(withoutA());
     expect(seen.conflicts).toEqual([
       {
         operationId: sub.operationId,
-        reason: "it no longer applies to the pushed snapshot",
+        reason: "it no longer applies to the synced graph",
         entities: ["A"],
       },
     ]);
@@ -36,7 +36,7 @@ describe("conflict reporting, and pending edits rebase on a push", () => {
     ]);
     expect(logs.at(-1)?.operationId).toBe(sub.operationId);
     // A later push keeps it listed and does not report it again.
-    adapter.pushSnapshot(withoutA());
+    adapter.syncGraph(withoutA());
     expect(seen.conflicts).toHaveLength(1);
     expect(adapter.pendingEdits()[0]?.state).toBe("conflicted");
   });
@@ -46,7 +46,7 @@ describe("conflict reporting, and pending edits rebase on a push", () => {
     adapter.submit(submission(adapter, retitle(adapter, "A", "Pump")));
     adapter.submit(submission(adapter, moveOf(adapter, "B", { x: 7, y: 7 })));
     const seen = watch(adapter);
-    adapter.pushSnapshot(
+    adapter.syncGraph(
       hostSnapshot((s) => {
         (s.nodes[0] as { title: string }).title = "Changed elsewhere";
       }),
@@ -102,7 +102,7 @@ describe("unconfirmed flag per entity", () => {
     await flush();
     adapter.submit(submission(adapter, moveOf(adapter, "A", { x: 1, y: 1 })));
     expect([...adapter.unconfirmed().nodes].sort()).toEqual(["A", "B"]);
-    adapter.pushSnapshot(
+    adapter.syncGraph(
       hostSnapshot((s) => {
         s.nodes.splice(0, 1);
         s.connections.length = 0;

@@ -8,7 +8,7 @@ import {
   createCounterIdGenerator,
   createGeometryRegistry,
   createNodeTypeRegistry,
-  createSnapshotModel,
+  createSyncedModel,
   err,
   loadDocument,
   ok,
@@ -106,7 +106,7 @@ export function mount(root: HTMLElement): () => void {
     ],
   });
   const host = createFakeHost(registry, () => settings, log);
-  const model = createSnapshotModel({
+  const model = createSyncedModel({
     registry,
     idGenerator: createCounterIdGenerator(),
     onSubmit: host.onSubmit,
@@ -122,8 +122,8 @@ export function mount(root: HTMLElement): () => void {
     },
   });
   host.connect(model);
-  // The host's document arrives as a push, as it would from a server.
-  model.pushSnapshot(startingDocument());
+  // The host's document arrives as a sync, as it would from a server.
+  model.syncGraph(startingDocument());
 
   // 2. The view, with a painter for the placeholders of creations the host is deciding.
   const geometry = createGeometryRegistry();

@@ -2,9 +2,9 @@
  * Host-owned history for the snapshot adapter.
  *
  * No local stack exists and nothing is recorded. Undo and redo call the host's callbacks
- * and are pending until the host answers; their effect arrives as an ordinary push.
+ * and are pending until the host answers; their effect arrives as an ordinary sync.
  * Availability and labels come from the host's `historyState` provider, which is read
- * whenever the state is asked for; a `history` event is published after a commit, a push
+ * whenever the state is asked for; a `history` event is published after a commit, a sync
  * or an answer whenever the provider's value changed.
  */
 import type { OperationId } from "../../base/ids/ids.js";
@@ -19,9 +19,9 @@ import {
   unavailable,
 } from "./sync-history.js";
 import type { SyncState } from "./sync-state.js";
-import type { HostAnswer, SnapshotHistoryOptions } from "./sync-types.js";
+import type { HostAnswer, SyncHistoryOptions } from "./sync-types.js";
 
-type HostHistory = Extract<SnapshotHistoryOptions, { history: "host" }>;
+type HostHistory = Extract<SyncHistoryOptions, { history: "host" }>;
 
 const thrown = (error: unknown): string =>
   error instanceof Error ? error.message : String(error);

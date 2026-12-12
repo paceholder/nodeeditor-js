@@ -2,7 +2,7 @@
 import { describe, expect, it } from "vitest";
 import {
   createGraphModel,
-  createSnapshotModel,
+  createSyncedModel,
   exportSnapshot,
   type IdGenerator,
   nodeId,
@@ -41,11 +41,11 @@ function setup() {
   let last: Plain = JSON.parse(JSON.stringify(exportSnapshot(seed)));
   seed.dispose();
   const host = fakeHost();
-  const model = createSnapshotModel({
+  const model = createSyncedModel({
     idGenerator: clientIds(),
     onSubmit: host.onSubmit,
   });
-  model.pushSnapshot(last);
+  model.syncGraph(last);
   const view = mountView(makeHost(500, 320), {
     model,
     input: { platform: "other" },
@@ -53,12 +53,12 @@ function setup() {
   cleanup(() => view.dispose());
   const cancelled: GestureCancelledEvent[] = [];
   view.on("gesture-cancelled", (e) => cancelled.push(e));
-  /** Push the last pushed snapshot changed by `edit`. */
+  /** Push the last synced graph changed by `edit`. */
   const push = (edit: (s: Plain) => void) => {
     const next: Plain = JSON.parse(JSON.stringify(last));
     edit(next);
     last = next;
-    const outcome = model.pushSnapshot(next);
+    const outcome = model.syncGraph(next);
     expect(outcome.status).toBe("applied");
   };
   const retitle = (id: string, title: string) => (s: Plain) => {

@@ -186,21 +186,21 @@ export type {
   HostHistoryRequest,
   PendingEdit,
   PendingEditState,
-  PushOutcome,
-  PushResult,
-  QueuedPush,
-  SnapshotAdapterBaseOptions,
-  SnapshotCreationOptions,
-  SnapshotHistoryOptions,
+  QueuedSync,
+  SyncAdapterBaseOptions,
+  SyncCreationOptions,
+  SyncHistoryOptions,
   SyncLogEntry,
+  SyncOutcome,
+  SyncResult,
   UnconfirmedIds,
 } from "./io/sync/sync-types.js";
-export type {
-  SnapshotModel,
-  SnapshotModelOptions,
-} from "./snapshot-model.js";
-export { createSnapshotModel } from "./snapshot-model.js";
 export * from "./space/geometry/index.js";
 export * from "./space/routing/index.js";
 export * from "./space/scene/index.js";
 export * from "./space/spatial-index/index.js";
+export type {
+  SyncedModel,
+  SyncedModelOptions,
+} from "./synced-model.js";
+export { createSyncedModel } from "./synced-model.js";

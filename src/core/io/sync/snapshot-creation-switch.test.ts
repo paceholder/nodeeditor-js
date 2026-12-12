@@ -37,9 +37,9 @@ describe("refusing creation for the whole model in a host-owned document", () =>
     expect(model.placeholders()).toEqual([]);
   });
 
-  it("a pushed snapshot can still add nodes", () => {
+  it("a synced graph can still add nodes", () => {
     const { model } = closed();
-    const pushed = model.pushSnapshot(
+    const pushed = model.syncGraph(
       hostSnapshot((s) =>
         s.nodes.push({
           id: "N1",
