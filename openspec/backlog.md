@@ -23,8 +23,8 @@ Roughly in order; each needs a proposal first.
 1. More library fixes from the gallery (see [the gallery notes](changes/archive/2026-12-11-add-demo-gallery/notes.md)):
    a light theme preset, history labels with names,
    a body rectangle for painters
-2. Research: three styling tiers (global, node type, single node) and harmonizing them with
-   QtNodes
+2. Research: three styling tiers (global, node type, single node); the document may carry a
+   style key per node or connection that the theme maps to colors, so no fonts or pens are saved
 3. Port-aligned snapping
 4. Optional WebGL bulk layer for wires, port dots and overview shapes; Canvas2D keeps text and
    host painters (mid-zoom frame drop; no Canvas2D port batching meanwhile)
@@ -51,9 +51,19 @@ Roughly in order; each needs a proposal first.
     bug); a check that lists requirements no test names; spec wording that contradicts itself
     (routing obstacles, port states, targeted repaint, diagnostics fields)
 22. One GitHub Pages site for the docs and the demo gallery (VitePress over `docs/`, TypeDoc API reference, the gallery under `/demos/`); after `rework-documentation`
+23. Replacing the document while a view is mounted: check what survives (HTML content on
+    nodes, selection, viewport, open menus, a running gesture), test it and write it down
+24. Very long chains: a 20,000-node chain must not overflow the stack in diffing, route
+    invalidation, change events, group nesting or undo; add tests with that size
+25. Two views of one model with HTML content on the same node: each view has its own layer;
+    test it and document it
+26. Connection end markers (arrows) as a decoration of the path painter, at either end and
+    per connection kind, never part of the connection policy
 
 ## Housekeeping
 
 - Repository settings: release environment reviewers, branch protection, private
   vulnerability reporting.
+- Package setting on npm: disallow publishing with tokens, so only the release workflow can
+  publish (0.4.0 already has provenance, so trusted publishing works).
 - Side branches to rebuild or drop: `research-*`, `host-plain-language`.
