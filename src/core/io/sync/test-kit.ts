@@ -18,17 +18,17 @@ import type {
 import type { DelegatedIntent } from "../../edit/intents/delegated-types.js";
 import type { VerdictTimers } from "../../edit/policy/verdict-env.js";
 import {
-  createSnapshotModel,
-  type SnapshotModel,
-  type SnapshotModelOptions,
-} from "../../snapshot-model.js";
+  createSyncedModel,
+  type SyncedModel,
+  type SyncedModelOptions,
+} from "../../synced-model.js";
 import { createSnapshotAdapter } from "./snapshot-adapter.js";
 import type {
-  HostAnswer,
+  BackendAnswer,
   SnapshotAdapter,
-  SnapshotAdapterBaseOptions,
-  SnapshotCreationOptions,
-  SnapshotHistoryOptions,
+  SyncAdapterBaseOptions,
+  SyncCreationOptions,
+  SyncHistoryOptions,
   SyncLogEntry,
 } from "./sync-types.js";
 
@@ -36,16 +36,16 @@ import type {
 export interface FakeHost {
   readonly calls: Submission[];
   /** Resolve the promise returned for the submission with this operation ID. */
-  answer(id: string, answer: HostAnswer): void;
+  answer(id: string, answer: BackendAnswer): void;
   fail(id: string, error: unknown): void;
-  readonly onSubmit: (submission: Submission) => Promise<HostAnswer>;
+  readonly onSubmit: (submission: Submission) => Promise<BackendAnswer>;
 }
 
 export function fakeHost(): FakeHost {
   const calls: Submission[] = [];
   const waiting = new Map<
     string,
-    { resolve(a: HostAnswer): void; reject(e: unknown): void }
+    { resolve(a: BackendAnswer): void; reject(e: unknown): void }
   >();
   return {
     calls,
@@ -53,7 +53,7 @@ export function fakeHost(): FakeHost {
     fail: (id, error) => waiting.get(id)?.reject(error),
     onSubmit: (submission) => {
       calls.push(submission);
-      return new Promise<HostAnswer>((resolve, reject) => {
+      return new Promise<BackendAnswer>((resolve, reject) => {
         waiting.set(submission.operationId, { resolve, reject });
       });
     },
@@ -63,13 +63,13 @@ export function fakeHost(): FakeHost {
 /** A host that names created nodes; the test answers each intent by hand. */
 export function fakeCreator() {
   const intents: DelegatedIntent[] = [];
-  const waiting = new Map<string, (a: HostAnswer) => void>();
+  const waiting = new Map<string, (a: BackendAnswer) => void>();
   return {
     intents,
-    answer: (id: string, answer: HostAnswer) => waiting.get(id)?.(answer),
+    answer: (id: string, answer: BackendAnswer) => waiting.get(id)?.(answer),
     onDelegate: (intent: DelegatedIntent) => {
       intents.push(intent);
-      return new Promise<HostAnswer>((resolve) =>
+      return new Promise<BackendAnswer>((resolve) =>
         waiting.set(intent.operationId, resolve),
       );
     },
@@ -88,7 +88,7 @@ export function boxRegistry(): NodeTypeRegistry {
   return registry;
 }
 
-/** A pushed snapshot: nodes A at (0,0) and B at (100,0) with one connection. */
+/** A synced graph: nodes A at (0,0) and B at (100,0) with one connection. */
 export function hostSnapshot(
   mutate: (s: {
     nodes: Record<string, unknown>[];
@@ -136,9 +136,9 @@ export interface Seeded {
 
 /** An adapter on a fake host, seeded with `hostSnapshot()`. */
 export function seeded(
-  options: Partial<SnapshotAdapterBaseOptions> &
-    SnapshotHistoryOptions &
-    SnapshotCreationOptions = {},
+  options: Partial<SyncAdapterBaseOptions> &
+    SyncHistoryOptions &
+    SyncCreationOptions = {},
   host: FakeHost = fakeHost(),
 ): Seeded {
   const logs: SyncLogEntry[] = [];
@@ -148,31 +148,31 @@ export function seeded(
     onLog: (entry) => logs.push(entry),
     ...options,
   });
-  const pushed = adapter.pushSnapshot(hostSnapshot());
+  const pushed = adapter.syncGraph(hostSnapshot());
   if (pushed.status !== "applied") throw new Error("seed push failed");
   return { adapter, host, logs };
 }
 
 export interface SeededModel {
-  readonly model: SnapshotModel;
+  readonly model: SyncedModel;
   readonly host: FakeHost;
 }
 
 /** A snapshot model on a fake host, seeded with `hostSnapshot()`. */
 export function seededModel(
   options: Partial<
-    Omit<SnapshotModelOptions, "history" | "nodeCreation" | "onDelegate">
+    Omit<SyncedModelOptions, "history" | "nodeCreation" | "onDelegate">
   > &
-    SnapshotHistoryOptions &
-    SnapshotCreationOptions = {},
+    SyncHistoryOptions &
+    SyncCreationOptions = {},
   host: FakeHost = fakeHost(),
 ): SeededModel {
-  const model = createSnapshotModel({
+  const model = createSyncedModel({
     idGenerator: createCounterIdGenerator(),
     onSubmit: host.onSubmit,
     ...options,
   });
-  const pushed = model.pushSnapshot(hostSnapshot());
+  const pushed = model.syncGraph(hostSnapshot());
   if (pushed.status !== "applied") throw new Error("seed push failed");
   return { model, host };
 }

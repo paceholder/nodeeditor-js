@@ -152,7 +152,7 @@ describe("tagged edits: outcomes are structured results", () => {
     const sub = submission(adapter, moveOf(adapter, "A", { x: 50, y: 5 }));
     const result = adapter.submit(sub);
     const afterSubmit = adapter.revision();
-    adapter.pushSnapshot(
+    adapter.syncGraph(
       hostSnapshot((s) => {
         (s.nodes[1] as { title: string }).title = "B2";
       }),
@@ -173,7 +173,7 @@ describe("the base revision is checked like the local adapter does, and queued s
     const { adapter, host } = seeded();
     const read = adapter.revision();
     const patch = moveOf(adapter, "A", { x: 7, y: 7 });
-    adapter.pushSnapshot(
+    adapter.syncGraph(
       hostSnapshot((s) => {
         (s.nodes[1] as { title: string }).title = "B2";
       }),

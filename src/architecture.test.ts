@@ -25,7 +25,7 @@ const LAYERS: readonly { layer: string; rank: number; path: string }[] = [
   // Snapshot synchronization adapter: io code, since it diffs snapshots.
   { layer: "core/io", rank: 3, path: "src/core/io/sync/" },
   { layer: "core/facade", rank: 4, path: "src/core/graph-model.ts" },
-  { layer: "core/facade", rank: 4, path: "src/core/snapshot-model.ts" },
+  { layer: "core/facade", rank: 4, path: "src/core/synced-model.ts" },
   { layer: "core/facade", rank: 4, path: "src/core/index.ts" },
   { layer: "view/platform", rank: 5, path: "src/view/platform/" },
   { layer: "view/render", rank: 6, path: "src/view/render/" },
@@ -225,7 +225,7 @@ describe("import directions", () => {
 
   it("places the snapshot synchronization folder in core/io and the snapshot model in the facade, and still refuses a wrong-way import", () => {
     const sync = "src/core/io/sync/snapshot-adapter.ts";
-    const facade = "src/core/snapshot-model.ts";
+    const facade = "src/core/synced-model.ts";
     expect(layerOf(sync)?.layer).toBe("core/io");
     expect(layerOf(facade)?.layer).toBe("core/facade");
     expect(layerProblem(facade, sync)).toBeUndefined();

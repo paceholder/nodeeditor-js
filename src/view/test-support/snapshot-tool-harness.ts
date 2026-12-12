@@ -7,11 +7,11 @@
 import type { GraphModelSettings } from "../../core/graph-model.js";
 import {
   createGraphModel,
-  createSnapshotModel,
+  createSyncedModel,
   exportSnapshot,
   type IdGenerator,
-  type PushOutcome,
-  type SnapshotModel,
+  type SyncedModel,
+  type SyncOutcome,
 } from "../../core/index.js";
 import { type FakeHost, fakeHost } from "../../core/io/sync/test-kit.js";
 import { graphOps } from "../../core/space/scene/scene-fixtures.js";
@@ -21,17 +21,17 @@ import {
   type ToolHarness,
 } from "./tool-harness.js";
 
-/** A pushed snapshot as plain records the test may change in place. */
+/** A synced graph as plain records the test may change in place. */
 export interface PlainSnapshot {
   nodes: Record<string, unknown>[];
   connections: Record<string, unknown>[];
 }
 
 export interface SnapshotToolHarness extends ToolHarness {
-  readonly model: SnapshotModel;
+  readonly model: SyncedModel;
   readonly host: FakeHost;
-  /** Push the last pushed snapshot, changed by `edit` first; it becomes the last one. */
-  push(edit: (snapshot: PlainSnapshot) => void): PushOutcome;
+  /** Push the last synced graph, changed by `edit` first; it becomes the last one. */
+  push(edit: (snapshot: PlainSnapshot) => void): SyncOutcome;
   /** Answer a submission (by its index in `host.calls`) and let the answer settle. */
   answer(index: number, status: "accepted" | "rejected"): Promise<void>;
 }
@@ -76,12 +76,12 @@ export function createSnapshotToolHarness(
   );
   seed.dispose();
   const host = fakeHost();
-  const model = createSnapshotModel({
+  const model = createSyncedModel({
     ...opts.modelOptions,
     idGenerator: clientIds(),
     onSubmit: host.onSubmit,
   });
-  const first = model.pushSnapshot(last);
+  const first = model.syncGraph(last);
   if (first.status !== "applied") throw new Error("harness seed push failed");
   const { nodes: _n, connections: _c, modelOptions: _m, ...rest } = opts;
   const harness = createToolHarness({ ...rest, model });
@@ -93,7 +93,7 @@ export function createSnapshotToolHarness(
       const next = JSON.parse(JSON.stringify(last));
       edit(next);
       last = next;
-      const outcome = model.pushSnapshot(next);
+      const outcome = model.syncGraph(next);
       if (outcome.status === "queued") throw new Error("push was queued");
       return outcome;
     },

@@ -2,10 +2,10 @@
  * Delegated node creation in the snapshot adapter.
  *
  * The host names created nodes and their ports, so a creation is handed to `onDelegate`
- * as an intent and nothing is shown until a pushed snapshot holds the node. Meanwhile
+ * as an intent and nothing is shown until a synced snapshot holds the node. Meanwhile
  * the creation keeps a placeholder (`placeholdersOf`). The host answers with the ID it
  * gave the node; the creation settles accepted with that ID once the confirmed state
- * holds a node with it (at once when a push already brought it). Matching is by that ID
+ * holds a node with it (at once when a sync already brought it). Matching is by that ID
  * only. An ID another creation claimed, one an unsettled local edit adds, or one a node
  * had before the hand-over, is refused with `node-id-claimed`. Silence past `timeoutMs`,
  * or a named node that does not arrive in time, makes the outcome unknown: the
@@ -17,7 +17,7 @@
 import type { NodeId, OperationId } from "../../base/ids/ids.js";
 import { type Rejection, rejectionOf } from "../../base/result.js";
 import type { CreationEntry, SyncState } from "./sync-state.js";
-import type { CreationPlaceholder, HostAnswer } from "./sync-types.js";
+import type { BackendAnswer, CreationPlaceholder } from "./sync-types.js";
 
 export const findCreation = (
   state: SyncState,
@@ -92,7 +92,7 @@ export function markUnknown(
 /** Why an answer cannot settle this creation, or undefined when it can. */
 export function creationAnswerProblem(
   entry: CreationEntry,
-  answer: HostAnswer,
+  answer: BackendAnswer,
 ): string | undefined {
   return entry.intent.kind === "create-node" &&
     answer.status === "accepted" &&
@@ -138,7 +138,7 @@ function claim(state: SyncState, entry: CreationEntry, id: NodeId): void {
 export function settleCreation(
   state: SyncState,
   entry: CreationEntry,
-  answer: HostAnswer,
+  answer: BackendAnswer,
 ): boolean {
   const problem = creationAnswerProblem(entry, answer);
   // After an unknown outcome the host settles the creation again (as for an edit).
@@ -201,7 +201,7 @@ export function placeholdersOf(
     const { intent } = entry;
     if (intent.kind === "create-node")
       return [{ ...base, type: intent.type, position: intent.position }];
-    // A duplicate by ID shows nothing until the pushed snapshot brings the copies.
+    // A duplicate by ID shows nothing until the synced snapshot brings the copies.
     if (intent.kind === "duplicate") return [];
     return intent.nodes.map((n) => ({
       ...base,

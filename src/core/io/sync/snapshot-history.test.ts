@@ -109,7 +109,7 @@ describe("local history in snapshot mode: entries follow the host's answers, and
   it("an edit marked conflicted by a push leaves the stack", () => {
     const { model } = seededModel();
     model.submit(moveOf(model, "A", { x: 5, y: 5 }), { label: "Move" });
-    model.pushSnapshot(
+    model.syncGraph(
       hostSnapshot((s) => {
         s.nodes.splice(0, 1);
         s.connections.length = 0;
@@ -129,7 +129,7 @@ describe("local history in snapshot mode: entries follow the host's answers, and
     });
     host.answer(move.operationId, { status: "accepted" });
     await flush();
-    model.pushSnapshot(
+    model.syncGraph(
       hostSnapshot((s) => {
         (s.nodes[0] as { position: unknown }).position = { x: 5, y: 5 };
         (s.nodes[1] as { title: string }).title = "Renamed elsewhere";

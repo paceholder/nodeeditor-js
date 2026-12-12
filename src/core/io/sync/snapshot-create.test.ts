@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { nodeId } from "../../base/ids/ids.js";
 import { rejectionOf } from "../../base/result.js";
 import type { Deferred } from "../../edit/adapter/types.js";
-import type { SnapshotModel } from "../../snapshot-model.js";
+import type { SyncedModel } from "../../synced-model.js";
 import { exportSnapshot } from "../snapshot/export.js";
 import {
   boxRegistry,
@@ -38,7 +38,7 @@ function delegating(timeoutMs?: number) {
 }
 
 /** A creation through the command, which a delegating adapter leaves pending. */
-function create(model: SnapshotModel): Deferred {
+function create(model: SyncedModel): Deferred {
   const result = model.createNode("box", { x: 300, y: 50 });
   if (result.status !== "pending") throw new Error(`got ${result.status}`);
   return result;
@@ -74,7 +74,7 @@ describe("node creation goes through the adapter: delegated to the host", () => 
     });
     await flush();
     expect(model.placeholders()[0]?.nodeId).toBe("N1");
-    model.pushSnapshot(hostSnapshot((s) => s.nodes.push(created("N1"))));
+    model.syncGraph(hostSnapshot((s) => s.nodes.push(created("N1"))));
     expect(seen.events).toEqual(["change:external"]);
     expect(await settledOf(result)).toMatchObject({
       status: "accepted",
@@ -88,7 +88,7 @@ describe("node creation goes through the adapter: delegated to the host", () => 
   it("an answer naming a node a push already brought settles at once", async () => {
     const { model, creator } = delegating();
     const result = create(model);
-    model.pushSnapshot(hostSnapshot((s) => s.nodes.push(created("N1"))));
+    model.syncGraph(hostSnapshot((s) => s.nodes.push(created("N1"))));
     expect(model.placeholders()).toHaveLength(1);
     creator.answer(result.operationId, {
       status: "accepted",
@@ -111,7 +111,7 @@ describe("node creation goes through the adapter: delegated to the host", () => 
       nodeId: nodeId("Y"),
     });
     await flush();
-    model.pushSnapshot(
+    model.syncGraph(
       hostSnapshot((s) => s.nodes.push(created("Y"), created("X"))),
     );
     expect(await settledOf(one)).toMatchObject({ nodeId: "X" });
@@ -134,7 +134,7 @@ describe("node creation goes through the adapter: delegated to the host", () => 
     expect(seen.resyncs.map((e) => e.operationId)).toEqual([
       result.operationId,
     ]);
-    model.pushSnapshot(hostSnapshot((s) => s.nodes.push(created("N1"))));
+    model.syncGraph(hostSnapshot((s) => s.nodes.push(created("N1"))));
     expect(model.placeholders()).toEqual([]);
   });
 
@@ -146,7 +146,7 @@ describe("node creation goes through the adapter: delegated to the host", () => 
       nodeId: nodeId("operation-77"),
     });
     await flush();
-    model.pushSnapshot(hostSnapshot((s) => s.nodes.push(created("N1"))));
+    model.syncGraph(hostSnapshot((s) => s.nodes.push(created("N1"))));
     expect(model.placeholders()).toHaveLength(1);
     timers.fire();
     expect(await settledOf(result)).toMatchObject({ status: "unknown" });
@@ -207,7 +207,7 @@ describe("node creation goes through the adapter: delegated to the host", () => 
         nodeId: nodeId("N1"),
       }),
     ).toBe(true);
-    model.pushSnapshot(hostSnapshot((s) => s.nodes.push(created("N1"))));
+    model.syncGraph(hostSnapshot((s) => s.nodes.push(created("N1"))));
     expect(model.placeholders()).toEqual([]);
   });
 

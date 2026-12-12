@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { nodeId } from "../../base/ids/ids.js";
 import { ok, rejectionOf } from "../../base/result.js";
 import { createPayloadCodecRegistry } from "../snapshot/snapshot-errors.js";
-import type { PushOutcome, PushResult } from "./sync-types.js";
+import type { SyncOutcome, SyncResult } from "./sync-types.js";
 import {
   flush,
   hostSnapshot,
@@ -22,13 +22,13 @@ const renamedB = (title = "B2") =>
   });
 
 function applied(
-  result: PushResult,
-): Extract<PushOutcome, { status: "applied" }> {
+  result: SyncResult,
+): Extract<SyncOutcome, { status: "applied" }> {
   if (result.status !== "applied") throw new Error(JSON.stringify(result));
   return result;
 }
 
-function refusedAt(result: PushResult) {
+function refusedAt(result: SyncResult) {
   if (result.status !== "refused") throw new Error(JSON.stringify(result));
   return result.rejection.map((e) => `${e.code}@${e.path}`);
 }
@@ -39,7 +39,7 @@ describe("a snapshot push is an incremental external change, not a reset", () =>
     const seen = watch(adapter);
     const historyBefore = adapter.historyState();
     const recordA = adapter.reader.getNode(A);
-    const result = applied(adapter.pushSnapshot(renamedB()));
+    const result = applied(adapter.syncGraph(renamedB()));
     expect(result.operations).toBe(1);
     expect(seen.events).toEqual(["change:external"]);
     expect(seen.changes[0]?.patch.ops).toEqual([
@@ -59,7 +59,7 @@ describe("a snapshot push is an incremental external change, not a reset", () =>
     const { adapter } = seeded();
     const seen = watch(adapter);
     const before = adapter.revision();
-    expect(applied(adapter.pushSnapshot(hostSnapshot())).operations).toBe(0);
+    expect(applied(adapter.syncGraph(hostSnapshot())).operations).toBe(0);
     expect(seen.events).toEqual([]);
     expect(adapter.revision()).toBe(before);
   });
@@ -67,7 +67,7 @@ describe("a snapshot push is an incremental external change, not a reset", () =>
   it("pushed changes are not undo entries: they carry origin external and touch no history", () => {
     const { adapter } = seeded();
     const seen = watch(adapter);
-    adapter.pushSnapshot(renamedB());
+    adapter.syncGraph(renamedB());
     expect(seen.changes.map((c) => c.origin)).toEqual(["external"]);
     expect(seen.events).not.toContain("history");
     expect(adapter.historyState().canUndo).toBe(false);
@@ -76,13 +76,13 @@ describe("a snapshot push is an incremental external change, not a reset", () =>
   it("a push from inside a change handler is queued, applied after the dispatch in call order, and its result is deferred", async () => {
     const { adapter } = seeded();
     const statuses: string[] = [];
-    const results: PushResult[] = [];
+    const results: SyncResult[] = [];
     let first = true;
     adapter.on("change", () => {
       if (!first) return;
       first = false;
-      results.push(adapter.pushSnapshot(renamedB("one")));
-      results.push(adapter.pushSnapshot(renamedB("two")));
+      results.push(adapter.syncGraph(renamedB("one")));
+      results.push(adapter.syncGraph(renamedB("two")));
       statuses.push(adapter.reader.getNode(B)?.title ?? "");
     });
     adapter.submit(submission(adapter, moveOf(adapter, "A", { x: 5, y: 5 })));
@@ -105,7 +105,7 @@ describe("validate before replace: a refused push changes nothing", () => {
     const pendingBefore = adapter.pendingEdits();
     const revision = adapter.revision();
     const seen = watch(adapter);
-    const result = adapter.pushSnapshot(
+    const result = adapter.syncGraph(
       hostSnapshot((s) => {
         (s.connections[0] as { to: unknown }).to = {
           node: "B",
@@ -124,7 +124,7 @@ describe("validate before replace: a refused push changes nothing", () => {
 
   it("a node outside the world range and a connection with more than 256 route constraints are refused at their paths", () => {
     const { adapter } = seeded();
-    const far = adapter.pushSnapshot(
+    const far = adapter.syncGraph(
       hostSnapshot((s) => {
         (s.nodes[0] as { position: unknown }).position = { x: 2e7, y: 0 };
       }),
@@ -134,7 +134,7 @@ describe("validate before replace: a refused push changes nothing", () => {
       kind: "via",
       point: { x: i, y: 0 },
     }));
-    const long = adapter.pushSnapshot(
+    const long = adapter.syncGraph(
       hostSnapshot((s) => {
         (s.connections[0] as { route: unknown }).route = route;
       }),
@@ -144,9 +144,9 @@ describe("validate before replace: a refused push changes nothing", () => {
   });
 
   it("a push larger than the configured size limits is refused and nothing changes", () => {
-    const { adapter } = seeded({ pushLimits: { maxNodes: 2 } });
+    const { adapter } = seeded({ syncLimits: { maxNodes: 2 } });
     const seen = watch(adapter);
-    const result = adapter.pushSnapshot(
+    const result = adapter.syncGraph(
       hostSnapshot((s) => {
         s.nodes.push({ ...s.nodes[1], id: "C", ports: [] });
       }),
@@ -169,14 +169,14 @@ describe("validate before replace: a refused push changes nothing", () => {
           : ok(value as never),
     });
     const { adapter } = seeded({ codecs });
-    adapter.pushSnapshot(
+    adapter.syncGraph(
       hostSnapshot((s) => {
         (s.nodes[0] as { payload: unknown }).payload = { poison: true };
       }),
     );
     const revision = adapter.revision();
     const seen = watch(adapter);
-    const result = adapter.pushSnapshot(renamedB());
+    const result = adapter.syncGraph(renamedB());
     expect(refusedAt(result)).toEqual(["non-json-payload@nodes[0].payload"]);
     expect(adapter.revision()).toBe(revision);
     expect(adapter.reader.getNode(B)?.title).toBe("B");
@@ -190,7 +190,7 @@ describe("pending edits rebase on a push and are re-applied over incoming change
     const { adapter } = seeded();
     adapter.submit(submission(adapter, moveOf(adapter, "A", { x: 50, y: 5 })));
     const seen = watch(adapter);
-    adapter.pushSnapshot(renamedB());
+    adapter.syncGraph(renamedB());
     expect(seen.changes).toHaveLength(1);
     expect(seen.changes[0]?.patch.ops.map((op) => op.op)).toEqual(["update"]);
     expect(adapter.reader.getNode(B)?.title).toBe("B2");
@@ -208,7 +208,7 @@ describe("pending edits rebase on a push and are re-applied over incoming change
     adapter.submit(sub);
     const seen = watch(adapter);
     applied(
-      adapter.pushSnapshot(
+      adapter.syncGraph(
         hostSnapshot((s) => {
           (s.nodes[0] as { position: unknown }).position = { x: 50, y: 5 };
         }),
@@ -231,7 +231,7 @@ describe("pending edits rebase on a push and are re-applied over incoming change
     const { adapter, host } = seeded();
     const sub = submission(adapter, moveOf(adapter, "A", { x: 50, y: 5 }));
     adapter.submit(sub);
-    adapter.pushSnapshot(
+    adapter.syncGraph(
       hostSnapshot((s) => {
         (s.nodes[0] as { position: unknown }).position = { x: 50, y: 5 };
       }),
@@ -250,7 +250,7 @@ describe("pending edits rebase on a push and are re-applied over incoming change
     const sub = submission(adapter, moveOf(adapter, "A", { x: 50, y: 5 }));
     adapter.submit(sub);
     const seen = watch(adapter);
-    adapter.pushSnapshot(
+    adapter.syncGraph(
       hostSnapshot((s) => {
         s.nodes.splice(0, 1);
         s.connections.length = 0;
@@ -262,7 +262,7 @@ describe("pending edits rebase on a push and are re-applied over incoming change
       { operationId: sub.operationId, state: "conflicted" },
     ]);
     // A conflicted edit stays out of later pushes until the host settles it.
-    adapter.pushSnapshot(hostSnapshot());
+    adapter.syncGraph(hostSnapshot());
     expect(positionOf(adapter, "A")).toEqual({ x: 0, y: 0 });
     expect(adapter.pendingEdits()[0]?.state).toBe("conflicted");
   });

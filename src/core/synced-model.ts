@@ -2,7 +2,7 @@
  * The graph model over the snapshot adapter, for a host that owns the document.
  *
  * Commands, policy, validators and views work as on a local model. Edits show at once and
- * wait for the host's answer; the host pushes whole snapshots of its document, which the
+ * wait for the host's answer; the host syncs whole snapshots of its document, which the
  * model applies as incremental external changes. `idGenerator` is required: the IDs the
  * editor issues (connections) must be unique across every client of the host document.
  */
@@ -14,36 +14,36 @@ import {
 } from "./graph-model.js";
 import { createSnapshotAdapter } from "./io/sync/snapshot-adapter.js";
 import type {
+  BackendAnswer,
   CreationPlaceholder,
-  HostAnswer,
   PendingEdit,
-  PushResult,
-  SnapshotAdapterBaseOptions,
-  SnapshotCreationOptions,
-  SnapshotHistoryOptions,
+  SyncAdapterBaseOptions,
+  SyncCreationOptions,
+  SyncHistoryOptions,
+  SyncResult,
   UnconfirmedIds,
 } from "./io/sync/sync-types.js";
 
 /**
- * Snapshot model options. `payloadCodecs` decode both pasted fragments and pushed
+ * Snapshot model options. `payloadCodecs` decode both pasted fragments and synced
  * snapshots, and `timeoutMs` is the one wait for everything the host answers (edits,
  * undo and redo, and the connection validator).
  */
-export type SnapshotModelOptions = Omit<SnapshotAdapterBaseOptions, "codecs"> &
-  SnapshotHistoryOptions &
-  SnapshotCreationOptions &
+export type SyncedModelOptions = Omit<SyncAdapterBaseOptions, "codecs"> &
+  SyncHistoryOptions &
+  SyncCreationOptions &
   GraphModelSettings;
 
-export interface SnapshotModel extends GraphModel {
+export interface SyncedModel extends GraphModel {
   /**
    * Make `snapshot` the confirmed state and show it with the pending edits that still
    * apply, as one change of origin `external`. Not a reset: history, selection of
    * surviving entities and gestures on untouched entities are kept. `revision` is the
    * host's own token for the snapshot (compared with `compareRevisions`, numeric by
-   * default): a push older than the last applied one is ignored as stale. It is never
+   * default): a sync older than the last applied one is ignored as stale. It is never
    * the library's revision.
    */
-  pushSnapshot(snapshot: unknown, revision?: unknown): PushResult;
+  syncGraph(graph: unknown, revision?: unknown): SyncResult;
   /** Every unsettled edit in submission order, with its state. */
   pendingEdits(): readonly PendingEdit[];
   /**
@@ -62,12 +62,10 @@ export interface SnapshotModel extends GraphModel {
    * Returns false when nothing was settled: an unknown or already settled operation, or
    * an answer its state ignores.
    */
-  settle(operationId: OperationId, answer: HostAnswer): boolean;
+  settle(operationId: OperationId, answer: BackendAnswer): boolean;
 }
 
-export function createSnapshotModel(
-  options: SnapshotModelOptions,
-): SnapshotModel {
+export function createSyncedModel(options: SyncedModelOptions): SyncedModel {
   const adapter = createSnapshotAdapter({
     ...options,
     ...(options?.payloadCodecs ? { codecs: options.payloadCodecs } : {}),
@@ -75,8 +73,7 @@ export function createSnapshotModel(
   const model = buildGraphModel(adapter, options);
   return {
     ...model,
-    pushSnapshot: (snapshot, revision) =>
-      adapter.pushSnapshot(snapshot, revision),
+    syncGraph: (graph, revision) => adapter.syncGraph(graph, revision),
     pendingEdits: () => adapter.pendingEdits(),
     placeholders: () => adapter.placeholders(),
     unconfirmed: () => adapter.unconfirmed(),

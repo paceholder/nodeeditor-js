@@ -89,7 +89,7 @@ describe("duplicate of a host-named document is one host operation", () => {
     });
     expect(model.placeholders()).toEqual([]);
     expect(model.reader.nodes()).toHaveLength(2);
-    model.pushSnapshot(
+    model.syncGraph(
       hostSnapshot((s) => {
         s.nodes.push(
           { ...s.nodes[0], id: "A2", position: { x: 0, y: 100 }, ports: [] },
