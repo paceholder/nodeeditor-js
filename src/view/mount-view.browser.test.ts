@@ -1,4 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { nodeId } from "../core/index.js";
+import { buildModel, twoPortNode } from "../core/space/scene/scene-fixtures.js";
 import { mountView } from "./mount-view.js";
 
 const hosts: HTMLElement[] = [];
@@ -59,6 +61,31 @@ describe("mountView", () => {
     await nextFrame();
     // Only the test's own nextFrame calls may request frames.
     expect(request).toHaveBeenCalledTimes(2);
+  });
+
+  it("a hidden container paints nothing while the model changes, and one frame shows the current state once it is visible", async () => {
+    const el = host();
+    const model = buildModel([twoPortNode("a", 10, 10)]);
+    const view = mountView(el, { model });
+    await nextFrame();
+    await nextFrame();
+    el.style.display = "none";
+    await nextFrame();
+    await nextFrame();
+    const before = view.renderStats().framesPainted;
+    model.moveNodes([{ node: nodeId("a"), position: { x: 50, y: 40 } }]);
+    expect(model.reader.getNode(nodeId("a"))?.position).toEqual({
+      x: 50,
+      y: 40,
+    });
+    await nextFrame();
+    await nextFrame();
+    await new Promise((r) => setTimeout(r, 50));
+    expect(view.renderStats().framesPainted).toBe(before);
+    el.style.display = "";
+    await new Promise((r) => setTimeout(r, 100));
+    expect(view.renderStats().framesPainted - before).toBe(1);
+    view.dispose();
   });
 
   it("idle view requests no animation frames", async () => {

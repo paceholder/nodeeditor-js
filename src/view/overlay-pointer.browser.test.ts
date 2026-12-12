@@ -157,3 +157,19 @@ describe("keys typed into a field on a node", () => {
     expect(node?.mirrored ?? false).toBe(false);
   });
 });
+
+describe("focus in a field on a node", () => {
+  it("stays in the field when the model, the viewport or the selection change elsewhere", async () => {
+    const { model, view } = setup();
+    const field = document.createElement("input");
+    view.overlay.attach(field, { kind: "node", node: nodeId("a") });
+    await frames();
+    field.focus();
+    expect(document.activeElement).toBe(field);
+    model.moveNodes([{ node: nodeId("b"), position: { x: 300, y: 90 } }]);
+    view.viewport.panBy(10, 5);
+    view.selection.replace([selNode("b")]);
+    await frames();
+    expect(document.activeElement).toBe(field);
+  });
+});
