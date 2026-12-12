@@ -98,7 +98,7 @@ reason, offers a choice of plans, or asks to wait. See
 The part inside a model that decides whether a patch is accepted (`ModelAdapter`). A local
 model's adapter accepts at once; a synced model's adapter waits for the backend's answer.
 You choose one by calling `createGraphModel()` or `createSyncedModel()`. See
-[who owns the truth](architecture.md#5-who-owns-the-truth-read-model-pending-layer-adapters).
+[who decides](architecture.md#5-who-decides-adapters-confirmed-and-displayed-state).
 
 ## Backends and synced models
 
@@ -111,8 +111,10 @@ See [where the code runs](architecture.md#where-the-code-runs).
 ### App (app code)
 
 Your code: it embeds the editor, creates the model and the view, and with a synced model it
-is the only code that talks to the backend. See
-[where the code runs](architecture.md#where-the-code-runs).
+is the only code that talks to the backend. It sits between the backend and the model on
+both paths: the [sync path](#sync-path) (it calls `syncGraph`) and the
+[edit path](#edit-path) (it receives `onSubmit` and sends the answer back). See
+[the sync path and the edit path](architecture.md#the-sync-path-and-the-edit-path).
 
 ### Local model
 
@@ -127,10 +129,28 @@ edit at once, hands it to the app's `onSubmit` callback and waits for the answer
 
 ### Sync
 
-Telling a synced model what the backend holds: the app calls
-`model.syncGraph(graph, revision)` with the whole graph, and the model applies only the
-difference, as one change. It is not a reset: selection, history and gestures on untouched
-entities survive. See [syncing](guide-host-authority.md#6-syncing-snapshots).
+Telling a synced model what the backend holds, on the [sync path](#sync-path): the
+app calls `model.syncGraph(graph, revision)` with the whole graph, and the model applies
+only the difference, as one change. It is not a reset: selection, history and gestures on
+untouched entities survive. Edits go the other way, on the [edit path](#edit-path),
+through `onSubmit`. See
+[the sync path and the edit path](architecture.md#the-sync-path-and-the-edit-path) and
+[syncing](guide-host-authority.md#6-syncing-snapshots).
+
+### Sync path
+
+Sync path: backend -> model -> view. The backend's graph reaches the screen: the app code
+reads it from the backend and calls `model.syncGraph(graph, revision)`, the synced model
+updates its confirmed and displayed state, and the view draws the displayed state. See
+[the sync path and the edit path](architecture.md#the-sync-path-and-the-edit-path).
+
+### Edit path
+
+Edit path: view -> model -> backend. A user action reaches the backend: the view runs a
+command, the model shows the edit at once and hands it to the app's `onSubmit`, the app
+code sends it to the backend, and the answer comes back through the promise or
+`model.settle`. See
+[the sync path and the edit path](architecture.md#the-sync-path-and-the-edit-path).
 
 ### Confirmed state
 
