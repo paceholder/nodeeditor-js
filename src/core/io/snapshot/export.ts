@@ -22,6 +22,11 @@ import {
 /** What export needs from a model: `GraphModel` satisfies it. */
 export interface SnapshotSource {
   readonly reader: GraphReader;
+  /**
+   * The committed state, when `reader` shows more than that: a host-owned model displays
+   * edits the host has not confirmed yet, and those must not be exported.
+   */
+  confirmedReader?(): GraphReader;
   idCursor(): IdCursor;
 }
 
@@ -44,7 +49,7 @@ export function exportSnapshot(
   source: SnapshotSource,
   options: ExportOptions = {},
 ): GraphSnapshot {
-  const { reader } = source;
+  const reader = source.confirmedReader?.() ?? source.reader;
   const groups = reader.groups().map(groupToSnapshot);
   return {
     format: SNAPSHOT_FORMAT,

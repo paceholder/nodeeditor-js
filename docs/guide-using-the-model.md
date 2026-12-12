@@ -724,4 +724,4 @@ to a host that owns the document ([guide-host-authority.md](guide-host-authority
 - [guide-host-authority.md](guide-host-authority.md): when your own store owns the
   document: the snapshot model, answering edits, pushing snapshots, delegated creation.
 - [guide-core-model.md](guide-core-model.md): the store, records, and IDs underneath.
-- `src/core/uc-19-headless.test.ts`: a compact end-to-end example.
+- `src/core/headless-editing.test.ts`: a compact end-to-end example.
