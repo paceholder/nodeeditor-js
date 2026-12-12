@@ -2,16 +2,22 @@
 
 Audience: application developers who create, edit and save graphs.
 
-A tutorial for application developers: create a graph, edit it, listen to changes, undo,
-and save. Everything here uses only the public entry point, `@paceholder/nodeeditor-js`, and runs in
-plain Node with no browser. For how the pieces fit together read
-[architecture.md](../concepts/architecture.md); for the internals behind them read
-[core-model.md](core-model.md).
+This page answers how to work with a [model](../glossary.md#model) from your own code:
+create one, fill its [graph](../glossary.md#graph), edit it, listen to changes, undo, and
+save and load. Everything here uses only the core entry point, `@paceholder/nodeeditor-js`,
+and runs in plain Node with no browser.
 
-If you know QtNodes: `createGraphModel()` plays the role of your `AbstractGraphModel`
-subclass plus `QUndoStack`, except that you do not subclass anything. You get a ready
-in-memory model, and you edit it through commands that return `Result`-like objects instead
-of calling virtual `setNodeData(...)` hooks.
+`createGraphModel()` gives you a ready [local model](../glossary.md#local-model): you do not
+subclass anything. You change it through [commands](../glossary.md#command), which return
+result objects instead of throwing, and every change is one [patch](../glossary.md#patch)
+that can be undone. How the parts fit together is on the
+[architecture page](../concepts/architecture.md); the internals underneath are in
+[the core model](core-model.md).
+
+**What is in the model and what is in the view.** The model holds the graph (nodes, ports,
+connections and groups), the ID counter, the undo history and the events. Every change to
+any of these is a patch. The viewport, the selection, the hover, the computed scene and the
+looks belong to each [view](../glossary.md#view), so nothing on this page needs a browser.
 
 All examples share these imports and one set of node types:
 
@@ -35,9 +41,10 @@ import {
 
 ## 1. Creating a model
 
+This section answers how to make a model and tell it which kinds of node exist.
+
 A node type registry says which kinds of node exist and which ports a new node of that
-kind gets (the counterpart of `NodeDelegateModelRegistry`). Types only describe the
-model: label, default size, initial ports. Looks (painters, geometry) are registered
+kind gets. Types only describe the model: label, default size, initial ports. Looks (painters, geometry) are registered
 separately, later, in the view.
 
 ```ts
@@ -63,12 +70,14 @@ const model = createGraphModel({ registry });
 
 Both options are optional. Without a registry the model starts with an empty one (you can
 still `model.registry.register(...)` later). Without a `connectionPolicy` you get the
-default policy, which you can also build yourself to change its switches:
+default [policy](../glossary.md#policy), which you can also build yourself to change its
+switches. Both switches are off by default:
 
 ```ts
-const strict = createGraphModel({
+const lenient = createGraphModel({
   registry,
-  connectionPolicy: createDefaultConnectionPolicy({ parallel: false, selfLoops: false }),
+  // Allow several connections between the same two ports, and a node connected to itself.
+  connectionPolicy: createDefaultConnectionPolicy({ parallel: true, selfLoops: true }),
 });
 ```
 
@@ -76,10 +85,13 @@ The default policy connects an output to an input (or undirected to undirected),
 equal `typeKey`s, and respects each port's attachment limit (inputs take one connection
 by default). See the doc comment on `createDefaultConnectionPolicy` for the full rule list.
 
-The model has two sides. You **read** through `model.reader` (synchronous, always the
-committed state) and you **write** through commands and `submit`.
+The model has two sides. You **read** through `model.reader` (a
+[reader](../glossary.md#reader): synchronous, always the committed graph) and you **write**
+through commands and `submit`.
 
 ## 2. Creating nodes and ports
+
+This section answers how nodes and their ports are created and named.
 
 ```ts
 const made = model.createNode("pump", { x: 0, y: 0 }, { title: "P1" });
@@ -99,13 +111,17 @@ model.reader.portsOf(a.id);
 ```
 
 IDs (`n1`, `p1`, ...) are opaque strings minted by the model and never reused, even after
-a delete or a save and reload. Ports are addressed by ID, never by index: unlike QtNodes'
-`(node, PortIndex)`, inserting a port later does not renumber anything.
+a delete or a save and reload. Ports are addressed by ID, never by index, so inserting a
+port later does not renumber anything.
 
-Every command method returns a `SubmitResult` (section 3). `createNode` with an unknown
+Every command method returns an `ExecuteResult`: a `SubmitResult` (accepted, rejected or
+deferred), or one of the two answers only a command can give, `choice-required` and
+`unverified`, shown in [section 3](#3-connecting-and-what-a-rejection-looks-like). `createNode` with an unknown
 type, for example, is rejected with code `unknown-type` rather than throwing.
 
 ## 3. Connecting, and what a rejection looks like
+
+This section answers how to connect two ports, and what you get back when that is refused.
 
 ```ts
 const [aIn, aOut] = a.ports;
@@ -138,8 +154,8 @@ are `direction-mismatch` (for example, input to input), `capacity-exhausted`,
 `{ code, message, entities }` shape.
 
 Check `status`, not just `ok`: a result can also be `queued` or `pending` (no `ok` field
-at all), which happens when you edit from inside an event handler or, later, with an
-external adapter. With the local model outside a handler you always get `accepted` or
+at all). `queued` happens when you edit from inside an event handler, and `pending` with a
+[synced model](../glossary.md#synced-model) while the backend has not answered. With the local model outside a handler you always get `accepted` or
 `rejected`.
 
 To ask without editing, use `can` or `plan`. `can` answers "would this be allowed?" for a
@@ -167,11 +183,13 @@ staged on.
 
 ### When the policy offers a choice
 
+This answers what happens when more than one connection is possible between two ports.
+
 A connection policy can answer "several plans are valid" instead of accepting one, for
-example two connection kinds for one port pair. Each alternative is a
-`ConnectionAlternative`: the plan plus a stable `key` and an optional `label`. `connect`
-then returns `choice-required` with the alternatives, and you name the one you want with
-`choice`:
+example two connection kinds for one port pair. The policy answers with
+`ConnectionAlternative`s: the plan plus a stable `key` and an optional `label`. `connect`
+then returns `choice-required` with the alternatives (each a `ChoiceAlternative`: `key`,
+`label` and `plan`), and you name the one you want with `choice`:
 
 ```ts
 const r = model.connect(from, to);
@@ -184,10 +202,9 @@ if (r.status === "choice-required") {
 The command goes through the policy again with `choice` in the proposal, so the choice is
 validated like any other connection; a key the policy does not know is rejected, and a
 policy that answers `choice` again is rejected with `choice-required` rather than picked.
-In the view a host chooser does this for the user (see view.md).
+In a mounted view, a chooser asks the user (see [the view guide](view.md)).
 
-A policy that returns `choice` (this is the **breaking** part for hand-written policies)
-gives each alternative a key that is unique within the answer and the same on every
+A policy that returns `choice` gives each alternative a key that is unique within the answer and the same on every
 evaluation of the same proposal. Given `proposal.choice`, it accepts exactly that
 alternative or rejects. And the accepted plan must record what tells it apart, usually
 the connection kind: the commit validator re-checks the stored connection with
@@ -213,11 +230,13 @@ const policy: ConnectionPolicy = {
 };
 ```
 
-### When a host service has to approve a connection
+### When a server has to approve a connection
+
+This answers how to let a service outside the page decide whether a connection is allowed.
 
 Some rules live on a server: whether two ports may be joined can depend on state the
-editor does not have. A host supplies one asynchronous validator, and the policy stays
-synchronous:
+editor does not have. Your app code supplies one asynchronous validator, and the policy
+stays synchronous:
 
 ```ts
 const model = createGraphModel({
@@ -241,7 +260,7 @@ policy says `pending`, and nothing is created:
 ```ts
 const r = model.connect(from, to);       // no answer yet
 r.status;                                // "unverified"
-r.missing;                               // [{ from, to, kind }]: what the host would be asked
+r.missing;                               // [{ from, to, kind }]: what the validator would be asked
 model.can({ kind: "connect", from, to });
 // { available: false, rejection: { code: "pending-validation", message, entities } }
 
@@ -250,7 +269,7 @@ model.connect(from, to);                    // now accepted, or rejected with th
 ```
 
 - **Who asks.** A request starts only from `verifyConnections` or from a connect gesture in a
-  view (view.md). Paste and duplicate of nodes with connections need an answer for each
+  view ([the view guide](view.md)). Paste and duplicate of nodes with connections need an answer for each
   connection of the fragment too: they return `unverified` and list `missing`, and create
   nothing; verify, then repeat the command.
 - **A commit uses up its answer.** Creating a connection changes its two ports, which makes
@@ -270,7 +289,7 @@ model.connect(from, to);                    // now accepted, or rejected with th
   exceeds `timeoutMs` produces a rejection coded `validator-failed` or `validator-timeout`.
   A gesture keeps showing it while it runs; the next gesture asks again.
 - **Rejections carry a code, a message and the affected IDs.** The code is one of the
-  library's rejection codes; the message is free text for the host to show.
+  library's rejection codes; the message is free text for your app to show.
 - **Choices.** An alternative the user picks from a policy `choice` is a connection nobody
   has judged yet. In a mounted view the pick asks for its answer and the connection is
   created when it settles (a refusal arrives as `connection-rejected`), so the chooser only
@@ -278,9 +297,11 @@ model.connect(from, to);                    // now accepted, or rejected with th
 
 `reset` (loading a document) aborts every request in flight and ignores answers that arrive
 afterwards; `dispose` disposes the cache. A model created without `connectionValidator` has
-no `verdicts` and behaves as before.
+no `verdicts` and never waits for an answer.
 
 ## 4. Moving, updating, deleting
+
+This section answers how to change and remove what is in the graph.
 
 ```ts
 model.moveNodes([
@@ -301,6 +322,8 @@ never interprets it. There are also `rotateNodes`, `mirrorNodes`, `resizeNode`,
 
 ### Rotating and mirroring
 
+This answers how a node turns and flips.
+
 ```ts
 model.rotateNodes([a.id], 1);               // a quarter turn clockwise on screen
 model.mirrorNodes([a.id]);                  // axis "horizontal": left and right swap
@@ -312,11 +335,12 @@ entry. Both mirror axes are **screen** axes, whatever the node's rotation: a nod
 one `mirrored` flag and a quarter-turn `rotation`, so `mirrorNodes` toggles the flag and
 sets the rotation that gives the requested screen flip (horizontal: `rotation` becomes
 `-r`; vertical: `2 - r`, both mod 4). At `rotation` 0 or 2 a horizontal mirror only
-toggles the flag; at 1 or 3 it also changes `rotation`. (Before this behaviour the
-horizontal mirror flipped the node's own x axis, which is a vertical flip on screen for a
-node at an odd quarter turn.) One undo restores both fields.
+toggles the flag; at 1 or 3 it also changes `rotation`. One undo restores both fields.
 
 ### Resizing
+
+This answers which nodes may be resized, within which limits, and what else a resize
+changes.
 
 Resizing is **opt-in per node type**. Without an opinion anywhere, the `resize`
 capability is denied, so a type declares it, and a record override can turn one instance
@@ -330,6 +354,8 @@ registry.register({
   capabilities: { resize: true },
   sizeLimits: { min: { width: 40, height: 60 }, max: { width: 240, height: 360 } },
 });
+model.createNode("tank", { x: 600, y: 0 });
+const t = model.reader.nodes().at(-1)!;   // the tank just created
 
 // One instance that must keep its size:
 model.submit({
@@ -340,8 +366,8 @@ model.submit({
 
 Every other action (`move`, `rotate`, `mirror`, ...) stays allowed by default. A
 `resizeNode` (or a local patch that changes `size`) on a node whose type did not opt in
-is rejected with `capability-denied`, exactly like a locked node. External changes (an
-external adapter, a host snapshot) are not checked: their authority already decided.
+is rejected with `capability-denied`, exactly like a locked node. Changes that arrive in a
+[sync](../glossary.md#sync) are not checked: the backend has already decided.
 
 **Defaults for the whole model.** `capabilityDefaults` sets the capabilities of every
 node in one place, for a document whose rules are not per type. `create: false` also turns
@@ -358,7 +384,7 @@ const model = createGraphModel({
 registry.register({ type: "note", label: "Note", defaultSize, creatable: true });
 ```
 
-The first layer with an opinion decides an action: read-only mode, the host's
+The first layer with an opinion decides an action: read-only mode, your
 `capabilityPolicy`, the node record's `capabilities`, its type's `capabilities`, then
 `capabilityDefaults`, then the library default (only `resize` denied). So a type or a single
 node still overrides a model default. An unknown key or a value that is not a boolean
@@ -369,7 +395,8 @@ before it exists), so records and snapshots cannot carry it. With `create: false
 `createNode`, `paste` and `duplicate` are rejected with `not-creatable` before anything is
 planned, and the view reports those commands unavailable with that reason. A type that
 declares `creatable: true` is exempt, and `creatable: false` refuses as before whatever the
-model says. Patches you submit yourself and snapshots a host syncs can still add nodes.
+model says. Patches you submit yourself and the graph a synced model receives in a sync
+can still add nodes.
 
 `readOnly` is separate on purpose. It is the first layer and refuses every edit, undo,
 redo and group edits included; a default is the last layer before the library's and only
@@ -391,15 +418,15 @@ model.resizeNode(t.id, { width: 120, height: 80 }, { x: -1, y: -1 }); // top-lef
 bottom. The planner moves the centre so that point keeps its world position for any
 rotation and mirroring, and emits one node update with `size` and, when it moved,
 `position`. `anchoredPosition(record, size, fixed)` is the same arithmetic, exported for
-hosts that want to preview a resize. An unchanged size plans nothing.
+app code that wants to preview a resize. An unchanged size plans nothing.
 
 **Size limits.** A type's `sizeLimits` gives an optional `min` and `max` (full sizes);
 each replaces the library default for its own bound only. The default minimum is
 1 x 1 (a zero-width node can be neither seen nor picked; declare `min: { width: 0,
 height: 0 }` to allow it) and the default maximum is unbounded. The registry rejects
 negative or non-finite bounds (only `max` may be `Infinity`) and a minimum above the
-maximum with `malformed-record`. A host hook refines the limits per node, for example
-from the payload:
+maximum with `malformed-record`. A hook of your own refines the limits per node, for
+example from the payload:
 
 ```ts
 const model = createGraphModel({
@@ -411,8 +438,8 @@ const model = createGraphModel({
 model.sizeLimits(t.id);   // { min, max }: default, then type, then hook
 ```
 
-A hook result whose `min` exceeds its `max` is a host bug; the resolver widens `max` to
-`min` instead of throwing during a gesture.
+A hook result whose `min` exceeds its `max` is a bug in the hook; the resolver widens
+`max` to `min` instead of throwing during a gesture.
 
 **Clamp in the gesture, reject at the API.** The view's resize handle clamps every
 preview to the limits, so a drag never ends in a rejection. A `resizeNode` command
@@ -440,12 +467,14 @@ edge when the body is shorter than its rows; give card types a minimum height of
 
 ### Copy, paste and duplicate
 
+This answers how to copy part of a graph and put it back as new nodes.
+
 A selection becomes a *fragment* with `extractFragment`; `paste` and `duplicate` are
 ordinary commands, so `plan`, `can` and `execute` work on them and each is one patch and
 one history entry.
 
 ```ts
-const copied = extractFragment(model.reader, { nodes: [a.id, b.id] });
+const copied = extractFragment(model.reader, { nodes: [a.id, s.id] });
 if (copied.ok) {
   const text = fragmentToText(copied.value.fragment);  // what a clipboard would hold
   copied.value.excluded;  // connections to unselected nodes: listed, not copied
@@ -490,7 +519,7 @@ model.execute({
   A fragment without nodes is `empty-fragment`.
 - **Why paste refuses unregistered types although load keeps them.** Load must not lose
   data, so it keeps such nodes as placeholders. A paste creates new nodes; a placeholder
-  the host cannot edit is not a useful thing to create, so paste reports the missing type
+  your app cannot edit is not a useful thing to create, so paste reports the missing type
   instead.
 - **Codecs and limits.** `createGraphModel({ payloadCodecs, fragmentLimits })` sets the
   codecs and limits the planners use; pass the same codecs to `extractFragment` and
@@ -504,6 +533,8 @@ rejects both commands with `unsupported-command`. The clipboard text format is d
 in [format.md](../reference/format.md#9-clipboard-envelope).
 
 ## 5. Subscribing to events
+
+This section answers how your code learns that the model changed.
 
 ```ts
 model.on("change", (e: ChangeEvent) => {
@@ -539,9 +570,12 @@ A rejected command emits a `failure` event with `source: "rejection"`, so one ce
 handler can show every error instead of each call site checking its result. (A
 `source: "handler"` failure means one of your own handlers threw; the model keeps going.)
 
-Selection, hover and viewport events do not exist here: those belong to the view.
+Selection, hover and viewport events do not exist here: the selection, the hover and the
+viewport belong to the view, which has its own events.
 
 ## 6. Undo and redo
+
+This section answers how edits are undone and what one undo step covers.
 
 ```ts
 model.historyState();
@@ -555,13 +589,13 @@ model.reader.getNode(a.id)?.title;   // "Main pump"
 
 **One command is one patch is one history entry.** Moving two nodes in one `moveNodes`
 call, or deleting a node together with its wires, is a single undo step, and the history
-label says what it was (`"Move"`, `"Delete"`, `"Connect"`). A drag in the future view
-behaves the same way: the intermediate positions are only a preview, and release submits
+label says what it was (`"Move"`, `"Delete"`, `"Connect"`). A drag in the view behaves
+the same way: the intermediate positions are only a preview, and release submits
 one `moveNodes`. Rejected commands, loads, and `history: "skip"` submissions leave no
 entry.
 
-Unlike `QUndoCommand`, there are no command objects with `redo()`/`undo()` methods. Undo
-applies the inverse patch (section 8), and redo reapplies the original.
+There are no command objects with `undo()` and `redo()` methods. Undo applies the inverse
+patch ([section 8](#8-the-patch-underneath)), and redo applies the original again.
 
 Undo and redo go through the same checks as any edit, capabilities included. When one is
 rejected (a `history: "skip"` edit changed the node since, or the inverse is refused by a
@@ -599,15 +633,17 @@ sequenceDiagram
 
 ## 7. Saving and loading
 
-Two levels are offered, and they differ in what they include:
+This section answers how to write a graph out and read it back. Two levels are offered, a
+[snapshot](../glossary.md#snapshot) and a [document](../glossary.md#document), and they
+differ in what they include:
 
 | | `exportSnapshot` / `loadSnapshot` | `saveDocument` / `loadDocument` |
 | --- | --- | --- |
 | Data | A plain object (`GraphSnapshot`) | A JSON **string** with an envelope |
-| Contains | nodes, ports, connections, ID counters | the snapshot, plus optional viewport and selection you pass in |
-| Versioning | `format` and `version` fields | `format`, `version`, and host-supplied migrations |
+| Contains | nodes, ports, connections, groups, ID counters | the snapshot, plus optional viewport and selection you pass in |
+| Versioning | `format` and `version` fields | `format`, `version`, and migrations you supply |
 | Payload codecs | on load (option) | on both sides (option) |
-| Use it for | sending graph data to a server, tests, diffing | files, local storage, import/export |
+| Use it for | sending a graph to a backend, tests, diffing | files, local storage, import/export |
 
 ```ts
 // Document: a string you can write to a file or localStorage.
@@ -644,7 +680,7 @@ Points to know:
 - Previews, hover and caches are never saved. Viewport and selection are saved only if
   you pass them via `SaveOptions`.
 - Payloads must be JSON-compatible, or have a codec registered (`createPayloadCodecRegistry`).
-- Validation never throws for bad input, including a host migration or codec that throws.
+- Validation never throws for bad input, including a migration or codec of yours that throws.
   It reports at most 100 errors (`limits.maxErrors`) and then one more `limit-exceeded`
   entry saying how many were left out.
 - Positions, sizes and route coordinates must lie in the supported world range (plus or
@@ -660,9 +696,11 @@ flowchart LR
 
 ## 8. The patch underneath
 
+This section answers what every command turns into, and how to submit a change directly.
+
 Every command above ends as a patch: plain data listing `add`, `remove` and `update`
 operations. Updates carry the old and new value of each field. You can submit one
-yourself, which is how a server mirror or a script would drive the model:
+yourself, which is how a script would drive the model:
 
 ```ts
 const patch: Patch = {
@@ -717,15 +755,19 @@ Without `baseRevision` the current revision is used, so the check never gets in 
 An edit submitted from inside an event handler is checked when it is submitted, not
 when the queued edit runs, so several edits from one handler do not refuse each other.
 `operationId(text)` accepts the same IDs as `nodeId` (non-empty, no whitespace) and
-throws `MisuseError` otherwise. This is the same patch format the snapshot adapter hands
-to a host that owns the document ([synced-model.md](synced-model.md)).
+throws `MisuseError` otherwise. This is the same patch format a synced model hands to the
+app's `onSubmit` ([the synced-model guide](synced-model.md)).
 
 ## Where next
 
-- [architecture.md](../concepts/architecture.md): the pending layer, adapters, and the view.
-- [synced-model.md](synced-model.md): when your own store owns the
-  document: the snapshot model, answering edits, syncing snapshots, delegated creation.
-- [core-model.md](core-model.md): the store, records, and IDs underneath.
+This section answers where to read on.
+
+- [The view guide](view.md): show this model in the browser.
+- [The synced-model guide](synced-model.md): when a backend keeps the graph: answering
+  edits, syncing, pending edits, and node creation by the backend.
+- [The architecture page](../concepts/architecture.md): adapters, the confirmed and the
+  displayed state, and how the view draws.
+- [The core model](core-model.md): the store, records, and IDs underneath.
 - `src/core/headless-editing.test.ts`: a compact end-to-end example.
 
 Previous: [The core model](core-model.md) | Next: [The view](view.md)

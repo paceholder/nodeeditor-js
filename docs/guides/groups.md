@@ -2,39 +2,45 @@
 
 Audience: application developers who frame nodes in groups.
 
-A group is a visual frame around some nodes, with a title and a lock. It organizes a
-graph for the person reading it and changes nothing about ports, connections or what the
-graph means. This guide covers the model side first (it works without a browser), then
-what the mounted view adds.
-
-If you know QtNodes: the behaviour is the one of its node groups (frame derived from the
-members, one group per node, drop a node on a frame to add it), with three differences.
-Groups live in the model instead of the graphics scene, the lock is a padlock icon instead
-of a double-click, and a group has a title that is drawn and edited in place.
+This page answers how to put nodes into a [group](../glossary.md#group), what a group can
+do, and how the view shows it and lets the user change it. A group is a visual frame around
+some nodes, with a title, a lock and a pin. It organizes a graph for the person reading it
+and changes nothing about ports, connections or what the graph means. The page covers the
+model side first (it works without a browser), then what the mounted view adds.
 
 ## 1. Where a group lives
 
-In the model document, as a fourth kind of record beside nodes, ports and connections:
+This section answers which part of the library keeps groups, and what that means for
+undo, saving and several clients.
+
+Groups live in the [model](../glossary.md#model), not in the [view](../glossary.md#view).
+A group is a fourth kind of record beside nodes, ports and connections:
 
 ```
-GroupRecord   id, title, locked, style?
+GroupRecord   id, title, locked, pinned, style?
 NodeRecord    ..., group?          // the group this node belongs to
 ```
 
 - **Membership is a field of the node.** A node is in one group or in none, by
   construction. `reader.groupMembers(id)` lists the members in node insertion order.
-- **A group stores no rectangle.** Its frame is computed from its members (section 3).
+- **A group stores no rectangle.** Its frame is derived from its members
+  ([section 3](#3-the-frame)).
 - **A group is never empty.** The edit that takes the last member away removes the group
   in the same patch, and the model rejects a patch that would leave an empty group or a
   node naming a missing group.
 
-Because groups are records, every group edit is a patch: it has an inverse (undo), it
-goes through the model adapter (so a host that owns the document accepts or refuses it),
-it is saved with the document, and every view of the model shows the same groups. One
-backend with many clients therefore needs nothing special: a client's group edit reaches
-the backend like a node move does, and the other clients receive it as an external change.
+Because groups are records, every group edit is a [patch](../glossary.md#patch): it can be
+undone, it is checked like any other edit, it is saved with the graph, and every view of
+the model shows the same groups. Group IDs come from the model's ID generator, like every
+other ID. What belongs to each view instead is the selection, the hover, the computed frames
+and the looks. With a [synced model](../glossary.md#synced-model), a group edit reaches the
+[backend](../glossary.md#backend) like a node move does, and other clients receive it in
+their next [sync](../glossary.md#sync). Why groups are stored this way is explained on the
+[architecture page](../concepts/architecture.md#groups).
 
 ## 2. Commands
+
+This section answers which model commands create and change groups.
 
 ```ts
 const made = model.groupNodes([a, b, c], { title: "Inlet stage" });
@@ -72,15 +78,18 @@ members stay free, so the frame still follows them. Pinned and locked together, 
 moves by drag or keyboard. The pin does not restrict commands a program submits. It is
 independent of the lock, part of the record, and saved as `pinned`.
 
-Membership changes only through these commands and through the drop of a drag (section
-4). Moving a node with the arrow keys into a frame, pasting, undo or a synced snapshot
-never change which group a node belongs to on their own.
+Membership changes only through these commands and through the drop of a drag
+([section 4](#4-in-the-view)). Moving a node with the arrow keys into a frame, pasting, undo
+or a sync never change which group a node belongs to on their own.
 
 ## 3. The frame
 
+This section answers where a group's frame comes from and which parts of it can be hit.
+
 The frame is the smallest rectangle around the members' bodies, grown by a padding
 (default 16 world units) and by a title strip on top (default 24). It follows the members
-when one is moved, resized, rotated, added or removed.
+when one is moved, resized, rotated, added or removed. Frames are computed by the geometry
+scene, which a view builds for itself; the model stores none of this.
 
 ```ts
 const scene = createGeometryScene(model, { groupFrame: { padding: 24 } });
@@ -96,6 +105,9 @@ the context menu; the select-and-move tool itself treats a plain press there as 
 the group.
 
 ## 4. In the view
+
+This section answers what the user can do with groups in a mounted view. The full list of
+gestures is on the [interaction page](../reference/interaction.md).
 
 | Gesture or key | What happens |
 | --- | --- |
@@ -159,6 +171,10 @@ lists `groups` beside `nodes` and `connections`.
 
 ## 5. Painting and styles
 
+This section answers how a frame is drawn and how to change its look. The look belongs to
+the view: two views of one model can draw the same groups differently. Only a group's
+`style` key is stored in the graph.
+
 The frame painter is its own registration, separate from node, port and connection
 painters:
 
@@ -171,8 +187,8 @@ painters.group.set({
 ```
 
 The default (`createGroupFramePainter()`) draws a filled rounded rectangle, the title, a
-pin (upright and filled when pinned, tilted and hollow when not) and a padlock. Its states differ by more than color: the border is dashed when idle, solid
-and thicker when selected, and doubled while a node is about to join; the padlock is
+pin (upright and filled when pinned, tilted and hollow when not) and a padlock. Its states
+differ by more than color: the border is dashed when idle, solid and thicker when selected, and doubled while a node is about to join; the padlock is
 drawn closed or open. Frames are painted beneath connections and nodes, and at the
 overview level of detail without title and icons. A custom frame painter, or a legend of
 your own, can draw the same icons with `drawPadlock(ctx, box, locked, lineWidth)` and
@@ -189,19 +205,23 @@ view.setTheme({
 model.groupNodes([a, b], { title: "To review", style: "note" });
 ```
 
-## 6. Saving, and hosts that own the document
+## 6. Saving, and synced models
 
-The snapshot lists groups in `groups` and each member node names its group in `group`
-(see `docs/reference/format.md`). Both are omitted when unused and the format version is unchanged,
-so documents without groups are exactly as before.
+This section answers how groups are saved, and what a backend has to do to keep them.
 
-A host that owns the document (`createSyncedModel`) receives a group edit as an ordinary
-submitted patch with group operations and node updates of the `group` field. It must store
-the group records and each node's `group`, and include them in the snapshots it syncs;
-otherwise the groups disappear with the next sync. A host that does not want groups
-refuses those edits and the client rolls back. `decodeIntents` reports group operations
-under the `other` intent. When the host names nodes, the create-fragment intent of a paste
-lists the copied groups by key and each node's group key, and the duplicate intent lists
-the IDs of the copied groups (see `docs/guides/synced-model.md`).
+A saved [snapshot](../glossary.md#snapshot) lists groups in `groups`, and each member node
+names its group in `group` (see [the format page](../reference/format.md#groups)). Both are
+omitted when there are no groups, so a graph without groups is saved without either field.
+
+With a [synced model](../glossary.md#synced-model) (`createSyncedModel`), a group edit
+reaches the app's `onSubmit` as an ordinary submitted patch, with group operations and node
+updates of the `group` field. The [backend](../glossary.md#backend) must store the group
+records and each node's `group`, and the app code must include them in the graph it passes
+to `syncGraph`; otherwise the groups disappear with the next sync. A backend that does not
+want groups refuses those edits, and the model rolls them back. `decodeIntents` reports group
+operations under the `other` intent. When the backend names new nodes, the create-fragment
+intent of a paste lists the copied groups by key and each node's group key, and the
+duplicate intent lists the IDs of the copied groups (see the
+[synced-model guide](synced-model.md)).
 
 Previous: [React](react.md) | Next: [Synced models](synced-model.md)

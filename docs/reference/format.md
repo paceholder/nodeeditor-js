@@ -2,16 +2,19 @@
 
 Audience: anyone who saves, loads or exchanges graphs outside the live model.
 
-This document describes the files and objects that carry a graph outside the live model:
-the **graph snapshot** (a plain object) and the **document** (versioned JSON text that
-wraps a snapshot). Requirements: the snapshot requirements and the serialization requirements in
-`openspec/specs/serialization/`. Code lives in `src/core/io/snapshot/`.
+This page answers what a graph looks like outside the live [model](../glossary.md#model):
+the [snapshot](../glossary.md#snapshot) (a [graph](../glossary.md#graph) as plain JSON) and
+the [document](../glossary.md#document) (versioned JSON text that wraps a snapshot), how
+they are loaded and checked, and the limits that apply. The rules are in
+`openspec/specs/serialization/`; the code is in `src/core/io/snapshot/`.
 
-One snapshot shape serves local save and load, test and benchmark fixtures, clipboard
-fragments, and (later) snapshot-mode adapters. Every incoming snapshot goes through the
-same validator.
+One snapshot shape serves save and load, test and benchmark fixtures, clipboard fragments,
+and the graphs app code hands a [synced model](../glossary.md#synced-model) with
+`syncGraph`. Every incoming snapshot goes through the same validator.
 
 ## 1. Graph snapshot
+
+This section answers which fields a snapshot has and which rules they follow.
 
 ```json
 {
@@ -62,7 +65,7 @@ Rules:
 - `payload` is application data. It must be plain JSON (see section 5). Use `null` for none.
 - Unknown fields are rejected, not dropped, so no data is silently lost.
 - The reserved sections must be absent or empty. A non-empty one fails with
-  `unsupported-section` until its capability exists.
+  `unsupported-section`.
 - `route` is an ordered list of pinned segments, `{ "kind": "segment", "orientation":
   "horizontal" | "vertical", "at": <finite number> }`, in world coordinates from the
   `from` end. An unknown kind or orientation or a non-finite `at` fails the
@@ -76,7 +79,7 @@ Rules:
 
 ### Groups
 
-A group is a visual frame around nodes. The snapshot lists groups in `groups`, and each
+This section answers how groups are written. A group is a visual frame around nodes. The snapshot lists groups in `groups`, and each
 member node names its group in `group`. A group stores no rectangle and no member list:
 
 ```json
@@ -103,17 +106,15 @@ member node names its group in `group`. A group stores no rectangle and no membe
   fails with `duplicate-id`.
 - `title` is at most 200 characters; a longer one fails with `out-of-range`. `style` is
   a key the view's theme resolves; an unknown key is kept and drawn in the default style.
-- `locked` is omitted when false, and `groups` and `group` are omitted when there is
-  nothing to write, so a document without groups is byte-identical to one written before
-  groups existed. The fields are additive, so the format version stays 1. A library
-  version that predates groups refuses a document that uses them (`unsupported-section`)
-  and still reads every document that does not.
+- `locked` and `pinned` are omitted when false, and `groups` and `group` are omitted when
+  there is nothing to write, so a document without groups has no group fields at all. The
+  fields are additive, so the format version stays 1.
 - A fragment holds a group only when the group itself was copied, with all its members.
   A member copied without its group is written without `group`.
 
 ### Ordering
 
-Order is explicit in arrays and never depends on object key order.
+This section answers in which order entries are written. Order is explicit in arrays and never depends on object key order.
 
 - `nodes`: paint order, `(z, insertion sequence)` ascending. The last node is painted on
   top. Loading assigns insertion sequence in array order, so a loaded model paints and
@@ -126,6 +127,7 @@ Order is explicit in arrays and never depends on object key order.
 
 ### ID high-water marks
 
+This section answers why a deleted ID is never handed out again after save and load.
 `idCounters` holds the ID counters, the ID generator's state, copied from the model on
 export. The default generator keeps one counter per kind (`n`, `p`, `c`, ...), so a deleted
 `n7` is never handed out again after save and load. On load the model's ID counters become
@@ -140,21 +142,25 @@ it fails with an error at `idCursor` that names `idCounters`.
 
 ### Fragments
 
-A fragment is a snapshot without `idCounters` whose connections reference only nodes
+This section answers what a fragment is. A fragment is a snapshot without `idCounters` whose connections reference only nodes
 inside it. Pass `fragment: true` to `validateSnapshot`, or `exportSnapshot(model,
 { fragment: true })`. Copy, cut, paste and duplicate use fragments; see
 [§9](#9-clipboard-envelope) for the clipboard text around them.
 
 ## 2. Document
 
+This section answers what a saved document holds besides the graph.
+
 ```json
 { "format": "@paceholder/nodeeditor-js/document", "version": 1, "graph": { "...": "snapshot" },
   "viewport": { "x": 0, "y": 0, "zoom": 1 }, "selection": ["n1"] }
 ```
 
-- `saveDocument(model, options)` returns the JSON text. Standard output holds only
-  committed durable state. Functions, caches, previews and pending edits are never part
-  of it.
+- `saveDocument(model, options)` returns the JSON text. It holds only committed durable
+  state. Functions, caches, previews and pending edits are never part of it. On a synced
+  model, `saveDocument` and `exportSnapshot` read `model.confirmedReader()`, the
+  [confirmed state](../glossary.md#confirmed-state), so an edit the backend has not
+  answered is never written.
 - `viewport` and `selection` are written only when the caller passes them. On save and
   load they are validated as strictly as the graph: the viewport has only `x`, `y` and
   `zoom`, its position lies within plus or minus 1e7 and its zoom from 0.001 to 1000
@@ -164,26 +170,34 @@ inside it. Pass `fragment: true` to `validateSnapshot`, or `exportSnapshot(model
 - `loadDocument(model, text, options)` checks the text length, parses, checks format
   and version, validates the whole graph, and only then replaces the document. It
   performs no network or file access. Asset references stay plain strings in payloads;
-  resolving them is the job of a host-configured resource provider.
+  resolving them is the job of the asset resolver the app passes to the view (the `assets`
+  option of `mountView`).
 - Output is compact by default (`indent` is optional). Loading and saving an unchanged
   document gives an identical string.
 
 ## 3. Loading
 
+This section answers what a load does to the model.
+
 `loadSnapshot` and `loadDocument` replace the whole document in one step: the model's
 contents, the ID counters and local history are replaced, and one `reset` event is
 emitted. This is not an undoable edit. On any error nothing changes and no event fires.
 Nodes of unregistered types load unchanged, keep their payload opaque, and are
-reported as `unresolved-type` diagnostics, separately from validation errors.
+reported as `unresolved-type` diagnostics, separately from validation errors. On a synced
+model a load is a reset as well: every pending edit settles as rejected with
+`document-replaced` (see [the synced-model guide](../guides/synced-model.md#how-every-answer-settles)).
+To show the backend's graph without a reset, app code calls `syncGraph` instead.
 
 ## 4. Errors
+
+This section answers what a failed validation reports.
 
 Every error has a `code`, a `message`, the JSON `path` of the offending value
 (`nodes[3].ports[1].id`, `""` for the root), and the affected `entities` (IDs). The
 validator collects the errors it finds, sorted by path, up to `maxErrors` (100); when it
 found more, one last `limit-exceeded` entry at the root path says how many were left out.
-In documents, graph errors have the prefix `graph`. Validation never throws: a host
-migration or codec that throws, or an input object whose property getter throws, becomes
+In documents, graph errors have the prefix `graph`. Validation never throws: a migration
+or codec of the app's that throws, or an input object whose property getter throws, becomes
 an error (`invalid-shape`, or `non-json-payload` for a codec).
 
 | Code | Meaning |
@@ -209,15 +223,19 @@ The same codes appear in `SNAPSHOT_ERROR_CODES`. Duplicate codec registration re
 
 ## 5. Payloads and codecs
 
+This section answers how a payload that is not plain JSON is saved.
+
 By default a payload must be plain JSON data. A node type whose payload holds other
 values registers a `PayloadCodec` (`encode` to JSON, `decode` back) in a
 `PayloadCodecRegistry` passed to `saveDocument` and `loadDocument`/`loadSnapshot`.
 Without a codec, save fails with `non-json-payload`, naming the node and the field path;
-nothing is dropped. Codecs are host code and are never taken from a document.
+nothing is dropped. Codecs are the app's code and are never taken from a document. A
+synced model takes them as `payloadCodecs`.
 
 ## 6. Limits
 
-`SnapshotLimits`, all lowerable per call:
+This section answers how large an incoming graph may be. `SnapshotLimits` can be set per
+call (`limits`, or `syncLimits` on a synced model):
 
 | Limit | Default |
 | --- | --- |
@@ -231,20 +249,26 @@ nothing is dropped. Codecs are host code and are never taken from a document.
 
 ## 7. Migrations
 
-Older document versions can be upgraded by host-supplied functions
+This section answers how an older document version is read.
+
+Older document versions can be upgraded by functions the app passes to `loadDocument`
 (`migrations: { [fromVersion]: (doc) => Result<{ doc, warnings }> }`), applied one
-version at a time. None ship yet. Without a matching migration, an older or newer
-version fails with `unsupported-version`. A migration is code the host passes in; code or
-expressions inside a document are never executed.
+version at a time. The library ships none, since the format has only version 1. Without a
+matching migration, an older or newer version fails with `unsupported-version`. A
+migration is code the app passes in; code or expressions inside a document are never
+executed.
 
 ## 8. Snapshot diff
+
+This section answers how the patch between a model and a snapshot is computed.
 
 `diffSnapshot(reader, target, { codecs })` returns, as a `Result`, the patch that turns
 the current model into a validated target snapshot: removes (connections, ports, nodes,
 groups), then adds, then field updates, then in-place connection endpoint updates (connections
 keep their ID). A membership change is an update of the node's `group` field. Equal
 state gives an empty patch. New entities receive fresh insertion
-sequence numbers when the patch is applied. Snapshot-mode adapters will build on this.
+sequence numbers when the patch is applied. A synced model uses the same diff to apply a
+sync as only the difference.
 
 Pass the codecs the model was loaded with. For a type with a codec the current payload is
 encoded and compared with the snapshot's JSON, and the snapshot payload is decoded only
@@ -254,6 +278,8 @@ which the diff uses, calls two different objects that are not plain objects or a
 (two `Date`s, a `Map` and `{}`) unequal.
 
 ## 9. Clipboard envelope
+
+This section answers what copy puts on the clipboard and how a paste reads it.
 
 Copy writes a fragment as `text/plain`, wrapped in a small envelope with its own format
 marker (`FRAGMENT_FORMAT`, `"@paceholder/nodeeditor-js/fragment"`) and version (`FRAGMENT_VERSION`,
@@ -274,7 +300,8 @@ marker (`FRAGMENT_FORMAT`, `"@paceholder/nodeeditor-js/fragment"`) and version (
   be pasted any number of times.
 - `external` lists, by original IDs and in collection order, the connections that reached
   outside the copied nodes. They are never part of `fragment.connections`, so the fragment
-  stays valid on its own. A paste drops them unless the host asks to preserve them.
+  stays valid on its own. A paste drops them unless the app asks to preserve them
+  (`external: "preserve"`).
 - `fragmentToText` writes the keys in a fixed order, so equal selections give equal text.
 
 `parseFragmentText(text, { limits, codecs })` treats the text as untrusted:

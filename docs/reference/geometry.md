@@ -2,13 +2,17 @@
 
 Audience: contributors, and application developers who write geometry, routing or picking code.
 
-Everything here lives in `src/core` and is headless: no DOM, Canvas, or `Path2D` types.
-The view layer consumes these contracts, so painting, bounds, anchors, and picking can
-never disagree about where something is.
+This page answers where things are: the coordinate spaces, how a node's transform works,
+how connections are routed, how the spatial index and the geometry scene are kept, and how
+picking finds what is under the pointer.
 
-Requirement IDs in brackets point at the tests that assert each statement.
+Everything here lives in `src/core` and runs without a browser: no DOM, Canvas or `Path2D`
+types. The view uses these contracts, so painting, bounds, anchors and picking can never
+disagree about where something is.
 
 ## Coordinate spaces
+
+This section answers which coordinate spaces exist and how they convert.
 
 | Space      | Unit               | Origin                       | Used for                       |
 | ---------- | ------------------ | ---------------------------- | ------------------------------ |
@@ -22,10 +26,13 @@ viewport point where a world point is expected. Persisted values are always worl
 local values, never rounded screen positions.
 
 `viewport = world * zoom + pan` and `device = viewport * dpr`. Page scroll and container
-offsets are the view's job: it hands core viewport-relative points [the rule that geometry stays correct under layout and display changes; see
-`clientToWorld` in [view.md](../guides/view.md)]. Cursor-anchored zoom is `zoomAt`.
+offsets are the view's job: it hands core viewport-relative points, so geometry stays
+correct when the page layout or the display changes (see `clientToWorld` in
+[the view guide](../guides/view.md)). Cursor-anchored zoom is `zoomAt`.
 
 ## One transform convention
+
+This section answers how a node's local space maps to the world.
 
 `Affine2` uses canvas `setTransform(a, b, c, d, e, f)` order:
 
@@ -54,7 +61,7 @@ may not import `core/space`; a test asserts that both agree in all eight states.
 
 ### Mirrors in screen axes
 
-A mirror command flips the node about its centre along a **screen** axis. With
+This section answers how a mirror along a screen axis is stored. A mirror command flips the node about its centre along a **screen** axis. With
 `world = R(r) . M(m)`, the horizontal screen flip `H` (left and right swap) satisfies
 `H . R(r) = R(-r) . H`, and the vertical flip is `V = R(2) . H`:
 
@@ -69,7 +76,7 @@ op, no data-format change.
 
 ### Anchored resize
 
-Resizing from `size (w, h)` to `(w', h')` with the local point `fixed` (each coordinate
+This section answers how a resize keeps one corner in place. Resizing from `size (w, h)` to `(w', h')` with the local point `fixed` (each coordinate
 `-1`, `0` or `1`) kept in place moves the centre by
 
 ```
@@ -85,6 +92,8 @@ index, so previews and commits use the same geometry.
 
 ## Supported ranges
 
+This section answers which values are accepted and what happens to the rest.
+
 | Quantity           | Range                          | Out of range                       |
 | ------------------ | ------------------------------ | ---------------------------------- |
 | World coordinate   | `|x|, |y| <= 1e7`              | `checkWorldPoint` rejects; record validation rejects node positions and route coordinates (`out-of-range`) |
@@ -97,15 +106,16 @@ Non-finite input is rejected with a `Rejection` (`non-finite`, `out-of-range`,
 `non-invertible`). Zero-size rectangles, empty graphs, and coincident anchors are valid and
 never produce NaN. Because record validation enforces the world range, no stored node can
 push the scene's bounds to infinity. As a second line of defence the scene leaves out a
-node or connection whose computed bounds are not finite (a host geometry returning NaN,
+node or connection whose computed bounds are not finite (a custom geometry returning NaN,
 say): it is neither painted nor hit, and the spatial indexes throw `MisuseError` for a
 non-finite box, so one bad entry can never hide the others from queries.
 
 ## Node geometry
 
+This section answers how a node's shape, bounds and port anchors are defined.
+
 A `NodeGeometry` answers, in local space and independent of any painter: `bodyBounds`,
-`hitShape`, `paintedBounds` (a superset of the body with label and shadow margins
-), and `anchors` (position plus outward unit normal, in model port order). The
+`hitShape`, `paintedBounds` (a superset of the body with label and shadow margins), and `anchors` (position plus outward unit normal, in model port order). The
 `GeometryRegistry` maps a node type key to a geometry and falls back to the placeholder
 (a rectangle of the stored size with evenly spaced ports) for unknown types.
 
@@ -113,7 +123,7 @@ A geometry that reads node content, for example a body sized from the title, lis
 fields in `dependsOn` (`"title"`, `"status"`, `"payload"`, `"capabilities"`). The scene
 then rebuilds the node, and its connections, when one of them changes. Without the
 declaration only geometry fields (position, size, rotation, mirroring, type, ports)
-rebuild a node, so a payload-heavy host pays nothing for edits its geometry ignores.
+rebuild a node, so an app with large payloads pays nothing for edits its geometry ignores.
 
 Hit shapes: rectangle, rounded rectangle, ellipse, polygon, each with exact containment
 and distance.
@@ -135,6 +145,8 @@ to the bottom edge, so a card shorter than `titleHeight + rowPitch * rows` stack
 lower ports on the bottom corner; declare that as the type's minimum height.
 
 ## Paths
+
+This section answers how a connection's path is described and measured.
 
 `PathGeometry` is a `line`, a `cubic` or a `polyline`, in world space, with bounds,
 nearest point, distance, end tangents and a finiteness check. Every member has `p0` and
@@ -161,6 +173,8 @@ measures its distance to the arc, not to the corner point.
 
 ## Routing
 
+This section answers how the two ends of a connection become a path.
+
 A **router** turns the two ends of a connection into a path and an outcome:
 
 ```ts
@@ -174,9 +188,8 @@ interface RouteOutcome {
 ```
 
 Routing is a pure, synchronous function of the two ends and the connection's stored
-route constraints (`constraints`, empty when none). The input is a struct so a
-later obstacle query needs no reshaping. A router that does not use constraints ignores
-them and omits `realized`; they stay in the model.
+route constraints (`constraints`, empty when none). A router that does not use
+constraints ignores them and omits `realized`; they stay in the model.
 
 Three built-in routers, each made by a factory so an unused one is not bundled:
 `createStraightRouter()`, `createBezierRouter()` and
@@ -185,8 +198,8 @@ Three built-in routers, each made by a factory so an unused one is not bundled:
 A **route registry** maps a connection kind to a router, like the painter registries:
 `createRouteRegistry({ default? })` with `get(kind)`, `defaultRouter`, `has`,
 `register` (rejects `duplicate-type`), `replace` and `onChange(kind)`. A kind without a
-registration uses the default router, which is Bezier unless the host passes another, so
-a host that registers nothing sees no change. The geometry scene takes the registry as
+registration uses the default router, which is Bezier unless the app passes another, so
+an app that registers nothing gets Bezier wires. The geometry scene takes the registry as
 `routes` and routes each connection with `routes.get(record.kind)` and both endpoint
 nodes' body boxes. A registration change recomputes only the connections of that kind:
 no patch, no model event, no history entry. A node move, rotation, mirror or
@@ -195,7 +208,7 @@ depends on.
 
 ### The orthogonal router
 
-No search grid and no state: a fixed list of about fifteen candidates is built from the
+This section answers how the orthogonal router picks a route. No search grid and no state: a fixed list of about fifteen candidates is built from the
 two ends, checked, and scored.
 
 1. **Escape directions**. Each anchor normal is snapped to the nearer axis,
@@ -209,8 +222,8 @@ two ends, checked, and scored.
    - *straight*: facing ports aligned within 1e-6 units, target ahead;
    - *L*: perpendicular escapes whose corner lies at least the clearance ahead of both;
    - *midpoint S*: facing ports, middle segment halfway between them (this is also how
-     close facing ports work, the port escape and clearance rule: 16 units apart with clearance 20, the middle
-     segment is 8 from each port);
+     close facing ports work: 16 units apart with clearance 20, the middle segment is 8
+     from each port);
    - *escape connectors*: `p0, E0, ..., E1, p1` with one corner, or a middle segment at a
      coordinate from a fixed set: either escape point's coordinate (the U shapes), their
      midpoint, the middle of the gap between the two bodies when it is wider than twice
@@ -248,7 +261,8 @@ an undirected connection does not change shape with the stored end order.
 
 #### Pinned segments
 
-A connection may carry `route`: an ordered list (from `from` to `to`) of
+This section answers how the orthogonal router follows segments the user pinned. A
+connection may carry `route`: an ordered list (from `from` to `to`) of
 `{ kind: "segment", orientation, at }`, a horizontal segment at world y or a vertical one
 at world x. With no pins the router above is unchanged. With pins it skips the candidate
 families and builds one path deterministically (`orthogonal-pins.ts`):
@@ -272,17 +286,17 @@ The outcome is `complete`; `clearOf` is `endpoint-nodes` when no segment crosses
 interior of either end body and `nothing` otherwise: a pinned route that crosses its own
 nodes is the user's choice and is drawn as such. A pin on a stub's own line is realized by
 that stub. A pin on the first or last segment's line away from the stub gives a step
-after the stub, so alternating pins reproduce any orthogonal staircase exactly. Editing the pins is the view's job (guides/view.md, route editors).
+after the stub, so alternating pins reproduce any orthogonal staircase exactly. Editing the
+pins is the view's job
+([route editors](../guides/view.md#route-editors-shaping-a-wire-segment-by-segment)).
 
-**What is not avoided yet.** Only the two endpoint nodes are obstacles. A wire may cross
-an unrelated node, and its outcome says so: an orthogonal route is clear of
-`endpoint-nodes`, never of all nodes. Avoiding other nodes and
-jumps at crossings are later changes. Hosts that need avoidance now keep Bezier for those
-kinds.
+**Obstacles.** Only the two endpoint nodes are obstacles. A wire may cross an unrelated
+node, and its outcome says so: an orthogonal route is clear of `endpoint-nodes`, never of
+all nodes. There are no jumps at crossings.
 
 ### Segment-indexed paths
 
-A long wire's bounding box is mostly empty space: a cubic from the left edge of the graph
+This section answers why a long wire is indexed as several pieces. A long wire's bounding box is mostly empty space: a cubic from the left edge of the graph
 to the right edge has a box covering half the world, although its stroke touches only a
 thin band. If the index held one box per wire, every pick and every culling query anywhere
 in that box would return the wire, and zoomed out almost every query returns almost every
@@ -290,7 +304,8 @@ wire. So a path is indexed as **pieces**:
 
 - `pieceCount(path)`: a line is one piece; a cubic gets `ceil(L / 800)` pieces, clamped to
   1..12, where `L` is the control-polygon length in world units (an upper bound of the
-  arc length). Short wires stay one entry; the index grows by about 1.5x on F-LARGE.
+  arc length). Short wires stay one entry; on the large benchmark graph (`bench/`) the
+  index grows by about 1.5x.
 - A polyline shorter than 800 units (its vertex length) is **one piece**, like a short
   cubic. A longer one is split at the midpoints of its interior segments, so **each
   piece holds one corner** with its arc and the half segments on either side; a segment
@@ -301,9 +316,9 @@ wire. So a path is indexed as **pieces**:
   long L-shaped wire's overall box is mostly empty, and per-corner boxes stay tight
   around the stroke; for a short wire the extra index entries cost more than its loose
   box saves, and picking stays exact anyway because the box only narrows the
-  candidates. With every F-LARGE wire orthogonal the index holds about 29k pieces
-  (35k for Bezier); splitting every polyline per corner gave about 60k and a scene
-  build 2.4x the Bezier one.
+  candidates. With every wire of the large benchmark graph orthogonal the index holds
+  about 29k pieces (35k for Bezier); splitting every polyline per corner would give about
+  60k and a scene build 2.4x the Bezier one.
 - `splitPath(path)` splits at equal parameter steps with de Casteljau subdivision, so each
   piece is an exact cubic with its own control points. By the convex hull property the box
   around a piece's four control points contains that piece, and the union of the piece
@@ -325,7 +340,7 @@ connection, and a query returns it once (the first matching piece wins, no set n
 
 ## Spatial index
 
-`SpatialIndex<K>` supports insert, update, remove, rectangle query and point query with
+This section answers how entries are found by area. `SpatialIndex<K>` supports insert, update, remove, rectangle query and point query with
 boundary-inclusive intersection. `createAabbTree` is the default (fat boxes, rotation
 balancing, O(1) update inside the fat box); `createBruteForceIndex` is the test reference.
 A fat box that has become more than twice the size a fresh one would have (an entry that
@@ -335,6 +350,7 @@ Result order is unspecified; callers sort keys with `sortKeys` (code-unit compar
 
 ## Geometry scene
 
+This section answers how geometry is kept current as the model changes.
 `createGeometryScene(model)` is a derived cache of node transforms, world bounds, anchors,
 and connection paths. It follows `change` events: a moved node recomputes itself and its
 incident connections only; z-order and other record-only changes (content fields the
@@ -363,25 +379,32 @@ flowchart LR
   q -. "rect contains the whole extent" .-> cache
 ```
 
-In QtNodes `QGraphicsScene` does this bookkeeping itself: an item calls
-`prepareGeometryChange()` and the BSP index updates that item. Here the scene is an
-explicit cache that listens to the same `change` events as every other observer, which is
-why it can be built and tested in Node.
+The scene is an explicit cache that listens to the same `change` events as every other
+observer, which is why it can be built and tested in Node.
 
 For a path, the culling bounds are its margin-grown piece boxes: a path is drawn
 when at least one piece box meets the view, and culled when none does, even if its overall
 box overlaps the view. An S-curve that passes beside the viewport, with its box reaching
-into it, is therefore not painted. This is tighter than before and never drops a visible
-stroke, because the piece boxes together contain the whole stroke.
+into it, is therefore not painted. This never drops a visible stroke, because the piece
+boxes together contain the whole stroke.
 
 A query that contains every indexed box (the fit-all viewport) returns the whole scene in
 paint order. Its result is cached and keyed by a counter that every index write bumps, so
 repeated fit-all frames (an overview pan) do not re-sort 30k entries; any edit, move or
 z change invalidates it.
 
+### Group frames
+
+[Groups](../guides/groups.md) are few compared with nodes, so they are not in the spatial
+index. The scene keeps one entry per group (`scene.group(id)`, `scene.groups(rect?)`) with
+its frame and title strip, derived from the body bounds of its member nodes, in document
+order. A group stores no rectangle of its own, so a frame follows its members.
+
 ## Picking
 
-`scene.pick(worldPoint, { zoom, tolerancePx?, order?, ports? })`:
+This section answers how the entity under the pointer is found.
+
+`scene.pick(worldPoint, { zoom, tolerancePx?, order?, ports?, groups? })`:
 
 1. Broad phase: a point query with radius `max(tolerancePx, largest capture radius) / zoom`.
    It returns node entries and connection *pieces*.
@@ -394,32 +417,33 @@ z change invalidates it.
    capture radius defaults to 8 CSS pixels.
 4. Candidates are ordered by interactive layer (default: reverse of the paint layer order,
    so `port`, `node`, `connection`), then paint order descending, then nearest port, then
-   ID. Hosts override the order per scene (`layerOrder`) or per call (`order`).
+   ID. The app can change the order per scene (`layerOrder`) or per call (`order`).
+5. Group frames come last, after every other candidate, whatever the order says, topmost
+   frame first.
 
 `ports: false` (default `true`) leaves ports out: capture radii no longer widen the broad
 phase and no port candidate is returned, so a point on a port anchor yields the node under
 it. The view passes `ports: false` while ports are hidden below the theme's
 `lodHidePortsBelow` (see the view guide), so picking matches what is painted.
 
-Hits are `{ kind: "port", nodeId, portId }`, `{ kind: "node", nodeId }`, or
-`{ kind: "connection", connectionId }`; the `member` field is reserved for bundled paths.
+`groups: false` (default `true`) leaves group frames out.
 
-### Compared with QtNodes
+Hits are `{ kind: "port", nodeId, portId }`, `{ kind: "node", nodeId }`,
+`{ kind: "connection", connectionId }`, or `{ kind: "group", groupId, part }`, where `part`
+is the frame's `lock` (padlock), `pin`, `title` strip or `border`, never its interior. The
+`member` field of a connection hit is reserved for bundled paths.
 
-`QGraphicsScene` indexes each item by its `boundingRect()` in a BSP tree, and an item query
-then tests `shape()`, a `QPainterPath`, for containment. For a wire that means one box per
-wire (large and mostly empty for a long curve) and a path containment test against the
-stroked outline. Here the two steps are:
+### Why two steps
+
+This section answers why picking a wire is cheap and the same at every zoom.
 
 - **Rough step: curve pieces in the index.** Each wire contributes several small boxes
   that follow the curve, so a query near the pointer or a view rectangle returns only the
   wires that actually pass nearby.
-- **Exact step: curve distance on the nearby pieces.** Instead of building a stroked
-  outline and testing containment, the picker computes the distance from the point to
-  each returned piece (subdivision plus a Newton step) and compares it with the tolerance.
-  For 20k wires that is cheaper than stroking paths, and the tolerance stays a number in
-  CSS pixels (divided by the zoom), so a wire is as easy to hit at 10% zoom as at 400%. In
-  Qt the equivalent needs a `QPainterPathStroker` whose width you rescale with the view
-  transform.
+- **Exact step: curve distance on the nearby pieces.** The picker does not build a stroked
+  outline and test containment. It computes the distance from the point to each returned
+  piece (subdivision plus a Newton step) and compares it with the tolerance. For 20k wires
+  that is cheaper than stroking paths, and the tolerance stays a number in CSS pixels
+  (divided by the zoom), so a wire is as easy to hit at 10% zoom as at 400%.
 
 Previous: [Format](format.md) | Next: [Releasing](../contributing/releasing.md)

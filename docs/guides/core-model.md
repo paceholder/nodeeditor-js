@@ -2,19 +2,20 @@
 
 Audience: contributors, and anyone who wants the internals under the public API.
 
-A hands-on tour of the code implemented by the `add-graph-model-core` change:
-results and errors, IDs, records, the store, and reading the graph. Read
-[architecture.md](../concepts/architecture.md) first for the big picture.
+This page answers what the [model](../glossary.md#model) is built on: how failures are
+reported, how IDs are made, what the records look like, and how the
+[graph](../glossary.md#graph) is stored and read. It uses internal modules
+(`createGraphStore`, `createGraphReader`) that applications never call; the public API on
+top of them (`createGraphModel`, commands, [patches](../glossary.md#patch), undo) is covered
+in [using the model](using-the-model.md). If you only want to build on the library, you can
+skip this page. How these parts fit together is on the
+[architecture page](../concepts/architecture.md).
 
-> **Audience.** This tour uses internal modules (`createGraphStore`, `createGraphReader`)
-> because it explains what everything else is built on. Library users never call the store
-> directly: they use the public API (`createGraphModel`, commands, patches, undo), which
-> is covered in [using-the-model.md](using-the-model.md). Read that one first
-> if you just want to build on the library.
-
-All examples run as-is in a Vitest test inside `src/core/data/model/`.
+All examples run as they are in a Vitest test inside `src/core/data/model/`.
 
 ## 1. Results instead of exceptions
+
+This section answers how the library reports a failure.
 
 Anything that can fail for an *expected* reason returns a `Result`:
 
@@ -45,6 +46,8 @@ application code, something is wrong with the calling code, not with the user's 
 
 ## 2. IDs
 
+This section answers how entities are named and why a name is never used twice.
+
 IDs are strings with a compile-time "brand", so you cannot pass a port ID where a node
 ID is expected:
 
@@ -56,10 +59,12 @@ const p = portId("p1");
 // const wrong: NodeId = p;   // compile error: PortId is not a NodeId
 ```
 
-New IDs come from a **generator**. The default one counts per kind. It is *pure*: it does
-not keep hidden state but returns the next ID together with updated **ID counters**, and
-the caller decides whether to keep them. A planner can therefore allocate IDs for a patch
-that may still be rejected, without burning numbers.
+New IDs come from a **generator**. The generator and its state belong to the model, not to
+a view. The default one (`createCounterIdGenerator`) counts per kind, and an application
+can pass its own as `createGraphModel({ idGenerator })`. It is *pure*: it does
+not keep hidden state but returns the next ID together with updated **ID counters**, and the
+caller decides whether to keep them. A planner can therefore allocate IDs for a patch that
+may still be rejected, without burning numbers.
 
 ```ts
 import { createCounterIdGenerator, EMPTY_ID_COUNTERS } from "../../base/ids/id-generator.js";
@@ -70,9 +75,9 @@ const b = gen.next("node", a.counters);        // b.id === "n2"
 const c = gen.next("port", b.counters);        // c.id === "p1", c.counters = { n: 2, p: 1 }
 ```
 
-The ID counters are saved with the document. That is how a deleted `n2` stays retired
-forever. When a document arrives with IDs the generator did not mint (a hand-edited file,
-a server), `observe` moves the counters past them:
+The ID counters are saved with the graph. That is how a deleted `n2` stays retired forever.
+When a graph arrives with IDs the generator did not mint (a hand-edited file, a
+[backend](../glossary.md#backend)), `observe` moves the counters past them:
 
 ```ts
 const counters = gen.observe?.("n41", c.counters) ?? c.counters; // { n: 41, p: 1 }
@@ -85,12 +90,16 @@ counter. `next` throws `MisuseError` when the counter is not a non-negative safe
 the next one would pass `Number.MAX_SAFE_INTEGER`, instead of quietly starting again at 1
 and reusing IDs. ID counter values in patches and snapshots must be text or safe integers.
 
-When a patch commits, its ID counters are merged into the model's. A custom generator can do
+When a patch commits, its ID counters are merged into the model's. A generator of your own can do
 that itself with an optional `merge(current, incoming)`. Without one, a number replaces a
 smaller number and any other incoming value (text, or a change of type) replaces the
 current one, since the generator built the patch's counters from the ones the planner read.
 
 ## 3. Records
+
+This section answers what the graph is made of. The full field list, with what each field
+means, is in [what the model stores](../concepts/architecture.md#3-what-the-model-stores);
+the diagram shows the main fields and how the records point at each other.
 
 ```mermaid
 classDiagram
@@ -104,6 +113,7 @@ classDiagram
     z: number
     ports: PortId[]
     payload: Payload
+    group?: GroupId
   }
   class PortRecord {
     id: PortId
@@ -118,23 +128,34 @@ classDiagram
     from: Endpoint
     to: Endpoint
   }
+  class GroupRecord {
+    id: GroupId
+    title: string
+    locked: boolean
+    pinned: boolean
+  }
   NodeRecord "1" o-- "*" PortRecord : ports (presentation order)
   ConnectionRecord --> PortRecord : from / to {node, port}
+  NodeRecord "*" --> "0..1" GroupRecord : group
 ```
 
-Records are immutable. An update replaces the whole record object, which is what makes
-cheap snapshots possible (section 6). A node lists its ports, and each port names its
-node; the store checks that both sides agree.
+Records are immutable. An update replaces the whole record object, which is what makes the
+whole-graph state of [section 6](#6-graph-state-and-freezing) cheap. A node lists its ports,
+and each port names its node; the store checks that both sides agree. A node names its
+group; a group lists no members (see [groups](groups.md#1-where-a-group-lives)).
 
 ## 4. Writing: batches
 
-The store changes only inside `batch()`. Writes inside a batch are not visible to readers
+This section answers how the stored graph changes and what keeps it consistent.
+
+The store (`GraphStore`, made by `createGraphStore`) is the internal container inside a model
+that holds the records and their indexes. It changes only inside `batch()`. Writes inside a batch are not visible to readers
 until it ends, and when it ends the store checks that the touched entities are
 consistent:
 
 ```mermaid
 sequenceDiagram
-  participant W as Writer (later: the patch applier)
+  participant W as Writer (the patch applier)
   participant S as Store
   participant R as Reader
   W->>S: batch(tx => ...)
@@ -176,8 +197,8 @@ removed port, the store throws `MisuseError`:
 store.batch((tx) => void tx.removePort(portId("p2")));   // throws MisuseError
 ```
 
-Validating *before* opening the batch is the job of the patch pipeline. The rule of thumb: validated data goes into a batch, and a batch never fails for
-a user-caused reason.
+Validating *before* opening the batch is the job of the patch pipeline. The rule of thumb:
+validated data goes into a batch, and a batch never fails for a reason the user caused.
 
 Removing returns the removed record together with its insertion sequence `seq`, and
 `put` accepts `{ seq }`. That is what lets undo put an entity back in exactly the order
@@ -194,7 +215,10 @@ removing `p2` throws. The patch pipeline refuses the same patch earlier with
 
 ## 5. Reading
 
-`GraphReader` is the read API that views, policies, and planners use. Every list comes
+This section answers how the graph is read.
+
+`GraphReader` is the read API that views, policies, and planners use; on a model it is
+`model.reader` (see [reader](../glossary.md#reader)). Every list comes
 back in a deterministic order:
 
 ```ts
@@ -210,7 +234,10 @@ graph.paintOrder();                             // nodes by (z, seq): last one i
 Adjacency queries use indexes kept up to date inside the batch, so asking for one port's
 connections in a 20k-connection graph touches only that port's entries.
 
-## 6. Snapshots and freezing
+## 6. Graph state and freezing
+
+This section answers how to hold on to the graph as it is now, and what protects records
+from being changed by accident.
 
 `graph.state()` returns the whole committed graph at the current revision. It is built
 lazily, at most once per revision, and is cheap: it holds references to the immutable
@@ -222,7 +249,7 @@ store.batch((tx) => {
   const n1 = tx.getNode(nodeId("n1"));
   if (n1) tx.putNode({ ...n1, position: { x: 100, y: 0 } });   // replace, don't mutate
 });
-before.nodes[0]?.position.x;          // 0   — the old snapshot still shows the old state
+before.nodes[0]?.position.x;          // 0   — the old state still shows the old position
 graph.state().nodes[0]?.position.x;   // 100
 ```
 
@@ -233,8 +260,9 @@ const n1 = graph.getNode(nodeId("n1"));
 (n1 as { z: number }).z = 5;   // TypeError in strict mode: the record is frozen
 ```
 
-Production code may pass `createGraphStore({ freezeRecords: false })` to skip the
-freezing cost. The `readonly` types still catch writes at compile time.
+Production code may pass `freezeRecords: false` (to `createGraphStore`, or to
+`createGraphModel`) to skip the freezing cost. The `readonly` types still catch writes at
+compile time.
 
 Records reach the store through validation (`validateNodeRecord` and its siblings), which
 returns a new record holding only the record's own fields, with copies of positions, sizes,
@@ -246,14 +274,16 @@ means the model owns it after the submit (and, with freezing on, freezes it).
 Validation also keeps records inside the supported world range: a node position coordinate
 outside plus or minus 1e7, a node width or height above 2e7, or a route constraint outside
 plus or minus 1e7 is rejected with `out-of-range`, and a connection holds at most 256 route
-constraints (`limit-exceeded`). Snapshot load, paste, duplicate and raw patches all go
-through these checks.
+constraints (`limit-exceeded`). Loading a [snapshot](../glossary.md#snapshot), paste,
+duplicate and raw patches all go through these checks.
 
 ## Where next
 
-- `src/core/data/model/*.test.ts`: each requirement ID has tests named after it.
-- [using-the-model.md](using-the-model.md): the public API on top of this store.
-- `openspec/changes/archive/2026-10-30-add-patches-and-history/design.md`: how patches, events and undo sit
-  on top of this store.
+This section answers where to read on.
+
+- [Using the model](using-the-model.md): the public API on top of this store.
+- [How an edit flows](../concepts/architecture.md#4-how-an-edit-flows): how patches, events
+  and undo sit on top of the store.
+- `src/core/data/model/*.test.ts`: tests named after the rules this page describes.
 
 Previous: [Installing](installing.md) | Next: [Using the model](using-the-model.md)
