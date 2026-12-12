@@ -7,6 +7,7 @@
  * editor issues (connections) must be unique across every client of the host document.
  */
 import type { OperationId } from "./base/ids/ids.js";
+import type { GraphReader } from "./data/model/reader.js";
 import {
   buildGraphModel,
   type GraphModel,
@@ -44,6 +45,11 @@ export interface SnapshotModel extends GraphModel {
    * the library's revision.
    */
   pushSnapshot(snapshot: unknown, revision?: unknown): PushResult;
+  /**
+   * The confirmed state: the last push advanced by the edits the host accepted since.
+   * Saving and exporting read it, so an edit still awaiting the host is never written.
+   */
+  confirmedReader(): GraphReader;
   /** Every unsettled edit in submission order, with its state. */
   pendingEdits(): readonly PendingEdit[];
   /**
@@ -77,6 +83,7 @@ export function createSnapshotModel(
     ...model,
     pushSnapshot: (snapshot, revision) =>
       adapter.pushSnapshot(snapshot, revision),
+    confirmedReader: () => adapter.confirmedReader(),
     pendingEdits: () => adapter.pendingEdits(),
     placeholders: () => adapter.placeholders(),
     unconfirmed: () => adapter.unconfirmed(),

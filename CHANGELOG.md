@@ -6,6 +6,8 @@ contain breaking changes.
 
 ## Unreleased
 
+- Fixed: exporting or saving a host-owned (snapshot) model wrote edits the host had not
+  confirmed yet. It now writes the confirmed state; the model has `confirmedReader()` for it.
 - Changed: HTML content on a node follows the level of detail like the painters: a node
   anchor (and React `NodeOverlay`) shows its element at full detail only. Overlay anchors take
   `minDetail`; `"overview"` shows the element at every zoom. World and viewport anchors keep

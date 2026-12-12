@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
+import { nodeId } from "../../base/ids/ids.js";
 import { end, make, makeModel } from "../../edit/commands/test-kit.js";
 import type { GraphModel } from "../../graph-model.js";
+import { retitle, seededModel } from "../sync/test-kit.js";
 import { exportSnapshot } from "./export.js";
 import { validateSnapshot } from "./validate.js";
 
@@ -92,5 +94,16 @@ describe("export of route", () => {
   it("omits a route that is absent", () => {
     const snapshot = exportSnapshot(buildSession());
     expect(snapshot.connections[0]).not.toHaveProperty("route");
+  });
+});
+
+describe("export of a host-owned model", () => {
+  it("leaves out an edit the host has not confirmed yet", () => {
+    const { model } = seededModel();
+    model.submit(retitle(model, "A", "Edited"));
+    expect(model.pendingEdits()).toHaveLength(1);
+    expect(model.reader.getNode(nodeId("A"))?.title).toBe("Edited");
+    const titles = exportSnapshot(model).nodes.map((n) => n.title);
+    expect(titles).not.toContain("Edited");
   });
 });

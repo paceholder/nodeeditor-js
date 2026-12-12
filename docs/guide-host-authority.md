@@ -306,6 +306,8 @@ A cancelled gesture submits nothing.
 
 ## 7. Pending edits, conflicts and unknown outcomes
 
+`model.confirmedReader()` reads the confirmed state, without the pending edits listed below; export and save use it, so an edit the host has not answered is never written.
+
 `model.pendingEdits()` lists every unanswered edit in submission order, each with its
 `operationId`, `label`, `patch` and `state`:
 
