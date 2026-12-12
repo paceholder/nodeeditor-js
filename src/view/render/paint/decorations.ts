@@ -51,3 +51,39 @@ export function drawConnectionSelection(
   ctx.strokeStyle = theme.selection;
   ctx.stroke();
 }
+
+/**
+ * The error state of a node whose painter threw: a dashed outline of its body in the theme's
+ * error colour, drawn in the painter's place. Context transform: node-local space.
+ */
+export function drawNodeFault(
+  ctx: CanvasRenderingContext2D,
+  bounds: Rect<"local">,
+  theme: ThemeTokens,
+  unit: number,
+): void {
+  ctx.beginPath();
+  ctx.roundRect(bounds.x, bounds.y, bounds.w, bounds.h, theme.nodeRadius);
+  ctx.setLineDash([4 * unit, 3 * unit]);
+  ctx.lineWidth = 2 * unit;
+  ctx.strokeStyle = theme.error;
+  ctx.stroke();
+}
+
+/**
+ * The error state of a connection whose painter threw: its path dashed in the theme's error
+ * colour. Context transform: world space.
+ */
+export function drawConnectionFault(
+  ctx: CanvasRenderingContext2D,
+  path: PathGeometry,
+  theme: ThemeTokens,
+  unit: number,
+): void {
+  ctx.beginPath();
+  tracePath(ctx, path);
+  ctx.setLineDash([6 * unit, 4 * unit]);
+  ctx.lineWidth = theme.connectionWidth * unit;
+  ctx.strokeStyle = theme.error;
+  ctx.stroke();
+}

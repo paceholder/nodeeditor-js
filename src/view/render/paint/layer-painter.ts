@@ -19,6 +19,7 @@ import type { PainterRegistries } from "../registries/painters.js";
 import type { RouteEditorRegistry } from "../registries/route-editor-registry.js";
 import type { ThemeTokens } from "../theme/tokens.js";
 import type { InteractionLayer } from "./interaction-layer.js";
+import { createPainterFaults, type PainterFaults } from "./painter-faults.js";
 import {
   paintScene,
   type ScenePaintStats,
@@ -69,6 +70,8 @@ export function createLayerPainter(
   const faulted = new Set<LayerName>();
   // Node bounds in local space per scene entry, kept for the view's lifetime.
   const localBounds = new WeakMap<NodeEntry, Rect<"local">>();
+  // Painters that threw, so a broken one is not called again on every frame.
+  const faults = createPainterFaults();
   return (layer) => {
     const canvas = env.canvases[layer];
     const ctx = canvas.getContext("2d");
@@ -82,7 +85,7 @@ export function createLayerPainter(
       first ??= { error };
     };
     try {
-      return paintLayer(env, layer, ctx, fault, localBounds);
+      return paintLayer(env, layer, ctx, fault, localBounds, faults);
     } catch (error) {
       fault(error);
       return undefined;
@@ -98,6 +101,7 @@ function paintLayer(
   ctx: CanvasRenderingContext2D,
   fault: (error: unknown) => void,
   localBounds: WeakMap<NodeEntry, Rect<"local">>,
+  faults: PainterFaults,
 ): ScenePaintStats | undefined {
   const frame = createPaintFrame(env.backing(), env.viewport(), env.theme());
   switch (layer) {
@@ -117,6 +121,7 @@ function paintLayer(
           state: env.viewState,
           assets: env.assets,
           fault,
+          faults,
           localBounds,
           ...(env.routeEditors ? { routeEditors: env.routeEditors } : {}),
         },

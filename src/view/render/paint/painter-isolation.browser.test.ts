@@ -66,7 +66,7 @@ describe("painter failures stay contained", () => {
     expect(errors).toHaveLength(1);
   });
 
-  it("errors are reported once per layer per frame with the layer name", async () => {
+  it("a failed painter is reported once per layer per frame, with the layer name", async () => {
     const errors: Array<{ layer: string; error: unknown }> = [];
     const view = setup({
       paint() {
@@ -81,15 +81,15 @@ describe("painter failures stay contained", () => {
     });
     view.on("paint-error", (e) => void errors.push(e));
     await frames();
-    expect(errors.length).toBeGreaterThan(0);
+    // Two nodes threw in that frame: one report, never one per node.
+    expect(errors).toHaveLength(1);
     const first = errors[0];
     expect(first?.layer).toBe("scene");
     expect((first?.error as Error | undefined)?.message).toBe("always");
-    // One report per painted frame, never one per node.
-    const before = errors.length;
+    // Both painters failed, so later frames neither call nor report them.
     view.invalidate("scene");
     await frames();
-    expect(errors.length - before).toBe(1);
+    expect(errors).toHaveLength(1);
   });
 
   it("an interaction painter that throws does not stop the others", async () => {
@@ -139,5 +139,103 @@ describe("painter failures stay contained", () => {
       }
     });
     expect(thrown).toContain("unheard");
+  });
+});
+
+describe("a painter that always throws", () => {
+  /** A node painter that counts its calls and always throws. */
+  function failing() {
+    const state = { calls: 0 };
+    const painter: NodePainter = {
+      paint() {
+        state.calls += 1;
+        throw new Error("always");
+      },
+    };
+    return { state, painter };
+  }
+
+  /** Whether a red pixel lies anywhere around node `a` (world about 50..90 by 50..70). */
+  function hasErrorOutline(view: ReturnType<typeof setup>): boolean {
+    for (let y = 44; y < 80; y += 1) {
+      for (let x = 44; x < 100; x += 1) {
+        const [r, g, b] = pixelAt(view.canvases.scene, x, y);
+        if (r > 200 && g < 120 && b < 120) return true;
+      }
+    }
+    return false;
+  }
+
+  it("is not called again on every frame, and other nodes keep rendering", async () => {
+    const { state, painter } = failing();
+    const view = setup(painter);
+    view.on("paint-error", () => {});
+    await frames();
+    for (let i = 0; i < 3; i += 1) {
+      view.invalidate("scene");
+      await frames();
+    }
+    expect(state.calls).toBe(1);
+    expect(pixelAt(view.canvases.scene, 300, 200)[1]).toBe(255);
+  });
+
+  it("shows its node in an error state instead", async () => {
+    const view = setup(failing().painter);
+    view.on("paint-error", () => {});
+    await frames();
+    view.invalidate("scene");
+    await frames();
+    expect(hasErrorOutline(view)).toBe(true);
+  });
+
+  it("gets a fresh try when the painter is replaced or the theme changes", async () => {
+    const { state, painter } = failing();
+    const view = setup(painter);
+    view.on("paint-error", () => {});
+    await frames();
+    view.setTheme({ nodeFill: "#101010" });
+    await frames();
+    expect(state.calls).toBe(2);
+    const fixed = failing();
+    view.painters.nodes.replace("clip", fixed.painter);
+    view.invalidate("scene");
+    await frames();
+    expect(fixed.state.calls).toBe(1);
+  });
+
+  it("a connection painter that always throws is called once and the wire is drawn as an error", async () => {
+    const model = createGraphModel();
+    submitChunked(
+      model,
+      [twoPortNode("a", 50, 50), twoPortNode("b", 300, 200)],
+      [["c", "a", "aR", "b", "bL"]],
+    );
+    const painters = createPainterRegistries();
+    let calls = 0;
+    painters.connections.replace("default", {
+      paint() {
+        calls += 1;
+        throw new Error("wire bug");
+      },
+    });
+    const view = mountView(makeHost(400, 300), {
+      model,
+      painters,
+      initialViewport: { zoom: 1, panX: 0, panY: 0 },
+    });
+    cleanup(() => view.dispose());
+    view.on("paint-error", () => {});
+    await frames();
+    view.invalidate("scene");
+    await frames();
+    expect(calls).toBe(1);
+    let red = false;
+    for (let y = 40; y < 230 && !red; y += 1) {
+      for (let x = 90; x < 310 && !red; x += 1) {
+        const [r, g, b] = pixelAt(view.canvases.scene, x, y);
+        red = r > 200 && g < 120 && b < 120;
+      }
+    }
+    expect(red).toBe(true);
   });
 });
