@@ -6,6 +6,8 @@ contain breaking changes.
 
 ## Unreleased
 
+- Fixed: exporting or saving a synced model wrote edits the backend had not confirmed yet. It
+  now writes the confirmed state; the model has `confirmedReader()` for it.
 - Changed (breaking): the model whose document a backend keeps has new names.
   `createSnapshotModel` is `createSyncedModel`, `SnapshotModel` is `SyncedModel`,
   `SnapshotModelOptions` is `SyncedModelOptions`, and `pushSnapshot(snapshot, revision)` is
