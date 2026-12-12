@@ -98,7 +98,7 @@ export interface DelegatedCreateFragment {
 /**
  * Duplicate nodes the host already holds, as one operation in its store. No fragment is
  * built: the host copies the listed records itself, adds `offset` to every copied
- * position, and pushes a snapshot holding the copies. It answers `accepted` without a
+ * position, and syncs a snapshot holding the copies. It answers `accepted` without a
  * node ID. No placeholder is shown meanwhile.
  */
 export interface DelegatedDuplicate {

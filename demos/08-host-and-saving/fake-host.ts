@@ -3,24 +3,24 @@
 // delete, ...) are accepted at once. New nodes are the host's business: with
 // `nodeCreation: "delegated"` the editor makes no node itself and hands the host an intent
 // (create a node, paste a fragment, duplicate nodes by ID). After a delay the host either
-// refuses, or names the new nodes and ports, pushes its next document, and accepts.
+// refuses, or names the new nodes and ports, syncs its next document, and accepts.
 //
 // The host keeps no store of its own: it accepts every ordinary edit, so the graph the
 // editor shows is what it holds, and its next document is that graph plus the new nodes.
 import {
+  type BackendAnswer,
   type DelegatedIntent,
   decodeIntents,
   exportSnapshot,
   type GraphSnapshot,
-  type HostAnswer,
   type Intent,
   type NodeSnapshot,
   type NodeTypeRegistry,
   nodeId,
   type PortSnapshot,
   rejectionOf,
-  type SnapshotModel,
   type Submission,
+  type SyncedModel,
 } from "@paceholder/nodeeditor-js";
 
 export interface HostSettings {
@@ -29,10 +29,10 @@ export interface HostSettings {
 }
 
 export interface FakeHost {
-  readonly onSubmit: (submission: Submission) => Promise<HostAnswer>;
-  readonly onDelegate: (intent: DelegatedIntent) => Promise<HostAnswer>;
-  /** The model the answers are pushed to; set once it exists. */
-  connect(model: SnapshotModel): void;
+  readonly onSubmit: (submission: Submission) => Promise<BackendAnswer>;
+  readonly onDelegate: (intent: DelegatedIntent) => Promise<BackendAnswer>;
+  /** The model the answers are synced to; set once it exists. */
+  connect(model: SyncedModel): void;
   dispose(): void;
 }
 
@@ -81,7 +81,7 @@ export function createFakeHost(
   settings: () => HostSettings,
   log: HostLogLine,
 ): FakeHost {
-  let model: SnapshotModel | undefined;
+  let model: SyncedModel | undefined;
   const timers = new Set<ReturnType<typeof setTimeout>>();
   // The host names its nodes, ports and the connections it copies h1, h2, ... It never
   // hands out a name twice, and never one the document already uses (after a load).
@@ -96,7 +96,7 @@ export function createFakeHost(
     return () => `h${++counter}`;
   };
 
-  const onSubmit = (submission: Submission): Promise<HostAnswer> => {
+  const onSubmit = (submission: Submission): Promise<BackendAnswer> => {
     if (model) {
       const what = decodeIntents(submission, model.reader).map(describeIntent);
       const origin =
@@ -107,7 +107,7 @@ export function createFakeHost(
   };
 
   /** The next document: the shown graph plus the new nodes and connections. */
-  const create = (intent: DelegatedIntent): HostAnswer => {
+  const create = (intent: DelegatedIntent): BackendAnswer => {
     if (!model) return { status: "unknown", reason: "No model yet" };
     const doc = exportSnapshot(model);
     const next = freshId(doc);
@@ -217,20 +217,20 @@ export function createFakeHost(
       }
     }
 
-    // Push first, then answer: a creation settles once a pushed document holds its node.
-    const pushed = model.pushSnapshot({
+    // Sync first, then answer: a creation settles once a synced document holds its node.
+    const synced = model.syncGraph({
       ...doc,
       nodes: [...doc.nodes, ...nodes],
       connections,
     });
-    if (pushed.status === "refused")
-      return refusal(pushed.rejection[0]?.message ?? "Push refused");
+    if (synced.status === "refused")
+      return refusal(synced.rejection[0]?.message ?? "Sync refused");
     return first === undefined
       ? { status: "accepted" }
       : { status: "accepted", nodeId: nodeId(first) };
   };
 
-  const onDelegate = (intent: DelegatedIntent): Promise<HostAnswer> => {
+  const onDelegate = (intent: DelegatedIntent): Promise<BackendAnswer> => {
     const what = describeDelegated(intent);
     const { answer, delayMs } = settings();
     log(what, `deciding for ${delayMs} ms`);
@@ -262,7 +262,7 @@ export function createFakeHost(
   };
 }
 
-function refusal(message: string): HostAnswer {
+function refusal(message: string): BackendAnswer {
   return {
     status: "rejected",
     rejection: rejectionOf("unsupported-command", message),

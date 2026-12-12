@@ -36,7 +36,7 @@ describe("unknown outcome and resynchronization, without blind retry", () => {
     expect(seen.resyncs).toEqual([
       { operationId: sub.operationId, reason: "connection dropped" },
     ]);
-    adapter.pushSnapshot(hostSnapshot());
+    adapter.syncGraph(hostSnapshot());
     await flush();
     expect(host.calls).toEqual([sub]);
   });
@@ -82,7 +82,7 @@ describe("unknown outcome and resynchronization, without blind retry", () => {
     adapter.submit(sub);
     timers.fire();
     const seen = watch(adapter);
-    adapter.pushSnapshot(
+    adapter.syncGraph(
       hostSnapshot((s) => {
         (s.nodes[0] as { position: unknown }).position = { x: 50, y: 5 };
       }),

@@ -5,7 +5,7 @@
  */
 import { type NodeId, nodeId } from "../../base/ids/ids.js";
 import type { Rejection } from "../../base/result.js";
-import type { HostAnswer } from "./sync-types.js";
+import type { BackendAnswer } from "./sync-types.js";
 
 function isId(value: unknown): boolean {
   if (typeof value !== "string") return false;
@@ -20,7 +20,7 @@ function isId(value: unknown): boolean {
 const isText = (v: unknown): v is string => typeof v === "string";
 
 /** The answer, or a description of what is wrong with it. */
-export function readAnswer(value: unknown): HostAnswer | string {
+export function readAnswer(value: unknown): BackendAnswer | string {
   if (typeof value !== "object" || value === null) return "it is not an object";
   const a = value as Record<string, unknown>;
   if (a.status === "accepted") {

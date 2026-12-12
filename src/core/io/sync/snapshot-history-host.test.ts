@@ -3,22 +3,19 @@ import { createCounterIdGenerator } from "../../base/ids/id-generator.js";
 import { nodeId } from "../../base/ids/ids.js";
 import { MisuseError } from "../../base/result.js";
 import type { HistoryState } from "../../edit/adapter/types.js";
-import {
-  createSnapshotModel,
-  type SnapshotModel,
-} from "../../snapshot-model.js";
-import type { HostAnswer } from "./sync-types.js";
+import { createSyncedModel, type SyncedModel } from "../../synced-model.js";
+import type { BackendAnswer } from "./sync-types.js";
 import { flush, hostSnapshot, moveOf, seededModel, watch } from "./test-kit.js";
 
 /** A host history whose answers and state the test controls. */
 function hostHistory(initial: HistoryState) {
   let state = initial;
-  const answers: ((a: HostAnswer) => void)[] = [];
+  const answers: ((a: BackendAnswer) => void)[] = [];
   const onUndo = vi.fn(
-    () => new Promise<HostAnswer>((resolve) => answers.push(resolve)),
+    () => new Promise<BackendAnswer>((resolve) => answers.push(resolve)),
   );
   const onRedo = vi.fn(
-    () => new Promise<HostAnswer>((resolve) => answers.push(resolve)),
+    () => new Promise<BackendAnswer>((resolve) => answers.push(resolve)),
   );
   return {
     options: {
@@ -31,11 +28,11 @@ function hostHistory(initial: HistoryState) {
     set: (next: HistoryState) => {
       state = next;
     },
-    answer: (a: HostAnswer) => answers.shift()?.(a),
+    answer: (a: BackendAnswer) => answers.shift()?.(a),
   };
 }
 
-const _titleOf = (m: SnapshotModel, id: string) =>
+const _titleOf = (m: SyncedModel, id: string) =>
   m.reader.getNode(nodeId(id))?.title;
 
 describe("host-owned history in snapshot mode, availability through the command contract", () => {
@@ -57,7 +54,7 @@ describe("host-owned history in snapshot mode, availability through the command 
       status: "accepted",
     });
     // The effect arrives as an ordinary push.
-    model.pushSnapshot(
+    model.syncGraph(
       hostSnapshot((s) => {
         (s.nodes[0] as { position: unknown }).position = { x: 9, y: 9 };
       }),
@@ -105,7 +102,7 @@ describe("host-owned history in snapshot mode, availability through the command 
       canRedo: true,
       redoLabel: "Rename",
     });
-    model.pushSnapshot(
+    model.syncGraph(
       hostSnapshot((s) => {
         (s.nodes[0] as { position: unknown }).position = { x: 5, y: 5 };
       }),
@@ -155,6 +152,6 @@ describe("host-owned history needs its host callbacks", () => {
       history: "host",
     };
     // @ts-expect-error the host callbacks are required
-    expect(() => createSnapshotModel(untyped)).toThrow(MisuseError);
+    expect(() => createSyncedModel(untyped)).toThrow(MisuseError);
   });
 });

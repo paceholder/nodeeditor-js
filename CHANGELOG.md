@@ -6,6 +6,15 @@ contain breaking changes.
 
 ## Unreleased
 
+- Changed (breaking): the model whose document a backend keeps has new names.
+  `createSnapshotModel` is `createSyncedModel`, `SnapshotModel` is `SyncedModel`,
+  `SnapshotModelOptions` is `SyncedModelOptions`, and `pushSnapshot(snapshot, revision)` is
+  `syncGraph(graph, revision)`; `PushResult`, `PushOutcome` and `QueuedPush` are `SyncResult`,
+  `SyncOutcome` and `QueuedSync`; the option `pushLimits` is `syncLimits`;
+  `SnapshotAdapterBaseOptions`, `SnapshotCreationOptions` and `SnapshotHistoryOptions` are
+  `SyncAdapterBaseOptions`, `SyncCreationOptions` and `SyncHistoryOptions`; `HostAnswer` is
+  `BackendAnswer` and `HostHistoryRequest` is `BackendHistoryRequest`. Behaviour is the same,
+  and no old names are kept.
 - Changed: HTML content on a node follows the level of detail like the painters: a node
   anchor (and React `NodeOverlay`) shows its element at full detail only. Overlay anchors take
   `minDetail`; `"overview"` shows the element at every zoom. World and viewport anchors keep

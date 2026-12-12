@@ -3,7 +3,7 @@
  * re-sends all of it after every change.
  *
  * Local edits show at once and wait in the pending layer for the host's answer (see
- * `submit-flow.ts` and the settle table in `snapshot-settle.ts`); pushed snapshots become
+ * `submit-flow.ts` and the settle table in `snapshot-settle.ts`); synced snapshots become
  * the confirmed state and are shown with the pending edits rebased on top
  * (`snapshot-push.ts`). Reads never wait for the host.
  */
@@ -61,7 +61,7 @@ export function createSnapshotAdapter(
     generator: options.idGenerator,
     cursor: EMPTY_CURSOR,
     codecs: options.codecs,
-    pushLimits: options.pushLimits,
+    syncLimits: options.syncLimits,
     timeoutMs: options.timeoutMs,
     compareRevisions: options.compareRevisions ?? numericOrder,
     lastHostRevision: undefined,
@@ -206,7 +206,7 @@ export function createSnapshotAdapter(
       live();
       return history.state();
     },
-    pushSnapshot(snapshot, revision) {
+    syncGraph(snapshot, revision) {
       live();
       return pushOrQueue(state, snapshot, revision);
     },

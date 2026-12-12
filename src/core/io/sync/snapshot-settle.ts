@@ -31,7 +31,7 @@ import {
   removeEntry,
   type SyncState,
 } from "./sync-state.js";
-import type { HostAnswer, PendingEditState } from "./sync-types.js";
+import type { BackendAnswer, PendingEditState } from "./sync-types.js";
 
 export type SettleEffect =
   | "confirm"
@@ -44,7 +44,7 @@ export type SettleEffect =
 /** The settle table: what an answer does to an entry in a given state. */
 export function settleEffect(
   state: PendingEditState | undefined,
-  answer: HostAnswer["status"],
+  answer: BackendAnswer["status"],
 ): SettleEffect {
   if (state === undefined) return "ignore";
   if (state === "conflicted")
@@ -97,7 +97,7 @@ function accept(state: SyncState, entry: PendingEntry): void {
 export function settleNow(
   state: SyncState,
   operationId: OperationId,
-  answer: HostAnswer,
+  answer: BackendAnswer,
 ): boolean {
   if (state.disposed) return false;
   const entry = findEntry(state, operationId);
@@ -135,7 +135,7 @@ export function settleNow(
   removeEntry(state, entry);
   state.hub.dispatch(() => {
     if (effect === "confirm") {
-      // Already part of confirmed state when a push held it; then it does not apply.
+      // Already part of confirmed state when a sync held it; then it does not apply.
       applyQuietly(state.confirmed, entry.patch);
       state.history.settled(operationId, "accepted");
       accept(state, entry);
@@ -146,7 +146,7 @@ export function settleNow(
       state.history.settled(operationId, "rejected");
       const stuck = effect === "roll-back" ? redisplay(state) : undefined;
       fail(state, entry, filled(entry, answer.rejection));
-      // The display still shows the refused edit: a fresh push recomputes it.
+      // The display still shows the refused edit: a fresh sync recomputes it.
       if (stuck !== undefined)
         state.hub.emit("resync-requested", {
           operationId,
@@ -162,7 +162,7 @@ export function settleNow(
 export function settleOrQueue(
   state: SyncState,
   operationId: OperationId,
-  answer: HostAnswer,
+  answer: BackendAnswer,
 ): boolean {
   if (!state.hub.isDispatching()) return settleNow(state, operationId, answer);
   const waiting =

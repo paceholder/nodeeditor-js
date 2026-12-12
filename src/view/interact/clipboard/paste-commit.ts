@@ -56,7 +56,7 @@ function whenSettled(
 
 /**
  * The host creates the fragment and names what it creates, so nothing is known or
- * selected here; the created entities arrive with a later push.
+ * selected here; the created entities arrive with a later sync.
  */
 function delegated(
   model: EditableModel,

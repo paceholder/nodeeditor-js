@@ -29,11 +29,11 @@ import {
 
 export { settlement };
 
-import type { HostAnswer } from "./sync-types.js";
+import type { BackendAnswer } from "./sync-types.js";
 
 export interface SubmitDeps {
   readonly validators: readonly PatchValidator[];
-  readonly onSubmit: (submission: Submission) => Promise<HostAnswer>;
+  readonly onSubmit: (submission: Submission) => Promise<BackendAnswer>;
 }
 
 const thrown = (error: unknown): string =>
@@ -92,7 +92,7 @@ function handOver(
   const id: OperationId = entry.operationId;
   const answerUnknown = (reason: string) =>
     settleOrQueue(state, id, { status: "unknown", reason });
-  let answer: Promise<HostAnswer>;
+  let answer: Promise<BackendAnswer>;
   try {
     answer = Promise.resolve(deps.onSubmit(entry.submission));
   } catch (error) {

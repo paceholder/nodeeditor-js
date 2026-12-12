@@ -2,7 +2,7 @@
  * Handing a delegated creation to the host.
  *
  * `delegate` registers the creation (and so its placeholder) and calls `onDelegate` while
- * the adapter dispatches, so a push or `settle` made inside the callback is queued. The
+ * the adapter dispatches, so a sync or `settle` made inside the callback is queued. The
  * answer, a malformed answer (which becomes unknown) and the timeout all go through the
  * creation settle rules in `creation-flow.ts`. The timeout runs from the hand-over and
  * covers both the host's answer and the arrival of the node it named.
@@ -23,9 +23,9 @@ import {
   type SyncState,
   settlement,
 } from "./sync-state.js";
-import type { HostAnswer } from "./sync-types.js";
+import type { BackendAnswer } from "./sync-types.js";
 
-export type OnDelegate = (intent: DelegatedIntent) => Promise<HostAnswer>;
+export type OnDelegate = (intent: DelegatedIntent) => Promise<BackendAnswer>;
 
 const thrown = (error: unknown): string =>
   error instanceof Error ? error.message : String(error);
@@ -33,7 +33,7 @@ const thrown = (error: unknown): string =>
 function answerOrQueue(
   state: SyncState,
   operationId: OperationId,
-  answer: HostAnswer,
+  answer: BackendAnswer,
 ): void {
   const run = () => {
     const entry = findCreation(state, operationId);
@@ -51,7 +51,7 @@ function handOver(
   const id = entry.operationId;
   const unknown = (reason: string) =>
     answerOrQueue(state, id, { status: "unknown", reason });
-  let answer: Promise<HostAnswer>;
+  let answer: Promise<BackendAnswer>;
   try {
     answer = Promise.resolve(onDelegate(entry.intent));
   } catch (error) {

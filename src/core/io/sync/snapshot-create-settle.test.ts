@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { nodeId } from "../../base/ids/ids.js";
 import { rejectionOf } from "../../base/result.js";
 import type { Deferred } from "../../edit/adapter/types.js";
-import type { SnapshotModel } from "../../snapshot-model.js";
+import type { SyncedModel } from "../../synced-model.js";
 import {
   boxRegistry,
   fakeCreator,
@@ -35,7 +35,7 @@ function delegating(timeoutMs?: number) {
   return { model, host, creator, timers, seen: watch(model) };
 }
 
-function create(model: SnapshotModel): Deferred {
+function create(model: SyncedModel): Deferred {
   const result = model.createNode("box", { x: 300, y: 50 });
   if (result.status !== "pending") throw new Error(`got ${result.status}`);
   return result;
@@ -81,7 +81,7 @@ describe("node creation through the host: an unknown outcome settles after resyn
       }),
     ).toBe(true);
     expect(model.placeholders()).toMatchObject([{ nodeId: "N2" }]);
-    model.pushSnapshot(hostSnapshot((s) => s.nodes.push(created("N2"))));
+    model.syncGraph(hostSnapshot((s) => s.nodes.push(created("N2"))));
     expect(model.placeholders()).toEqual([]);
   });
 

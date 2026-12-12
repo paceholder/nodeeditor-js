@@ -367,7 +367,7 @@ before it exists), so records and snapshots cannot carry it. With `create: false
 `createNode`, `paste` and `duplicate` are rejected with `not-creatable` before anything is
 planned, and the view reports those commands unavailable with that reason. A type that
 declares `creatable: true` is exempt, and `creatable: false` refuses as before whatever the
-model says. Patches you submit yourself and snapshots a host pushes can still add nodes.
+model says. Patches you submit yourself and snapshots a host syncs can still add nodes.
 
 `readOnly` is separate on purpose. It is the first layer and refuses every edit, undo,
 redo and group edits included; a default is the last layer before the library's and only
@@ -587,7 +587,7 @@ sequenceDiagram
   alt valid
     A->>A: apply atomically, revision += 1
     A->>E: "change" event
-    A->>H: push inverse patch, "history" event
+    A->>H: sync inverse patch, "history" event
     A-->>C: { ok: true, status: "accepted", changed }
   else invalid
     A->>E: "failure" event
@@ -722,6 +722,6 @@ to a host that owns the document ([guide-host-authority.md](guide-host-authority
 
 - [architecture.md](architecture.md): the pending layer, adapters, and the view.
 - [guide-host-authority.md](guide-host-authority.md): when your own store owns the
-  document: the snapshot model, answering edits, pushing snapshots, delegated creation.
+  document: the snapshot model, answering edits, syncing snapshots, delegated creation.
 - [guide-core-model.md](guide-core-model.md): the store, records, and IDs underneath.
 - `src/core/uc-19-headless.test.ts`: a compact end-to-end example.

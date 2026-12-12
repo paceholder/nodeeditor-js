@@ -2,7 +2,7 @@
  * Conversion between the store's format and the editor's.
  *
  * The store keeps its own two lists; the host turns them into a library snapshot for every
- * push and turns endpoints back into pin references for store calls. The library document
+ * sync and turns endpoints back into pin references for store calls. The library document
  * format is never stored.
  */
 import {
