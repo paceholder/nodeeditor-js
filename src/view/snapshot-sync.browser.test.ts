@@ -1,5 +1,6 @@
 /// <reference types="@vitest/browser-playwright" />
 import { describe, expect, it } from "vitest";
+import { userEvent } from "vitest/browser";
 import {
   createGraphModel,
   createSyncedModel,
@@ -135,5 +136,27 @@ describe("a snapshot push is an incremental external change in a mounted view", 
     expect(host.calls).toEqual([]);
     expect(model.reader.nodes()).toHaveLength(2);
     expect(model.historyState().canUndo).toBe(false);
+  });
+});
+
+describe("Escape while an edit waits for the backend", () => {
+  it("leaves the released edit pending and displayed: nothing is submitted twice and nothing is cancelled", async () => {
+    const { model, view, host, cancelled, position, pointer } = setup();
+    await frames();
+    const start = position("b");
+    pointer.down(300, 100);
+    pointer.move(340, 130);
+    pointer.up(340, 130);
+    await frames();
+    expect(model.pendingEdits()).toHaveLength(1);
+    const moved = position("b");
+    expect(moved).not.toEqual(start);
+    view.element.focus();
+    await userEvent.keyboard("{Escape}");
+    await frames();
+    expect(model.pendingEdits()).toHaveLength(1);
+    expect(position("b")).toEqual(moved);
+    expect(host.calls).toHaveLength(1);
+    expect(cancelled).toEqual([]);
   });
 });
