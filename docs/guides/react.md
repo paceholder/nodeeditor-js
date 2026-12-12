@@ -1,12 +1,14 @@
 # Guide: using the editor from React
 
+Audience: application developers who use the editor in a React 19 application.
+
 A tutorial for application developers who host the editor in a React 19 application:
 mount it, read editor state in components, anchor React content to a node, and add the
 zoom and lock controls. Everything here comes from `@paceholder/nodeeditor-js/react`; the model and
 geometry names stay in `@paceholder/nodeeditor-js` and the view names in `@paceholder/nodeeditor-js/view`. Each
 name has exactly one import path, so the react entry never re-exports them.
-For the view itself read [guide-view.md](guide-view.md), and for the model side read
-[guide-using-the-model.md](guide-using-the-model.md).
+For the view itself read [view.md](view.md), and for the model side read
+[using-the-model.md](using-the-model.md).
 
 React is an optional peer dependency (`react` and `react-dom`, version 19 or newer). The
 entry point is safe to import and to render on a server: nothing runs at import time and
@@ -18,7 +20,7 @@ dependency. When a bundler links the library from a folder (a workspace or `npm 
 ../nodeeditor-js`), a second copy of React can be found next to the linked source; tell the
 bundler to resolve one copy. In Vite set `resolve.dedupe: ["react", "react-dom"]`; other
 bundlers use an alias to the host's `node_modules/react` and `react-dom`. The install
-options are in [guide-installing.md](guide-installing.md).
+options are in [installing.md](installing.md).
 
 A working example, a React slider inside nodes and an inspector form that edits node data
 with undo, is the React demo, `demos/09-react-app` (`npm run demo`).
@@ -371,3 +373,5 @@ Hooks need a real DOM and a mounted view, so the repository tests them in browse
 (`npm run test:browser`) with a small render helper in `src/react/test-support`. The
 server-render test runs in the Node project (`npm test`) and checks that the entry point
 imports and renders to a string without a browser.
+
+Previous: [The view](view.md) | Next: [Groups](groups.md)

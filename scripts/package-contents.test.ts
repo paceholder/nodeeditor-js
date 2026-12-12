@@ -49,7 +49,7 @@ describe("published package", () => {
   });
 
   it("the installing guide names the real repository, not a placeholder", () => {
-    const guide = readFileSync("docs/guide-installing.md", "utf8");
+    const guide = readFileSync("docs/guides/installing.md", "utf8");
     expect(guide).not.toContain("example.invalid");
     expect(guide).toContain("github.com/paceholder/nodeeditor-js.git");
   });

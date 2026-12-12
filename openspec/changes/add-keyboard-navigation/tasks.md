@@ -30,5 +30,5 @@
 ## 5. Manual check, docs and gates
 
 - [ ] 5.1 Manual screen-reader check with the demo on the readers the owner chose (proposed: VoiceOver with Safari, NVDA with Chrome and Firefox): reach every node, select two, make a connection, hear each announcement, leave the editor with Tab; verify by a dated entry per reader and browser in `notes.md` with what worked and what did not
-- [ ] 5.2 Document the keyboard map, the focused entity, the describer, the announcer option and the remaining limits in `docs/guide-view.md` and `docs/interaction.md`, and update the accessibility limits in `docs/architecture.md`; verify `npm run lint` and a read-through that no text still says keyboard connection is out of scope
+- [ ] 5.2 Document the keyboard map, the focused entity, the describer, the announcer option and the remaining limits in `docs/guides/view.md` and `docs/reference/interaction.md`, and update the accessibility limits in `docs/concepts/architecture.md`; verify `npm run lint` and a read-through that no text still says keyboard connection is out of scope
 - [ ] 5.3 Run `npm run lint`, `npm run typecheck`, `npm test`, `npm run test:browser`, `npm run build` and `openspec validate add-keyboard-navigation --strict`; verify all pass (long-requirement warnings aside) and record the results in `notes.md`

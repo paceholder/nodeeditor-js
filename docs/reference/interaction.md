@@ -1,10 +1,12 @@
 # Interaction: tools, gestures and shortcuts
 
+Audience: application developers who configure or extend input, and contributors who write tools.
+
 How a mounted view turns pointer, wheel and keyboard input into selections, moves,
 connections and viewport changes. Everything here ships with `mountView()` on by default;
-`input: false` turns it off. For rendering see [guide-view.md](guide-view.md), for the
-model side [guide-using-the-model.md](guide-using-the-model.md), for the layering
-[architecture.md](architecture.md).
+`input: false` turns it off. For rendering see [view.md](../guides/view.md), for the
+model side [using-the-model.md](../guides/using-the-model.md), for the layering
+[architecture.md](../concepts/architecture.md).
 
 If you know QtNodes: there is no `QGraphicsItem` event handling. A *tool* is a small
 state machine that receives normalized input and returns *effects*; a runner executes them.
@@ -56,7 +58,7 @@ adapter leaves the browser's default alone. The right button belongs to the cont
 | Ctrl/Cmd+click | Toggle in the selection. |
 | Click empty canvas | Clear the selection (Shift or Ctrl/Cmd keeps it). |
 | Drag a node | Move it, or the whole selection if it was selected. With `gridStep` set, the top-left corner of the dragged node's displayed box (after rotation) snaps to the grid and the other selected nodes follow by the same offset; hold Alt to suppress snapping. Selected nodes the drag cannot move stay put and show a padlock badge on their top-right corner until the drag ends. |
-| Click or drag a group's title strip, border or blank interior | Select the group, or move all its members. See `guide-groups.md`. |
+| Click or drag a group's title strip, border or blank interior | Select the group, or move all its members. See `guides/groups.md`. |
 | Drop a node on a group frame | The node joins the group on release, in the same undo step as the move. |
 | Drag a member out holding Ctrl/Cmd | The member leaves its group on release. Without the key it stays and the frame follows. |
 | Click a group's padlock or pin; double-click its title | Lock or unlock; pin or unpin; edit the title in place. |
@@ -244,7 +246,7 @@ is the picker.
 
 ## 4c. Waiting for a host verdict
 
-With a host validator (guide-using-the-model.md), a target whose answer is unknown is
+With a host validator (guides/using-the-model.md), a target whose answer is unknown is
 `pending`. The connect tool asks the host once per pair through a `request-verdict` effect
 (the mount layer calls the model's verdict service; tools stay pure), and a `verdict` input
 re-reads the target whenever any answer settles, so the badge changes with no pointer move.
@@ -281,12 +283,12 @@ empty space keeps the wire, or deletes it with `onEmptyDrop: "delete"`. Escape, 
 pointer and any change to the wire or its fixed end cancel. A press on a port with room draws a
 new connection; a full port never does: with one wire it pulls that wire off, with several it
 starts nothing. Details and options are in
-[guide-view.md](guide-view.md#reconnecting-a-wires-end).
+[view.md](../guides/view.md#reconnecting-a-wires-end).
 
 ## 4a. Resizing a node
 
 Resizing is opt-in per node type (`capabilities: { resize: true }`, see
-[guide-using-the-model.md](guide-using-the-model.md#resizing)). When exactly one node is
+[using-the-model.md](../guides/using-the-model.md#resizing)). When exactly one node is
 selected (and no connection), and the capability probe says it may resize, the view
 draws **one handle**: an 8 x 8 CSS-pixel square inside the body at the corner that is
 bottom-right on screen, whatever the rotation and mirroring. Hovering it shows the
@@ -329,7 +331,7 @@ corner grip on resizable nodes only, instead of eight handles on every node.
   the zoom limits. Lifting either finger ends the pinch; the finger left does nothing until
   it lifts too.
 - **Pan** only changes the viewport, never the model.
-- **Hover** is reported through `view.on("hover", ...)` (guide-view, section 8): one pick per
+- **Hover** is reported through `view.on("hover", ...)` (the view guide, section 8): one pick per
   frame, nothing while a gesture is in flight, and a recompute when it ends.
 - `view.fitAll`, `view.fitSelection`, `view.resetView`, `view.reveal`, `view.zoomIn` and `view.zoomOut` are commands
   (section 6); an empty graph or an empty selection is a successful no-op.
@@ -373,7 +375,7 @@ an unavailable command returns the reason (for example a capability denial).
 | `selection.selectAll` | Select every node and connection. |
 | `selection.clear` | Clear the selection. |
 | `nodes.nudge` | Move the selected, movable nodes by `{ dx, dy }` world units: one move command. |
-| `route.reset` | Remove all pinned route segments of the selected connections: one command. Unavailable when none of them has any (see [guide-view.md](guide-view.md#route-editors-dragging-a-wires-middle-segments)). |
+| `route.reset` | Remove all pinned route segments of the selected connections: one command. Unavailable when none of them has any (see [view.md](../guides/view.md#route-editors-shaping-a-wire-segment-by-segment)). |
 | `nodes.rotate` | Turn the selected nodes a quarter turn, `{ turns: 1 }` clockwise or `{ turns: -1 }`, each about its own centre: one command. Nodes that may not rotate are left out; with none left it is unavailable with the capability reason. |
 | `nodes.mirror` | Mirror the selected nodes in screen axes, `{ axis: "horizontal" }` (left and right swap) or `{ axis: "vertical" }` (top and bottom), each about its own centre: one command. Locked nodes are left out as for rotate. |
 | `view.fitAll` | Fit the whole graph in view. |
@@ -424,7 +426,7 @@ native route below). The command API (`view.commands.run`) and host menus still 
 A command registered under an existing ID replaces the built-in one for every route that
 runs the ID: its shortcut, the native clipboard event and any menu. This is how a host
 takes over `edit.copy`, `edit.cut`, `edit.paste` or `edit.duplicate` (recipe in
-[guide-view.md](guide-view.md#clipboard-copy-cut-paste-duplicate)). The remover returned by
+[view.md](../guides/view.md#clipboard-copy-cut-paste-duplicate)). The remover returned by
 `register` leaves the ID empty; it does not bring the built-in back. Remount the view for
 that. A command receives a context with `model`, `reader`, `selection`, `view` and, while
 a mouse or pen pointer is over the view, `pointer`: its world position, the point the
@@ -627,7 +629,7 @@ availability reason, arrow keys, Escape and click-away.
 ## 7b. The view lock
 
 A view can be locked (`locked: true` at mount, `view.setLocked(value)` later; the `"lock"`
-event reports changes, see [guide-view.md](guide-view.md#the-view-lock)). A locked view
+event reports changes, see [view.md](../guides/view.md#the-view-lock)). A locked view
 refuses editing and keeps viewing: the move, resize, connect and route-editing gestures
 start nothing, `edit.delete`, `edit.cut`, `edit.paste`, `edit.duplicate` and every command
 that edits are unavailable with the reason "The view is locked", while selection, copy,
@@ -671,7 +673,7 @@ presses nothing else claimed, and lets Shift or Ctrl/Cmd presses fall through to
 marquee. Editing needs a model that offers
 the command API (a `GraphModel` does); a read-only model still allows selection, pan and
 zoom. The `view.selection` handle reads and changes the selection by entity kind and ID
-(guide-view, "The selection: entities, not keys"), and the `"selection"` event reports every
+(the view guide, "The selection: entities, not keys"), and the `"selection"` event reports every
 change.
 
 ## 9. Writing a tool
@@ -688,3 +690,5 @@ The tool contract (`Tool`, `ToolContext`, `ToolInput`, `ToolEffect`, `toolSlot`,
 tools) is exported from `@paceholder/nodeeditor-js/view/advanced` and may change before 1.0;
 the main view entry keeps `ToolSlot`, `defaultToolSlots` and the options. The headless harness
 (`src/view/test-support/tool-harness.ts`) drives tools against a real model and scene.
+
+Previous: [Synced models](../guides/synced-model.md) | Next: [Format](format.md)

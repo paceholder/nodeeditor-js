@@ -1,10 +1,12 @@
 # Guide: using the model
 
+Audience: application developers who create, edit and save graphs.
+
 A tutorial for application developers: create a graph, edit it, listen to changes, undo,
 and save. Everything here uses only the public entry point, `@paceholder/nodeeditor-js`, and runs in
 plain Node with no browser. For how the pieces fit together read
-[architecture.md](architecture.md); for the internals behind them read
-[guide-core-model.md](guide-core-model.md).
+[architecture.md](../concepts/architecture.md); for the internals behind them read
+[core-model.md](core-model.md).
 
 If you know QtNodes: `createGraphModel()` plays the role of your `AbstractGraphModel`
 subclass plus `QUndoStack`, except that you do not subclass anything. You get a ready
@@ -182,7 +184,7 @@ if (r.status === "choice-required") {
 The command goes through the policy again with `choice` in the proposal, so the choice is
 validated like any other connection; a key the policy does not know is rejected, and a
 policy that answers `choice` again is rejected with `choice-required` rather than picked.
-In the view a host chooser does this for the user (see guide-view.md).
+In the view a host chooser does this for the user (see view.md).
 
 A policy that returns `choice` (this is the **breaking** part for hand-written policies)
 gives each alternative a key that is unique within the answer and the same on every
@@ -248,7 +250,7 @@ model.connect(from, to);                    // now accepted, or rejected with th
 ```
 
 - **Who asks.** A request starts only from `verifyConnections` or from a connect gesture in a
-  view (guide-view.md). Paste and duplicate of nodes with connections need an answer for each
+  view (view.md). Paste and duplicate of nodes with connections need an answer for each
   connection of the fragment too: they return `unverified` and list `missing`, and create
   nothing; verify, then repeat the command.
 - **A commit uses up its answer.** Creating a connection changes its two ports, which makes
@@ -499,7 +501,7 @@ model.execute({
 
 A model assembled without the fragment planners (only `createGraphModel` supplies them)
 rejects both commands with `unsupported-command`. The clipboard text format is described
-in [format.md](format.md#9-clipboard-envelope).
+in [format.md](../reference/format.md#9-clipboard-envelope).
 
 ## 5. Subscribing to events
 
@@ -716,12 +718,14 @@ An edit submitted from inside an event handler is checked when it is submitted, 
 when the queued edit runs, so several edits from one handler do not refuse each other.
 `operationId(text)` accepts the same IDs as `nodeId` (non-empty, no whitespace) and
 throws `MisuseError` otherwise. This is the same patch format the snapshot adapter hands
-to a host that owns the document ([guide-host-authority.md](guide-host-authority.md)).
+to a host that owns the document ([synced-model.md](synced-model.md)).
 
 ## Where next
 
-- [architecture.md](architecture.md): the pending layer, adapters, and the view.
-- [guide-host-authority.md](guide-host-authority.md): when your own store owns the
+- [architecture.md](../concepts/architecture.md): the pending layer, adapters, and the view.
+- [synced-model.md](synced-model.md): when your own store owns the
   document: the snapshot model, answering edits, syncing snapshots, delegated creation.
-- [guide-core-model.md](guide-core-model.md): the store, records, and IDs underneath.
+- [core-model.md](core-model.md): the store, records, and IDs underneath.
 - `src/core/headless-editing.test.ts`: a compact end-to-end example.
+
+Previous: [The core model](core-model.md) | Next: [The view](view.md)

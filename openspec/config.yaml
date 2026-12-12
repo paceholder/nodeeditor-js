@@ -9,7 +9,7 @@ context: |
   is history, not a source to follow. Requirements have plain-English titles and stand alone, and
   tests name the rule they prove in words. The letters-and-number requirement codes of that archived
   document are gone everywhere outside docs/archive and must not come back.
-  docs/spec-coverage.md maps the archive to the specs.
+  docs/archive/spec-coverage.md maps the archive to the specs.
 
   Neutrality: library files are application-neutral. No product names, customer names,
   backend specifics, or domain jargon of any particular host application. Example scenarios

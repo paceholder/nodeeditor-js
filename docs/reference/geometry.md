@@ -1,5 +1,7 @@
 # Geometry, spatial index and picking
 
+Audience: contributors, and application developers who write geometry, routing or picking code.
+
 Everything here lives in `src/core` and is headless: no DOM, Canvas, or `Path2D` types.
 The view layer consumes these contracts, so painting, bounds, anchors, and picking can
 never disagree about where something is.
@@ -21,7 +23,7 @@ local values, never rounded screen positions.
 
 `viewport = world * zoom + pan` and `device = viewport * dpr`. Page scroll and container
 offsets are the view's job: it hands core viewport-relative points [the rule that geometry stays correct under layout and display changes; see
-`clientToWorld` in [guide-view.md](guide-view.md)]. Cursor-anchored zoom is `zoomAt`.
+`clientToWorld` in [view.md](../guides/view.md)]. Cursor-anchored zoom is `zoomAt`.
 
 ## One transform convention
 
@@ -270,7 +272,7 @@ The outcome is `complete`; `clearOf` is `endpoint-nodes` when no segment crosses
 interior of either end body and `nothing` otherwise: a pinned route that crosses its own
 nodes is the user's choice and is drawn as such. A pin on a stub's own line is realized by
 that stub. A pin on the first or last segment's line away from the stub gives a step
-after the stub, so alternating pins reproduce any orthogonal staircase exactly. Editing the pins is the view's job (guide-view.md, route editors).
+after the stub, so alternating pins reproduce any orthogonal staircase exactly. Editing the pins is the view's job (guides/view.md, route editors).
 
 **What is not avoided yet.** Only the two endpoint nodes are obstacles. A wire may cross
 an unrelated node, and its outcome says so: an orthogonal route is clear of
@@ -342,7 +344,7 @@ order (layers bottom to top, default `connection, node, port`; nodes by `(z, seq
 
 The whole pipeline, from a committed change to the two consumers. Solid arrows are the
 incremental path a typical edit takes; the split of a wire into pieces is drawn in
-[Segment-indexed paths](#segment-indexed-paths-perf-04-idx-03) above.
+[Segment-indexed paths](#segment-indexed-paths) above.
 
 ```mermaid
 flowchart LR
@@ -419,3 +421,5 @@ stroked outline. Here the two steps are:
   CSS pixels (divided by the zoom), so a wire is as easy to hit at 10% zoom as at 400%. In
   Qt the equivalent needs a `QPainterPathStroker` whose width you rescale with the view
   transform.
+
+Previous: [Format](format.md) | Next: [Releasing](../contributing/releasing.md)
