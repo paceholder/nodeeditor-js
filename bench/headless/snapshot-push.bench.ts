@@ -7,11 +7,11 @@
  */
 import {
   createCounterIdGenerator,
-  createSnapshotModel,
+  createSyncedModel,
   type GraphSnapshot,
   type HostAnswer,
   type NodeId,
-  type SnapshotModel,
+  type SyncedModel,
 } from "@paceholder/nodeeditor-js";
 import { test } from "vitest";
 import { customSpec, DEFAULT_SEED } from "../fixtures/fixture-specs.js";
@@ -21,7 +21,7 @@ import { type Case, runCases, saveResults } from "./measure.js";
 
 interface PushFixture {
   readonly name: string;
-  readonly model: SnapshotModel;
+  readonly model: SyncedModel;
   readonly base: GraphSnapshot;
   readonly moved: GraphSnapshot;
 }
@@ -42,12 +42,12 @@ function pushFixture(nodes: number, pending: boolean): PushFixture {
         : n,
     ),
   };
-  const model = createSnapshotModel({
+  const model = createSyncedModel({
     idGenerator: createCounterIdGenerator(),
     onSubmit: silentHost,
     registry: createFixtureNodeTypes(),
   });
-  if (model.pushSnapshot(base).status !== "applied")
+  if (model.syncGraph(base).status !== "applied")
     throw new Error(`${spec.name} did not push`);
   if (pending) {
     const id = second.id as NodeId;
@@ -70,7 +70,7 @@ function pushCase(fixture: PushFixture, label: string): Case {
     iterations: 50,
     fn: () => {
       flip = !flip;
-      const result = fixture.model.pushSnapshot(
+      const result = fixture.model.syncGraph(
         flip ? fixture.moved : fixture.base,
       );
       if (result.status !== "applied" || result.operations !== 1)

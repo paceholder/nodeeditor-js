@@ -135,7 +135,7 @@ export function settleNow(
   removeEntry(state, entry);
   state.hub.dispatch(() => {
     if (effect === "confirm") {
-      // Already part of confirmed state when a push held it; then it does not apply.
+      // Already part of confirmed state when a sync held it; then it does not apply.
       applyQuietly(state.confirmed, entry.patch);
       state.history.settled(operationId, "accepted");
       accept(state, entry);
@@ -146,7 +146,7 @@ export function settleNow(
       state.history.settled(operationId, "rejected");
       const stuck = effect === "roll-back" ? redisplay(state) : undefined;
       fail(state, entry, filled(entry, answer.rejection));
-      // The display still shows the refused edit: a fresh push recomputes it.
+      // The display still shows the refused edit: a fresh sync recomputes it.
       if (stuck !== undefined)
         state.hub.emit("resync-requested", {
           operationId,

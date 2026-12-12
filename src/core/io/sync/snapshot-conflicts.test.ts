@@ -46,7 +46,7 @@ async function approvedConnection() {
     },
   });
   const { model, host } = seededWith;
-  model.pushSnapshot(withC());
+  model.syncGraph(withC());
   const first = model.connect(FROM, TO);
   if (first.status !== "unverified") throw new Error(first.status);
   await model.verifyConnections(first.missing);
@@ -120,7 +120,7 @@ describe("client-named connections keep their IDs and conflicts roll back", () =
     host.answer(host.calls[0]?.operationId ?? "", { status: "accepted" });
     await flush();
     const seen = watch(model);
-    model.pushSnapshot(withC([{ id: "store-9", from: FROM, to: TO }]));
+    model.syncGraph(withC([{ id: "store-9", from: FROM, to: TO }]));
     expect(seen.changes).toHaveLength(1);
     const ops = seen.changes[0]?.patch.ops ?? [];
     expect(

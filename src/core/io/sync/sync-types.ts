@@ -95,19 +95,19 @@ export interface SyncLogEntry {
   readonly message: string;
 }
 
-/** The outcome of a push that ran. */
-export type PushOutcome =
+/** The outcome of a sync that ran. */
+export type SyncOutcome =
   | {
       readonly ok: true;
       readonly status: "applied";
-      /** The library's revision after the push. */
+      /** The library's revision after the sync. */
       readonly revision: Revision;
-      /** Operations the push applied to the displayed read model; 0 emits nothing. */
+      /** Operations the sync applied to the displayed read model; 0 emits nothing. */
       readonly operations: number;
     }
   | {
       readonly ok: true;
-      /** The push carried a host revision older than the last applied one. */
+      /** The sync carried a host revision older than the last applied one. */
       readonly status: "ignored";
       readonly reason: "stale";
       /** The library's revision, unchanged. */
@@ -120,13 +120,13 @@ export type PushOutcome =
       readonly rejection: readonly SnapshotError[];
     };
 
-/** A push made while events were being dispatched; it runs after the dispatch. */
-export interface QueuedPush {
+/** A sync made while events were being dispatched; it runs after the dispatch. */
+export interface QueuedSync {
   readonly status: "queued";
-  readonly settled: Promise<PushOutcome>;
+  readonly settled: Promise<SyncOutcome>;
 }
 
-export type PushResult = PushOutcome | QueuedPush;
+export type SyncResult = SyncOutcome | QueuedSync;
 
 /** What the host's undo and redo callbacks receive. */
 export interface HostHistoryRequest {
@@ -135,12 +135,12 @@ export interface HostHistoryRequest {
 
 /**
  * Who keeps the undo history. `local` (the default): the adapter keeps a stack of the
- * user's edits in commit order, without pushes; an entry leaves it when the host rejects
+ * user's edits in commit order, without syncs; an entry leaves it when the host rejects
  * the edit or it becomes conflicted, and undo waits while the newest edit is unanswered.
  * `host`: undo and redo go to the host's callbacks, availability comes from the host's
- * `historyState`, and the library records nothing; the effect arrives as a push.
+ * `historyState`, and the library records nothing; the effect arrives as a sync.
  */
-export type SnapshotHistoryOptions =
+export type SyncHistoryOptions =
   | {
       readonly history?: "local";
       /** Most undo entries kept (a positive integer). Default: no limit. */
@@ -155,7 +155,7 @@ export type SnapshotHistoryOptions =
     };
 
 /** Options of the snapshot adapter apart from who keeps history. */
-export interface SnapshotAdapterBaseOptions extends StoreOptions {
+export interface SyncAdapterBaseOptions extends StoreOptions {
   /**
    * Issues the IDs the editor names (connections, and nodes while creation is local). A
    * host-owned document needs IDs that are unique across clients, so there is no default.
@@ -163,7 +163,7 @@ export interface SnapshotAdapterBaseOptions extends StoreOptions {
   readonly idGenerator: IdGenerator;
   /**
    * Called once per submission, in commit order, without waiting for earlier answers. It
-   * runs while the adapter dispatches, so a push or `settle` made inside it is queued.
+   * runs while the adapter dispatches, so a sync or `settle` made inside it is queued.
    */
   readonly onSubmit: (submission: Submission) => Promise<HostAnswer>;
   /**
@@ -173,12 +173,12 @@ export interface SnapshotAdapterBaseOptions extends StoreOptions {
   readonly timeoutMs?: number;
   /** Timer functions for `timeoutMs`; defaults to the global ones. */
   readonly timers?: VerdictTimers;
-  /** Size limits for pushed snapshots. Defaults to `DEFAULT_SNAPSHOT_LIMITS`. */
-  readonly pushLimits?: Partial<SnapshotLimits>;
-  /** Codecs for non-JSON payloads in pushed snapshots. */
+  /** Size limits for synced snapshots. Defaults to `DEFAULT_SNAPSHOT_LIMITS`. */
+  readonly syncLimits?: Partial<SnapshotLimits>;
+  /** Codecs for non-JSON payloads in synced snapshots. */
   readonly codecs?: PayloadCodecRegistry;
   /**
-   * Orders two host revisions (the optional second argument of `pushSnapshot`): negative
+   * Orders two host revisions (the optional second argument of `syncGraph`): negative
    * when `a` is older than `b`, zero when equal, positive when newer. Defaults to numeric
    * order, which accepts only finite numbers.
    */
@@ -192,10 +192,10 @@ export interface SnapshotAdapterBaseOptions extends StoreOptions {
 /**
  * Who names new nodes and their ports. `local` (the default): the editor does, with the
  * ID generator, and a creation is an ordinary submission. `delegated`: the host does;
- * creation commands hand `onDelegate` an intent, nothing is shown until a pushed snapshot
+ * creation commands hand `onDelegate` an intent, nothing is shown until a synced snapshot
  * holds the node the host named, and a placeholder stands in for it meanwhile.
  */
-export type SnapshotCreationOptions =
+export type SyncCreationOptions =
   | { readonly nodeCreation?: "local" }
   | {
       readonly nodeCreation: "delegated";
@@ -207,9 +207,9 @@ export type SnapshotCreationOptions =
       readonly onDelegate: (intent: DelegatedIntent) => Promise<HostAnswer>;
     };
 
-export type SnapshotAdapterOptions = SnapshotAdapterBaseOptions &
-  SnapshotHistoryOptions &
-  SnapshotCreationOptions;
+export type SnapshotAdapterOptions = SyncAdapterBaseOptions &
+  SyncHistoryOptions &
+  SyncCreationOptions;
 
 export interface SnapshotAdapter extends ModelAdapter {
   readonly authority: "external";
@@ -217,11 +217,11 @@ export interface SnapshotAdapter extends ModelAdapter {
    * Make `snapshot` the confirmed state and show it with the pending edits that still
    * apply, as one change of origin `external`. Not a reset: history, selection of
    * surviving entities and gestures on untouched entities are kept. `revision` is the
-   * host's own token for the snapshot, never the library's revision: a push older than
+   * host's own token for the snapshot, never the library's revision: a sync older than
    * the last applied one is ignored as stale; an equal, newer or missing one is applied.
    */
-  pushSnapshot(snapshot: unknown, revision?: unknown): PushResult;
-  /** The confirmed state: the last push advanced by the edits the host accepted since. */
+  syncGraph(graph: unknown, revision?: unknown): SyncResult;
+  /** The confirmed state: the last sync advanced by the edits the host accepted since. */
   confirmedReader(): GraphReader;
   /** Every unsettled edit in submission order. */
   pendingEdits(): readonly PendingEdit[];

@@ -71,7 +71,7 @@ moves by drag or keyboard. The pin does not restrict commands a program submits.
 independent of the lock, part of the record, and saved as `pinned`.
 
 Membership changes only through these commands and through the drop of a drag (section
-4). Moving a node with the arrow keys into a frame, pasting, undo or a pushed snapshot
+4). Moving a node with the arrow keys into a frame, pasting, undo or a synced snapshot
 never change which group a node belongs to on their own.
 
 ## 3. The frame
@@ -193,10 +193,10 @@ The snapshot lists groups in `groups` and each member node names its group in `g
 (see `docs/format.md`). Both are omitted when unused and the format version is unchanged,
 so documents without groups are exactly as before.
 
-A host that owns the document (`createSnapshotModel`) receives a group edit as an ordinary
+A host that owns the document (`createSyncedModel`) receives a group edit as an ordinary
 submitted patch with group operations and node updates of the `group` field. It must store
-the group records and each node's `group`, and include them in the snapshots it pushes;
-otherwise the groups disappear with the next push. A host that does not want groups
+the group records and each node's `group`, and include them in the snapshots it syncs;
+otherwise the groups disappear with the next sync. A host that does not want groups
 refuses those edits and the client rolls back. `decodeIntents` reports group operations
 under the `other` intent. When the host names nodes, the create-fragment intent of a paste
 lists the copied groups by key and each node's group key, and the duplicate intent lists

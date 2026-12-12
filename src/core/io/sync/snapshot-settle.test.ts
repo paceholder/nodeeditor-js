@@ -23,7 +23,7 @@ function conflictedMove() {
   const s = seeded();
   const sub = submission(s.adapter, moveOf(s.adapter, "A", { x: 50, y: 5 }));
   s.adapter.submit(sub);
-  s.adapter.pushSnapshot(
+  s.adapter.syncGraph(
     hostSnapshot((snap) => {
       snap.nodes.splice(0, 1);
       snap.connections.length = 0;

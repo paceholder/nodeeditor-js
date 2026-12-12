@@ -3,7 +3,7 @@ import type {
   Endpoint,
   ExecuteResult,
   NodeId,
-  SnapshotModel,
+  SyncedModel,
 } from "../../index.js";
 import { type HostSession, openSession } from "./host.js";
 import { createStore, type Store } from "./store.js";
@@ -27,7 +27,7 @@ function settledOf(result: ExecuteResult) {
 }
 
 async function created(
-  model: SnapshotModel,
+  model: SyncedModel,
   type: string,
   x: number,
 ): Promise<NodeId> {
@@ -37,14 +37,14 @@ async function created(
   return outcome.nodeId;
 }
 
-const portOf = (model: SnapshotModel, node: NodeId): Endpoint => {
+const portOf = (model: SyncedModel, node: NodeId): Endpoint => {
   const port = model.reader.portsOf(node)[0];
   if (!port) throw new Error(`no port on ${node}`);
   return { node, port: port.id };
 };
 
 /** A source and a sink created through the store, as every client sees them. */
-async function sourceAndSink(model: SnapshotModel) {
+async function sourceAndSink(model: SyncedModel) {
   const source = await created(model, "source", 0);
   const sink = await created(model, "sink", 200);
   return { from: portOf(model, source), to: portOf(model, sink) };

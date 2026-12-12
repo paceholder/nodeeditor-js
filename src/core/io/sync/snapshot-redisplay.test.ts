@@ -29,7 +29,7 @@ function poisoned() {
         : ok(value as never),
   });
   const s = seeded({ codecs });
-  s.adapter.pushSnapshot(
+  s.adapter.syncGraph(
     hostSnapshot((snap) => {
       (snap.nodes[0] as { payload: unknown }).payload = { poison: true };
     }),
