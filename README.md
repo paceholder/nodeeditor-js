@@ -109,7 +109,8 @@ canvas is created after mount in the browser.
 
 ## Documentation
 
-- [Reading order](https://github.com/paceholder/nodeeditor-js/blob/main/docs/index.md): where to start, with a glossary.
+- [Reading order](https://github.com/paceholder/nodeeditor-js/blob/main/docs/index.md): where to start,
+  and the [glossary](https://github.com/paceholder/nodeeditor-js/blob/main/docs/glossary.md).
 - [Architecture](https://github.com/paceholder/nodeeditor-js/blob/main/docs/concepts/architecture.md):
   how the library is put together and why.
 - [Using the model](https://github.com/paceholder/nodeeditor-js/blob/main/docs/guides/using-the-model.md)
@@ -117,6 +118,8 @@ canvas is created after mount in the browser.
 - [Rendering in the browser](https://github.com/paceholder/nodeeditor-js/blob/main/docs/guides/view.md)
   and [interaction](https://github.com/paceholder/nodeeditor-js/blob/main/docs/reference/interaction.md).
 - [Using the editor from React](https://github.com/paceholder/nodeeditor-js/blob/main/docs/guides/react.md).
+- [Groups](https://github.com/paceholder/nodeeditor-js/blob/main/docs/guides/groups.md) and
+  [models kept in sync with a backend](https://github.com/paceholder/nodeeditor-js/blob/main/docs/guides/synced-model.md).
 - [Installing in an application](https://github.com/paceholder/nodeeditor-js/blob/main/docs/guides/installing.md),
   including git-tag installs.
 - [Geometry](https://github.com/paceholder/nodeeditor-js/blob/main/docs/reference/geometry.md) and
