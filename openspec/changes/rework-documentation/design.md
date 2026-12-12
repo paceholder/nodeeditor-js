@@ -25,11 +25,17 @@ See proposal.md for why.
 1. **Rework in place, no parallel tree.** Keep the file names where they fit; add only
    `docs/index.md` (reading order) and `docs/glossary.md`. Alternative: a new `docs/handbook/`
    folder. Rejected: it leaves two sets of docs that drift apart.
-2. **Three tiers of pages.** Concepts (what and why: index, glossary, architecture, where
-   code runs), guides (how: model, synced models, view, React, groups, installing, releasing)
-   and reference (interaction, format, geometry). Each page names its tier in its header.
-3. **Page header.** Three lines under the title: Audience, Read first, Next. A script test
-   checks them and the relative links, the way other repository checks work.
+2. **Folders by kind.** `docs/index.md` and `docs/glossary.md` at the top; `concepts/`
+   (architecture), `guides/` (installing, model, synced-model, view, react, groups),
+   `reference/` (interaction, format, geometry) and `contributing/` (releasing). File names
+   drop the `guide-` prefix (`guides/view.md`). The folders become the menu of a later site.
+   Alternative: keep one flat folder with prefixes. Rejected: eight files shared one prefix
+   that says nothing, and a site menu needs folders anyway.
+3. **Audience line and Previous / Next.** Under the title one line: who the page is for. At
+   the bottom one line, as on Read the Docs: "Previous: ... | Next: ...", following the order
+   of `docs/index.md`. A script test checks the lines, that the chain equals the index order,
+   and the relative links, the way other repository checks work. The old "Read first" line is
+   dropped: Previous covers it.
 4. **Diagrams as Mermaid in the Markdown.** They diff well and VitePress renders them.
    Alternative: images. Rejected: not reviewable and go stale.
 5. **Interfaces diagram shows composition.** The code base forbids inheritance hierarchies,

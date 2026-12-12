@@ -11,11 +11,17 @@ term has one meaning.
 
 The documentation SHALL have one index page that lists every page in the order a newcomer
 should read it, from what the library is, through the vocabulary, where the code runs and how
-data flows, to the guides. Every page SHALL begin with who it is for, what to read before it
-and what comes next, and its relative links SHALL resolve to existing files and headings.
+data flows, to the guides. Every page SHALL begin with who it is for, and SHALL end with a
+navigation line "Previous" and "Next" that follows the index's order (the first page has no
+Previous, the last no Next). Pages SHALL sit in folders by kind: concepts, guides, reference
+and contributing. Relative links SHALL resolve to existing files and headings.
 
-#### Scenario: A page without a header
-- **WHEN** a page in the documentation folder lacks its audience, prerequisites or next page
+#### Scenario: A page without its audience line or navigation
+- **WHEN** a page in the documentation folder lacks its audience line or its navigation line
+- **THEN** the repository check fails and names the page
+
+#### Scenario: Navigation that differs from the index
+- **WHEN** a page's Previous or Next link is not the neighbour the index lists
 - **THEN** the repository check fails and names the page
 
 #### Scenario: A broken link
