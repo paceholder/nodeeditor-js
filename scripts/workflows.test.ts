@@ -16,6 +16,13 @@ describe("workflows", () => {
     }
   });
 
+  it("the browser tests run on the runner's installed Chrome, and a failure fails the check", () => {
+    expect(ci).toMatch(
+      /^ {2}browser:\n(?: {4}#.*\n)* {4}runs-on: ubuntu-latest$/m,
+    );
+    expect(ci).toMatch(/^ {6}- run: npm run test:browser$/m);
+  });
+
   it("the check workflow can only read repository contents", () => {
     expect(ci).toMatch(/^permissions:\n {2}contents: read\n/m);
     expect(ci).not.toMatch(/write/);
@@ -30,12 +37,19 @@ describe("workflows", () => {
     expect(release).toContain("origin/main");
   });
 
+  it("the release refuses a tag that differs from the package version", () => {
+    expect(release).toContain("require('./package.json').version");
+    expect(release).toContain('[ "$GITHUB_REF_NAME" != "$version" ]');
+    expect(release).toMatch(/does not equal package\.json version/);
+  });
+
   it("the release installs one exact npm version", () => {
     expect(release).toMatch(/npm install -g npm@\d+\.\d+\.\d+$/m);
   });
 
   it("the release stages the version for a maintainer's approval and never publishes directly", () => {
     expect(release).toMatch(/^ {6}- run: npm stage publish /m);
+    expect(release).toContain("npm stage publish --provenance");
     expect(release).not.toMatch(/run: npm publish/);
   });
 

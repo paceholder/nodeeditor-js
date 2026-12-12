@@ -51,5 +51,19 @@ jobs:
       - run: npm ci
       - run: node scripts/install-check.mjs
 
-  # Browser tests are not run here: vitest browser mode drives the installed Google
-  # Chrome (channel "chrome"), and that setup on the runner is not verified yet.
+  browser:
+    # The canvas, overlay and React tests run in the Google Chrome that GitHub installs on
+    # its Ubuntu runners (vitest browser mode, channel "chrome"): nothing is downloaded.
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+
+      - name: Use Node.js 22
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22.x
+          cache: npm
+
+      - run: npm ci
+      - run: npm run test:browser
