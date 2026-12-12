@@ -217,4 +217,39 @@ describe("documentation structure", () => {
       }
     }
   });
+
+  it("no page compares the library with another one: QtNodes is named only in the README", () => {
+    const named = pages.filter((p) =>
+      /\bQtNodes\b|\bQt\b/.test(text.get(p) ?? ""),
+    );
+    expect(named).toEqual([]);
+  });
+
+  it("no page keeps a dated working note or a plan: pages describe the library as it is", () => {
+    const notes = /last checked|audit ran|\(planned\b|planned:/i;
+    const found = pages.flatMap((p) =>
+      lines(p)
+        .map((line, i) =>
+          notes.test(line) ? `${p}:${i + 1}: ${line.trim()}` : "",
+        )
+        .filter((l) => l !== ""),
+    );
+    expect(found).toEqual([]);
+  });
+
+  it("no page uses a name the backend or the synced model had before they were named", () => {
+    // Built from pieces so this file holds none of the phrases itself.
+    const phrases = [
+      ["snapshot", " model"],
+      ["host", "-owned"],
+      ["host", " authority"],
+      ["pushing", " snapshots"],
+    ].map((parts) => new RegExp(parts.join(""), "i"));
+    const found = pages.flatMap((p) =>
+      phrases
+        .filter((re) => re.test(text.get(p) ?? ""))
+        .map((re) => `${p}: ${re.source}`),
+    );
+    expect(found).toEqual([]);
+  });
 });
