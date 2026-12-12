@@ -7,6 +7,7 @@
  * editor issues (connections) must be unique across every client of the host document.
  */
 import type { OperationId } from "./base/ids/ids.js";
+import type { GraphReader } from "./data/model/reader.js";
 import {
   buildGraphModel,
   type GraphModel,
@@ -44,6 +45,11 @@ export interface SyncedModel extends GraphModel {
    * the library's revision.
    */
   syncGraph(graph: unknown, revision?: unknown): SyncResult;
+  /**
+   * The confirmed state: the last synced graph advanced by the edits the backend accepted
+   * since. Saving and exporting read it, so an edit still awaiting the backend is never written.
+   */
+  confirmedReader(): GraphReader;
   /** Every unsettled edit in submission order, with its state. */
   pendingEdits(): readonly PendingEdit[];
   /**
@@ -74,6 +80,7 @@ export function createSyncedModel(options: SyncedModelOptions): SyncedModel {
   return {
     ...model,
     syncGraph: (graph, revision) => adapter.syncGraph(graph, revision),
+    confirmedReader: () => adapter.confirmedReader(),
     pendingEdits: () => adapter.pendingEdits(),
     placeholders: () => adapter.placeholders(),
     unconfirmed: () => adapter.unconfirmed(),
