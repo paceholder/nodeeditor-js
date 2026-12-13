@@ -1,14 +1,16 @@
 import { describe, expect, it } from "vitest";
 import { MisuseError } from "../result.js";
-import { createCounterIdGenerator, EMPTY_CURSOR } from "./id-generator.js";
+import { createCounterIdGenerator, EMPTY_ID_COUNTERS } from "./id-generator.js";
 
 const gen = createCounterIdGenerator();
 
 describe("ID counters never wrap or reset", () => {
   it("ignores an observed counter above 2^50", () => {
     const id = `n${Number.MAX_SAFE_INTEGER}`;
-    expect(gen.observe?.(id, EMPTY_CURSOR)).toEqual(EMPTY_CURSOR);
-    expect(gen.observe?.(`n${2 ** 50}`, EMPTY_CURSOR)).toEqual({ n: 2 ** 50 });
+    expect(gen.observe?.(id, EMPTY_ID_COUNTERS)).toEqual(EMPTY_ID_COUNTERS);
+    expect(gen.observe?.(`n${2 ** 50}`, EMPTY_ID_COUNTERS)).toEqual({
+      n: 2 ** 50,
+    });
   });
 
   it("refuses to mint past the largest safe integer", () => {

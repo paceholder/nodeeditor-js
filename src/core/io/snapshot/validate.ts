@@ -22,7 +22,7 @@ import { parseShape, type ShapeParts } from "./validate-shape.js";
 
 export interface ValidateOptions {
   readonly limits?: Partial<SnapshotLimits>;
-  /** Fragments carry no ID cursor (clipboard use; paste itself is a later change). */
+  /** Fragments carry no ID counters (clipboard use; paste itself is a later change). */
   readonly fragment?: boolean;
 }
 
@@ -68,7 +68,7 @@ export function validateSnapshotInto(
   return {
     format: SNAPSHOT_FORMAT,
     version: FORMAT_VERSION,
-    ...(parts.cursor ? { idCursor: parts.cursor } : {}),
+    ...(parts.counters ? { idCounters: parts.counters } : {}),
     nodes: parts.nodes.map((n) => n.value),
     connections: parts.connections.map((c) => c.value),
     ...(parts.groups.length > 0

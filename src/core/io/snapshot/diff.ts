@@ -261,5 +261,5 @@ export function diffSnapshot(
     ...connectionAdds,
   ];
   if (errors.length > 0) return err(errors);
-  return ok(to.idCursor ? { ops, idCursor: to.idCursor } : { ops });
+  return ok(to.idCounters ? { ops, idCounters: to.idCounters } : { ops });
 }

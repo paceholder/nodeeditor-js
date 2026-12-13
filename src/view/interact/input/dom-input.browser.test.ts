@@ -126,7 +126,7 @@ describe("DOM input adapter: cancellation", () => {
       nodes: [n],
       ports,
       connections: [],
-      idCursor: s.model.idCursor(),
+      idCounters: s.model.idCounters(),
     });
     const revision = s.model.reader.revision();
     expectCleanAfter(s, revision);

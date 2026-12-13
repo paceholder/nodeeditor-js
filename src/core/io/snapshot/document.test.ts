@@ -21,7 +21,7 @@ function withPayload(payload: unknown) {
     ],
     ports: model.reader.ports(),
     connections: model.reader.connections(),
-    idCursor: model.idCursor(),
+    idCounters: model.idCounters(),
   });
   return model;
 }

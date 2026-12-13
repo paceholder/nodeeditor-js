@@ -20,7 +20,7 @@ function closedModel() {
     ports: seed.reader.ports(),
     connections: seed.reader.connections(),
     groups: seed.reader.groups(),
-    idCursor: seed.idCursor(),
+    idCounters: seed.idCounters(),
   });
   return {
     model,

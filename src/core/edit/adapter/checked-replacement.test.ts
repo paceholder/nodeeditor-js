@@ -20,7 +20,7 @@ const replacement = (
   nodes: [mkNode("b", { ports: [portId("p1")] })],
   ports: [mkPort("p1", "b")],
   connections: [],
-  idCursor: {},
+  idCounters: {},
   ...over,
 });
 

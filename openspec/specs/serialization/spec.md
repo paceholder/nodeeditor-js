@@ -130,12 +130,19 @@ A document may carry a viewport (`x`, `y`, `zoom`) and a selection (IDs). Loadin
 - **WHEN** a document's selection lists `n1` twice and its viewport zoom is 1e-300 with an extra key
 - **THEN** loading fails with errors at `selection[1]`, at the viewport's extra key and at `viewport.zoom`
 
-### Requirement: ID cursor keys are checked, not dropped
-An ID cursor is the generator's persisted state: an object whose values are numbers or text. A snapshot ID cursor key named `__proto__` SHALL be reported as an error at its path rather than dropped.
+### Requirement: Keys of the ID counters are checked, not dropped
+The ID counters are the ID generator's persisted state, saved in the snapshot field `idCounters`: an object whose values are numbers or text. A key of a snapshot's ID counters named `__proto__` SHALL be reported as an error at its path rather than dropped.
 
-#### Scenario: A prototype key in a snapshot cursor
-- **WHEN** a snapshot's text holds the ID cursor `{"__proto__": 5}`
-- **THEN** loading fails with an error at `idCursor.__proto__`
+#### Scenario: A prototype key in a snapshot's ID counters
+- **WHEN** a snapshot's text holds the ID counters `{"__proto__": 5}`
+- **THEN** loading fails with an error at `idCounters.__proto__`
+
+### Requirement: A snapshot that still has the old idCursor field fails to load
+Before version 1.0 the snapshot field `idCounters` was named `idCursor`. Validating or loading a snapshot that has an `idCursor` field SHALL fail with one error at the path `idCursor` whose message names both `idCursor` and `idCounters`. The old field SHALL NOT be read or converted, and the model SHALL stay unchanged.
+
+#### Scenario: A snapshot saved with the old field name
+- **WHEN** a snapshot with nodes and the field `idCursor` (and no `idCounters`) is loaded
+- **THEN** loading fails with one `invalid-shape` error at `idCursor` naming `idCursor` and `idCounters`, and the model's ID counters are unchanged
 
 ### Requirement: Loading never throws
 Snapshot validation, snapshot load, document load and fragment parsing SHALL return errors instead of throwing when a host migration throws, a payload codec throws, or reading a property of the input object throws.

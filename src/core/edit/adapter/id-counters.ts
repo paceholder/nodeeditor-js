@@ -1,16 +1,19 @@
 /**
- * Forward-only ID cursor merging.
+ * Forward-only merging of ID counters.
  *
- * Generator cursors are opaque, so the model cannot compare them in general. A generator
+ * ID counters are opaque, so the model cannot compare them in general. A generator
  * with a `merge` hook decides itself. Otherwise, per key, a number replaces a smaller
  * number, and any other incoming value (text, or a change of type) replaces the current
- * one: the generator produced the patch's cursor from the cursor the planner read. Ids
+ * one: the generator produced the patch's counters from the counters the planner read. Ids
  * supplied by a patch also pass through the generator's `observe` hook, when it has one.
  */
-import type { IdCursor, IdGenerator } from "../../base/ids/id-generator.js";
+import type { IdCounters, IdGenerator } from "../../base/ids/id-generator.js";
 import type { Patch } from "../../data/patch/types.js";
 
-export function mergeCursor(current: IdCursor, incoming: IdCursor): IdCursor {
+export function mergeIdCounters(
+  current: IdCounters,
+  incoming: IdCounters,
+): IdCounters {
   let merged: Record<string, number | string> | undefined;
   for (const [key, value] of Object.entries(incoming)) {
     const existing = current[key];
@@ -33,18 +36,18 @@ export function mergeCursor(current: IdCursor, incoming: IdCursor): IdCursor {
   return merged ?? current;
 }
 
-/** Advance `cursor` past the patch's own cursor and every ID the patch adds. */
-export function advanceCursor(
+/** Advance `counters` past the patch's own counters and every ID the patch adds. */
+export function advanceIdCounters(
   generator: IdGenerator,
-  cursor: IdCursor,
+  counters: IdCounters,
   patch: Patch,
-): IdCursor {
-  const incoming = patch.idCursor;
+): IdCounters {
+  const incoming = patch.idCounters;
   let next = !incoming
-    ? cursor
+    ? counters
     : generator.merge
-      ? generator.merge(cursor, incoming)
-      : mergeCursor(cursor, incoming);
+      ? generator.merge(counters, incoming)
+      : mergeIdCounters(counters, incoming);
   if (generator.observe) {
     for (const op of patch.ops) {
       if (op.op === "add") next = generator.observe(op.record.id, next);

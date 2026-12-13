@@ -5,7 +5,7 @@
  * it finds. Entries that fail are left out of the parts; their IDs go into `skipped` so
  * the reference pass does not report dependent "dangling" errors for them.
  */
-import type { IdCursor } from "../../base/ids/id-generator.js";
+import type { IdCounters } from "../../base/ids/id-generator.js";
 import { parseConnection } from "./parse-connection.js";
 import { parseNode } from "./parse-entries.js";
 import { isObj, type Obj, onlyKeys } from "./parse-fields.js";
@@ -25,7 +25,7 @@ export interface Item<T> {
 }
 
 export interface ShapeParts {
-  readonly cursor: IdCursor | undefined;
+  readonly counters: IdCounters | undefined;
   readonly nodes: readonly Item<NodeSnapshot>[];
   readonly connections: readonly Item<ConnectionSnapshot>[];
   readonly groups: readonly Item<GroupSnapshot>[];
@@ -44,16 +44,21 @@ const RESERVED = ["assemblies", "references", "routes"] as const;
 const TOP_KEYS = [
   "format",
   "version",
-  "idCursor",
+  "idCounters",
   ...RESERVED,
   "nodes",
   "connections",
   "groups",
 ];
+/** The field's name before it was renamed; it gets its own error naming the new one. */
+const OLD_ID_COUNTERS_KEY = "idCursor";
 
-function parseCursor(value: unknown, sink: ErrorSink): IdCursor | undefined {
+function parseIdCounters(
+  value: unknown,
+  sink: ErrorSink,
+): IdCounters | undefined {
   if (!isObj(value)) {
-    sink.add("invalid-shape", "idCursor must be an object", "idCursor");
+    sink.add("invalid-shape", "idCounters must be an object", "idCounters");
     return undefined;
   }
   const out: Record<string, number | string> = {};
@@ -62,8 +67,8 @@ function parseCursor(value: unknown, sink: ErrorSink): IdCursor | undefined {
     if (key === "__proto__") {
       sink.add(
         "invalid-shape",
-        "idCursor may not have a key named __proto__",
-        `idCursor.${key}`,
+        "idCounters may not have a key named __proto__",
+        `idCounters.${key}`,
       );
       good = false;
     } else if (typeof v === "string" || Number.isSafeInteger(v)) {
@@ -71,8 +76,8 @@ function parseCursor(value: unknown, sink: ErrorSink): IdCursor | undefined {
     } else {
       sink.add(
         "invalid-shape",
-        "idCursor values must be safe integers or strings",
-        `idCursor.${key}`,
+        "idCounters values must be safe integers or strings",
+        `idCounters.${key}`,
       );
       good = false;
     }
@@ -148,12 +153,23 @@ export function parseShape(
     );
     return undefined;
   }
-  onlyKeys(o, TOP_KEYS, "", sink);
-  let cursor: IdCursor | undefined;
-  if (o.idCursor !== undefined) {
+  if (Object.hasOwn(o, OLD_ID_COUNTERS_KEY)) {
+    sink.add(
+      "invalid-shape",
+      `The field "${OLD_ID_COUNTERS_KEY}" was renamed to "idCounters"`,
+      OLD_ID_COUNTERS_KEY,
+    );
+  }
+  onlyKeys(o, [...TOP_KEYS, OLD_ID_COUNTERS_KEY], "", sink);
+  let counters: IdCounters | undefined;
+  if (o.idCounters !== undefined) {
     if (options.fragment) {
-      sink.add("invalid-shape", "A fragment carries no ID cursor", "idCursor");
-    } else cursor = parseCursor(o.idCursor, sink);
+      sink.add(
+        "invalid-shape",
+        "A fragment carries no ID counters",
+        "idCounters",
+      );
+    } else counters = parseIdCounters(o.idCounters, sink);
   }
   for (const name of RESERVED) {
     const section = o[name];
@@ -198,7 +214,7 @@ export function parseShape(
           skipped,
         );
   return {
-    cursor,
+    counters,
     nodes,
     connections,
     groups,

@@ -5,7 +5,7 @@
  * host last said (the last synced snapshot, advanced by the edits it accepted since). The
  * pending entries sit between them, in submission order.
  */
-import type { IdCursor, IdGenerator } from "../../base/ids/id-generator.js";
+import type { IdCounters, IdGenerator } from "../../base/ids/id-generator.js";
 import type {
   ConnectionId,
   NodeId,
@@ -117,7 +117,7 @@ export interface SyncState {
   /** Unsettled delegated creations, in delegation order. */
   readonly creations: CreationEntry[];
   readonly generator: IdGenerator;
-  cursor: IdCursor;
+  counters: IdCounters;
   readonly codecs: PayloadCodecRegistry | undefined;
   readonly syncLimits: Partial<SnapshotLimits> | undefined;
   readonly timeoutMs: number | undefined;

@@ -29,7 +29,7 @@ describe("fragment extraction", () => {
     expect(r.value.fragment.fragment.connections.map((c) => c.id)).toEqual([
       ab,
     ]);
-    expect(r.value.fragment.fragment.idCursor).toBeUndefined();
+    expect(r.value.fragment.fragment.idCounters).toBeUndefined();
   });
 
   it("keeps ports in presentation order, including edited ports", () => {

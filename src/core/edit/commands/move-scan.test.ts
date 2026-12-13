@@ -49,7 +49,7 @@ describe("moving nodes looks only at their own connections", () => {
       },
       {
         reader,
-        ids: createIdAllocator(model.idGenerator, model.idCursor()),
+        ids: createIdAllocator(model.idGenerator, model.idCounters()),
         registry: model.registry,
         policy: { evaluate: () => ({ kind: "reject" }) } as never,
         sizeLimits: (n) => resolveSizeLimits(n, model.registry),

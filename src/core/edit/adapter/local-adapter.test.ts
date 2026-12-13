@@ -97,18 +97,18 @@ describe("local adapter", () => {
     expect(adapter.historyState().canUndo).toBe(false);
   });
 
-  it("advances the cursor forward only and observes added IDs", () => {
+  it("advances the ID counters forward only and observes added IDs", () => {
     const adapter = createLocalAdapter();
     adapter.submit({
       ...add(adapter, "n7"),
-      patch: { ...add(adapter, "n7").patch, idCursor: { n: 3 } },
+      patch: { ...add(adapter, "n7").patch, idCounters: { n: 3 } },
     });
-    expect(adapter.idCursor()).toEqual({ n: 7 });
+    expect(adapter.idCounters()).toEqual({ n: 7 });
     adapter.submit({
       ...add(adapter, "n8"),
-      patch: { ...add(adapter, "n8").patch, idCursor: { n: 2 } },
+      patch: { ...add(adapter, "n8").patch, idCounters: { n: 2 } },
     });
-    expect(adapter.idCursor()).toEqual({ n: 8 });
+    expect(adapter.idCounters()).toEqual({ n: 8 });
   });
 
   it("throws MisuseError for a malformed submission", () => {

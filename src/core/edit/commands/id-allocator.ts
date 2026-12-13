@@ -1,10 +1,10 @@
 /**
  * ID allocation for planners.
  *
- * Wraps the pure generator and a starting cursor. Allocating changes nothing in the
- * model: the advanced cursor travels on the patch and only counts once it is committed.
+ * Wraps the pure generator and starting ID counters. Allocating changes nothing in the
+ * model: the advanced counters travel on the patch and only count once they are committed.
  */
-import type { IdCursor, IdGenerator } from "../../base/ids/id-generator.js";
+import type { IdCounters, IdGenerator } from "../../base/ids/id-generator.js";
 import {
   type ConnectionId,
   connectionId,
@@ -21,19 +21,19 @@ export interface IdAllocator {
   port(): PortId;
   connection(): ConnectionId;
   group(): GroupId;
-  /** Cursor after all allocations, or undefined if nothing was allocated. */
-  cursor(): IdCursor | undefined;
+  /** Counters after all allocations, or undefined if nothing was allocated. */
+  counters(): IdCounters | undefined;
 }
 
 export function createIdAllocator(
   generator: IdGenerator,
-  start: IdCursor,
+  start: IdCounters,
 ): IdAllocator {
   let current = start;
   let used = false;
   const take = (kind: "node" | "port" | "connection" | "group"): string => {
     const next = generator.next(kind, current);
-    current = next.cursor;
+    current = next.counters;
     used = true;
     return next.id;
   };
@@ -42,6 +42,6 @@ export function createIdAllocator(
     port: () => portId(take("port")),
     connection: () => connectionId(take("connection")),
     group: () => groupId(take("group")),
-    cursor: () => (used ? current : undefined),
+    counters: () => (used ? current : undefined),
   };
 }

@@ -14,7 +14,7 @@ describe("core entry", () => {
 
   it("exports the default generator and ID helpers", () => {
     const gen: IdGenerator = core.createCounterIdGenerator();
-    expect(gen.next("node", core.EMPTY_CURSOR).id).toBe("n1");
+    expect(gen.next("node", core.EMPTY_ID_COUNTERS).id).toBe("n1");
     expect(core.isWellFormedId("n1")).toBe(true);
   });
 

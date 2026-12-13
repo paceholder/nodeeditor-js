@@ -178,7 +178,7 @@ export function generateFixture(
   return {
     format: "@paceholder/nodeeditor-js/graph",
     version: 1,
-    idCursor: { c: connections.length, n: nodes.length, p: portCounter },
+    idCounters: { c: connections.length, n: nodes.length, p: portCounter },
     nodes,
     connections,
   };

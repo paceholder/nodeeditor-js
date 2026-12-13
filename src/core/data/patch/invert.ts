@@ -2,7 +2,7 @@
  * Inverse patches.
  *
  * The inverse reverses the operation order, turns adds into removes and removes into
- * adds (both carrying `seq`), and swaps old and new in updates. The ID cursor is never
+ * adds (both carrying `seq`), and swaps old and new in updates. The ID counters are never
  * inverted, so undoing a create does not free the ID.
  */
 import { MisuseError } from "../../base/result.js";

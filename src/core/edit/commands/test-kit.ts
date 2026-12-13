@@ -116,9 +116,9 @@ export function delegatingModel(
   const counter = createCounterIdGenerator();
   const asked: string[] = [];
   const idGenerator = {
-    next: (kind: Parameters<typeof counter.next>[0], cursor: never) => {
+    next: (kind: Parameters<typeof counter.next>[0], counters: never) => {
       asked.push(kind);
-      return counter.next(kind, cursor);
+      return counter.next(kind, counters);
     },
   };
   const local = createLocalAdapter({ idGenerator });
@@ -127,7 +127,7 @@ export function delegatingModel(
     ports: seed.reader.ports(),
     connections: seed.reader.connections(),
     groups: seed.reader.groups(),
-    idCursor: seed.idCursor(),
+    idCounters: seed.idCounters(),
   });
   const intents: DelegatedIntent[] = [];
   const delegate = (intent: DelegatedIntent): SubmitResult => {

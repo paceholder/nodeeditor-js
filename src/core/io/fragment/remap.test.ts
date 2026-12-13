@@ -10,7 +10,7 @@ describe("ID remapping", () => {
     const snapshot = fragmentOf(model, [a.node, b.node]).fragment;
     const maps = allocateIds(
       snapshot,
-      createIdAllocator(model.idGenerator, model.idCursor()),
+      createIdAllocator(model.idGenerator, model.idCounters()),
     );
     const records = remapRecords(
       snapshot,
@@ -48,7 +48,7 @@ describe("ID remapping", () => {
     model.execute({ kind: "deleteEntities", nodes: [b.node] });
     const maps = allocateIds(
       fragment,
-      createIdAllocator(model.idGenerator, model.idCursor()),
+      createIdAllocator(model.idGenerator, model.idCounters()),
     );
     const retired = [b.node, ...b.ports];
     expect(retired).not.toContain(maps.nodes.get(a.node));

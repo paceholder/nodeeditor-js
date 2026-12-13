@@ -1,7 +1,7 @@
 /**
  * plan / execute / can.
  *
- * `plan` writes nothing: IDs come from the pure generator and the advanced cursor rides
+ * `plan` writes nothing: IDs come from the pure generator and the advanced counters ride
  * on the patch. `execute` plans and, when ready, submits through the normal pipeline, so
  * commit-time validators apply again. `can` is a plan without a submit.
  *
@@ -10,7 +10,7 @@
  * refusal (read-only mode) is reported before any delegation.
  */
 
-import type { IdCursor, IdGenerator } from "../../base/ids/id-generator.js";
+import type { IdCounters, IdGenerator } from "../../base/ids/id-generator.js";
 import type { NodeId, OperationId } from "../../base/ids/ids.js";
 import { type Rejection, rejectionOf } from "../../base/result.js";
 import type { GraphReader } from "../../data/model/reader.js";
@@ -37,7 +37,7 @@ import type {
 export interface CommandHost {
   readonly reader: GraphReader;
   readonly idGenerator: IdGenerator;
-  idCursor(): IdCursor;
+  idCounters(): IdCounters;
   submit(patch: Patch, options: { readonly label: string }): SubmitResult;
   undo(): SubmitResult;
   redo(): SubmitResult;
@@ -113,7 +113,7 @@ export function createCommandApi(
   function plan(command: Command): PlanResult {
     const planned = planCommand(command, {
       reader: host.reader,
-      ids: createIdAllocator(host.idGenerator, host.idCursor()),
+      ids: createIdAllocator(host.idGenerator, host.idCounters()),
       registry: env.registry,
       policy: env.policy,
       sizeLimits: (node) =>

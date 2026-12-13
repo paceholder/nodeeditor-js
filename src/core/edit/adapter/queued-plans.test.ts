@@ -34,7 +34,7 @@ describe("commands issued from inside a handler get distinct IDs", () => {
     expect(model.reader.nodes()).toHaveLength(3);
   });
 
-  it("after the queue drains, planning continues from the committed cursor", async () => {
+  it("after the queue drains, planning continues from the committed ID counters", async () => {
     const model = makeModel();
     let once = false;
     let inner: ExecuteResult | undefined;

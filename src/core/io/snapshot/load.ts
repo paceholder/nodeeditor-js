@@ -4,13 +4,13 @@
  * Load is a reset, not an undoable edit: the validated snapshot replaces the document in
  * one store batch, local history is cleared, and one `reset` event is emitted. Failed
  * input changes nothing and emits nothing. Nodes of unregistered types load unchanged and
- * are reported as diagnostics, never as errors. The ID cursor is advanced past every
+ * are reported as diagnostics, never as errors. The ID counters are advanced past every
  * loaded ID so a hand-edited file cannot cause ID reuse.
  */
 
 import {
-  EMPTY_CURSOR,
-  type IdCursor,
+  EMPTY_ID_COUNTERS,
+  type IdCounters,
   type IdGenerator,
 } from "../../base/ids/id-generator.js";
 import { err, ok, type Result } from "../../base/result.js";
@@ -61,20 +61,20 @@ export interface PreparedLoad {
   readonly diagnostics: readonly SnapshotDiagnostic[];
 }
 
-function reconcileCursor(
+function reconcileIdCounters(
   generator: IdGenerator,
   snapshot: GraphSnapshot,
-): IdCursor {
-  let cursor: IdCursor = snapshot.idCursor ?? EMPTY_CURSOR;
+): IdCounters {
+  let counters: IdCounters = snapshot.idCounters ?? EMPTY_ID_COUNTERS;
   const observe = generator.observe;
-  if (!observe) return cursor;
+  if (!observe) return counters;
   for (const node of snapshot.nodes) {
-    cursor = observe(node.id, cursor);
-    for (const port of node.ports) cursor = observe(port.id, cursor);
+    counters = observe(node.id, counters);
+    for (const port of node.ports) counters = observe(port.id, counters);
   }
-  for (const c of snapshot.connections) cursor = observe(c.id, cursor);
-  for (const g of snapshot.groups ?? []) cursor = observe(g.id, cursor);
-  return cursor;
+  for (const c of snapshot.connections) counters = observe(c.id, counters);
+  for (const g of snapshot.groups ?? []) counters = observe(g.id, counters);
+  return counters;
 }
 
 /** Validate, decode payloads and map to records, without changing the model. */
@@ -121,7 +121,7 @@ export function prepareLoad(
       ),
       connections: snapshot.connections.map(connectionToRecord),
       groups: (snapshot.groups ?? []).map(groupToRecord),
-      idCursor: reconcileCursor(target.idGenerator, snapshot),
+      idCounters: reconcileIdCounters(target.idGenerator, snapshot),
     },
   });
 }

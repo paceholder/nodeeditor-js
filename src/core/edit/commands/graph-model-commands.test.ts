@@ -26,10 +26,10 @@ describe("failure events", () => {
 });
 
 describe("plan then discard", () => {
-  it("leaves state, history and ID cursor unchanged", () => {
+  it("leaves state, history and ID counters unchanged", () => {
     const model = makeModel();
     make(model, "source");
-    const cursor = model.idCursor();
+    const counters = model.idCounters();
     const revision = model.reader.revision();
     const history = model.historyState();
     const state = JSON.stringify(model.reader.state());
@@ -39,14 +39,14 @@ describe("plan then discard", () => {
       position: { x: 1, y: 1 },
     });
     expect(plan.kind).toBe("ready");
-    if (plan.kind === "ready") expect(plan.patch.idCursor).toBeDefined();
-    expect(model.idCursor()).toEqual(cursor);
+    if (plan.kind === "ready") expect(plan.patch.idCounters).toBeDefined();
+    expect(model.idCounters()).toEqual(counters);
     expect(model.reader.revision()).toBe(revision);
     expect(model.historyState()).toEqual(history);
     expect(JSON.stringify(model.reader.state())).toBe(state);
   });
 
-  it("two plans of the same command allocate the same IDs; committing advances the cursor once", () => {
+  it("two plans of the same command allocate the same IDs; committing advances the ID counters once", () => {
     const model = makeModel();
     const cmd = {
       kind: "createNode",
@@ -123,7 +123,7 @@ describe("paste and duplicate need fragment planners", () => {
       {
         reader: adapter.reader,
         idGenerator: adapter.idGenerator,
-        idCursor: () => adapter.idCursor(),
+        idCounters: () => adapter.idCounters(),
         submit: (patch, o) =>
           adapter.submit({
             operationId: adapter.mintOperationId(),

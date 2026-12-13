@@ -8,14 +8,14 @@
  * (`snapshot-push.ts`). Reads never wait for the host.
  */
 import {
-  cursorProblem,
-  EMPTY_CURSOR,
-  type IdCursor,
+  EMPTY_ID_COUNTERS,
+  type IdCounters,
+  idCountersProblem,
 } from "../../base/ids/id-generator.js";
 import { type OperationId, operationId } from "../../base/ids/ids.js";
 import { MisuseError, rejectionOf } from "../../base/result.js";
 import type { PatchValidator } from "../../data/patch/validator.js";
-import { advanceCursor } from "../../edit/adapter/cursor.js";
+import { advanceIdCounters } from "../../edit/adapter/id-counters.js";
 import {
   checkReplacement,
   replaceStoreContents,
@@ -59,7 +59,7 @@ export function createSnapshotAdapter(
     entries: [],
     creations: [],
     generator: options.idGenerator,
-    cursor: EMPTY_CURSOR,
+    counters: EMPTY_ID_COUNTERS,
     codecs: options.codecs,
     syncLimits: options.syncLimits,
     timeoutMs: options.timeoutMs,
@@ -81,13 +81,13 @@ export function createSnapshotAdapter(
       ? createHostSyncHistory(state, options)
       : createLocalSyncHistory(state, deps, options.historyLimit);
   state.history = history;
-  // Cursor past the queued submissions; dropped when none is left.
-  let reserved: IdCursor | undefined;
+  // Counters past the queued submissions; dropped when none is left.
+  let reserved: IdCounters | undefined;
   let queued = 0;
   const reserve = (sub: Submission) => {
-    reserved = advanceCursor(
+    reserved = advanceIdCounters(
       state.generator,
-      reserved ?? state.cursor,
+      reserved ?? state.counters,
       sub.patch,
     );
     queued += 1;
@@ -127,8 +127,8 @@ export function createSnapshotAdapter(
         if (at >= 0) commitListeners.splice(at, 1);
       };
     },
-    idCursor: () => state.cursor,
-    planningCursor: () => reserved ?? state.cursor,
+    idCounters: () => state.counters,
+    planningIdCounters: () => reserved ?? state.counters,
     revision: () => state.displayed.reader.revision(),
     mintOperationId: state.mint,
     replaceDocument(replacement) {
@@ -140,10 +140,10 @@ export function createSnapshotAdapter(
       if (
         typeof replacement !== "object" ||
         replacement === null ||
-        cursorProblem(replacement.idCursor) !== undefined
+        idCountersProblem(replacement.idCounters) !== undefined
       )
         throw new MisuseError(
-          "replaceDocument expects records and an ID cursor",
+          "replaceDocument expects records and ID counters",
         );
       const checked = checkReplacement(replacement);
       // The new document is the truth: no rollback and no failure events.
@@ -157,7 +157,7 @@ export function createSnapshotAdapter(
       replaceStoreContents(state.displayed.store, checked);
       state.confirmed = createStoreView(state.freeze);
       replaceStoreContents(state.confirmed.store, checked);
-      state.cursor = replacement.idCursor;
+      state.counters = replacement.idCounters;
       // Another document: its host revisions start afresh.
       state.lastHostRevision = undefined;
       history.clear();

@@ -30,13 +30,13 @@ export function prefixedIds(clientId: string): IdGenerator {
   const counter = createCounterIdGenerator();
   const prefix = `${clientId}.`;
   return {
-    next(kind, cursor) {
-      const { id, cursor: next } = counter.next(kind, cursor);
-      return { id: `${prefix}${id}`, cursor: next };
+    next(kind, counters) {
+      const { id, counters: next } = counter.next(kind, counters);
+      return { id: `${prefix}${id}`, counters: next };
     },
-    observe(id, cursor) {
-      if (!id.startsWith(prefix) || !counter.observe) return cursor;
-      return counter.observe(id.slice(prefix.length), cursor);
+    observe(id, counters) {
+      if (!id.startsWith(prefix) || !counter.observe) return counters;
+      return counter.observe(id.slice(prefix.length), counters);
     },
   };
 }

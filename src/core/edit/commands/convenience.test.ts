@@ -5,7 +5,7 @@ import { end, make, makeModel } from "./test-kit.js";
 function strip(model: GraphModel): string {
   return JSON.stringify({
     state: model.reader.state(),
-    cursor: model.idCursor(),
+    counters: model.idCounters(),
   });
 }
 

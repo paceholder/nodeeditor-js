@@ -81,13 +81,13 @@ describe("factory failure", () => {
     const model = failing(() => {
       throw new Error("boom");
     });
-    const before = model.idCursor();
+    const before = model.idCounters();
     const result = model.createNode("bad", { x: 0, y: 0 });
     expect(result.status === "rejected" && result.rejection.code).toBe(
       "factory-failed",
     );
     expect(model.reader.nodes()).toEqual([]);
-    expect(model.idCursor()).toEqual(before);
+    expect(model.idCounters()).toEqual(before);
     expect(model.historyState().canUndo).toBe(false);
   });
 

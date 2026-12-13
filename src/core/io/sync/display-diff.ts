@@ -6,7 +6,7 @@
  * that have a codec encoded back to JSON, so `diffSnapshot` compares like with like. A
  * codec that fails makes the result an error list and nothing is applied.
  */
-import { EMPTY_CURSOR } from "../../base/ids/id-generator.js";
+import { EMPTY_ID_COUNTERS } from "../../base/ids/id-generator.js";
 import { err, type Result } from "../../base/result.js";
 import type { GraphReader } from "../../data/model/reader.js";
 import type { Patch } from "../../data/patch/types.js";
@@ -28,7 +28,7 @@ export function snapshotOf(
   codecs: PayloadCodecRegistry | undefined,
 ): Result<GraphSnapshot, readonly SnapshotError[]> {
   const plain = exportSnapshot(
-    { reader, idCursor: () => EMPTY_CURSOR },
+    { reader, idCounters: () => EMPTY_ID_COUNTERS },
     { fragment: true },
   );
   if (!codecs) return { ok: true, value: plain };

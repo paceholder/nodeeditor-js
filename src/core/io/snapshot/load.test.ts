@@ -110,7 +110,7 @@ describe("unregistered types", () => {
   });
 });
 
-describe("ID cursor reconciliation", () => {
+describe("ID counters reconciliation", () => {
   it("keeps retired IDs retired after a save and load", () => {
     const model = loadedModel();
     model.createNode("pipe", { x: 0, y: 0 });
@@ -125,9 +125,9 @@ describe("ID cursor reconciliation", () => {
     expect(fresh.reader.nodes().at(-1)?.id).toBe("n4");
   });
 
-  it("advances past a hand-edited ID that is beyond the cursor", () => {
+  it("advances past a hand-edited ID that is beyond the ID counters", () => {
     const input = sampleSnapshot();
-    input.idCursor = { n: 9 };
+    input.idCounters = { n: 9 };
     const nodes = input.nodes as Record<string, unknown>[];
     nodes[1] = { ...nodes[1], id: "n12" };
     (input.connections as Record<string, unknown>[])[0] = {
@@ -140,14 +140,14 @@ describe("ID cursor reconciliation", () => {
     model.createNode("pipe", { x: 0, y: 0 });
     const id = model.reader.nodes().at(-1)?.id;
     expect(id).toBe("n13");
-    expect(model.idCursor()).toMatchObject({ n: 13 });
+    expect(model.idCounters()).toMatchObject({ n: 13 });
   });
 
-  it("replaces a larger cursor from the previous document with the loaded one", () => {
+  it("replaces larger ID counters from the previous document with the loaded one", () => {
     const model = loadedModel();
     for (let i = 0; i < 5; i += 1) model.createNode("pipe", { x: 0, y: 0 });
     loadSnapshot(model, sampleSnapshot());
-    expect(model.idCursor()).toEqual({ c: 1, n: 2, p: 3 });
+    expect(model.idCounters()).toEqual({ c: 1, n: 2, p: 3 });
   });
 });
 

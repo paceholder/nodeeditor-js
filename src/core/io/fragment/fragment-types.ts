@@ -1,7 +1,7 @@
 /**
  * The clipboard fragment envelope.
  *
- * A fragment is a graph snapshot without an ID cursor, wrapped in a small
+ * A fragment is a graph snapshot without ID counters, wrapped in a small
  * versioned envelope with its own format marker. The marker is what lets a paste tell
  * library text from ordinary clipboard text. The envelope also lists the connections
  * that reached outside the copied nodes; they are never part of `fragment.connections`,

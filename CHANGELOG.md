@@ -6,6 +6,13 @@ contain breaking changes.
 
 ## Unreleased
 
+- Changed (breaking): the ID generator's state is called the ID counters instead of the ID
+  cursor. The saved snapshot field `idCursor` is `idCounters`, and so is the patch field;
+  `IdCursor` is `IdCounters` and `EMPTY_CURSOR` is `EMPTY_ID_COUNTERS`; the model's
+  `idCursor()` is `idCounters()`; an ID generator's `next` returns `{ id, counters }` instead
+  of `{ id, cursor }`, and `observe` and `merge` take and return ID counters. Loading a
+  snapshot that still has `idCursor` fails with an error at `idCursor` that names the new
+  field; the old field is not read. No old names are kept.
 - Fixed: a painter that throws was called again on every frame. It is now skipped for that
   node, connection or port until the entity changes, the painter is replaced or the theme
   changes. A failed node shows a dashed outline in the theme's `error` colour with an error

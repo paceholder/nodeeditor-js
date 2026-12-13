@@ -65,9 +65,9 @@ export function portablePatch(patch: Patch, target: GraphReader): Patch {
     }
     return op;
   });
-  return patch.idCursor === undefined
+  return patch.idCounters === undefined
     ? { ops }
-    : { ops, idCursor: patch.idCursor };
+    : { ops, idCounters: patch.idCounters };
 }
 
 /** Whether `reader` already shows every effect of `patch`. */

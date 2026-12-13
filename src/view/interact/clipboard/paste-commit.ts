@@ -2,7 +2,7 @@
  * Execute a paste or duplicate and select what it created (D9).
  *
  * The model plans once for the report (created IDs, excluded references) and then
- * executes the same command; IDs are deterministic for an unchanged cursor, so both see
+ * executes the same command; IDs are deterministic for unchanged ID counters, so both see
  * the same patch. An accepted result selects the new nodes and connections at once; a
  * pending one (external authority) selects them when it settles accepted. A delegated one
  * (the host names the nodes) reports nothing created, since the host creates it. A

@@ -6,7 +6,7 @@
  * pending edits, previews, caches, viewport and selection never appear. Payloads are
  * shared by reference and never re-sorted, so opaque payloads stay byte-identical.
  */
-import type { IdCursor } from "../../base/ids/id-generator.js";
+import type { IdCounters } from "../../base/ids/id-generator.js";
 import type { GraphReader } from "../../data/model/reader.js";
 import {
   connectionToSnapshot,
@@ -27,19 +27,19 @@ export interface SnapshotSource {
    * edits the backend has not confirmed yet, and those must not be exported.
    */
   confirmedReader?(): GraphReader;
-  idCursor(): IdCursor;
+  idCounters(): IdCounters;
 }
 
 export interface ExportOptions {
-  /** Leave out the ID cursor, producing a fragment. Defaults to false. */
+  /** Leave out the ID counters, producing a fragment. Defaults to false. */
   readonly fragment?: boolean;
 }
 
-/** Cursor with keys in code-unit order, so equal state gives equal JSON text. */
-function sortedCursor(cursor: IdCursor): IdCursor {
+/** Counters with keys in code-unit order, so equal state gives equal JSON text. */
+function sortedIdCounters(counters: IdCounters): IdCounters {
   const out: Record<string, number | string> = {};
-  for (const key of Object.keys(cursor).sort()) {
-    const value = cursor[key];
+  for (const key of Object.keys(counters).sort()) {
+    const value = counters[key];
     if (value !== undefined) out[key] = value;
   }
   return out;
@@ -54,7 +54,9 @@ export function exportSnapshot(
   return {
     format: SNAPSHOT_FORMAT,
     version: FORMAT_VERSION,
-    ...(options.fragment ? {} : { idCursor: sortedCursor(source.idCursor()) }),
+    ...(options.fragment
+      ? {}
+      : { idCounters: sortedIdCounters(source.idCounters()) }),
     nodes: reader
       .paintOrder()
       .map((node) => nodeToSnapshot(node, reader.portsOf(node.id))),

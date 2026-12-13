@@ -4,8 +4,8 @@
  * Fresh IDs come from the plan's allocator in a fixed order: each node in fragment order
  * followed by its ports in presentation order, then the internal connections, then the
  * groups. The maps
- * are only read by key, never iterated for output. The allocator advances the document
- * cursor, so a retired ID is never handed out again.
+ * are only read by key, never iterated for output. The allocator advances the document's ID
+ * counters, so a retired ID is never handed out again.
  */
 import type {
   ConnectionId,

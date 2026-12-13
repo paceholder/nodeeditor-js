@@ -3,7 +3,7 @@ import {
   connectionKey,
   createSelectionModel,
 } from "../../../view/interact/selection/selection-model.js";
-import type { IdCursor, IdGenerator } from "../../base/ids/id-generator.js";
+import type { IdCounters, IdGenerator } from "../../base/ids/id-generator.js";
 import { type ConnectionId, nodeId, portId } from "../../base/ids/ids.js";
 import { MisuseError } from "../../base/result.js";
 import type { Endpoint } from "../../data/model/records.js";
@@ -25,10 +25,13 @@ import {
  */
 function clientGenerator(token: string, asked: string[] = []): IdGenerator {
   return {
-    next(kind, cursor: IdCursor) {
+    next(kind, counters: IdCounters) {
       asked.push(kind);
-      const n = Number(cursor[kind] ?? 0) + 1;
-      return { id: `${token}-${kind}-${n}`, cursor: { ...cursor, [kind]: n } };
+      const n = Number(counters[kind] ?? 0) + 1;
+      return {
+        id: `${token}-${kind}-${n}`,
+        counters: { ...counters, [kind]: n },
+      };
     },
   };
 }
