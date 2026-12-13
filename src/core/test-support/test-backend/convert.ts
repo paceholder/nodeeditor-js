@@ -1,8 +1,8 @@
 /**
- * Conversion between the store's format and the editor's.
+ * Conversion between the backend's format and the editor's.
  *
- * The store keeps its own two lists; the host turns them into a library snapshot for every
- * sync and turns endpoints back into pin references for store calls. The library document
+ * The backend keeps its own two lists; the backend turns them into a library snapshot for every
+ * sync and turns endpoints back into pin references for backend calls. The library document
  * format is never stored.
  */
 import {
@@ -12,20 +12,20 @@ import {
   type NodeTypeRegistry,
   SNAPSHOT_FORMAT,
 } from "../../index.js";
-import type { PinRef, StoreDocument, StoredPin } from "./store.js";
+import type { BackendDocument, PinRef, StoredPin } from "./backend.js";
 
-/** Every node of this store is drawn at one size; the store keeps no sizes. */
+/** Every node of this backend is drawn at one size; the backend keeps no sizes. */
 const SIZE = { width: 80, height: 40 } as const;
 
-/** The node kinds the store offers, registered so the editor can paint and connect them. */
-export function storeRegistry(): NodeTypeRegistry {
+/** The node kinds the backend offers, registered so the editor can paint and connect them. */
+export function backendRegistry(): NodeTypeRegistry {
   const registry = createNodeTypeRegistry();
   for (const [type, label] of [
     ["source", "Source"],
     ["relay", "Relay"],
     ["sink", "Sink"],
   ] as const) {
-    // The host names nodes and pins, so the `ports` factory never runs for a creation;
+    // The backend names nodes and pins, so the `ports` factory never runs for a creation;
     // the snapshot brings each node's ports.
     registry.register({ type, label, defaultSize: SIZE, ports: () => [] });
   }
@@ -38,7 +38,7 @@ const portOf = (pin: StoredPin) => ({
   typeKey: "flow",
 });
 
-export function toSnapshot(doc: StoreDocument): GraphSnapshot {
+export function toSnapshot(doc: BackendDocument): GraphSnapshot {
   return {
     format: SNAPSHOT_FORMAT,
     version: 1,

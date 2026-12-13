@@ -5,21 +5,24 @@ import type {
   NodeId,
   SyncedModel,
 } from "../../index.js";
-import { type HostSession, openSession } from "./host.js";
-import { createStore, type Store } from "./store.js";
+import { createTestBackend, type TestBackend } from "./backend.js";
+import { type BackendSession, openSession } from "./session.js";
 
-const sessions: HostSession[] = [];
+const sessions: BackendSession[] = [];
 afterEach(() => {
   for (const s of sessions.splice(0)) s.dispose();
 });
 
-async function open(store: Store, clientId: string): Promise<HostSession> {
-  const session = await openSession(store, { clientId });
+async function open(
+  backend: TestBackend,
+  clientId: string,
+): Promise<BackendSession> {
+  const session = await openSession(backend, { clientId });
   sessions.push(session);
   return session;
 }
 
-/** The answer of an edit that waits for the store. */
+/** The answer of an edit that waits for the backend. */
 function settledOf(result: ExecuteResult) {
   if (result.status !== "pending" && result.status !== "queued")
     throw new Error(`expected a pending edit, got ${result.status}`);
@@ -43,17 +46,17 @@ const portOf = (model: SyncedModel, node: NodeId): Endpoint => {
   return { node, port: port.id };
 };
 
-/** A source and a sink created through the store, as every client sees them. */
+/** A source and a sink created through the backend, as every client sees them. */
 async function sourceAndSink(model: SyncedModel) {
   const source = await created(model, "source", 0);
   const sink = await created(model, "sink", 200);
   return { from: portOf(model, source), to: portOf(model, sink) };
 }
 
-describe("store-wrapping recipe: the example runs headless", () => {
-  it("a node created through the editor is named by the store and arrives in a refresh", async () => {
-    const store = createStore();
-    const { model } = await open(store, "alice");
+describe("backend-wrapping recipe: the example runs headless", () => {
+  it("a node created through the editor is named by the backend and arrives in a refresh", async () => {
+    const backend = createTestBackend();
+    const { model } = await open(backend, "alice");
     const result = model.createNode("source", { x: 10, y: 20 });
     expect(result.status).toBe("pending");
     expect(model.reader.nodes()).toEqual([]);
@@ -72,19 +75,19 @@ describe("store-wrapping recipe: the example runs headless", () => {
     expect(model.placeholders()).toEqual([]);
   });
 
-  it("a connection shows at once, reaches the store as one call, settles, and a refresh then changes nothing", async () => {
-    const store = createStore();
-    const { model, refresh } = await open(store, "alice");
+  it("a connection shows at once, reaches the backend as one call, settles, and a refresh then changes nothing", async () => {
+    const backend = createTestBackend();
+    const { model, refresh } = await open(backend, "alice");
     const { from, to } = await sourceAndSink(model);
-    const calls = store.received.length;
+    const calls = backend.received.length;
 
     const result = model.connect(from, to);
-    // Optimistic: shown and flagged unconfirmed while the store has not answered.
+    // Optimistic: shown and flagged unconfirmed while the backend has not answered.
     const [shown] = model.reader.connections();
     expect(shown?.id).toBe("alice.c1");
     expect(model.unconfirmed().connections.has(shown?.id as never)).toBe(true);
-    expect(store.peek().links).toEqual([]);
-    expect(store.received.slice(calls)).toEqual([
+    expect(backend.peek().links).toEqual([]);
+    expect(backend.received.slice(calls)).toEqual([
       [
         {
           op: "add-link",
@@ -96,24 +99,24 @@ describe("store-wrapping recipe: the example runs headless", () => {
     ]);
 
     expect(await settledOf(result)).toMatchObject({ status: "accepted" });
-    expect(store.peek().links.map((l) => l.id)).toEqual(["alice.c1"]);
+    expect(backend.peek().links.map((l) => l.id)).toEqual(["alice.c1"]);
     expect(model.pendingEdits()).toEqual([]);
     expect(await refresh()).toMatchObject({ status: "applied", operations: 0 });
   });
 
-  it("a move of two nodes is one submission, one store batch and one undo entry", async () => {
-    const store = createStore();
-    const { model, refresh } = await open(store, "alice");
+  it("a move of two nodes is one submission, one backend batch and one undo entry", async () => {
+    const backend = createTestBackend();
+    const { model, refresh } = await open(backend, "alice");
     const { from, to } = await sourceAndSink(model);
-    const calls = store.received.length;
+    const calls = backend.received.length;
     const result = model.moveNodes([
       { node: from.node, position: { x: 5, y: 50 } },
       { node: to.node, position: { x: 205, y: 50 } },
     ]);
     expect(model.reader.getNode(from.node)?.position).toEqual({ x: 5, y: 50 });
-    expect(store.received.slice(calls)).toHaveLength(1);
+    expect(backend.received.slice(calls)).toHaveLength(1);
     expect(await settledOf(result)).toMatchObject({ status: "accepted" });
-    expect(store.peek().nodes.map((n) => [n.x, n.y])).toEqual([
+    expect(backend.peek().nodes.map((n) => [n.x, n.y])).toEqual([
       [5, 50],
       [205, 50],
     ]);
@@ -124,9 +127,9 @@ describe("store-wrapping recipe: the example runs headless", () => {
     });
   });
 
-  it("an edit the store has no call for is refused and rolled back", async () => {
-    const store = createStore();
-    const { model } = await open(store, "alice");
+  it("an edit the backend has no call for is refused and rolled back", async () => {
+    const backend = createTestBackend();
+    const { model } = await open(backend, "alice");
     const node = await created(model, "relay", 0);
     const failures: string[] = [];
     model.on("failure", (e) => {
@@ -138,7 +141,7 @@ describe("store-wrapping recipe: the example runs headless", () => {
       status: "rejected",
       rejection: {
         code: "unsupported-command",
-        message: "This store cannot rotate nodes",
+        message: "This backend cannot rotate nodes",
       },
     });
     expect(model.reader.getNode(node)?.rotation).toBe(0);
@@ -146,13 +149,13 @@ describe("store-wrapping recipe: the example runs headless", () => {
   });
 });
 
-describe("external authority: the host keeps its own format", () => {
-  it("the store holds only its two lists, never a library document", async () => {
-    const store = createStore();
-    const { model } = await open(store, "alice");
+describe("external authority: the backend keeps its own format", () => {
+  it("the backend holds only its two lists, never a library document", async () => {
+    const backend = createTestBackend();
+    const { model } = await open(backend, "alice");
     const { from, to } = await sourceAndSink(model);
     await settledOf(model.connect(from, to));
-    const doc = store.peek();
+    const doc = backend.peek();
     expect(Object.keys(doc).sort()).toEqual(["links", "nodes", "version"]);
     expect(Object.keys(doc.nodes[0] ?? {}).sort()).toEqual([
       "id",
@@ -167,11 +170,11 @@ describe("external authority: the host keeps its own format", () => {
   });
 });
 
-describe("store-wrapping recipe: client-named connections on a shared store", () => {
+describe("backend-wrapping recipe: client-named connections on a shared backend", () => {
   it("two clients issue different IDs, and the second link between the same pins is refused and rolled back", async () => {
-    const store = createStore();
-    const alice = await open(store, "alice");
-    const bob = await open(store, "bob");
+    const backend = createTestBackend();
+    const alice = await open(backend, "alice");
+    const bob = await open(backend, "bob");
     const { from, to } = await sourceAndSink(alice.model);
     await bob.refresh();
 
@@ -189,12 +192,12 @@ describe("store-wrapping recipe: client-named connections on a shared store", ()
     expect(bob.model.reader.connections().map((c) => c.id)).toEqual([
       "alice.c1",
     ]);
-    expect(store.peek().links.map((l) => l.id)).toEqual(["alice.c1"]);
+    expect(backend.peek().links.map((l) => l.id)).toEqual(["alice.c1"]);
   });
 
   it("a retried call with the same ID and pins is the same link, and an ID in use is refused", async () => {
-    const store = createStore();
-    const { model } = await open(store, "alice");
+    const backend = createTestBackend();
+    const { model } = await open(backend, "alice");
     const { from, to } = await sourceAndSink(model);
     const link = {
       op: "add-link" as const,
@@ -202,10 +205,10 @@ describe("store-wrapping recipe: client-named connections on a shared store", ()
       a: { node: from.node, pin: from.port },
       b: { node: to.node, pin: to.port },
     };
-    expect((await store.apply([link])).ok).toBe(true);
-    expect((await store.apply([link])).ok).toBe(true);
-    expect(store.peek().links).toHaveLength(1);
-    expect(await store.apply([{ ...link, id: from.node }])).toMatchObject({
+    expect((await backend.apply([link])).ok).toBe(true);
+    expect((await backend.apply([link])).ok).toBe(true);
+    expect(backend.peek().links).toHaveLength(1);
+    expect(await backend.apply([{ ...link, id: from.node }])).toMatchObject({
       ok: false,
       code: "id-in-use",
     });

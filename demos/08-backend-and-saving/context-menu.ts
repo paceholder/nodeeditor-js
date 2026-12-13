@@ -1,4 +1,4 @@
-// A host context menu, as in demo 1, with one more item: "Add a step here", the demo's own
+// A backend context menu, as in demo 1, with one more item: "Add a step here", the demo's own
 // command. Every item runs a command through `view.commands`, so a locked view greys out
 // the editing items with the lock's reason and the menu needs no lock logic of its own.
 import {

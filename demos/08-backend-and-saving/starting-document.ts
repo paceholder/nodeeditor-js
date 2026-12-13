@@ -1,4 +1,4 @@
-// The host's starting document: four steps in a row, as the host would send it. The host
+// The backend's starting document: four steps in a row, as the backend would send it. The backend
 // names its entities h1, h2, ...; the editor never makes up a node ID here.
 import {
   type ConnectionSnapshot,
@@ -9,10 +9,10 @@ import {
 } from "@paceholder/nodeeditor-js";
 
 const TITLES = ["Collect", "Check", "Approve", "Publish"];
-/** Steps the host marks as fixed in its data; "Fixed steps are read-only" protects them. */
+/** Steps the backend marks as fixed in its data; "Fixed steps are read-only" protects them. */
 const FIXED = new Set(["Collect", "Publish"]);
 
-/** Whether the host marked this node as fixed (`payload.fixed`). */
+/** Whether the backend marked this node as fixed (`payload.fixed`). */
 export function isFixed(node: { readonly payload: unknown }): boolean {
   const p = node.payload;
   return (

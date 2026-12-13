@@ -1,9 +1,9 @@
 /**
- * Plugging the store into the editor through the snapshot adapter.
+ * Plugging the backend into the editor through the snapshot adapter.
  *
- * The host answers every submitted edit with the store's verdict, lets the store name new
+ * The backend answers every submitted edit with the backend's verdict, lets the backend name new
  * nodes (delegated creation), issues connection IDs that are unique across clients, and
- * syncs a fresh snapshot whenever the store reports a change.
+ * syncs a fresh snapshot whenever the backend reports a change.
  */
 import {
   type BackendAnswer,
@@ -17,12 +17,12 @@ import {
   type SyncedModel,
   type SyncResult,
 } from "../../index.js";
+import type { BackendReply, TestBackend } from "./backend.js";
 import { mapSubmission, rejectionOfReply } from "./calls.js";
-import { storeRegistry, toSnapshot } from "./convert.js";
-import type { Store, StoreReply } from "./store.js";
+import { backendRegistry, toSnapshot } from "./convert.js";
 
 /**
- * Connection IDs unique across every client of the store: a counter behind a per-client
+ * Connection IDs unique across every client of the backend: a counter behind a per-client
  * prefix (`alice.c1`, `alice.c2`, ...). `observe` lets a synced `alice.c7` advance the
  * counter, so a client that reconnects under the same prefix does not reuse an ID.
  */
@@ -41,7 +41,7 @@ export function prefixedIds(clientId: string): IdGenerator {
   };
 }
 
-const answerOf = (reply: StoreReply): BackendAnswer =>
+const answerOf = (reply: BackendReply): BackendAnswer =>
   reply.ok
     ? { status: "accepted" }
     : { status: "rejected", rejection: rejectionOfReply(reply) };
@@ -55,28 +55,28 @@ async function viaTransport(
   } catch (error) {
     return {
       status: "unknown",
-      reason: `The store did not answer: ${String(error)}`,
+      reason: `The backend did not answer: ${String(error)}`,
     };
   }
 }
 
-export interface HostSession {
+export interface BackendSession {
   readonly model: SyncedModel;
-  /** Fetch the store's document and sync it, with the store's version as its revision. */
+  /** Fetch the backend's document and sync it, with the backend's version as its revision. */
   refresh(): Promise<SyncResult | undefined>;
   dispose(): void;
 }
 
 export interface SessionOptions {
   readonly clientId: string;
-  /** How long an edit or a creation may wait for the store. */
+  /** How long an edit or a creation may wait for the backend. */
   readonly timeoutMs?: number;
 }
 
 export async function openSession(
-  store: Store,
+  backend: TestBackend,
   options: SessionOptions,
-): Promise<HostSession> {
+): Promise<BackendSession> {
   let disposed = false;
 
   const onSubmit = (submission: Submission): Promise<BackendAnswer> =>
@@ -84,22 +84,22 @@ export async function openSession(
       const mapped = mapSubmission(submission, model.reader);
       if (!mapped.ok)
         return { status: "rejected", rejection: mapped.rejection };
-      return answerOf(await store.apply(mapped.ops));
+      return answerOf(await backend.apply(mapped.ops));
     });
 
   const onDelegate = (intent: DelegatedIntent): Promise<BackendAnswer> =>
     viaTransport(async () => {
-      // A paste (fragment) or a duplicate (by ID): this store makes one node at a time.
+      // A paste (fragment) or a duplicate (by ID): this backend makes one node at a time.
       if (intent.kind !== "create-node")
         return {
           status: "rejected",
           rejection: rejectionOf(
             "unsupported-command",
-            "This store cannot paste or duplicate",
+            "This backend cannot paste or duplicate",
           ),
         };
       const { type, position, title } = intent;
-      const reply = await store.apply([
+      const reply = await backend.apply([
         {
           op: "add-node",
           kind: type,
@@ -109,15 +109,15 @@ export async function openSession(
         },
       ]);
       const created = reply.ok ? reply.created[0] : undefined;
-      // The answer names the ID the node has in the store's later documents.
+      // The answer names the ID the node has in the backend's later documents.
       if (created) return { status: "accepted", nodeId: nodeId(created) };
       return reply.ok
-        ? { status: "unknown", reason: "The store named no node" }
+        ? { status: "unknown", reason: "The backend named no node" }
         : answerOf(reply);
     });
 
   const model = createSyncedModel({
-    registry: storeRegistry(),
+    registry: backendRegistry(),
     idGenerator: prefixedIds(options.clientId),
     onSubmit,
     nodeCreation: "delegated",
@@ -126,13 +126,13 @@ export async function openSession(
   });
 
   async function refresh(): Promise<SyncResult | undefined> {
-    const doc = await store.read();
+    const doc = await backend.read();
     if (disposed) return undefined;
     // Reads can come back out of order; a sync older than the last one is ignored.
     return model.syncGraph(toSnapshot(doc), doc.version);
   }
 
-  const stop = store.onChange(() => void refresh());
+  const stop = backend.onChange(() => void refresh());
   await refresh();
   return {
     model,

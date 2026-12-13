@@ -1,7 +1,7 @@
 /**
- * The host's own store: a document of two lists, nodes and links, in its own format.
+ * The backend's own state: a document of two lists, nodes and links, in its own format.
  *
- * Nothing here knows the editor library. The store names nodes and their pins itself, keeps
+ * Nothing here knows the editor library. The backend names nodes and their pins itself, keeps
  * the IDs clients give links, and applies a batch of operations atomically or not at all.
  * Every call goes through a fake asynchronous transport, as a remote service would.
  */
@@ -31,14 +31,14 @@ export interface StoredLink {
   readonly b: PinRef;
 }
 
-export interface StoreDocument {
+export interface BackendDocument {
   /** Increases by one per committed batch. */
   readonly version: number;
   readonly nodes: readonly StoredNode[];
   readonly links: readonly StoredLink[];
 }
 
-export type StoreOp =
+export type BackendOp =
   | {
       readonly op: "add-node";
       readonly kind: string;
@@ -67,7 +67,7 @@ export type StoreOp =
     }
   | { readonly op: "remove-link"; readonly id: string };
 
-export type StoreReply =
+export type BackendReply =
   | {
       readonly ok: true;
       readonly version: number;
@@ -79,26 +79,26 @@ export type StoreReply =
       readonly message: string;
     };
 
-type Failure = Extract<StoreReply, { ok: false }>;
+type Failure = Extract<BackendReply, { ok: false }>;
 
-/** The pins a node of each kind gets; the store alone decides them. */
+/** The pins a node of each kind gets; the backend alone decides them. */
 const PINS_BY_KIND: Readonly<Record<string, readonly ("in" | "out")[]>> = {
   source: ["out"],
   relay: ["in", "out"],
   sink: ["in"],
 };
 
-export interface Store {
+export interface TestBackend {
   /** Read the whole document, as a client would fetch it. */
-  read(): Promise<StoreDocument>;
+  read(): Promise<BackendDocument>;
   /** Apply a batch atomically: every operation or none. */
-  apply(ops: readonly StoreOp[]): Promise<StoreReply>;
+  apply(ops: readonly BackendOp[]): Promise<BackendReply>;
   /** Called after every committed batch, once the transport delivers the notice. */
   onChange(listener: () => void): () => void;
   /** The document as it is now, for inspection in tests. */
-  peek(): StoreDocument;
+  peek(): BackendDocument;
   /** Every batch received, committed or not. */
-  readonly received: (readonly StoreOp[])[];
+  readonly received: (readonly BackendOp[])[];
 }
 
 /** A transport that answers after `latencyMs` (0 still answers asynchronously). */
@@ -149,7 +149,7 @@ function checkLink(
 
 function addLink(
   draft: Draft,
-  op: Extract<StoreOp, { op: "add-link" }>,
+  op: Extract<BackendOp, { op: "add-link" }>,
 ): Failure | undefined {
   const existing = draft.links.find((l) => l.id === op.id);
   // A retried call with the same ID and the same pins is the same link, not a second one.
@@ -162,12 +162,12 @@ function addLink(
   return undefined;
 }
 
-function applyOp(draft: Draft, op: StoreOp): Failure | undefined {
+function applyOp(draft: Draft, op: BackendOp): Failure | undefined {
   switch (op.op) {
     case "add-node": {
       const dirs = PINS_BY_KIND[op.kind];
       if (!dirs)
-        return failure("bad-kind", `The store has no node kind ${op.kind}`);
+        return failure("bad-kind", `The backend has no node kind ${op.kind}`);
       draft.nextNode += 1;
       const id = `node-${draft.nextNode}`;
       const pins = dirs.map((dir, i) => ({ id: `${id}/${dir}${i}`, dir }));
@@ -216,16 +216,16 @@ function applyOp(draft: Draft, op: StoreOp): Failure | undefined {
   }
 }
 
-export function createStore(
+export function createTestBackend(
   options: { readonly latencyMs?: number } = {},
-): Store {
+): TestBackend {
   const latency = options.latencyMs ?? 0;
-  let doc: StoreDocument = { version: 1, nodes: [], links: [] };
+  let doc: BackendDocument = { version: 1, nodes: [], links: [] };
   let nextNode = 0;
   const listeners = new Set<() => void>();
-  const received: (readonly StoreOp[])[] = [];
+  const received: (readonly BackendOp[])[] = [];
 
-  function commit(ops: readonly StoreOp[]): StoreReply {
+  function commit(ops: readonly BackendOp[]): BackendReply {
     const draft: Draft = {
       nodes: [...doc.nodes],
       links: [...doc.links],

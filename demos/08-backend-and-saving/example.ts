@@ -1,6 +1,6 @@
-// Demo 8: what the host controls. The host owns the document here (a fake host in the
-// page, fake-host.ts): the editor shows every edit at once and hands it over. New nodes
-// are the host's business: it decides what a "create" request makes and names it. The page
+// Demo 8: what the backend controls. The backend owns the document here (a fake backend in the
+// page, fake-backend.ts): the editor shows every edit at once and hands it over. New nodes
+// are the backend's business: it decides what a "create" request makes and names it. The page
 // also locks the view, makes nodes read-only, and saves and loads the document as JSON.
 import {
   type CapabilityAction,
@@ -37,12 +37,12 @@ import {
   watchScheme,
 } from "../shared/scheme.js";
 import { ADD_STEP, installContextMenu } from "./context-menu.js";
-import { createFakeHost, type HostSettings } from "./fake-host.js";
+import { type BackendSettings, createFakeBackend } from "./fake-backend.js";
 import {
   addPart,
   addRadios,
   addSlider,
-  createHostLog,
+  createBackendLog,
   createJsonView,
 } from "./panel-parts.js";
 import { placeholderPainter } from "./placeholders.js";
@@ -63,10 +63,10 @@ const NODE_ACTIONS: readonly CapabilityAction[] = [
 export function mount(root: HTMLElement): () => void {
   const mod = /Mac|iPhone|iPad/.test(navigator.platform) ? "Cmd" : "Ctrl";
   const page = createDemoPage(root, {
-    title: "Host and saving",
-    dir: "08-host-and-saving",
+    title: "Backend and saving",
+    dir: "08-backend-and-saving",
     description:
-      "The host owns the document, often on a server; this page emulates one. The " +
+      "The backend owns the document, often on a server; this page emulates one. The " +
       "editor shows each edit at once and sends it to the server. New nodes are made " +
       "by the server: the editor asks, the server names them.",
     tryThis: [
@@ -79,17 +79,20 @@ export function mount(root: HTMLElement): () => void {
     ],
   });
 
-  // 1. The fake host, and the model that talks to it. With `nodeCreation: "delegated"` a
+  // 1. The fake backend, and the model that talks to it. With `nodeCreation: "delegated"` a
   // create, paste or duplicate becomes an intent for `onDelegate`; the editor names only
-  // connections, with its own ID generator (the host names its entities h1, h2, ...).
-  // The host's settings, changed by the panel and read by the host on every request.
-  const settings = { answer: "accept" as HostSettings["answer"], delayMs: 800 };
+  // connections, with its own ID generator (the backend names its entities h1, h2, ...).
+  // The backend's settings, changed by the panel and read by the backend on every request.
+  const settings = {
+    answer: "accept" as BackendSettings["answer"],
+    delayMs: 800,
+  };
   let readOnlyFixed = false;
   const state = page.section("state");
   const docPart = addPart(state, "Document");
-  const logLine = createHostLog(addPart(state, "What the server received"));
+  const logLine = createBackendLog(addPart(state, "What the server received"));
   // A placeholder comes and goes without a model change, so the page repaints the
-  // view's interaction layer itself whenever the host takes up or answers a request.
+  // view's interaction layer itself whenever the backend takes up or answers a request.
   let repaint = () => {};
   const log = (text: string, answer: string) => {
     logLine(text, answer);
@@ -105,14 +108,14 @@ export function mount(root: HTMLElement): () => void {
       { direction: "output", typeKey: "flow", label: "out" },
     ],
   });
-  const host = createFakeHost(registry, () => settings, log);
+  const backend = createFakeBackend(registry, () => settings, log);
   const model = createSyncedModel({
     registry,
     idGenerator: createCounterIdGenerator(),
-    onSubmit: host.onSubmit,
+    onSubmit: backend.onSubmit,
     nodeCreation: "delegated",
-    onDelegate: host.onDelegate,
-    // The host's own say on each node and action, asked on every edit. Returning
+    onDelegate: backend.onDelegate,
+    // The backend's own say on each node and action, asked on every edit. Returning
     // `undefined` leaves the decision to the type and the library defaults.
     capabilityPolicy: {
       decide: (action, node) =>
@@ -121,11 +124,11 @@ export function mount(root: HTMLElement): () => void {
           : undefined,
     },
   });
-  host.connect(model);
-  // The host's document arrives as a sync, as it would from a server.
+  backend.connect(model);
+  // The backend's document arrives as a sync, as it would from a server.
   model.syncGraph(startingDocument());
 
-  // 2. The view, with a painter for the placeholders of creations the host is deciding.
+  // 2. The view, with a painter for the placeholders of creations the backend is deciding.
   const geometry = createGeometryRegistry();
   const painters = createPainterRegistries();
   geometry.register("step", createCardGeometry());
@@ -231,7 +234,7 @@ export function mount(root: HTMLElement): () => void {
     },
   );
 
-  // 5. State: save and load the document; the host's log is under it.
+  // 5. State: save and load the document; the backend's log is under it.
   let saved: string | undefined;
   const buttons = addButtonRow(docPart);
   const json = createJsonView(docPart);
@@ -262,7 +265,7 @@ export function mount(root: HTMLElement): () => void {
   const waiting = document.createElement("span");
   waiting.append(mark, "dashed box");
   addLegend(legend, undefined, [
-    [waiting, "a new node the host has not made yet"],
+    [waiting, "a new node the backend has not made yet"],
     ["right-click", "add a step"],
     [`\`${mod}+D\``, "duplicate"],
     [`\`${mod}+C\` \`${mod}+V\``, "copy, paste"],
@@ -275,7 +278,7 @@ export function mount(root: HTMLElement): () => void {
     removeMenu();
     removeCommand();
     removePlaceholders();
-    host.dispose();
+    backend.dispose();
     view.dispose();
     model.dispose();
     root.replaceChildren();
