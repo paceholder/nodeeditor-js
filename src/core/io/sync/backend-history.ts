@@ -1,5 +1,5 @@
 /**
- * Host-owned history for the snapshot adapter.
+ * History kept by the backend for the snapshot adapter.
  *
  * No local stack exists and nothing is recorded. Undo and redo call the host's callbacks
  * and are pending until the host answers; their effect arrives as an ordinary sync.
@@ -21,14 +21,14 @@ import {
 import type { SyncState } from "./sync-state.js";
 import type { BackendAnswer, SyncHistoryOptions } from "./sync-types.js";
 
-type HostHistory = Extract<SyncHistoryOptions, { history: "host" }>;
+type BackendHistory = Extract<SyncHistoryOptions, { history: "backend" }>;
 
 const thrown = (error: unknown): string =>
   error instanceof Error ? error.message : String(error);
 
 export function createHostSyncHistory(
   state: SyncState,
-  host: HostHistory,
+  host: BackendHistory,
 ): SyncHistory {
   const read = () => host.historyState();
   const announce = historyAnnouncer(state, read);

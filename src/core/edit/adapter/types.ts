@@ -108,7 +108,7 @@ export type CommitNotice =
 
 export interface ModelAdapter {
   readonly authority: "local" | "external";
-  readonly history: "local" | "host";
+  readonly history: "local" | "backend";
   /**
    * Who names new nodes and their ports: `local` plans them with IDs from the ID
    * generator; `delegated` hands a creation intent to the host through `delegate`.

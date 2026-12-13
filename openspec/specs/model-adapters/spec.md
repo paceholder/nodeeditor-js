@@ -133,7 +133,7 @@ Cancelling a gesture SHALL discard only unsubmitted previews. After submission, 
 - **WHEN** the user presses Escape while a submitted edit is pending
 - **THEN** the edit stays pending until the authority answers
 
-### Requirement: Host-owned history
+### Requirement: History kept by the backend
 An external adapter SHALL be able to own history so that no hidden local persistent undo stack exists. Undo/redo availability, descriptions, pending state, and rejections SHALL be surfaced through the same command contract as local history.
 
 #### Scenario: Undo forwarded to host
@@ -275,11 +275,11 @@ When the host reports that an edit's outcome is unknown, or an optional configur
 - **WHEN** a resync push contains the moved position and the host then settles the edit as accepted
 - **THEN** the edit leaves the pending layer and the displayed state is unchanged
 
-### Requirement: Host-owned history in snapshot mode
-A snapshot adapter SHALL support `history: "host"`, in which no local undo stack exists. Undo and redo SHALL call host callbacks, be reported pending until settled, and their effect SHALL arrive as an ordinary push. Availability and labels SHALL come from a host provider through the same history state as local history. Under host-owned history the library SHALL record no history entries of its own, and the built-in undo and redo key bindings SHALL still run the undo and redo commands. In `history: "local"` the adapter SHALL keep a local stack of the user's edits in commit order, excluding external pushes; an entry SHALL be added when the edit is committed and dropped when the host rejects the edit or it is marked conflicted, and undo while the newest edit is pending or unknown SHALL be refused with the rejection code `edit-pending`, the history state giving a plain-text undo reason.
+### Requirement: History kept by the backend in snapshot mode
+A snapshot adapter SHALL support `history: "backend"`, in which no local undo stack exists. Undo and redo SHALL call host callbacks, be reported pending until settled, and their effect SHALL arrive as an ordinary push. Availability and labels SHALL come from a host provider through the same history state as local history. Under host-owned history the library SHALL record no history entries of its own, and the built-in undo and redo key bindings SHALL still run the undo and redo commands. In `history: "local"` the adapter SHALL keep a local stack of the user's edits in commit order, excluding external pushes; an entry SHALL be added when the edit is committed and dropped when the host rejects the edit or it is marked conflicted, and undo while the newest edit is pending or unknown SHALL be refused with the rejection code `edit-pending`, the history state giving a plain-text undo reason.
 
 #### Scenario: Undo forwarded
-- **WHEN** the user invokes undo under host-owned history
+- **WHEN** the user invokes undo under backend-kept history
 - **THEN** the host undo callback is called once, the command is pending, and no local patch is applied
 
 #### Scenario: Availability from the host
