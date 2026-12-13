@@ -122,8 +122,8 @@ export function runSubmission(
   sub: Submission,
   resolve: (outcome: Settlement) => void,
 ): Accepted | Rejected | undefined {
-  const { store, reader } = state.displayed;
-  const result = applyPatch(store, reader, sub.patch, deps.validators, {
+  const { structure, reader } = state.displayed;
+  const result = applyPatch(structure, reader, sub.patch, deps.validators, {
     origin: sub.origin,
     operationId: sub.operationId,
   });

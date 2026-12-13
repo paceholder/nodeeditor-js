@@ -2,8 +2,8 @@
  * Atomic patch application.
  *
  * Pipeline: stage every operation, check reference integrity, run validators, then commit
- * the staged result in one store batch. Everything before the commit leaves the store
- * untouched, so any rejection means "nothing changed". The store itself neither validates
+ * the staged result in one structure batch. Everything before the commit leaves the structure
+ * untouched, so any rejection means "nothing changed". The structure itself neither validates
  * nor rolls back, which is why all checks happen first.
  */
 import { idCountersProblem } from "../../base/ids/id-generator.js";
@@ -20,8 +20,8 @@ import {
   type Result,
   reject,
 } from "../../base/result.js";
+import type { GraphStructure } from "../model/graph-structure.js";
 import type { GraphReader } from "../model/reader.js";
-import type { GraphStore } from "../model/store.js";
 import { applyOp } from "./apply-ops.js";
 import { checkIntegrity } from "./integrity.js";
 import { createStagedState, type StagedWrite } from "./stage.js";
@@ -82,19 +82,19 @@ export function changedIds(ops: readonly PatchOp[]): ChangedIds {
 }
 
 function commit(
-  store: GraphStore,
+  structure: GraphStructure,
   writes: readonly StagedWrite[],
 ): ReadonlyMap<string, number> {
   const assigned = new Map<string, number>();
   const baseSeq = (w: StagedWrite): number | undefined =>
     w.kind === "node"
-      ? store.nodes.seqOf(w.id)
+      ? structure.nodes.seqOf(w.id)
       : w.kind === "port"
-        ? store.ports.seqOf(w.id)
+        ? structure.ports.seqOf(w.id)
         : w.kind === "connection"
-          ? store.connections.seqOf(w.id)
-          : store.groups.seqOf(w.id);
-  store.batch((tx) => {
+          ? structure.connections.seqOf(w.id)
+          : structure.groups.seqOf(w.id);
+  structure.batch((tx) => {
     for (const w of writes) {
       const current = baseSeq(w);
       if (current === undefined) continue;
@@ -125,10 +125,10 @@ function commit(
 
 /**
  * Validate and apply `patch`. On success the returned patch has `seq` filled in on every
- * add; on failure the store is unchanged.
+ * add; on failure the structure is unchanged.
  */
 export function applyPatch(
-  store: GraphStore,
+  structure: GraphStructure,
   reader: GraphReader,
   patch: Patch,
   validators: readonly PatchValidator[],
@@ -156,7 +156,7 @@ export function applyPatch(
     });
     if (refused) return err(refused);
   }
-  const assigned = commit(store, stage.writes());
+  const assigned = commit(structure, stage.writes());
   const ops = patch.ops.map((op): PatchOp => {
     if (op.op !== "add" || op.seq !== undefined) return op;
     const seq = assigned.get(op.record.id);
@@ -169,6 +169,6 @@ export function applyPatch(
   return ok({
     patch: applied,
     changed: changedIds(ops),
-    revision: store.revision(),
+    revision: structure.revision(),
   });
 }

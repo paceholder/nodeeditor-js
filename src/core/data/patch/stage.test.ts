@@ -5,7 +5,7 @@ import { createStagedState } from "./stage.js";
 import { seeded } from "./test-setup.js";
 
 describe("staged state", () => {
-  it("answers reads from the overlay while the base store is untouched", () => {
+  it("answers reads from the overlay while the base structure is untouched", () => {
     const { reader } = seeded();
     const stage = createStagedState(reader);
     const before = JSON.stringify(reader.state());

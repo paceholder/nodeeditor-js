@@ -1,12 +1,12 @@
 /**
- * Whole-document replacement of the store.
+ * Whole-document replacement of the structure.
  *
- * The replacement is checked in full before the store changes: every record valid, IDs
+ * The replacement is checked in full before the structure changes: every record valid, IDs
  * unique across kinds, each port listed by its node and each listed port owned by that
  * node, every connection endpoint present, every group a node names present, and every
  * group named by at least one node. Bad input throws `MisuseError` with the
- * store untouched; the store's own end-of-batch check would otherwise throw only after
- * the document had changed. The checked copies are then written in one store batch, so
+ * structure untouched; the structure's own end-of-batch check would otherwise throw only after
+ * the document had changed. The checked copies are then written in one structure batch, so
  * readers never see a half-loaded document. Entities get fresh sequence numbers in the
  * order given (groups, then nodes, then ports, then connections), which makes the loaded collection
  * order equal to the snapshot order.
@@ -14,13 +14,13 @@
 import type { IdCounters } from "../../base/ids/id-generator.js";
 import type { NodeId, PortId } from "../../base/ids/ids.js";
 import { MisuseError, type Rejection, type Result } from "../../base/result.js";
+import type { GraphStructure } from "../../data/model/graph-structure.js";
 import type {
   ConnectionRecord,
   GroupRecord,
   NodeRecord,
   PortRecord,
 } from "../../data/model/records.js";
-import type { GraphStore } from "../../data/model/store.js";
 import { validateGroupRecord } from "../../data/model/validate-group.js";
 import {
   checkConnectionEndpoints,
@@ -108,15 +108,16 @@ export function checkReplacement(replacement: DocumentReplacement): Checked {
   return { nodes, ports, connections, groups };
 }
 
-export function replaceStoreContents(
-  store: GraphStore,
+export function replaceStructureContents(
+  structure: GraphStructure,
   checked: Checked,
 ): void {
-  store.batch((tx) => {
-    for (const c of [...store.connections.list()]) tx.removeConnection(c.id);
-    for (const p of [...store.ports.list()]) tx.removePort(p.id);
-    for (const n of [...store.nodes.list()]) tx.removeNode(n.id);
-    for (const g of [...store.groups.list()]) tx.removeGroup(g.id);
+  structure.batch((tx) => {
+    for (const c of [...structure.connections.list()])
+      tx.removeConnection(c.id);
+    for (const p of [...structure.ports.list()]) tx.removePort(p.id);
+    for (const n of [...structure.nodes.list()]) tx.removeNode(n.id);
+    for (const g of [...structure.groups.list()]) tx.removeGroup(g.id);
     for (const g of checked.groups ?? []) tx.putGroup(g);
     for (const n of checked.nodes) tx.putNode(n);
     for (const p of checked.ports) tx.putPort(p);

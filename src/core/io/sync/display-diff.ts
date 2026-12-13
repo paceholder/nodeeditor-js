@@ -1,8 +1,8 @@
 /**
  * The one patch that turns the displayed read model into a target state.
  *
- * The target is either a validated snapshot (a sync with nothing pending) or a store
- * built by rebasing. A store is exported to a snapshot first, with payloads of node types
+ * The target is either a validated snapshot (a sync with nothing pending) or a structure
+ * built by rebasing. A structure is exported to a snapshot first, with payloads of node types
  * that have a codec encoded back to JSON, so `diffSnapshot` compares like with like. A
  * codec that fails makes the result an error list and nothing is applied.
  */

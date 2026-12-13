@@ -32,8 +32,8 @@ describe("core entry", () => {
     expect("createLocalAdapter" in core).toBe(false);
   });
 
-  it("keeps the store internal", () => {
-    expect("createGraphStore" in core).toBe(false);
+  it("keeps the graph structure internal", () => {
+    expect("createGraphStructure" in core).toBe(false);
     expect("createGraphReader" in core).toBe(false);
   });
 

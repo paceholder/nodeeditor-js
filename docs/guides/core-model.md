@@ -5,7 +5,7 @@ Audience: contributors, and anyone who wants the internals under the public API.
 This page answers what the [model](../glossary.md#model) is built on: how failures are
 reported, how IDs are made, what the records look like, and how the
 [graph](../glossary.md#graph) is stored and read. It uses internal modules
-(`createGraphStore`, `createGraphReader`) that applications never call; the public API on
+(`createGraphStructure`, `createGraphReader`) that applications never call; the public API on
 top of them (`createGraphModel`, commands, [patches](../glossary.md#patch), undo) is covered
 in [using the model](using-the-model.md). If you only want to build on the library, you can
 skip this page. How these parts fit together is on the
@@ -141,22 +141,22 @@ classDiagram
 
 Records are immutable. An update replaces the whole record object, which is what makes the
 whole-graph state of [section 6](#6-graph-state-and-freezing) cheap. A node lists its ports,
-and each port names its node; the store checks that both sides agree. A node names its
+and each port names its node; the structure checks that both sides agree. A node names its
 group; a group lists no members (see [groups](groups.md#1-where-a-group-lives)).
 
 ## 4. Writing: batches
 
 This section answers how the stored graph changes and what keeps it consistent.
 
-The store (`GraphStore`, made by `createGraphStore`) is the internal container inside a model
+The graph structure (`GraphStructure`, made by `createGraphStructure`) is the internal container inside a model
 that holds the records and their indexes. It changes only inside `batch()`. Writes inside a batch are not visible to readers
-until it ends, and when it ends the store checks that the touched entities are
+until it ends, and when it ends the structure checks that the touched entities are
 consistent:
 
 ```mermaid
 sequenceDiagram
   participant W as Writer (the patch applier)
-  participant S as Store
+  participant S as Structure
   participant R as Reader
   W->>S: batch(tx => ...)
   activate S
@@ -168,15 +168,15 @@ sequenceDiagram
 ```
 
 ```ts
-import { createGraphStore } from "./store.js";
+import { createGraphStructure } from "./graph-structure.js";
 import { createGraphReader } from "./reader.js";
 import { mkConn, mkNode, mkPort } from "./test-helpers.js";
 import { portId } from "../../base/ids/ids.js";
 
-const store = createGraphStore();
-const graph = createGraphReader(store);
+const structure = createGraphStructure();
+const graph = createGraphReader(structure);
 
-store.batch((tx) => {
+structure.batch((tx) => {
   tx.putNode(mkNode("n1", { ports: [portId("p1")] }));
   tx.putNode(mkNode("n2", { ports: [portId("p2")] }));
   tx.putPort(mkPort("p1", "n1", { typeKey: "hydraulic" }));
@@ -189,12 +189,12 @@ graph.revision();   // 1 — one batch, one revision, however many operations it
 
 (`mkNode`, `mkPort`, `mkConn` are test helpers that fill in defaults.)
 
-The store is deliberately simple: **it does not validate and cannot roll back**. Its
+The structure is deliberately simple: **it does not validate and cannot roll back**. Its
 end-of-batch check is a safety net for bugs. If a batch leaves a connection pointing at a
-removed port, the store throws `MisuseError`:
+removed port, the structure throws `MisuseError`:
 
 ```ts
-store.batch((tx) => void tx.removePort(portId("p2")));   // throws MisuseError
+structure.batch((tx) => void tx.removePort(portId("p2")));   // throws MisuseError
 ```
 
 Validating *before* opening the batch is the job of the patch pipeline. The rule of thumb:
@@ -245,7 +245,7 @@ records rather than copies.
 
 ```ts
 const before = graph.state();
-store.batch((tx) => {
+structure.batch((tx) => {
   const n1 = tx.getNode(nodeId("n1"));
   if (n1) tx.putNode({ ...n1, position: { x: 100, y: 0 } });   // replace, don't mutate
 });
@@ -260,11 +260,11 @@ const n1 = graph.getNode(nodeId("n1"));
 (n1 as { z: number }).z = 5;   // TypeError in strict mode: the record is frozen
 ```
 
-Production code may pass `freezeRecords: false` (to `createGraphStore`, or to
+Production code may pass `freezeRecords: false` (to `createGraphStructure`, or to
 `createGraphModel`) to skip the freezing cost. The `readonly` types still catch writes at
 compile time.
 
-Records reach the store through validation (`validateNodeRecord` and its siblings), which
+Records reach the structure through validation (`validateNodeRecord` and its siblings), which
 returns a new record holding only the record's own fields, with copies of positions, sizes,
 port lists, endpoints, placements, overrides and route constraints. So a caller that changes
 the object it submitted changes nothing in the model, and unknown keys are not stored. The
@@ -281,9 +281,9 @@ duplicate and raw patches all go through these checks.
 
 This section answers where to read on.
 
-- [Using the model](using-the-model.md): the public API on top of this store.
+- [Using the model](using-the-model.md): the public API on top of this structure.
 - [How an edit flows](../concepts/architecture.md#4-how-an-edit-flows): how patches, events
-  and undo sit on top of the store.
+  and undo sit on top of the structure.
 - `src/core/data/model/*.test.ts`: tests named after the rules this page describes.
 
 Previous: [Installing](installing.md) | Next: [Using the model](using-the-model.md)

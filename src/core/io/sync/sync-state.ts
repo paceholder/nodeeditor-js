@@ -12,9 +12,12 @@ import type {
   OperationId,
   PortId,
 } from "../../base/ids/ids.js";
+import {
+  createGraphStructure,
+  type GraphStructure,
+} from "../../data/model/graph-structure.js";
 import type { GraphReader } from "../../data/model/reader.js";
 import { createGraphReader } from "../../data/model/reader.js";
-import { createGraphStore, type GraphStore } from "../../data/model/store.js";
 import { changedIds } from "../../data/patch/apply.js";
 import type { Patch } from "../../data/patch/types.js";
 import type {
@@ -42,7 +45,7 @@ export type Settlement = Accepted | Rejected | UnknownOutcome;
 export interface PendingEntry {
   readonly operationId: OperationId;
   readonly submission: Submission;
-  /** As applied to the displayed store (adds carry their `seq`). */
+  /** As applied to the displayed structure (adds carry their `seq`). */
   readonly patch: Patch;
   state: PendingEditState;
   reason?: string;
@@ -73,15 +76,15 @@ export interface CreationEntry {
   readonly resolve: (outcome: Settlement) => void;
 }
 
-/** A store and its reader, replaced together. */
+/** A structure and its reader, replaced together. */
 export interface StoreView {
-  readonly store: GraphStore;
+  readonly structure: GraphStructure;
   readonly reader: GraphReader;
 }
 
 export function createStoreView(freezeRecords: boolean): StoreView {
-  const store = createGraphStore({ freezeRecords });
-  return { store, reader: createGraphReader(store) };
+  const structure = createGraphStructure({ freezeRecords });
+  return { structure, reader: createGraphReader(structure) };
 }
 
 /** How an entry left the pending layer, or that it became unknown. */

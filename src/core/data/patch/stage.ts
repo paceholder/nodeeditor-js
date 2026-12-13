@@ -2,7 +2,7 @@
  * Copy-on-write overlay over a committed graph.
  *
  * `StagedState` answers every `GraphReader` question as if the staged writes were already
- * committed, while the base reader (and the store behind it) stay untouched. Staging a
+ * committed, while the base reader (and the structure behind it) stay untouched. Staging a
  * patch against it lets validation see the whole result before anything changes.
  *
  * Order comes from the collection `seq`: base entries keep theirs, adds with an explicit

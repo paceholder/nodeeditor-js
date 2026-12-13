@@ -1,6 +1,6 @@
 /**
  * Members of each group, kept sorted by the member node's `seq`, so listing a group costs
- * O(its members) and comes back in node collection order. Internal to the store.
+ * O(its members) and comes back in node collection order. Internal to the structure.
  */
 import type { GroupId, NodeId } from "../../base/ids/ids.js";
 

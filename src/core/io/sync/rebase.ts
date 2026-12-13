@@ -7,8 +7,8 @@
  * current) is skipped, so it is never applied twice. A patch that does not apply
  * atomically is reported as a conflict and skipped. Entries already conflicted stay out.
  *
- * Patches are recorded against the displayed store, whose insertion sequence numbers the
- * confirmed store does not share. Sequence numbers only order entities, so before a patch
+ * Patches are recorded against the displayed structure, whose insertion sequence numbers the
+ * confirmed structure does not share. Sequence numbers only order entities, so before a patch
  * is applied elsewhere its adds lose their `seq` and its removes take the target's.
  */
 import type {
@@ -21,17 +21,17 @@ import type { GraphReader } from "../../data/model/reader.js";
 import { applyPatch } from "../../data/patch/apply.js";
 import { valuesEqual } from "../../data/patch/equal.js";
 import type { EntityKind, Patch, PatchOp } from "../../data/patch/types.js";
-import { replaceStoreContents } from "../../edit/adapter/replace-document.js";
+import { replaceStructureContents } from "../../edit/adapter/replace-document.js";
 import {
   createStoreView,
   type PendingEntry,
   type StoreView,
 } from "./sync-state.js";
 
-/** A copy of `source` in a fresh store. */
+/** A copy of `source` in a fresh structure. */
 export function copyStore(source: GraphReader): StoreView {
   const view = createStoreView(false);
-  replaceStoreContents(view.store, {
+  replaceStructureContents(view.structure, {
     nodes: source.nodes(),
     ports: source.ports(),
     connections: source.connections(),
@@ -93,7 +93,7 @@ export function containsPatch(reader: GraphReader, patch: Patch): boolean {
 /** Apply `patch` to `view` without validators. True when it applied (or was empty). */
 export function applyQuietly(view: StoreView, patch: Patch): boolean {
   return applyPatch(
-    view.store,
+    view.structure,
     view.reader,
     portablePatch(patch, view.reader),
     [],

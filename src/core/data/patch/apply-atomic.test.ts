@@ -10,8 +10,8 @@ const addNode = (id: string, extra = {}) =>
 
 describe("untouched state", () => {
   it("leaves a pre-existing over-limit attachment alone", () => {
-    const { store, reader, apply } = seeded();
-    store.batch((tx) => {
+    const { structure, reader, apply } = seeded();
+    structure.batch((tx) => {
       tx.putPort(mkPort("p1", "n1", { limit: 1 }));
     });
     // p1 now has two connections but limit 1; an unrelated edit still applies.
@@ -78,7 +78,7 @@ describe("atomic patch application", () => {
 });
 
 describe("consistent commit", () => {
-  it("a store listener sees only fully consistent state", () => {
+  it("a structure listener sees only fully consistent state", () => {
     const { reader, apply } = seeded();
     const patch: Patch = {
       ops: [
