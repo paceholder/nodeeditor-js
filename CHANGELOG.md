@@ -6,6 +6,8 @@ contain breaking changes.
 
 ## Unreleased
 
+- Changed (breaking): the synced model's option value `history: "host"` is `history: "backend"`
+  (the backend keeps the undo history). The old value throws an error that names the new one.
 - Changed (breaking): the ID generator's state is called the ID counters instead of the ID
   cursor. The saved snapshot field `idCursor` is `idCounters`, and so is the patch field;
   `IdCursor` is `IdCounters` and `EMPTY_CURSOR` is `EMPTY_ID_COUNTERS`; the model's

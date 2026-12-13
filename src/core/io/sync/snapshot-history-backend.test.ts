@@ -7,8 +7,8 @@ import { createSyncedModel, type SyncedModel } from "../../synced-model.js";
 import type { BackendAnswer } from "./sync-types.js";
 import { flush, hostSnapshot, moveOf, seededModel, watch } from "./test-kit.js";
 
-/** A host history whose answers and state the test controls. */
-function hostHistory(initial: HistoryState) {
+/** A backend history whose answers and state the test controls. */
+function backendHistory(initial: HistoryState) {
   let state = initial;
   const answers: ((a: BackendAnswer) => void)[] = [];
   const onUndo = vi.fn(
@@ -19,7 +19,7 @@ function hostHistory(initial: HistoryState) {
   );
   return {
     options: {
-      history: "host" as const,
+      history: "backend" as const,
       onUndo,
       onRedo,
       historyState: () => state,
@@ -35,9 +35,13 @@ function hostHistory(initial: HistoryState) {
 const _titleOf = (m: SyncedModel, id: string) =>
   m.reader.getNode(nodeId(id))?.title;
 
-describe("host-owned history in snapshot mode, availability through the command contract", () => {
+describe("history kept by the backend, availability through the command contract", () => {
   it("undo is forwarded to the host once, reported pending, and applies no local patch", async () => {
-    const h = hostHistory({ canUndo: true, undoLabel: "Move", canRedo: false });
+    const h = backendHistory({
+      canUndo: true,
+      undoLabel: "Move",
+      canRedo: false,
+    });
     const { model, host } = seededModel(h.options);
     const seen = watch(model);
     const before = model.revision();
@@ -63,7 +67,7 @@ describe("host-owned history in snapshot mode, availability through the command 
   });
 
   it("the history state and the undo command report the host's availability and reason, and nothing reaches the host", () => {
-    const h = hostHistory({
+    const h = backendHistory({
       canUndo: false,
       undoReason: "The server keeps no earlier version",
       canRedo: false,
@@ -87,7 +91,7 @@ describe("host-owned history in snapshot mode, availability through the command 
   });
 
   it("availability follows the host's value after a push, and the user's edits leave no local entry", async () => {
-    const h = hostHistory({ canUndo: false, canRedo: false });
+    const h = backendHistory({ canUndo: false, canRedo: false });
     const { model, host } = seededModel(h.options);
     const seen = watch(model);
     const edit = model.submit(moveOf(model, "A", { x: 5, y: 5 }), {
@@ -116,7 +120,11 @@ describe("host-owned history in snapshot mode, availability through the command 
   });
 
   it("a host undo refusal carries the host's rejection, and an unknown answer requests resynchronization", async () => {
-    const h = hostHistory({ canUndo: true, undoLabel: "Move", canRedo: false });
+    const h = backendHistory({
+      canUndo: true,
+      undoLabel: "Move",
+      canRedo: false,
+    });
     const { model } = seededModel(h.options);
     const seen = watch(model);
     const refused = model.undo();
@@ -144,14 +152,24 @@ describe("host-owned history in snapshot mode, availability through the command 
   });
 });
 
-describe("host-owned history needs its host callbacks", () => {
-  it("host history without onUndo, onRedo or a historyState provider is misuse", () => {
+describe("history kept by the backend needs its callbacks", () => {
+  it("backend history without onUndo, onRedo or a historyState provider is misuse", () => {
     const untyped = {
+      idGenerator: createCounterIdGenerator(),
+      onSubmit: async () => ({ status: "accepted" as const }),
+      history: "backend",
+    };
+    // @ts-expect-error the backend callbacks are required
+    expect(() => createSyncedModel(untyped)).toThrow(MisuseError);
+  });
+
+  it('the old value history: "host" is refused with an error that names "backend"', () => {
+    const old = {
       idGenerator: createCounterIdGenerator(),
       onSubmit: async () => ({ status: "accepted" as const }),
       history: "host",
     };
-    // @ts-expect-error the host callbacks are required
-    expect(() => createSyncedModel(untyped)).toThrow(MisuseError);
+    // @ts-expect-error the value was renamed
+    expect(() => createSyncedModel(old)).toThrow(/renamed.*"backend"/);
   });
 });

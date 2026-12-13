@@ -24,9 +24,9 @@ import type { CommitNotice, Submission } from "../../edit/adapter/types.js";
 import { createEventHub } from "../../edit/events/event-hub.js";
 import { globalTimers } from "../../edit/policy/verdict-env.js";
 import { checkOptions, numericOrder } from "./adapter-options.js";
+import { createHostSyncHistory } from "./backend-history.js";
 import { placeholdersOf } from "./creation-flow.js";
 import { delegateTo } from "./creation-handover.js";
-import { createHostSyncHistory } from "./host-history.js";
 import { createLocalSyncHistory } from "./local-history.js";
 import { pushOrQueue } from "./snapshot-push.js";
 import { settleAllSilently, settleFromHost } from "./snapshot-settle.js";
@@ -77,7 +77,7 @@ export function createSnapshotAdapter(
   const { hub } = state;
   const deps = { validators, onSubmit: options.onSubmit };
   const history: SyncHistory =
-    options.history === "host"
+    options.history === "backend"
       ? createHostSyncHistory(state, options)
       : createLocalSyncHistory(state, deps, options.historyLimit);
   state.history = history;

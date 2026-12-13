@@ -25,7 +25,7 @@ export function checkOptions(options: SnapshotAdapterOptions): void {
   )
     throw new MisuseError("`compareRevisions` must be a function");
   if (
-    options.history === "host" &&
+    options.history === "backend" &&
     !(
       typeof options.onUndo === "function" &&
       typeof options.onRedo === "function" &&
@@ -33,14 +33,18 @@ export function checkOptions(options: SnapshotAdapterOptions): void {
     )
   )
     throw new MisuseError(
-      "Host-owned history needs `onUndo`, `onRedo` and a `historyState` provider",
+      "History kept by the backend needs `onUndo`, `onRedo` and a `historyState` provider",
+    );
+  if ((options.history as unknown) === "host")
+    throw new MisuseError(
+      '`history: "host"` was renamed to `history: "backend"`',
     );
   if (
     options.history !== undefined &&
     options.history !== "local" &&
-    options.history !== "host"
+    options.history !== "backend"
   )
-    throw new MisuseError('`history` must be "local" or "host"');
+    throw new MisuseError('`history` must be "local" or "backend"');
   if (
     options.nodeCreation !== undefined &&
     options.nodeCreation !== "local" &&

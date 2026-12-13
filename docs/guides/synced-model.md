@@ -407,7 +407,7 @@ This section answers who keeps the undo history. Choose with the `history` optio
   patch to `onSubmit` like any edit. While the newest edit (the one undo would revert) is
   still pending or unknown, undo is refused with the code `edit-pending`, and
   `historyState().undoReason` says why; it becomes available when the answer arrives.
-- `"host"`: the backend keeps the history.
+- `"backend"`: the backend keeps the history.
   `onUndo({ operationId })` and `onRedo` answer like `onSubmit`, the command is `pending`
   until they do, and the effect arrives with your next sync. `historyState()` is read from
   your `historyState` function (availability, labels, reasons) after every change and

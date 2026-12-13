@@ -147,7 +147,7 @@ export type SyncHistoryOptions =
       readonly historyLimit?: number;
     }
   | {
-      readonly history: "host";
+      readonly history: "backend";
       readonly onUndo: (
         request: BackendHistoryRequest,
       ) => Promise<BackendAnswer>;

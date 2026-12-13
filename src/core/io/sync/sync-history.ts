@@ -1,6 +1,6 @@
 /**
  * The history keeper of the snapshot adapter, in either mode (`local-history.ts` and
- * `host-history.ts` implement it), and the helpers both share.
+ * `backend-history.ts` implement it), and the helpers both share.
  *
  * It hears the edit flow through `HistoryHooks` and answers undo, redo and the history
  * state. A `history` event is published only when the state actually changed.
