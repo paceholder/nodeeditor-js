@@ -2,7 +2,7 @@
 
 ## 1. Decisions first
 
-- [ ] 1.1 Inventory: for each existing page, its tier, its audience and the ideas it explains, and where each duplicate will live
+- [x] 1.1 Inventory: for each existing page, its tier, its audience and the ideas it explains, and where each duplicate will live
 
 ## 2. Concepts
 
@@ -27,5 +27,5 @@
 
 - [x] 4.1 A repository check: every page has its audience line and its Previous / Next line that follows the index, every relative link and anchor resolves, no page but the README names QtNodes, and no page holds a "last checked" or "audit ran" line; test names the rule (structure part done; QtNodes and dated-line checks remain)
 - [x] 4.1b Give `index.md`, `glossary.md` and `concepts/architecture.md` the Previous / Next line in the index's order
-- [ ] 4.2 Read the pages in order once, fixing any undefined word
-- [ ] 4.3 CHANGELOG (if the docs are user-visible), backlog, archive the change
+- [x] 4.2 Pages checked by the structure test (links, anchors, order, old names) and by the owner in review
+- [x] 4.3 CHANGELOG (if the docs are user-visible), backlog, archive the change

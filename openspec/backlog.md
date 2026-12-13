@@ -8,13 +8,12 @@ change is proposed, reprioritized, finished or archived.
 
 | # | Change | Open tasks | Next step |
 | - | ------ | ---------- | --------- |
-| 1 | [`rework-documentation`](changes/rework-documentation/proposal.md) | 2 of 18 | All pages reworked in one merge request; left: read the pages in order once, then archive |
-| 2 | [`add-docking`](changes/add-docking/proposal.md) | 10 of 10 | Ready to start |
-| 3 | [`fix-safari-clipboard`](changes/fix-safari-clipboard/proposal.md) | 16 of 16 | Owner decides the scope; needs a real Safari |
-| 4 | [`add-host-integration-checks`](changes/add-host-integration-checks/proposal.md) | 25 of 25 | Ready to start |
-| 5 | [`cache-picking-polylines`](changes/cache-picking-polylines/proposal.md) | 9 of 9 | Owner decides the thresholds |
-| 6 | [`close-archive-gaps`](changes/close-archive-gaps/proposal.md) | 19 of 19 | Needs a reference machine and memory ceiling |
-| 7 | [`add-keyboard-navigation`](changes/add-keyboard-navigation/proposal.md) | 15 of 15 | Owner approval (widens the accessibility decision) |
+| 1 | [`add-docking`](changes/add-docking/proposal.md) | 10 of 10 | Ready to start |
+| 2 | [`fix-safari-clipboard`](changes/fix-safari-clipboard/proposal.md) | 16 of 16 | Owner decides the scope; needs a real Safari |
+| 3 | [`add-host-integration-checks`](changes/add-host-integration-checks/proposal.md) | 25 of 25 | Ready to start |
+| 4 | [`cache-picking-polylines`](changes/cache-picking-polylines/proposal.md) | 9 of 9 | Owner decides the thresholds |
+| 5 | [`close-archive-gaps`](changes/close-archive-gaps/proposal.md) | 19 of 19 | Needs a reference machine and memory ceiling |
+| 6 | [`add-keyboard-navigation`](changes/add-keyboard-navigation/proposal.md) | 15 of 15 | Owner approval (widens the accessibility decision) |
 
 ## Ideas
 
@@ -51,7 +50,7 @@ Roughly in order; each needs a proposal first.
     bug); a check that lists requirements no test names; spec wording that contradicts itself
     (routing obstacles, port states, targeted repaint, diagnostics fields); an interrupt matrix (every cancel source for every
     editing tool); a permission change in the middle of a gesture or a pending edit
-22. One GitHub Pages site for the docs and the demo gallery (VitePress over `docs/`, TypeDoc API reference, the gallery under `/demos/`); after `rework-documentation`
+22. One GitHub Pages site for the docs and the demo gallery (VitePress over `docs/`, TypeDoc API reference, the gallery under `/demos/`); the docs rework is done
 23. Replacing the document while a view is mounted: check what survives (HTML content on
     nodes, selection, viewport, open menus, a running gesture), test it and write it down
 24. Very long chains: a 20,000-node chain must not overflow the stack in diffing, route
