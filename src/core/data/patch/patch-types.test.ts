@@ -6,7 +6,7 @@ import type { Patch } from "./types.js";
 describe("plain data", () => {
   it("a patch survives JSON stringify and parse unchanged", () => {
     const patch: Patch = {
-      idCursor: { n: 2, p: 1, c: 1 },
+      idCounters: { n: 2, p: 1, c: 1 },
       ops: [
         { op: "add", entity: "node", record: mkNode("n1"), seq: 1 },
         { op: "add", entity: "port", record: mkPort("p1", "n1"), seq: 1 },

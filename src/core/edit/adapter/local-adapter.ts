@@ -10,10 +10,10 @@
 
 import {
   createCounterIdGenerator,
-  cursorProblem,
-  EMPTY_CURSOR,
-  type IdCursor,
+  EMPTY_ID_COUNTERS,
+  type IdCounters,
   type IdGenerator,
+  idCountersProblem,
 } from "../../base/ids/id-generator.js";
 import { type OperationId, operationId } from "../../base/ids/ids.js";
 import { MisuseError, type Rejection, rejectionOf } from "../../base/result.js";
@@ -26,7 +26,7 @@ import type { AppliedPatch } from "../../data/patch/types.js";
 import type { PatchValidator } from "../../data/patch/validator.js";
 import { createEventHub } from "../events/event-hub.js";
 import { createLocalHistory } from "../history/local-history.js";
-import { advanceCursor } from "./cursor.js";
+import { advanceIdCounters } from "./id-counters.js";
 import { checkReplacement, replaceStoreContents } from "./replace-document.js";
 import type {
   Accepted,
@@ -82,9 +82,9 @@ export function createLocalAdapter(
   const notifyCommit = (notice: CommitNotice): void => {
     for (const listener of [...commitListeners]) listener(notice);
   };
-  let cursor: IdCursor = EMPTY_CURSOR;
-  // Cursor past the queued submissions; dropped when none is left.
-  let reserved: IdCursor | undefined;
+  let counters: IdCounters = EMPTY_ID_COUNTERS;
+  // Counters past the queued submissions; dropped when none is left.
+  let reserved: IdCounters | undefined;
   let queuedSubmits = 0;
   let operations = 0;
   let disposed = false;
@@ -117,7 +117,7 @@ export function createLocalAdapter(
     });
     if (!result.ok) return reject(sub, result.rejection);
     const applied = result.value;
-    cursor = advanceCursor(generator, cursor, sub.patch);
+    counters = advanceIdCounters(generator, counters, sub.patch);
     if (applied.patch.ops.length > 0)
       notifyCommit({
         kind: "change",
@@ -254,8 +254,8 @@ export function createLocalAdapter(
         if (at >= 0) commitListeners.splice(at, 1);
       };
     },
-    idCursor: () => cursor,
-    planningCursor: () => reserved ?? cursor,
+    idCounters: () => counters,
+    planningIdCounters: () => reserved ?? counters,
     revision,
     mintOperationId: mint,
     replaceDocument(replacement) {
@@ -268,14 +268,14 @@ export function createLocalAdapter(
       if (
         typeof replacement !== "object" ||
         replacement === null ||
-        cursorProblem(replacement.idCursor) !== undefined
+        idCountersProblem(replacement.idCounters) !== undefined
       ) {
         throw new MisuseError(
-          "replaceDocument expects records and an ID cursor",
+          "replaceDocument expects records and ID counters",
         );
       }
       replaceStoreContents(store, checkReplacement(replacement));
-      cursor = replacement.idCursor;
+      counters = replacement.idCounters;
       notifyCommit({ kind: "reset" });
       const hadHistory = history.state().canUndo || history.state().canRedo;
       history.clear();
@@ -316,7 +316,7 @@ export function createLocalAdapter(
       }
       if (!hub.isDispatching()) return run(sub, recordLocal(sub));
       // Reserve the queued patch's IDs now, so the next plan continues after them.
-      reserved = advanceCursor(generator, reserved ?? cursor, sub.patch);
+      reserved = advanceIdCounters(generator, reserved ?? counters, sub.patch);
       queuedSubmits += 1;
       return deferred(sub.operationId, () => {
         try {

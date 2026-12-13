@@ -1,10 +1,10 @@
 // Headless graph model, commands, policies, and serialization.
 // Must stay free of DOM, browser globals, and React.
 
-export type { IdCursor, IdGenerator } from "./base/ids/id-generator.js";
+export type { IdCounters, IdGenerator } from "./base/ids/id-generator.js";
 export {
   createCounterIdGenerator,
-  EMPTY_CURSOR,
+  EMPTY_ID_COUNTERS,
 } from "./base/ids/id-generator.js";
 export type {
   ConnectionId,

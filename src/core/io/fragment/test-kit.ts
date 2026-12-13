@@ -29,7 +29,7 @@ export function contextOf(
 ): PlanContext {
   return {
     reader: model.reader,
-    ids: createIdAllocator(model.idGenerator, model.idCursor()),
+    ids: createIdAllocator(model.idGenerator, model.idCounters()),
     registry: model.registry,
     policy,
     sizeLimits: (node) => resolveSizeLimits(node, model.registry),
@@ -48,7 +48,7 @@ export function setRawPayload(
       .map((n) => (n.id === id ? { ...n, payload: payload as never } : n)),
     ports: model.reader.ports(),
     connections: model.reader.connections(),
-    idCursor: model.idCursor(),
+    idCounters: model.idCounters(),
   });
 }
 

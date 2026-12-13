@@ -6,7 +6,7 @@
  * presentation order. Fields that hold their default value are omitted (rotation 0,
  * mirrored false, z 0, limit "unlimited", kind "default"); load fills them back in.
  */
-import type { IdCursor } from "../../base/ids/id-generator.js";
+import type { IdCounters } from "../../base/ids/id-generator.js";
 import type { Rejection } from "../../base/result.js";
 import type {
   AttachmentLimit,
@@ -78,8 +78,8 @@ export interface ConnectionSnapshot {
 export interface GraphSnapshot {
   readonly format: typeof SNAPSHOT_FORMAT;
   readonly version: typeof FORMAT_VERSION;
-  /** Generator cursor, omitted in fragments. */
-  readonly idCursor?: IdCursor;
+  /** ID generator counters, omitted in fragments. */
+  readonly idCounters?: IdCounters;
   /** Paint order: `(z, seq)` ascending. */
   readonly nodes: readonly NodeSnapshot[];
   /** Collection order. */

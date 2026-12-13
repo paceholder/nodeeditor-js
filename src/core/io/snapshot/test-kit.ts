@@ -13,7 +13,7 @@ export function sampleSnapshot(): Record<string, unknown> {
   return {
     format: "@paceholder/nodeeditor-js/graph",
     version: 1,
-    idCursor: { c: 1, n: 2, p: 3 },
+    idCounters: { c: 1, n: 2, p: 3 },
     nodes: [
       {
         id: "n1",
@@ -153,7 +153,7 @@ export function randomGraph(next: () => number): GraphSnapshot {
   };
 }
 
-/** Compare ignoring `seq`-derived order of equal entities and the cursor. */
+/** Compare ignoring `seq`-derived order of equal entities and the ID counters. */
 export function canonical(s: GraphSnapshot) {
   const byId = <T extends { id: string }>(xs: readonly T[]) =>
     [...xs].sort((a, b) => a.id.localeCompare(b.id));

@@ -61,14 +61,14 @@ export function effectsOf(ops: readonly PatchOp[]): PlanEffects {
   };
 }
 
-/** A ready plan whose patch carries the cursor of any IDs the planner allocated. */
+/** A ready plan whose patch carries the ID counters of any IDs the planner allocated. */
 export function ready(
   label: string,
   ops: readonly PatchOp[],
   ids: IdAllocator,
 ): PlanResult {
-  const cursor = ids.cursor();
-  const patch: Patch = cursor ? { ops, idCursor: cursor } : { ops };
+  const counters = ids.counters();
+  const patch: Patch = counters ? { ops, idCounters: counters } : { ops };
   return { kind: "ready", patch, label, effects: effectsOf(ops) };
 }
 

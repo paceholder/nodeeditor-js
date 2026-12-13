@@ -7,14 +7,14 @@
 
 import { applyPatch } from "../../data/patch/apply.js";
 import type { Patch } from "../../data/patch/types.js";
-import { advanceCursor } from "../../edit/adapter/cursor.js";
+import { advanceIdCounters } from "../../edit/adapter/id-counters.js";
 import { displayPatch } from "./display-diff.js";
 import { rebase } from "./rebase.js";
 import { involvedIn, type PendingEntry, type SyncState } from "./sync-state.js";
 
 /** Apply `patch` to the displayed store and announce it. Returns the operation count. */
 export function applyExternal(state: SyncState, patch: Patch): number {
-  state.cursor = advanceCursor(state.generator, state.cursor, patch);
+  state.counters = advanceIdCounters(state.generator, state.counters, patch);
   if (patch.ops.length === 0) return 0;
   const { store, reader } = state.displayed;
   const operationId = state.mint();

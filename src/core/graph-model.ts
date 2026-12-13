@@ -8,7 +8,7 @@
  * not a patch) throws `MisuseError`.
  */
 
-import type { IdCursor, IdGenerator } from "./base/ids/id-generator.js";
+import type { IdCounters, IdGenerator } from "./base/ids/id-generator.js";
 import type { NodeId, OperationId } from "./base/ids/ids.js";
 import { MisuseError } from "./base/result.js";
 import type { Revision } from "./base/revision.js";
@@ -131,7 +131,7 @@ export interface GraphModelCore {
   historyState(): HistoryState;
   on: EventHub["on"];
   addValidator(validator: PatchValidator): () => void;
-  idCursor(): IdCursor;
+  idCounters(): IdCounters;
   revision(): Revision;
   /**
    * Low-level whole-document replacement used by `loadSnapshot`. It checks its records
@@ -223,7 +223,7 @@ export function buildGraphModel(
     {
       reader: adapter.reader,
       idGenerator: adapter.idGenerator,
-      idCursor: () => adapter.planningCursor(),
+      idCounters: () => adapter.planningIdCounters(),
       submit: (patch, o) => core.submit(patch, o),
       undo: () => adapter.undo(),
       redo: () => adapter.redo(),
@@ -326,7 +326,7 @@ function buildCore(adapter: ModelAdapter): GraphModelCore {
     historyState: () => adapter.historyState(),
     on: (type, handler) => adapter.on(type, handler),
     addValidator: (validator) => adapter.addValidator(validator),
-    idCursor: () => adapter.idCursor(),
+    idCounters: () => adapter.idCounters(),
     revision: () => adapter.revision(),
     replaceDocument: (replacement) => adapter.replaceDocument(replacement),
     dispose: () => adapter.dispose(),

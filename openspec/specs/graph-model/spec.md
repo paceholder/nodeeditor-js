@@ -157,9 +157,9 @@ An update operation names fields to change with their old and new values. Only t
 - **WHEN** an update's fields are parsed from the JSON text `{"__proto__":{"old":{},"new":{"title":"x"}}}`
 - **THEN** the patch is rejected with `malformed-record` and the stored node keeps a plain prototype and no title
 
-#### Scenario: A prototype key in a patch ID cursor
-- **WHEN** a patch carries an ID cursor parsed from `{"__proto__":{"n":5}}`
-- **THEN** the patch is rejected with `malformed-record` and the model's cursor is unchanged
+#### Scenario: A prototype key in patch ID counters
+- **WHEN** a patch carries ID counters parsed from `{"__proto__":{"n":5}}`
+- **THEN** the patch is rejected with `malformed-record` and the model's ID counters are unchanged
 
 ### Requirement: Explicit insertion sequences are bounded and unique
 Every entity has an insertion sequence, a positive integer that fixes collection order. An add MAY carry an explicit sequence (undo uses this to restore an entity in its old place). An explicit sequence SHALL be an integer from 1 to 2^40 and SHALL NOT equal the sequence of another live entity of the same kind or of another add of the same kind in the same patch; otherwise the patch is rejected with `conflict` and nothing changes.
@@ -195,21 +195,21 @@ World coordinates are supported within plus or minus 10,000,000 (1e7) units. Rec
 - **THEN** the patch is rejected with `out-of-range`
 
 ### Requirement: ID counters never wrap or reset
-The default ID generator mints IDs from one counter per entity kind (`n1`, `p1`, ...) kept in the saved ID cursor. It SHALL NOT treat a counter that is not a safe integer as zero, SHALL raise a misuse error instead of minting past the largest safe integer, and SHALL ignore an observed outside ID whose counter exceeds 2^50. Numeric ID cursor values in snapshots and patches SHALL be safe integers.
+The default ID generator mints IDs from one counter per entity kind (`n1`, `p1`, ...) kept in the ID counters saved with the snapshot. It SHALL NOT treat a counter that is not a safe integer as zero, SHALL raise a misuse error instead of minting past the largest safe integer, and SHALL ignore an observed outside ID whose counter exceeds 2^50. Numeric ID counter values in snapshots and patches SHALL be safe integers.
 
 #### Scenario: Loading an ID at the largest safe integer
 - **WHEN** a snapshot holding a node whose ID counter is the largest safe integer is loaded, and two nodes are created
 - **THEN** both creates succeed with distinct IDs that were never used
 
-#### Scenario: A cursor value that is not a safe integer
-- **WHEN** a snapshot carries the ID cursor `{"n": 1e300}`
-- **THEN** loading fails with an error at `idCursor.n`
+#### Scenario: An ID counter value that is not a safe integer
+- **WHEN** a snapshot carries the ID counters `{"n": 1e300}`
+- **THEN** loading fails with an error at `idCounters.n`
 
-### Requirement: ID cursors merge forward for numbers and text
-When a patch commits, its ID cursor is merged into the model's cursor. A host ID generator MAY provide a `merge` function, which then decides. Without one, a number SHALL replace a smaller number, and a text value (or a value of another type) SHALL replace the current one.
+### Requirement: ID counters merge forward for numbers and text
+When a patch commits, its ID counters are merged into the model's ID counters. A host ID generator MAY provide a `merge` function, which then decides. Without one, a number SHALL replace a smaller number, and a text value (or a value of another type) SHALL replace the current one.
 
 #### Scenario: A text counter with no observe function
-- **WHEN** a host generator keeps text values in its cursor, has no `observe` or `merge`, and four nodes are created one after another
+- **WHEN** a host generator keeps text values in its ID counters, has no `observe` or `merge`, and four nodes are created one after another
 - **THEN** all four creates are accepted with four different IDs
 
 ### Requirement: One revision type

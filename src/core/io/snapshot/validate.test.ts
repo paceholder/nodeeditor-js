@@ -33,7 +33,7 @@ describe("composed validator", () => {
   it("returns the typed, normalized snapshot for valid input", () => {
     const r = validateSnapshot(sampleSnapshot());
     expect(r.ok && r.value.nodes.map((n) => n.id)).toEqual(["n1", "n2"]);
-    expect(r.ok && r.value.idCursor).toEqual({ c: 1, n: 2, p: 3 });
+    expect(r.ok && r.value.idCounters).toEqual({ c: 1, n: 2, p: 3 });
   });
 
   it("accepts what export produces", () => {

@@ -49,9 +49,12 @@ export function recordOf(
 /** IDs the editor issues for this one client; never a fixture ID. */
 function clientIds(): IdGenerator {
   return {
-    next(kind, cursor) {
-      const n = Number(cursor[kind] ?? 0) + 1;
-      return { id: `client-${kind}-${n}`, cursor: { ...cursor, [kind]: n } };
+    next(kind, counters) {
+      const n = Number(counters[kind] ?? 0) + 1;
+      return {
+        id: `client-${kind}-${n}`,
+        counters: { ...counters, [kind]: n },
+      };
     },
   };
 }

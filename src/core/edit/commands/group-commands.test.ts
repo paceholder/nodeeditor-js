@@ -251,7 +251,7 @@ describe("capabilities and read-only mode", () => {
       ports,
       connections,
       groups,
-      idCursor: seed.model.idCursor(),
+      idCounters: seed.model.idCounters(),
     });
     expect(model.reader.groupMembers(id)).toHaveLength(1);
     for (const command of [

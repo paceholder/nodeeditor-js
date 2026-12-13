@@ -134,11 +134,11 @@ describe("shape validation", () => {
     expect(e[0]).toMatchObject({ code: "unsupported-section", path: "routes" });
   });
 
-  it("treats a fragment as a snapshot without an ID cursor", () => {
-    const { idCursor: _omit, ...fragment } = sampleSnapshot();
+  it("treats a fragment as a snapshot without ID counters", () => {
+    const { idCounters: _omit, ...fragment } = sampleSnapshot();
     expect(validateSnapshot(fragment, { fragment: true }).ok).toBe(true);
     expect(errorsOf(sampleSnapshot(), { fragment: true })[0]?.path).toBe(
-      "idCursor",
+      "idCounters",
     );
   });
 });

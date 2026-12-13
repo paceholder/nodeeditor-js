@@ -10,7 +10,7 @@
  * missing, and one without `new` removes it.
  */
 
-import type { IdCursor } from "../../base/ids/id-generator.js";
+import type { IdCounters } from "../../base/ids/id-generator.js";
 import type {
   ConnectionId,
   GroupId,
@@ -119,8 +119,8 @@ export type PatchOp =
 
 export interface Patch {
   readonly ops: readonly PatchOp[];
-  /** New ID generator cursor. Only ever moves the model's cursor forward. */
-  readonly idCursor?: IdCursor;
+  /** New ID counters. Only ever move the model's ID counters forward. */
+  readonly idCounters?: IdCounters;
 }
 
 /** Where a change came from. Only `local` edits enter local undo history. */

@@ -11,7 +11,7 @@ import type { OperationId } from "../../base/ids/ids.js";
 import { type Rejection, rejectionOf } from "../../base/result.js";
 import { applyPatch } from "../../data/patch/apply.js";
 import type { PatchValidator } from "../../data/patch/validator.js";
-import { advanceCursor } from "../../edit/adapter/cursor.js";
+import { advanceIdCounters } from "../../edit/adapter/id-counters.js";
 import type {
   Accepted,
   Rejected,
@@ -129,7 +129,11 @@ export function runSubmission(
   });
   if (!result.ok) return refuse(state, sub, result.rejection);
   const applied = result.value;
-  state.cursor = advanceCursor(state.generator, state.cursor, sub.patch);
+  state.counters = advanceIdCounters(
+    state.generator,
+    state.counters,
+    sub.patch,
+  );
   if (applied.patch.ops.length === 0) {
     return {
       ok: true,

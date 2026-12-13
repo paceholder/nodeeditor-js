@@ -17,7 +17,7 @@
  * History, selection, viewport and gestures on untouched entities are not affected.
  */
 import { rejectionOf } from "../../base/result.js";
-import { advanceCursor } from "../../edit/adapter/cursor.js";
+import { advanceIdCounters } from "../../edit/adapter/id-counters.js";
 import { replaceStoreContents } from "../../edit/adapter/replace-document.js";
 import { prepareLoad } from "../snapshot/load.js";
 import type { SnapshotError } from "../snapshot/snapshot-types.js";
@@ -91,9 +91,9 @@ export function pushNow(
 
   state.confirmed = candidate;
   if (revision !== undefined) state.lastHostRevision = { value: revision };
-  state.cursor = advanceCursor(state.generator, state.cursor, {
+  state.counters = advanceIdCounters(state.generator, state.counters, {
     ops: [],
-    idCursor: replacement.idCursor,
+    idCounters: replacement.idCounters,
   });
   let operations = 0;
   state.hub.dispatch(() => {

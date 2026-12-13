@@ -155,7 +155,7 @@ describe("paste is a pure plan", () => {
     const { a, b } = pairWithNeighbour(model);
     const fragment = fragmentOf(model, [a.node, b.node]);
     const state = model.reader.state();
-    const cursor = model.idCursor();
+    const counters = model.idCounters();
     const plan = paste(
       {
         kind: "paste",
@@ -167,9 +167,9 @@ describe("paste is a pure plan", () => {
     expect(plan.kind === "ready" && plan.label).toBe("Paste");
     if (plan.kind === "ready") {
       expect(plan.patch.ops.every((op) => op.op === "add")).toBe(true);
-      expect(plan.patch.idCursor).toBeDefined();
+      expect(plan.patch.idCounters).toBeDefined();
     }
     expect(model.reader.state()).toBe(state);
-    expect(model.idCursor()).toEqual(cursor);
+    expect(model.idCounters()).toEqual(counters);
   });
 });

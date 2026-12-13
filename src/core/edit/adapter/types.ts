@@ -12,7 +12,7 @@
  * adapter without a second adapter interface.
  */
 
-import type { IdCursor, IdGenerator } from "../../base/ids/id-generator.js";
+import type { IdCounters, IdGenerator } from "../../base/ids/id-generator.js";
 import type { NodeId, OperationId } from "../../base/ids/ids.js";
 import type { Rejection, RejectionCode } from "../../base/result.js";
 import type { Revision } from "../../base/revision.js";
@@ -128,17 +128,17 @@ export interface ModelAdapter {
    * listener must not submit. Returns a function that removes it.
    */
   onCommit(listener: (notice: CommitNotice) => void): () => void;
-  /** Current ID cursor; only ever moves forward. */
-  idCursor(): IdCursor;
+  /** Current ID counters; they only ever move forward. */
+  idCounters(): IdCounters;
   /**
-   * The cursor planners should allocate from: the committed cursor, advanced past every
+   * The ID counters planners should allocate from: the committed ones, advanced past every
    * submission still queued, so commands issued from one handler do not collide.
    */
-  planningCursor(): IdCursor;
+  planningIdCounters(): IdCounters;
   revision(): Revision;
   mintOperationId(): OperationId;
   /**
-   * Replace the whole document atomically, set the ID cursor, clear local history and
+   * Replace the whole document atomically, set the ID counters, clear local history and
    * emit one `reset` event. The replacement is checked first; bad input
    * throws `MisuseError` with nothing changed, as does a call from inside an event
    * handler (its revision could not be returned). `loadSnapshot` is the public entry

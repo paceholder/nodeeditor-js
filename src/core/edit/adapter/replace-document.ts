@@ -11,7 +11,7 @@
  * order given (groups, then nodes, then ports, then connections), which makes the loaded collection
  * order equal to the snapshot order.
  */
-import type { IdCursor } from "../../base/ids/id-generator.js";
+import type { IdCounters } from "../../base/ids/id-generator.js";
 import type { NodeId, PortId } from "../../base/ids/ids.js";
 import { MisuseError, type Rejection, type Result } from "../../base/result.js";
 import type {
@@ -36,8 +36,8 @@ export interface DocumentReplacement {
   readonly connections: readonly ConnectionRecord[];
   /** Groups in document order; omitted means none. */
   readonly groups?: readonly GroupRecord[];
-  /** Becomes the model's cursor (not merged: the document owns its retired IDs). */
-  readonly idCursor: IdCursor;
+  /** Becomes the model's ID counters (not merged: the document owns its retired IDs). */
+  readonly idCounters: IdCounters;
   /** Origin reported on the `reset` event; defaults to `local`. */
   readonly origin?: ChangeOrigin;
 }

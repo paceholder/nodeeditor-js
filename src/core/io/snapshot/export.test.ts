@@ -46,7 +46,7 @@ describe("export", () => {
     }
   });
 
-  it("omits fields that hold their default and the cursor in fragments", () => {
+  it("omits fields that hold their default and the ID counters in fragments", () => {
     const model = makeModel();
     make(model, "pipe");
     const snapshot = exportSnapshot(model);
@@ -54,9 +54,9 @@ describe("export", () => {
     expect(node).not.toHaveProperty("rotation");
     expect(node).not.toHaveProperty("mirrored");
     expect(node).not.toHaveProperty("z");
-    expect(snapshot.idCursor).toBeDefined();
+    expect(snapshot.idCounters).toBeDefined();
     expect(exportSnapshot(model, { fragment: true })).not.toHaveProperty(
-      "idCursor",
+      "idCounters",
     );
   });
 });
@@ -83,7 +83,7 @@ describe("excluded content", () => {
     expect(keys).toEqual([
       "connections",
       "format",
-      "idCursor",
+      "idCounters",
       "nodes",
       "version",
     ]);

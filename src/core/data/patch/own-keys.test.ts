@@ -31,14 +31,14 @@ describe("update fields are the record's own fields", () => {
     }
   });
 
-  it("rejects a patch ID cursor with a __proto__ key", () => {
+  it("rejects patch ID counters with a __proto__ key", () => {
     const { apply } = seeded();
-    const idCursor = JSON.parse('{"__proto__":{"n":5}}');
-    const r = apply({ ops: [addNode("n3")], idCursor });
+    const idCounters = JSON.parse('{"__proto__":{"n":5}}');
+    const r = apply({ ops: [addNode("n3")], idCounters });
     expect(!r.ok && r.rejection.code).toBe("malformed-record");
   });
 
-  it("rejects a patch ID cursor whose values are not safe integers or text", () => {
+  it("rejects patch ID counters whose values are not safe integers or text", () => {
     const { reader, apply } = seeded();
     const bad: unknown[] = [
       [],
@@ -47,16 +47,16 @@ describe("update fields are the record's own fields", () => {
       { n: {} },
       { n: 1e300 },
     ];
-    for (const idCursor of bad) {
-      const r = apply({ ops: [addNode("n3")], idCursor } as unknown as Patch);
+    for (const idCounters of bad) {
+      const r = apply({ ops: [addNode("n3")], idCounters } as unknown as Patch);
       expect(!r.ok && r.rejection.code).toBe("malformed-record");
     }
     expect(reader.getNode(nodeId("n3"))).toBeUndefined();
   });
 
-  it("accepts a cursor of safe integers and text", () => {
+  it("accepts ID counters of safe integers and text", () => {
     const { apply } = seeded();
-    const r = apply({ ops: [addNode("n3")], idCursor: { n: 3, x: "abc" } });
+    const r = apply({ ops: [addNode("n3")], idCounters: { n: 3, x: "abc" } });
     expect(r.ok).toBe(true);
   });
 });

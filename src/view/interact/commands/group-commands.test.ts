@@ -170,7 +170,7 @@ describe("group and ungroup shortcuts: the commands", () => {
       ports,
       connections,
       groups,
-      idCursor: seeded.h.model.idCursor(),
+      idCounters: seeded.h.model.idCounters(),
     });
     ro.h.selection.replace([nodeKey(N("a")), nodeKey(N("c"))]);
     for (const id of [COMMAND_IDS.group, COMMAND_IDS.ungroup]) {

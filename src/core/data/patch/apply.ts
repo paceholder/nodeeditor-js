@@ -6,7 +6,7 @@
  * untouched, so any rejection means "nothing changed". The store itself neither validates
  * nor rolls back, which is why all checks happen first.
  */
-import { cursorProblem } from "../../base/ids/id-generator.js";
+import { idCountersProblem } from "../../base/ids/id-generator.js";
 import type {
   ConnectionId,
   GroupId,
@@ -137,9 +137,11 @@ export function applyPatch(
   if (!Array.isArray(patch.ops)) {
     return reject("malformed-record", "Patch ops must be an array");
   }
-  const badCursor =
-    patch.idCursor === undefined ? undefined : cursorProblem(patch.idCursor);
-  if (badCursor) return reject("malformed-record", `Patch ${badCursor}`);
+  const badCounters =
+    patch.idCounters === undefined
+      ? undefined
+      : idCountersProblem(patch.idCounters);
+  if (badCounters) return reject("malformed-record", `Patch ${badCounters}`);
   const stage = createStagedState(reader);
   for (const op of patch.ops) {
     const rejection = applyOp(stage, op);
@@ -161,7 +163,9 @@ export function applyPatch(
     return seq === undefined ? op : { ...op, seq };
   });
   const applied: Patch =
-    patch.idCursor === undefined ? { ops } : { ops, idCursor: patch.idCursor };
+    patch.idCounters === undefined
+      ? { ops }
+      : { ops, idCounters: patch.idCounters };
   return ok({
     patch: applied,
     changed: changedIds(ops),

@@ -61,7 +61,7 @@ describe("reference validation", () => {
   });
 
   it("fragments must be self-contained", () => {
-    const { idCursor: _omit, ...fragment } = sampleSnapshot();
+    const { idCounters: _omit, ...fragment } = sampleSnapshot();
     (fragment.nodes as unknown[]).pop();
     const r = validateSnapshot(fragment, { fragment: true });
     expect(r.ok).toBe(false);

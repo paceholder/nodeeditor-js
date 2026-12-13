@@ -58,9 +58,9 @@ describe("inverse construction", () => {
     expect(JSON.stringify(update)).not.toContain("undefined");
   });
 
-  it("never carries the ID cursor", () => {
-    const inv = invertPatch({ ...patch, idCursor: { n: 5 } });
-    expect("idCursor" in inv).toBe(false);
+  it("never carries the ID counters", () => {
+    const inv = invertPatch({ ...patch, idCounters: { n: 5 } });
+    expect("idCounters" in inv).toBe(false);
   });
 
   it("refuses to invert an add that has no seq", () => {
