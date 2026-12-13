@@ -15,7 +15,7 @@ same validator.
 {
   "format": "@paceholder/nodeeditor-js/graph",
   "version": 1,
-  "idCursor": { "c": 1, "n": 2, "p": 3 },
+  "idCounters": { "c": 1, "n": 2, "p": 3 },
   "nodes": [
     {
       "id": "n1",
@@ -43,7 +43,7 @@ do not repeat their `node` field.
 
 | Entry | Required | Optional (omitted when equal to the default) |
 | --- | --- | --- |
-| snapshot | `format`, `version`, `nodes`, `connections` | `idCursor`, `groups` (omitted when empty); reserved `assemblies`, `references`, `routes` |
+| snapshot | `format`, `version`, `nodes`, `connections` | `idCounters`, `groups` (omitted when empty); reserved `assemblies`, `references`, `routes` |
 | node | `id`, `type`, `position`, `size`, `ports`, `payload` | `rotation` (0), `mirrored` (false), `z` (0), `title`, `status`, `capabilities`, `group` |
 | port | `id`, `direction`, `typeKey` | `limit` ("unlimited"), `label`, `placement` |
 | connection | `id`, `from`, `to` | `kind` ("default"), `route` (omitted when empty) |
@@ -120,23 +120,25 @@ Order is explicit in arrays and never depends on object key order.
 - `connections`: collection order.
 - `groups`: collection order, which is also the stacking order of overlapping frames.
 - Object keys are written in a fixed order, so equal state gives byte-identical JSON text.
-  The ID cursor keys are written sorted.
+  The keys of the ID counters are written sorted.
 
 ### ID high-water marks
 
-`idCursor` is the ID generator's state, copied from the model on export. The default
-generator keeps one counter per kind (`n`, `p`, `c`, ...), so a deleted `n7` is never
-handed out again after save and load. On load the cursor becomes the
-snapshot's cursor and is then advanced past every ID found in the snapshot, group IDs included (through the
-generator's `observe`), so a hand-edited file with a node `n12` and a cursor at 9 still
-cannot cause reuse. A custom generator without `observe` has its cursor used as-is.
-Cursor values must be text or safe integers, and a key named `__proto__` is an error at
-its path (`idCursor.__proto__`), so nothing in a cursor is lost or misread. The default
-generator ignores an observed counter above 2^50, which counting could never reach.
+`idCounters` holds the ID counters, the ID generator's state, copied from the model on
+export. The default generator keeps one counter per kind (`n`, `p`, `c`, ...), so a deleted
+`n7` is never handed out again after save and load. On load the model's ID counters become
+the snapshot's and are then advanced past every ID found in the snapshot, group IDs included
+(through the generator's `observe`), so a hand-edited file with a node `n12` and the node
+counter at 9 still cannot cause reuse. A custom generator without `observe` has its ID
+counters used as-is. Their values must be text or safe integers, and a key named
+`__proto__` is an error at its path (`idCounters.__proto__`), so nothing in them is lost or
+misread. The default generator ignores an observed counter above 2^50, which counting could
+never reach. A snapshot saved before the field was renamed has `idCursor` instead; loading
+it fails with an error at `idCursor` that names `idCounters`.
 
 ### Fragments
 
-A fragment is a snapshot without `idCursor` whose connections reference only nodes
+A fragment is a snapshot without `idCounters` whose connections reference only nodes
 inside it. Pass `fragment: true` to `validateSnapshot`, or `exportSnapshot(model,
 { fragment: true })`. Copy, cut, paste and duplicate use fragments; see
 [§9](#9-clipboard-envelope) for the clipboard text around them.
@@ -167,7 +169,7 @@ inside it. Pass `fragment: true` to `validateSnapshot`, or `exportSnapshot(model
 ## 3. Loading
 
 `loadSnapshot` and `loadDocument` replace the whole document in one step: the model's
-contents, the ID cursor and local history are replaced, and one `reset` event is
+contents, the ID counters and local history are replaced, and one `reset` event is
 emitted. This is not an undoable edit. On any error nothing changes and no event fires.
 Nodes of unregistered types load unchanged, keep their payload opaque, and are
 reported as `unresolved-type` diagnostics, separately from validation errors.

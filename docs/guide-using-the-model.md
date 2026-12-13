@@ -602,7 +602,7 @@ Two levels are offered, and they differ in what they include:
 | | `exportSnapshot` / `loadSnapshot` | `saveDocument` / `loadDocument` |
 | --- | --- | --- |
 | Data | A plain object (`GraphSnapshot`) | A JSON **string** with an envelope |
-| Contains | nodes, ports, connections, ID cursor | the snapshot, plus optional viewport and selection you pass in |
+| Contains | nodes, ports, connections, ID counters | the snapshot, plus optional viewport and selection you pass in |
 | Versioning | `format` and `version` fields | `format`, `version`, and host-supplied migrations |
 | Payload codecs | on load (option) | on both sides (option) |
 | Use it for | sending graph data to a server, tests, diffing | files, local storage, import/export |

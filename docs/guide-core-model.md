@@ -55,38 +55,38 @@ const p = portId("p1");
 ```
 
 New IDs come from a **generator**. The default one counts per kind. It is *pure*: it does
-not keep hidden state but returns the next ID together with an updated **cursor**, and the
-caller decides whether to keep it. A planner can therefore allocate IDs for a patch that
-may still be rejected, without burning numbers.
+not keep hidden state but returns the next ID together with updated **ID counters**, and
+the caller decides whether to keep them. A planner can therefore allocate IDs for a patch
+that may still be rejected, without burning numbers.
 
 ```ts
-import { createCounterIdGenerator, EMPTY_CURSOR } from "../../base/ids/id-generator.js";
+import { createCounterIdGenerator, EMPTY_ID_COUNTERS } from "../../base/ids/id-generator.js";
 
 const gen = createCounterIdGenerator();
-const a = gen.next("node", EMPTY_CURSOR);   // a.id === "n1", a.cursor = { n: 1 }
-const b = gen.next("node", a.cursor);       // b.id === "n2"
-const c = gen.next("port", b.cursor);       // c.id === "p1", c.cursor = { n: 2, p: 1 }
+const a = gen.next("node", EMPTY_ID_COUNTERS); // a.id === "n1", a.counters = { n: 1 }
+const b = gen.next("node", a.counters);        // b.id === "n2"
+const c = gen.next("port", b.counters);        // c.id === "p1", c.counters = { n: 2, p: 1 }
 ```
 
-The cursor is saved with the document. That is how a deleted `n2` stays retired forever.
-When a document arrives with IDs the generator did not mint (a hand-edited file,
-a server), `observe` moves the cursor past them:
+The ID counters are saved with the document. That is how a deleted `n2` stays retired
+forever. When a document arrives with IDs the generator did not mint (a hand-edited file,
+a server), `observe` moves the counters past them:
 
 ```ts
-const cursor = gen.observe?.("n41", c.cursor) ?? c.cursor;   // { n: 41, p: 1 }
-gen.next("node", cursor).id;                                 // "n42"
+const counters = gen.observe?.("n41", c.counters) ?? c.counters; // { n: 41, p: 1 }
+gen.next("node", counters).id;                                   // "n42"
 ```
 
 The counters never wrap and never restart. `observe` ignores an ID whose counter is above
 2^50, because counting from 1 can never reach it and tracking it would only use up the
 counter. `next` throws `MisuseError` when the counter is not a non-negative safe integer or
 the next one would pass `Number.MAX_SAFE_INTEGER`, instead of quietly starting again at 1
-and reusing IDs. Cursor values in patches and snapshots must be text or safe integers.
+and reusing IDs. ID counter values in patches and snapshots must be text or safe integers.
 
-When a patch commits, its cursor is merged into the model's. A host generator can do that
-itself with an optional `merge(current, incoming)`. Without one, a number replaces a
+When a patch commits, its ID counters are merged into the model's. A custom generator can do
+that itself with an optional `merge(current, incoming)`. Without one, a number replaces a
 smaller number and any other incoming value (text, or a change of type) replaces the
-current one, since the generator built the patch's cursor from the one the planner read.
+current one, since the generator built the patch's counters from the ones the planner read.
 
 ## 3. Records
 

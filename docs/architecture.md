@@ -401,7 +401,7 @@ The group commands, the lock and the pin are described in the
 ### Identity
 
 This answers how entities are named and why a name is never reused. IDs are opaque strings. The default generator mints `n1, n2, …` for nodes, `p1, …` for
-ports, `c1, …` for connections and `g1, …` for groups. Its state, the *cursor*, is saved
+ports, `c1, …` for connections and `g1, …` for groups. Its state, the *ID counters*, is saved
 with the document, so a deleted `n7` is never handed out again, even after save and
 reload. An app can plug in its own generator (UUIDs, IDs from the backend). The library
 never parses or sorts IDs it did not mint.
