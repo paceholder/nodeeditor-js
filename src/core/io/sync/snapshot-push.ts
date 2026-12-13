@@ -18,7 +18,7 @@
  */
 import { rejectionOf } from "../../base/result.js";
 import { advanceIdCounters } from "../../edit/adapter/id-counters.js";
-import { replaceStoreContents } from "../../edit/adapter/replace-document.js";
+import { replaceStructureContents } from "../../edit/adapter/replace-document.js";
 import { prepareLoad } from "../snapshot/load.js";
 import type { SnapshotError } from "../snapshot/snapshot-types.js";
 import { settleArrivals } from "./creation-flow.js";
@@ -71,7 +71,7 @@ export function pushNow(
   }
   const { snapshot, replacement } = prepared.value;
   const candidate = createStoreView(state.freeze);
-  replaceStoreContents(candidate.store, replacement);
+  replaceStructureContents(candidate.structure, replacement);
 
   const live = state.entries.some((e) => e.state !== "conflicted");
   let conflicts: readonly PendingEntry[] = [];

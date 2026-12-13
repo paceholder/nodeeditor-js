@@ -767,7 +767,7 @@ This section answers where to read on.
   edits, syncing, pending edits, and node creation by the backend.
 - [The architecture page](../concepts/architecture.md): adapters, the confirmed and the
   displayed state, and how the view draws.
-- [The core model](core-model.md): the store, records, and IDs underneath.
+- [The core model](core-model.md): the graph structure, records, and IDs underneath.
 - `src/core/headless-editing.test.ts`: a compact end-to-end example.
 
 Previous: [The core model](core-model.md) | Next: [The view](view.md)

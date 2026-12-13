@@ -1,12 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { connectionId, nodeId, portId } from "../../base/ids/ids.js";
+import { createGraphStructure } from "./graph-structure.js";
 import { createGraphReader } from "./reader.js";
-import { createGraphStore } from "./store.js";
 import { mkConn, mkNode, mkPort } from "./test-helpers.js";
 
 function populated() {
-  const store = createGraphStore();
-  store.batch((tx) => {
+  const structure = createGraphStructure();
+  structure.batch((tx) => {
     tx.putNode(mkNode("n1", { ports: [portId("p2"), portId("p1")] }));
     tx.putNode(mkNode("n2", { ports: [portId("p3")] }));
     tx.putNode(mkNode("n3", { ports: [portId("p4")] }));
@@ -17,7 +17,7 @@ function populated() {
     tx.putConnection(mkConn("c1", "n1", "p1", "n2", "p3"));
     tx.putConnection(mkConn("c2", "n3", "p4", "n2", "p3"));
   });
-  return { store, reader: createGraphReader(store) };
+  return { structure, reader: createGraphReader(structure) };
 }
 
 describe("headless reads", () => {
@@ -33,8 +33,8 @@ describe("headless reads", () => {
   });
 
   it("reordering ports keeps attachments on the same port IDs", () => {
-    const { store, reader } = populated();
-    store.batch((tx) => {
+    const { structure, reader } = populated();
+    structure.batch((tx) => {
       const n = tx.getNode(nodeId("n1"));
       if (n) tx.putNode({ ...n, ports: [portId("p1"), portId("p2")] });
     });
@@ -91,13 +91,13 @@ describe("seqOf", () => {
   });
 
   it("a remove then restore with the same seq reads back the original value", () => {
-    const { store, reader } = populated();
+    const { structure, reader } = populated();
     const before = reader.seqOf(connectionId("c1"));
-    const removed = store.batch((tx) =>
+    const removed = structure.batch((tx) =>
       tx.removeConnection(connectionId("c1")),
     );
     expect(reader.seqOf(connectionId("c1"))).toBeUndefined();
-    store.batch((tx) => {
+    structure.batch((tx) => {
       if (removed) tx.putConnection(removed.record, { seq: removed.seq });
     });
     expect(reader.seqOf(connectionId("c1"))).toBe(before);

@@ -1,5 +1,5 @@
 /**
- * Local adapter: synchronous authority over the in-memory store.
+ * Local adapter: synchronous authority over the in-memory structure.
  *
  * `submit` validates and commits the patch before returning, so the read model already
  * reflects an accepted edit when the call returns. The adapter owns local undo/redo and
@@ -18,8 +18,11 @@ import {
 import { type OperationId, operationId } from "../../base/ids/ids.js";
 import { MisuseError, type Rejection, rejectionOf } from "../../base/result.js";
 import type { Revision } from "../../base/revision.js";
+import {
+  createGraphStructure,
+  type GraphStructureOptions,
+} from "../../data/model/graph-structure.js";
 import { createGraphReader } from "../../data/model/reader.js";
-import { createGraphStore, type StoreOptions } from "../../data/model/store.js";
 import { applyPatch } from "../../data/patch/apply.js";
 import { invertPatch } from "../../data/patch/invert.js";
 import type { AppliedPatch } from "../../data/patch/types.js";
@@ -27,7 +30,10 @@ import type { PatchValidator } from "../../data/patch/validator.js";
 import { createEventHub } from "../events/event-hub.js";
 import { createLocalHistory } from "../history/local-history.js";
 import { advanceIdCounters } from "./id-counters.js";
-import { checkReplacement, replaceStoreContents } from "./replace-document.js";
+import {
+  checkReplacement,
+  replaceStructureContents,
+} from "./replace-document.js";
 import type {
   Accepted,
   CommitNotice,
@@ -38,7 +44,7 @@ import type {
   SubmitResult,
 } from "./types.js";
 
-export interface LocalAdapterOptions extends StoreOptions {
+export interface LocalAdapterOptions extends GraphStructureOptions {
   readonly idGenerator?: IdGenerator;
   /** Most undo entries kept (a positive integer); the oldest go first. Default: no limit. */
   readonly historyLimit?: number;
@@ -64,12 +70,12 @@ type AfterCommit = (applied: AppliedPatch) => boolean;
 export function createLocalAdapter(
   options: LocalAdapterOptions = {},
 ): LocalAdapter {
-  const store = createGraphStore(
+  const structure = createGraphStructure(
     options.freezeRecords === undefined
       ? {}
       : { freezeRecords: options.freezeRecords },
   );
-  const reader = createGraphReader(store);
+  const reader = createGraphReader(structure);
   const generator = options.idGenerator ?? createCounterIdGenerator();
   const hub = createEventHub(
     options.onHandlerError ? { onHandlerError: options.onHandlerError } : {},
@@ -92,7 +98,7 @@ export function createLocalAdapter(
   const live = (): void => {
     if (disposed) throw new MisuseError("The model has been disposed");
   };
-  const revision = (): Revision => store.revision();
+  const revision = (): Revision => structure.revision();
   const mint = (): OperationId => operationId(`op${++operations}`);
 
   function reject(sub: Submission, rejection: Rejection): Rejected {
@@ -111,7 +117,7 @@ export function createLocalAdapter(
   }
 
   function run(sub: Submission, after: AfterCommit): Accepted | Rejected {
-    const result = applyPatch(store, reader, sub.patch, validators, {
+    const result = applyPatch(structure, reader, sub.patch, validators, {
       origin: sub.origin,
       operationId: sub.operationId,
     });
@@ -274,7 +280,7 @@ export function createLocalAdapter(
           "replaceDocument expects records and ID counters",
         );
       }
-      replaceStoreContents(store, checkReplacement(replacement));
+      replaceStructureContents(structure, checkReplacement(replacement));
       counters = replacement.idCounters;
       notifyCommit({ kind: "reset" });
       const hadHistory = history.state().canUndo || history.state().canRedo;

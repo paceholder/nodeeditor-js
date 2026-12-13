@@ -18,7 +18,7 @@ import type { PatchValidator } from "../../data/patch/validator.js";
 import { advanceIdCounters } from "../../edit/adapter/id-counters.js";
 import {
   checkReplacement,
-  replaceStoreContents,
+  replaceStructureContents,
 } from "../../edit/adapter/replace-document.js";
 import type { CommitNotice, Submission } from "../../edit/adapter/types.js";
 import { createEventHub } from "../../edit/events/event-hub.js";
@@ -154,9 +154,9 @@ export function createSnapshotAdapter(
           "The document was replaced before the host answered this edit",
         ),
       );
-      replaceStoreContents(state.displayed.store, checked);
+      replaceStructureContents(state.displayed.structure, checked);
       state.confirmed = createStoreView(state.freeze);
-      replaceStoreContents(state.confirmed.store, checked);
+      replaceStructureContents(state.confirmed.structure, checked);
       state.counters = replacement.idCounters;
       // Another document: its host revisions start afresh.
       state.lastHostRevision = undefined;

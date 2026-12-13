@@ -7,7 +7,7 @@
  * `Result` values and never throw, whatever the input.
  *
  * A valid record comes back as a new object holding only the record's own fields, with
- * fresh copies of its value objects and lists, so the store never shares an object with
+ * fresh copies of its value objects and lists, so the structure never shares an object with
  * the caller and never keeps unknown keys. The payload is application data of any size
  * and is kept as given.
  */

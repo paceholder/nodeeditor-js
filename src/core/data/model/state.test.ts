@@ -1,14 +1,16 @@
 import { describe, expect, it } from "vitest";
 import { nodeId } from "../../base/ids/ids.js";
+import { createGraphStructure } from "./graph-structure.js";
 import { createGraphReader } from "./reader.js";
-import { createGraphStore } from "./store.js";
 import { mkNode } from "./test-helpers.js";
 
 describe("immutable read snapshots", () => {
   it("writing to a returned record throws when freezing is on", () => {
-    const store = createGraphStore();
-    store.batch((tx) => void tx.putNode(mkNode("n1", { payload: { a: [1] } })));
-    const reader = createGraphReader(store);
+    const structure = createGraphStructure();
+    structure.batch(
+      (tx) => void tx.putNode(mkNode("n1", { payload: { a: [1] } })),
+    );
+    const reader = createGraphReader(structure);
     const node = reader.getNode(nodeId("n1")) as {
       position: { x: number };
       z: number;
@@ -25,14 +27,14 @@ describe("immutable read snapshots", () => {
   });
 
   it("a kept state still shows old values after a later batch", () => {
-    const store = createGraphStore();
-    store.batch((tx) => void tx.putNode(mkNode("n1")));
-    const reader = createGraphReader(store);
+    const structure = createGraphStructure();
+    structure.batch((tx) => void tx.putNode(mkNode("n1")));
+    const reader = createGraphReader(structure);
     const kept = reader.state();
-    store.batch(
+    structure.batch(
       (tx) => void tx.putNode(mkNode("n1", { position: { x: 7, y: 7 } })),
     );
-    store.batch((tx) => void tx.putNode(mkNode("n2")));
+    structure.batch((tx) => void tx.putNode(mkNode("n2")));
     expect(kept.nodes).toHaveLength(1);
     expect(kept.nodes[0]?.position.x).toBe(0);
     expect(reader.state().nodes).toHaveLength(2);
@@ -40,12 +42,12 @@ describe("immutable read snapshots", () => {
   });
 
   it("the state is reused while the revision is unchanged", () => {
-    const store = createGraphStore();
-    store.batch((tx) => void tx.putNode(mkNode("n1")));
-    const reader = createGraphReader(store);
+    const structure = createGraphStructure();
+    structure.batch((tx) => void tx.putNode(mkNode("n1")));
+    const reader = createGraphReader(structure);
     const first = reader.state();
     expect(reader.state()).toBe(first);
-    store.batch((tx) => void tx.putNode(mkNode("n2")));
+    structure.batch((tx) => void tx.putNode(mkNode("n2")));
     expect(reader.state()).not.toBe(first);
     expect(reader.state().revision).toBe(reader.revision());
   });
@@ -53,9 +55,9 @@ describe("immutable read snapshots", () => {
 
 describe("production opt-out", () => {
   it("freezeRecords: false returns unfrozen records", () => {
-    const store = createGraphStore({ freezeRecords: false });
-    store.batch((tx) => void tx.putNode(mkNode("n1")));
-    const reader = createGraphReader(store);
+    const structure = createGraphStructure({ freezeRecords: false });
+    structure.batch((tx) => void tx.putNode(mkNode("n1")));
+    const reader = createGraphReader(structure);
     expect(Object.isFrozen(reader.getNode(nodeId("n1")))).toBe(false);
     expect(Object.isFrozen(reader.state())).toBe(false);
     expect(Object.isFrozen(reader.nodes())).toBe(false);

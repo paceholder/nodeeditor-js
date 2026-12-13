@@ -3,7 +3,7 @@
  *
  * Works headlessly in any JavaScript runtime. Returned records are deep-readonly and
  * frozen unless freezing was turned off. All lists come back in deterministic order:
- * insertion order unless stated otherwise. While a store batch is open,
+ * insertion order unless stated otherwise. While a structure batch is open,
  * reads throw `MisuseError`, so outside readers never see half-applied changes.
  */
 import type {
@@ -13,6 +13,7 @@ import type {
   PortId,
 } from "../../base/ids/ids.js";
 import { MisuseError } from "../../base/result.js";
+import type { GraphStructure } from "./graph-structure.js";
 import type {
   ConnectionRecord,
   GroupRecord,
@@ -20,7 +21,6 @@ import type {
   PortRecord,
 } from "./records.js";
 import { createStateCache, type GraphState } from "./state.js";
-import type { GraphStore } from "./store.js";
 
 export interface GraphReader {
   /** Increases by one for every committed batch that changed anything. */
@@ -58,10 +58,10 @@ export interface GraphReader {
   state(): GraphState;
 }
 
-export function createGraphReader(store: GraphStore): GraphReader {
-  const stateOf = createStateCache(store);
+export function createGraphReader(structure: GraphStructure): GraphReader {
+  const stateOf = createStateCache(structure);
   const guard = <T>(read: () => T): T => {
-    if (store.inBatch())
+    if (structure.inBatch())
       throw new MisuseError("Cannot read the graph while a batch is open");
     return read();
   };
@@ -69,73 +69,73 @@ export function createGraphReader(store: GraphStore): GraphReader {
     ids: readonly ConnectionId[],
   ): readonly ConnectionRecord[] =>
     ids.flatMap((id) => {
-      const c = store.connections.get(id);
+      const c = structure.connections.get(id);
       return c ? [c] : [];
     });
 
   return {
-    revision: () => store.revision(),
-    getNode: (id) => guard(() => store.nodes.get(id)),
-    getPort: (id) => guard(() => store.ports.get(id)),
-    getConnection: (id) => guard(() => store.connections.get(id)),
-    nodes: () => guard(() => store.nodes.list()),
-    ports: () => guard(() => store.ports.list()),
-    connections: () => guard(() => store.connections.list()),
-    getGroup: (id) => guard(() => store.groups.get(id)),
-    groups: () => guard(() => store.groups.list()),
+    revision: () => structure.revision(),
+    getNode: (id) => guard(() => structure.nodes.get(id)),
+    getPort: (id) => guard(() => structure.ports.get(id)),
+    getConnection: (id) => guard(() => structure.connections.get(id)),
+    nodes: () => guard(() => structure.nodes.list()),
+    ports: () => guard(() => structure.ports.list()),
+    connections: () => guard(() => structure.connections.list()),
+    getGroup: (id) => guard(() => structure.groups.get(id)),
+    groups: () => guard(() => structure.groups.list()),
     groupMembers: (group) =>
       guard(() =>
-        store.membersOf(group).flatMap((id) => {
-          const n = store.nodes.get(id);
+        structure.membersOf(group).flatMap((id) => {
+          const n = structure.nodes.get(id);
           return n ? [n] : [];
         }),
       ),
-    paintOrder: () => guard(() => store.paintOrder()),
+    paintOrder: () => guard(() => structure.paintOrder()),
     portsOf: (node) =>
       guard(() =>
-        (store.nodes.get(node)?.ports ?? []).flatMap((id) => {
-          const p = store.ports.get(id);
+        (structure.nodes.get(node)?.ports ?? []).flatMap((id) => {
+          const p = structure.ports.get(id);
           return p ? [p] : [];
         }),
       ),
     connectionsOfNode: (node) =>
-      guard(() => connectionsOf(store.indexes.connectionsOfNode(node))),
+      guard(() => connectionsOf(structure.indexes.connectionsOfNode(node))),
     connectionsOfPort: (port) =>
-      guard(() => connectionsOf(store.indexes.connectionsOfPort(port))),
+      guard(() => connectionsOf(structure.indexes.connectionsOfPort(port))),
     neighbors: (node) =>
       guard(() =>
-        store.indexes
+        structure.indexes
           .neighbors(
             node,
             (id, from) => {
-              const c = store.connections.get(id);
+              const c = structure.connections.get(id);
               if (!c) return undefined;
               return c.from.node === from ? c.to.node : c.from.node;
             },
-            (id) => store.nodes.seqOf(id),
+            (id) => structure.nodes.seqOf(id),
           )
           .flatMap((id) => {
-            const n = store.nodes.get(id);
+            const n = structure.nodes.get(id);
             return n ? [n] : [];
           }),
       ),
     seqOf: (id) =>
       guard(
         () =>
-          store.nodes.seqOf(id) ??
-          store.ports.seqOf(id) ??
-          store.connections.seqOf(id) ??
-          store.groups.seqOf(id),
+          structure.nodes.seqOf(id) ??
+          structure.ports.seqOf(id) ??
+          structure.connections.seqOf(id) ??
+          structure.groups.seqOf(id),
       ),
     idWithSeq: (kind, seq) =>
       guard(() =>
         (kind === "node"
-          ? store.nodes
+          ? structure.nodes
           : kind === "port"
-            ? store.ports
+            ? structure.ports
             : kind === "connection"
-              ? store.connections
-              : store.groups
+              ? structure.connections
+              : structure.groups
         ).idAt(seq),
       ),
     state: () => guard(stateOf),

@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { groupId, nodeId } from "../../base/ids/ids.js";
 import { MisuseError } from "../../base/result.js";
+import { createGraphStructure } from "./graph-structure.js";
 import { createGraphReader } from "./reader.js";
-import { createGraphStore } from "./store.js";
 import { mkGroup, mkNode } from "./test-helpers.js";
 import { validateGroupRecord } from "./validate-group.js";
 import { validateNodeRecord } from "./validate-records.js";
@@ -11,8 +11,8 @@ const g1 = groupId("g1");
 const g2 = groupId("g2");
 
 function build() {
-  const store = createGraphStore();
-  store.batch((tx) => {
+  const structure = createGraphStructure();
+  structure.batch((tx) => {
     tx.putGroup(mkGroup("g2", { title: "Second" }));
     tx.putGroup(mkGroup("g1", { title: "First" }));
     tx.putNode(mkNode("n1", { group: g1 }));
@@ -20,7 +20,7 @@ function build() {
     tx.putNode(mkNode("n3", { group: g1 }));
     tx.putNode(mkNode("n4"));
   });
-  return { store, reader: createGraphReader(store) };
+  return { structure, reader: createGraphReader(structure) };
 }
 
 describe("groups are stored in the model document", () => {
@@ -36,10 +36,10 @@ describe("groups are stored in the model document", () => {
   });
 
   it("lists the members of a group in node insertion order (deterministic ordering)", () => {
-    const { store, reader } = build();
+    const { structure, reader } = build();
     expect(reader.groupMembers(g1).map((n) => n.id)).toEqual(["n1", "n3"]);
-    store.batch((tx) => tx.putNode(mkNode("n4", { group: g1 })));
-    store.batch((tx) => tx.putNode(mkNode("n1", { group: g1, z: 5 })));
+    structure.batch((tx) => tx.putNode(mkNode("n4", { group: g1 })));
+    structure.batch((tx) => tx.putNode(mkNode("n1", { group: g1, z: 5 })));
     expect(reader.groupMembers(g1).map((n) => n.id)).toEqual([
       "n1",
       "n3",
@@ -48,15 +48,15 @@ describe("groups are stored in the model document", () => {
   });
 
   it("moves a node between member lists when its group changes", () => {
-    const { store, reader } = build();
-    store.batch((tx) => tx.putNode(mkNode("n3", { group: g2 })));
+    const { structure, reader } = build();
+    structure.batch((tx) => tx.putNode(mkNode("n3", { group: g2 })));
     expect(reader.groupMembers(g1).map((n) => n.id)).toEqual(["n1"]);
     expect(reader.groupMembers(g2).map((n) => n.id)).toEqual(["n2", "n3"]);
   });
 
   it("gives a group an ID no other kind of entity uses", () => {
-    const { store } = build();
-    expect(() => store.batch((tx) => tx.putGroup(mkGroup("n1")))).toThrow(
+    const { structure } = build();
+    expect(() => structure.batch((tx) => tx.putGroup(mkGroup("n1")))).toThrow(
       MisuseError,
     );
   });
@@ -64,26 +64,28 @@ describe("groups are stored in the model document", () => {
 
 describe("a node belongs to at most one group", () => {
   it("refuses a batch that leaves a group without members", () => {
-    const { store } = build();
-    expect(() => store.batch((tx) => tx.removeNode(nodeId("n2")))).toThrow(
+    const { structure } = build();
+    expect(() => structure.batch((tx) => tx.removeNode(nodeId("n2")))).toThrow(
       /group g2 has no members/,
     );
   });
 
   it("refuses a batch that leaves a node naming a missing group", () => {
-    const { store } = build();
+    const { structure } = build();
     expect(() =>
-      store.batch((tx) => tx.putNode(mkNode("n4", { group: groupId("g9") }))),
+      structure.batch((tx) =>
+        tx.putNode(mkNode("n4", { group: groupId("g9") })),
+      ),
     ).toThrow(/group g9/);
     const other = build();
-    expect(() => other.store.batch((tx) => tx.removeGroup(g2))).toThrow(
+    expect(() => other.structure.batch((tx) => tx.removeGroup(g2))).toThrow(
       /removed group g2 is still named/,
     );
   });
 
   it("accepts removing a group together with its last member's membership", () => {
-    const { store, reader } = build();
-    store.batch((tx) => {
+    const { structure, reader } = build();
+    structure.batch((tx) => {
       tx.putNode(mkNode("n2"));
       tx.removeGroup(g2);
     });

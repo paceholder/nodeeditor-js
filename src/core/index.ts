@@ -25,6 +25,7 @@ export {
 export type { Rejection, RejectionCode, Result } from "./base/result.js";
 export { err, MisuseError, ok, reject, rejectionOf } from "./base/result.js";
 export type { Revision } from "./base/revision.js";
+export type { GraphStructureOptions } from "./data/model/graph-structure.js";
 export type { MirrorAxis, ResizeFixed } from "./data/model/node-frame.js";
 export { anchoredPosition } from "./data/model/node-frame.js";
 export type { GraphReader } from "./data/model/reader.js";
@@ -44,7 +45,6 @@ export type {
 } from "./data/model/records.js";
 export { translateConstraints } from "./data/model/route-constraints.js";
 export type { GraphState } from "./data/model/state.js";
-export type { StoreOptions } from "./data/model/store.js";
 export {
   MAX_GROUP_TITLE_LENGTH,
   validateGroupRecord,

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { type ConnectionId, nodeId, portId } from "../../base/ids/ids.js";
+import { createGraphStructure } from "./graph-structure.js";
 import { createIndexes } from "./indexes.js";
-import { createGraphStore } from "./store.js";
 import { mkConn, mkNode, mkPort } from "./test-helpers.js";
 
 describe("indexed queries", () => {
@@ -55,9 +55,9 @@ describe("indexed queries", () => {
 
 describe("indexed queries at scale", () => {
   it("port attachment query touches only that port's entries (10k nodes, 20k connections)", () => {
-    const store = createGraphStore({ freezeRecords: false });
+    const structure = createGraphStructure({ freezeRecords: false });
     const N = 10_000;
-    store.batch((tx) => {
+    structure.batch((tx) => {
       for (let i = 0; i < N; i++) {
         tx.putNode(mkNode(`n${i}`, { ports: [portId(`p${i}`)] }));
         tx.putPort(mkPort(`p${i}`, `n${i}`));
@@ -69,14 +69,14 @@ describe("indexed queries at scale", () => {
       }
     });
     const target = portId("p42");
-    const expected = store.connections
+    const expected = structure.connections
       .list()
       .filter((c) => c.from.port === target || c.to.port === target).length;
     expect(expected).toBeGreaterThan(0);
-    const before = store.indexes.visited();
-    const found = store.indexes.connectionsOfPort(target);
+    const before = structure.indexes.visited();
+    const found = structure.indexes.connectionsOfPort(target);
     expect(found).toHaveLength(expected);
-    expect(store.indexes.visited() - before).toBe(expected);
+    expect(structure.indexes.visited() - before).toBe(expected);
     expect(expected).toBeLessThan(20);
   });
 });

@@ -4,7 +4,7 @@
  * Every connection is indexed under both of its endpoint nodes and both of its ports, so
  * undirected connections are found from either side. Buckets are arrays kept sorted by
  * `seq`, so queries return deterministic order and cost O(entries for that key), never
- * O(all connections). Internal to the store.
+ * O(all connections). Internal to the structure.
  */
 import type { ConnectionId, NodeId, PortId } from "../../base/ids/ids.js";
 import type { ConnectionRecord } from "./records.js";

@@ -3,7 +3,7 @@
  *
  * Every entry carries a monotonically increasing `seq` that fixes collection order.
  * Order never comes from Map iteration: the ordered list is sorted by `seq`
- * and cached until the collection changes. Internal to the store.
+ * and cached until the collection changes. Internal to the structure.
  */
 import { freezeShell } from "./freeze.js";
 

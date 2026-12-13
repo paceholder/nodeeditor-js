@@ -1,10 +1,10 @@
 /**
- * Internal graph store. Not exported from the package entry point.
+ * Internal graph structure. Not exported from the package entry point.
  *
  * Holds ordered collections and indexes. It changes only inside `batch()`, indexes are
  * updated as each operation lands, and structural integrity is verified once when the
  * batch ends, before anyone can read. Reads from outside the batch are refused
- * while it is open (see `GraphStore.inBatch`). The store neither validates nor rolls
+ * while it is open (see `GraphStructure.inBatch`). The structure neither validates nor rolls
  * back: whoever opens a batch must commit only already-validated changes.
  */
 import type {
@@ -30,7 +30,7 @@ import type {
   PortRecord,
 } from "./records.js";
 
-export interface StoreOptions {
+export interface GraphStructureOptions {
   /** Freeze committed records and snapshot arrays. Defaults to true; production may pass false. */
   readonly freezeRecords?: boolean;
 }
@@ -41,7 +41,7 @@ export interface PutOptions {
 }
 
 /** Write access, valid only while its batch is running. */
-export interface StoreTx {
+export interface GraphStructureTx {
   getNode(id: NodeId): NodeRecord | undefined;
   getPort(id: PortId): PortRecord | undefined;
   getConnection(id: ConnectionId): ConnectionRecord | undefined;
@@ -58,7 +58,7 @@ export interface StoreTx {
   removeGroup(id: GroupId): Entry<GroupRecord> | undefined;
 }
 
-export interface GraphStore {
+export interface GraphStructure {
   readonly nodes: Collection<NodeRecord>;
   readonly ports: Collection<PortRecord>;
   readonly connections: Collection<ConnectionRecord>;
@@ -73,10 +73,12 @@ export interface GraphStore {
   paintOrder(): readonly NodeRecord[];
   /** Lowest and highest `z`, or undefined when empty. */
   zRange(): { readonly min: number; readonly max: number } | undefined;
-  batch<T>(fn: (tx: StoreTx) => T): T;
+  batch<T>(fn: (tx: GraphStructureTx) => T): T;
 }
 
-export function createGraphStore(options: StoreOptions = {}): GraphStore {
+export function createGraphStructure(
+  options: GraphStructureOptions = {},
+): GraphStructure {
   const freezeRecords = options.freezeRecords ?? true;
   const nodes = createCollection<NodeRecord>(freezeRecords);
   const ports = createCollection<PortRecord>(freezeRecords);
@@ -136,7 +138,7 @@ export function createGraphStore(options: StoreOptions = {}): GraphStore {
     }
   }
 
-  function writer(): StoreTx {
+  function writer(): GraphStructureTx {
     const live = () => {
       if (!open)
         throw new MisuseError("Store transaction used outside its batch");
@@ -252,7 +254,7 @@ export function createGraphStore(options: StoreOptions = {}): GraphStore {
   /** Throws MisuseError if the committed batch left the graph structurally inconsistent. */
   function verify(ids: ReadonlySet<string>): void {
     const bad = (msg: string): never => {
-      throw new MisuseError(`Batch left the store inconsistent: ${msg}`);
+      throw new MisuseError(`Batch left the structure inconsistent: ${msg}`);
     };
     for (const id of ids) {
       const node = nodes.get(id);
@@ -317,7 +319,7 @@ export function createGraphStore(options: StoreOptions = {}): GraphStore {
       }
       return nodes.size === 0 ? undefined : zBounds;
     },
-    batch<T>(fn: (tx: StoreTx) => T): T {
+    batch<T>(fn: (tx: GraphStructureTx) => T): T {
       if (open) throw new MisuseError("Nested batches are not supported");
       open = true;
       touched = new Set();

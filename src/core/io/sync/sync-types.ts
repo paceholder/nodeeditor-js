@@ -16,8 +16,8 @@ import type {
 } from "../../base/ids/ids.js";
 import type { Rejection } from "../../base/result.js";
 import type { Revision } from "../../base/revision.js";
+import type { GraphStructureOptions } from "../../data/model/graph-structure.js";
 import type { GraphReader } from "../../data/model/reader.js";
-import type { StoreOptions } from "../../data/model/store.js";
 import type { Vec2 } from "../../data/model/values.js";
 import type { Patch } from "../../data/patch/types.js";
 import type {
@@ -159,7 +159,7 @@ export type SyncHistoryOptions =
     };
 
 /** Options of the snapshot adapter apart from who keeps history. */
-export interface SyncAdapterBaseOptions extends StoreOptions {
+export interface SyncAdapterBaseOptions extends GraphStructureOptions {
   /**
    * Issues the IDs the editor names (connections, and nodes while creation is local). A
    * host-owned document needs IDs that are unique across clients, so there is no default.

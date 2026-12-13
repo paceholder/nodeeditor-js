@@ -734,7 +734,7 @@ src/core/                                                    (@paceholder/nodeed
   base/       result.ts, revision.ts, ids/
                                  Result, Rejection, MisuseError; Revision;
                                  branded IDs, counter generator
-  data/       model/             records, validation, store, indexes, reader,
+  data/       model/             records, validation, graph structure, indexes, reader,
                                  frozen state, node frame, route constraints
               node-types/        node type registry, diagnostics
               patch/             patches: apply, invert, integrity, validators
@@ -877,7 +877,7 @@ lists each of them; for example `view/test-support/tool-harness.ts` imports
 `core/space/scene/scene-fixtures.ts`. Production code never imports a test-support file.
 
 A reading order for the code itself: `base/result.ts` → `base/ids/ids.ts` →
-`base/ids/id-generator.ts` → `data/model/records.ts` → `data/model/store.ts` →
+`base/ids/id-generator.ts` → `data/model/records.ts` → `data/model/graph-structure.ts` →
 `data/model/reader.ts`. The [core-model guide](../guides/core-model.md) walks through them
 with examples.
 

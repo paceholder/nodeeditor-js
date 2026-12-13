@@ -12,18 +12,18 @@ import { displayPatch } from "./display-diff.js";
 import { rebase } from "./rebase.js";
 import { involvedIn, type PendingEntry, type SyncState } from "./sync-state.js";
 
-/** Apply `patch` to the displayed store and announce it. Returns the operation count. */
+/** Apply `patch` to the displayed structure and announce it. Returns the operation count. */
 export function applyExternal(state: SyncState, patch: Patch): number {
   state.counters = advanceIdCounters(state.generator, state.counters, patch);
   if (patch.ops.length === 0) return 0;
-  const { store, reader } = state.displayed;
+  const { structure, reader } = state.displayed;
   const operationId = state.mint();
-  const result = applyPatch(store, reader, patch, [], {
+  const result = applyPatch(structure, reader, patch, [], {
     origin: "external",
     operationId,
   });
   if (!result.ok) {
-    // The patch was diffed from this very store, so it always applies.
+    // The patch was diffed from this very structure, so it always applies.
     throw new Error(
       `Internal error: an external change did not apply: ${result.rejection.message}`,
     );

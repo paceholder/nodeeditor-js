@@ -4,6 +4,12 @@ All notable changes to `@paceholder/nodeeditor-js` are listed here. The project 
 [semantic versioning](https://semver.org/); while the version is 0.x, a minor version may
 contain breaking changes.
 
+## Unreleased
+
+- Changed (breaking for TypeScript code that names it): the exported type `StoreOptions` is
+  `GraphStructureOptions`. The graph container inside a model is now called the graph structure
+  (`GraphStructure`), not the store; this has no other public effect.
+
 ## 0.5.0
 
 HTML controls on nodes, node content that follows the zoom level, a clearer name for the model
