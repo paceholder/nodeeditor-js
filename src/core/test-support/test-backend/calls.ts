@@ -1,9 +1,9 @@
 /**
- * From a submitted edit to store calls.
+ * From a submitted edit to backend calls.
  *
- * The host decodes each submission into named intents and maps every intent to store
- * operations. One submission (one user gesture) becomes one atomic store batch, so the
- * store either takes the whole gesture or refuses it. Intents this store has no call for
+ * The backend decodes each submission into named intents and maps every intent to backend
+ * operations. One submission (one user gesture) becomes one atomic backend batch, so the
+ * backend either takes the whole gesture or refuses it. Intents this backend has no call for
  * make the whole submission unsupported.
  */
 import {
@@ -14,25 +14,25 @@ import {
   rejectionOf,
   type Submission,
 } from "../../index.js";
+import type { BackendOp, BackendReply } from "./backend.js";
 import { pinOf } from "./convert.js";
-import type { StoreOp, StoreReply } from "./store.js";
 
 export type Mapped =
-  | { readonly ok: true; readonly ops: readonly StoreOp[] }
+  | { readonly ok: true; readonly ops: readonly BackendOp[] }
   | { readonly ok: false; readonly rejection: Rejection };
 
 const unsupported = (what: string): Mapped => ({
   ok: false,
-  rejection: rejectionOf("unsupported-command", `This store cannot ${what}`),
+  rejection: rejectionOf("unsupported-command", `This backend cannot ${what}`),
 });
 
 function opsOf(
   intent: Intent,
   reader: GraphReader,
-): readonly StoreOp[] | string {
+): readonly BackendOp[] | string {
   switch (intent.kind) {
     case "move":
-      // The store keeps no routes, so the route changes folded into the move are ignored.
+      // The backend keeps no routes, so the route changes folded into the move are ignored.
       return intent.nodes.map((m) => ({
         op: "move-node",
         id: m.node,
@@ -77,19 +77,19 @@ function opsOf(
     case "create-node":
       return "take nodes named by the editor";
     case "other":
-      return "store this kind of change";
+      return "backend this kind of change";
   }
 }
 
 /**
- * The store batch for one submission. `onSubmit` runs right after the edit is displayed,
+ * The backend batch for one submission. `onSubmit` runs right after the edit is displayed,
  * so `reader` already shows it; command patches carry every old value the decoder needs.
  */
 export function mapSubmission(
   submission: Submission,
   reader: GraphReader,
 ): Mapped {
-  const ops: StoreOp[] = [];
+  const ops: BackendOp[] = [];
   for (const intent of decodeIntents(submission, reader)) {
     const mapped = opsOf(intent, reader);
     if (typeof mapped === "string") return unsupported(mapped);
@@ -98,9 +98,9 @@ export function mapSubmission(
   return { ok: true, ops };
 }
 
-/** A store refusal as a library rejection; the adapter fills in the entities. */
+/** A backend refusal as a library rejection; the adapter fills in the entities. */
 export function rejectionOfReply(
-  reply: Extract<StoreReply, { ok: false }>,
+  reply: Extract<BackendReply, { ok: false }>,
 ): Rejection {
   switch (reply.code) {
     case "already-linked":

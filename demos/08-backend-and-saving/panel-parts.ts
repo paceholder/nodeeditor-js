@@ -1,7 +1,7 @@
 // Panel parts this demo needs beyond the shared controls: a slider and radio buttons, the
-// host's log and the saved document's JSON. Plain DOM; the demo makes the library calls.
+// backend's log and the saved document's JSON. Plain DOM; the demo makes the library calls.
 import { appendKeysText } from "../shared/page.js";
-import "./host.css";
+import "./backend.css";
 
 /** A slider with its value beside it and one line under it that says what it does. */
 export function addSlider(
@@ -49,8 +49,8 @@ export function addPart(parent: HTMLElement, heading: string): HTMLElement {
   return part;
 }
 
-/** A newest-first log of what the host received and answered; keeps the last `max` lines. */
-export function createHostLog(
+/** A newest-first log of what the backend received and answered; keeps the last `max` lines. */
+export function createBackendLog(
   parent: HTMLElement,
   max = 40,
 ): (text: string, answer: string) => void {

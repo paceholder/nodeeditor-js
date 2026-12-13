@@ -1,4 +1,4 @@
-/* Pieces of the host-and-saving panel; the page furniture is in ../shared/page.css. */
+/* Pieces of the backend-and-saving panel; the page furniture is in ../shared/page.css. */
 
 /* A slider setting: label, range, value on one line. */
 .h-slider {
@@ -29,7 +29,7 @@
   border: 1px solid var(--g-rule);
   border-radius: 4px;
 }
-/* The host's log: what it received, then its answer. */
+/* The backend's log: what it received, then its answer. */
 .h-log {
   max-height: 200px;
   overflow-y: auto;
@@ -46,7 +46,7 @@
   }
 }
 
-/* The legend's mark for a node the host has not made yet. */
+/* The legend's mark for a node the backend has not made yet. */
 .h-placeholder {
   display: inline-block;
   width: 14px;

@@ -1,11 +1,11 @@
-// A fake host that owns the document, in the page instead of on a server. The editor shows
-// every edit at once and hands it over; the host answers. Ordinary edits (move, connect,
-// delete, ...) are accepted at once. New nodes are the host's business: with
-// `nodeCreation: "delegated"` the editor makes no node itself and hands the host an intent
-// (create a node, paste a fragment, duplicate nodes by ID). After a delay the host either
+// A fake backend that owns the document, in the page instead of on a server. The editor shows
+// every edit at once and hands it over; the backend answers. Ordinary edits (move, connect,
+// delete, ...) are accepted at once. New nodes are the backend's business: with
+// `nodeCreation: "delegated"` the editor makes no node itself and hands the backend an intent
+// (create a node, paste a fragment, duplicate nodes by ID). After a delay the backend either
 // refuses, or names the new nodes and ports, syncs its next document, and accepts.
 //
-// The host keeps no store of its own: it accepts every ordinary edit, so the graph the
+// The backend keeps no store of its own: it accepts every ordinary edit, so the graph the
 // editor shows is what it holds, and its next document is that graph plus the new nodes.
 import {
   type BackendAnswer,
@@ -23,12 +23,12 @@ import {
   type SyncedModel,
 } from "@paceholder/nodeeditor-js";
 
-export interface HostSettings {
+export interface BackendSettings {
   readonly answer: "accept" | "refuse";
   readonly delayMs: number;
 }
 
-export interface FakeHost {
+export interface FakeBackend {
   readonly onSubmit: (submission: Submission) => Promise<BackendAnswer>;
   readonly onDelegate: (intent: DelegatedIntent) => Promise<BackendAnswer>;
   /** The model the answers are synced to; set once it exists. */
@@ -36,8 +36,8 @@ export interface FakeHost {
   dispose(): void;
 }
 
-/** One line of the host's log: what it received and what it answered. */
-export type HostLogLine = (text: string, answer: string) => void;
+/** One line of the backend's log: what it received and what it answered. */
+export type BackendLogLine = (text: string, answer: string) => void;
 
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
 
@@ -76,14 +76,14 @@ function describeDelegated(intent: DelegatedIntent): string {
   }
 }
 
-export function createFakeHost(
+export function createFakeBackend(
   registry: NodeTypeRegistry,
-  settings: () => HostSettings,
-  log: HostLogLine,
-): FakeHost {
+  settings: () => BackendSettings,
+  log: BackendLogLine,
+): FakeBackend {
   let model: SyncedModel | undefined;
   const timers = new Set<ReturnType<typeof setTimeout>>();
-  // The host names its nodes, ports and the connections it copies h1, h2, ... It never
+  // The backend names its nodes, ports and the connections it copies h1, h2, ... It never
   // hands out a name twice, and never one the document already uses (after a load).
   let counter = 0;
   const freshId = (doc: GraphSnapshot) => {
@@ -135,7 +135,7 @@ export function createFakeHost(
         type: intent.type,
         position: intent.position,
         size: type.defaultSize,
-        // The host decides what a "create" makes: here, a step named after its new ID.
+        // The backend decides what a "create" makes: here, a step named after its new ID.
         title: `${type.label} ${first}`,
         ports: specs.map((spec) => ({ ...spec, id: next() })),
         payload: intent.payload ?? null,
@@ -144,10 +144,10 @@ export function createFakeHost(
       const nodeIds = new Map<string, string>();
       for (const id of intent.nodes) {
         const node = doc.nodes.find((n) => n.id === id);
-        if (!node) return refusal(`The host has no node ${id}`);
+        if (!node) return refusal(`The backend has no node ${id}`);
         const copy = next();
         nodeIds.set(id, copy);
-        // Groups are not copied by this host: a copy is a free node.
+        // Groups are not copied by this backend: a copy is a free node.
         const { group: _group, ...rest } = node;
         nodes.push({
           ...rest,
@@ -239,7 +239,7 @@ export function createFakeHost(
         timers.delete(timer);
         const result =
           answer === "refuse"
-            ? refusal("The host refuses new nodes")
+            ? refusal("The backend refuses new nodes")
             : create(intent);
         log(what, result.status === "accepted" ? "accepted" : "refused");
         resolve(result);

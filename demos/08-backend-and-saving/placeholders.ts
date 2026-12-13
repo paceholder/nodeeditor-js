@@ -1,7 +1,7 @@
-// While the host decides, a delegated creation has no node yet: the model lists a
+// While the backend decides, a delegated creation has no node yet: the model lists a
 // placeholder at the requested position (`model.placeholders()`), and the view hands it to
 // interaction painters. The library draws nothing for it; this painter draws a dashed box
-// the size of the node type, with "waiting for the host" inside.
+// the size of the node type, with "waiting for the backend" inside.
 import type { NodeTypeRegistry } from "@paceholder/nodeeditor-js";
 import type { InteractionPainter } from "@paceholder/nodeeditor-js/view";
 
@@ -30,7 +30,7 @@ export function placeholderPainter(
         const top = p.position.y - size.height / 2;
         ctx.strokeRect(left, top, size.width, size.height);
         ctx.fillText(
-          p.state === "unknown" ? "no answer" : "waiting for the host…",
+          p.state === "unknown" ? "no answer" : "waiting for the backend…",
           left + 10,
           p.position.y,
         );

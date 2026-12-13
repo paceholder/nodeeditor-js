@@ -10,11 +10,11 @@ Read [using the model](using-the-model.md) first: commands, results, events and 
 the same way here. Everything below uses the public entry point `@paceholder/nodeeditor-js`
 and runs in plain Node.
 
-A complete example is in `src/core/test-support/host-store/`: a backend of two lists (nodes
+A complete example is in `src/core/test-support/test-backend/`: a backend of two lists (nodes
 and links) behind a fake asynchronous connection, the mapping from edits to backend calls,
-and a test that drives it (`npx vitest run src/core/test-support/host-store`). The snippets
+and a test that drives it (`npx vitest run src/core/test-support/test-backend`). The snippets
 below are adapted from it; in your code, import from `@paceholder/nodeeditor-js`. Demo 8
-(`demos/08-host-and-saving`) shows the same flow in the browser.
+(`demos/08-backend-and-saving`) shows the same flow in the browser.
 
 ## 1. Who talks to the backend
 
