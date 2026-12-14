@@ -52,6 +52,21 @@ marquee, presence). Each is redrawn on its own, only when something it shows cha
 overlay for HTML elements sits on top. See
 [the three layers](guides/view.md#the-three-layers).
 
+## Looks
+
+### Theme
+
+The values a view paints with: colours, line widths, the font, the grid and the port shape. Each
+view has its own. It is built in layers: the built-in default (dark), then the page's CSS custom
+properties, then what your code sets, which wins. See
+[design tokens](guides/theming.md).
+
+### Design token
+
+One named value of the theme, such as the node fill. Each has a CSS custom property that a page
+can set, and a key that code can set. The guide lists them all in
+[the token reference](guides/theming.md).
+
 ## The four kinds of entity
 
 ### Node

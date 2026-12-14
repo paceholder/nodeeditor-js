@@ -20,21 +20,23 @@ Read the pages in this order. Each one assumes the pages above it.
 6. [Using the model](guides/using-the-model.md): create a graph, edit it, listen to
    changes, undo, save and load.
 7. [The view](guides/view.md): show a model in the browser, give node types a look, load
-   pictures, theme the result.
-8. [React](guides/react.md): mount the editor in a React app, read editor state in
+   pictures.
+8. [Theming](guides/theming.md): colours, fonts and light and dark modes, from CSS or code, with
+   your own design system.
+9. [React](guides/react.md): mount the editor in a React app, read editor state in
    components, add controls.
-9. [Groups](guides/groups.md): frames around nodes, in the model and in the view.
-10. [Synced models](guides/synced-model.md): a graph that a backend keeps; answering
+10. [Groups](guides/groups.md): frames around nodes, in the model and in the view.
+11. [Synced models](guides/synced-model.md): a graph that a backend keeps; answering
     edits, syncing, pending edits and conflicts.
 
 ## Reference and contributor pages
 
-11. [Interaction](reference/interaction.md): tools, gestures, shortcuts and navigation.
-12. [Format](reference/format.md): the snapshot and document format, loading, errors and limits.
-13. [Geometry](reference/geometry.md): coordinate spaces, the spatial index and picking.
-14. [Architecture](concepts/architecture.md): how the library is put together and why, for
+12. [Interaction](reference/interaction.md): tools, gestures, shortcuts and navigation.
+13. [Format](reference/format.md): the snapshot and document format, loading, errors and limits.
+14. [Geometry](reference/geometry.md): coordinate spaces, the spatial index and picking.
+15. [Architecture](concepts/architecture.md): how the library is put together and why, for
     contributors.
-15. [Releasing](contributing/releasing.md): how versions are published to npm, for the
+16. [Releasing](contributing/releasing.md): how versions are published to npm, for the
     maintainer.
 
 ## What the library is not

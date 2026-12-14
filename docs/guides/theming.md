@@ -1,0 +1,323 @@
+# Guide: theming
+
+Audience: application developers who want the editor to look like their application. You do not
+need to be a CSS expert.
+
+This page answers how to give the editor your colours, your font and your light and dark modes.
+It covers what a [theme](../glossary.md#theme) is, three ways to install one, how light and dark
+work, every setting you can change, and what to do when a change does not show. It assumes you
+have [a view](view.md) on the screen.
+
+## 1. What a theme is
+
+A theme is a list of named values: the colour of a node, the width of a connection, the font, and
+so on. Each value is a [design token](../glossary.md#design-token). Every view has its own theme,
+so two views of one model can look different.
+
+You can set a token in two places, and they combine in layers. A later layer replaces the tokens
+it sets:
+
+| Layer | Where it comes from | Wins over |
+| ----- | ------------------- | --------- |
+| 1. Built-in default | The library: a dark look. | nothing |
+| 2. The page's CSS | Custom properties (see below) that the page or your stylesheet sets. | the default |
+| 3. Your code | The `theme` option of `mountView` and `view.setTheme(...)`. | the default and the CSS |
+
+If you set nothing, you get the built-in dark look. There is no built-in light theme: you write
+one in CSS or code, and [section 3](#3-light-and-dark) shows how.
+
+A few words you will see:
+
+- **Custom property** (also called a CSS variable): a name that starts with two dashes, such as
+  `--nodeeditor-node-fill`. A stylesheet gives it a value, and every element below inherits it.
+- **Token key**: the same setting as it is named in code, here `nodeFill`.
+- **Resolved colour**: the plain colour that the browser works out for a value like
+  `light-dark(white, black)` or `color-mix(...)`.
+
+Every token has a custom property named `--nodeeditor-` followed by its key in lower case with
+dashes: `nodeFill` is `--nodeeditor-node-fill`, `connectionWidth` is
+`--nodeeditor-connection-width`. The view reads them from its own element and from the elements
+above it, so you can put them on the container you mount the view into, or on any ancestor.
+
+## 2. Three ways to install a theme
+
+### With a CSS class (no code)
+
+Use this when the look is a stylesheet. Write the properties in a class, then put the class on the
+container:
+
+```css
+.blueprint {
+  --nodeeditor-background-color: #173a63;
+  --nodeeditor-node-fill: #1b406c;
+  --nodeeditor-node-stroke: #d6e6fa;
+  --nodeeditor-text-color: #f2f7ff;
+  --nodeeditor-connection-color: #f2f7ff;
+  --nodeeditor-selection-color: #ffd75e;
+  --nodeeditor-icon-tint: #ffd75e;
+}
+```
+
+```ts
+container.classList.add("blueprint"); // the view takes it, and follows a later change
+```
+
+Nothing in the library has to be called. Remove the class and the view goes back to the default.
+
+### From your own design system
+
+Use this when your application already has colour variables, for example `--background`, `--card`
+and `--primary`. Point the editor's tokens at them once. The browser keeps them in step, so when
+your page changes `--card` the editor follows:
+
+```css
+/* names as shadcn/ui uses them */
+.editor {
+  --nodeeditor-background-color: var(--background);
+  --nodeeditor-node-fill: var(--card);
+  --nodeeditor-node-stroke: var(--border);
+  --nodeeditor-text-color: var(--foreground);
+  --nodeeditor-connection-color: var(--primary);
+  --nodeeditor-selection-color: var(--primary);
+  --nodeeditor-error-color: var(--destructive);
+}
+
+/* names as Bootstrap 5.3 uses them */
+.editor {
+  --nodeeditor-background-color: var(--bs-body-bg);
+  --nodeeditor-node-fill: var(--bs-tertiary-bg);
+  --nodeeditor-node-stroke: var(--bs-border-color);
+  --nodeeditor-text-color: var(--bs-body-color);
+  --nodeeditor-connection-color: var(--bs-primary);
+  --nodeeditor-selection-color: var(--bs-warning);
+}
+```
+
+These blocks are starting points: use the names your own design system has. Without a stylesheet,
+set the same from code: `container.style.setProperty("--nodeeditor-node-fill", "var(--card)")`.
+
+### In code
+
+Use this when the look comes from data, for example a theme the user picks in a menu:
+
+```ts
+const blueprint = {
+  backgroundColor: "#173a63",
+  nodeFill: "#1b406c",
+  nodeStroke: "#d6e6fa",
+  textColor: "#f2f7ff",
+  connectionColor: "#f2f7ff",
+  selectionColor: "#ffd75e",
+  iconTint: "#ffd75e",
+};
+
+const view = mountView(container, { model, theme: blueprint }); // at mount
+view.setTheme(blueprint);                                        // or later
+view.setTheme({ connectionWidth: 3 });                           // change one token
+```
+
+The CSS class and the object above are the same theme, and they paint the same pixels. The
+gallery's demo 7 shows both side by side.
+
+## 3. Light and dark
+
+The library has no light/dark setting. Your page decides which one it is in, and the view
+follows. There are two usual ways to write it.
+
+**One block that holds both values**, with the CSS function `light-dark(light-value, dark-value)`.
+It needs `color-scheme: light dark` on the element, which tells the browser to use the user's
+system setting:
+
+```css
+.editor {
+  color-scheme: light dark;
+  --nodeeditor-background-color: light-dark(#f7f7f8, #1e2024);
+  --nodeeditor-node-fill: light-dark(#ffffff, #2f3540);
+  --nodeeditor-text-color: light-dark(#1f1f24, #e6e9ef);
+}
+```
+
+**A class or attribute that your page already switches**, such as `data-theme="dark"` on the
+document:
+
+```css
+[data-theme="dark"] .editor { --nodeeditor-background-color: #1e2024; }
+[data-theme="light"] .editor { --nodeeditor-background-color: #f7f7f8; }
+```
+
+The view reads the properties again, and repaints only if a token changed, when:
+
+- the system's colour scheme, contrast preference or forced-colours setting changes;
+- a `class`, the inline `style`, or one of the attributes `data-theme`, `data-color-mode`,
+  `data-bs-theme`, `data-mantine-color-scheme` or `data-mode` changes on any ancestor of the
+  view's element (a view inside a shadow root follows its host);
+- the container first gets a size, which matters for an element that was detached when you
+  mounted the view.
+
+Several changes in one turn cause one read. After a read that changed the theme, the view raises a
+`"theme"` event (`view.on("theme", (theme) => ...)`), so code that keeps colours of its own can
+follow too.
+
+To force one scheme on one editor, put `color-scheme: light` or `color-scheme: dark` on its
+container, for example through a class. The React demo does this.
+
+## 4. What you can set
+
+### Colours
+
+A colour can be written in any way CSS allows: `#1e2024`, `rgb(30 32 36)`, `hsl(...)`,
+`oklch(...)`, `light-dark(...)`, `color-mix(...)`, or `var(--your-colour)`. The browser works out
+the colour, and the view converts it to the plain sRGB colour that the canvas uses. It understands
+`rgb`, `hsl`, `lab`, `lch`, `oklab`, `oklch` and `color()` in `srgb`, `srgb-linear`,
+`display-p3` and the `xyz` spaces; a colour outside the sRGB range is clipped to the nearest one.
+
+A property is ignored, and the token keeps the value from the layer below, when it is not
+defined, is not a colour, or depends on `currentColor`.
+
+### Numbers and units
+
+Numbers take a plain number or a length in pixels (`2` or `2px`). Other units such as `em` are
+not understood and are ignored, as are values outside the allowed range (see the reference). A
+width or radius is in CSS pixels while `screenSpaceLines` is on (the default) and in world units
+otherwise, so it scales with the zoom only in the second case.
+
+### The connection dash and the port shape
+
+`--nodeeditor-connection-dash: 6 3` draws connections as dashes of 6 units with gaps of 3, in world
+units, so the pattern zooms with the graph; `none` draws a solid line.
+`--nodeeditor-port-shape` is `circle` or `square`.
+
+### The font
+
+`--nodeeditor-font` is a font shorthand with the size first: `13px system-ui, sans-serif`. The size
+is in world units, so text scales with the zoom. You can use your own variable:
+`--nodeeditor-font: 13px var(--app-font)`.
+
+A web font that only the editor uses is never loaded by the browser on its own. The view asks for
+the theme's font, repaints when it is ready, and measures text again, so you do not need a trick
+such as a hidden text element.
+
+### Icons
+
+A monochrome SVG icon, one that draws with `currentColor`, takes `--nodeeditor-icon-tint`, or the
+text colour when no tint is set. When the tint changes, the icon stays on screen in its old tint
+until the new one is ready, so it does not blink. PNG and JPEG pictures keep their own colours.
+
+### Tying tokens together
+
+Each token has its own value: setting the text colour does not change anything else. If you want
+one colour to follow another, say so with `var()`, and use `color-mix()` for shades. The library
+does no colour arithmetic of its own. A block you can copy:
+
+```css
+.editor {
+  --nodeeditor-port-fill: var(--nodeeditor-text-color);
+  --nodeeditor-port-stroke: var(--nodeeditor-background-color);
+  --nodeeditor-group-stroke: var(--nodeeditor-node-stroke);
+  --nodeeditor-group-title-color: var(--nodeeditor-text-color);
+  --nodeeditor-grid-minor-color: color-mix(in srgb, var(--nodeeditor-background-color), var(--nodeeditor-text-color) 6%);
+  --nodeeditor-grid-major-color: color-mix(in srgb, var(--nodeeditor-background-color), var(--nodeeditor-text-color) 12%);
+}
+```
+
+With it, a theme can set only the background, node and text colours and get a matching grid,
+ports and groups.
+
+### What stays in code
+
+The tables for one node type, one entity and one group style (`typeOverrides`, `entityOverrides`,
+`groupStyles`) and the settings that tune behaviour (`screenSpaceLines` and the `lod*` zoom
+thresholds) are set in code only. A custom property cannot say "for pump nodes". See
+[themes and overrides](view.md#4-themes-and-overrides).
+
+## 5. The layers in detail
+
+- **The `theme` option and `setTheme`.** The option is the first code patch; every `setTheme` adds
+  one. They combine: a later value for a token replaces an earlier one, and the override tables
+  merge by key.
+- **`setTheme(patch, { replace: true })`** drops all earlier code patches, the option's too, and
+  starts again from the default plus the page's CSS. It replaces what your code said, not what the
+  page says. The React component sends its whole `theme` prop this way each time.
+- **`undefined` takes a value away.** `setTheme({ selectionColor: undefined })` removes your value for
+  that token, so the page's value, or the default, applies again.
+- **`cssTheme: false`** at mount turns the page's custom properties off: the view then uses only
+  the default and your code. It is read at mount, like the other initial options.
+- **No custom property defined** means the view paints exactly as the built-in default.
+
+## 6. Token reference
+
+| CSS property | Token | Kind | Default | What it paints, and limits |
+| ------------ | ----- | ---- | ------- | -------------------------- |
+| `--nodeeditor-background-color` | `backgroundColor` | color | `#1e2024` | The canvas behind everything. |
+| `--nodeeditor-grid-minor-color` | `gridMinorColor` | color | `#272b32` | The thin grid lines. |
+| `--nodeeditor-grid-major-color` | `gridMajorColor` | color | `#323843` | The stronger grid lines. |
+| `--nodeeditor-grid-spacing` | `gridSpacing` | number | `20` | World units between minor lines; above 0. |
+| `--nodeeditor-grid-major-every` | `gridMajorEvery` | number | `5` | Every n-th line is a major one; a whole number, 1 or more. |
+| `--nodeeditor-node-fill` | `nodeFill` | color | `#2f3540` | The body of a node. |
+| `--nodeeditor-node-stroke` | `nodeStroke` | color | `#8a94a6` | The outline of a node. |
+| `--nodeeditor-node-line-width` | `nodeLineWidth` | number | `1.5` | Outline width; 0 or more; pixels while `screenSpaceLines` is on, world units otherwise. |
+| `--nodeeditor-node-radius` | `nodeRadius` | number | `6` | Corner radius of a node; 0 or more, world units. |
+| `--nodeeditor-text-color` | `textColor` | color | `#e6e9ef` | Titles and labels. |
+| `--nodeeditor-icon-tint` | `iconTint` | color | the text colour | Monochrome SVG icons. |
+| `--nodeeditor-font` | `font` | font | `13px system-ui, sans-serif` | A canvas font shorthand; size in world units. |
+| `--nodeeditor-port-fill` | `portFill` | color | `#d8dde6` | The inside of a port. |
+| `--nodeeditor-port-stroke` | `portStroke` | color | `#1e2024` | The outline of a port. |
+| `--nodeeditor-port-shape` | `portShape` | port shape | `circle` | `circle` or `square`. |
+| `--nodeeditor-port-radius` | `portRadius` | number | `4` | 0 or more; pixels or world units like the line width. |
+| `--nodeeditor-connection-color` | `connectionColor` | color | `#7fb0e0` | Connections. |
+| `--nodeeditor-connection-width` | `connectionWidth` | number | `2` | 0 or more; pixels or world units like the line width. |
+| `--nodeeditor-connection-dash` | `connectionDash` | dash pattern | solid | Numbers in world units, for example `6 3`; `none` is solid. |
+| `--nodeeditor-selection-color` | `selectionColor` | color | `#ffb454` | The outline of what is selected. |
+| `--nodeeditor-selection-width` | `selectionWidth` | number | `2` | 0 or more; pixels or world units like the line width. |
+| `--nodeeditor-error-color` | `errorColor` | color | `#ef5350` | Error states and badges. |
+| `--nodeeditor-warning-color` | `warningColor` | color | `#f2b84b` | Warning states and badges. |
+| `--nodeeditor-group-fill` | `groupFill` | color | `rgba(138, 148, 166, 0.10)` | The inside of a group frame. |
+| `--nodeeditor-group-stroke` | `groupStroke` | color | `#8a94a6` | The outline of a group frame. |
+| `--nodeeditor-group-title-color` | `groupTitleColor` | color | `#c3c9d4` | A group's title. |
+| `--nodeeditor-group-radius` | `groupRadius` | number | `8` | Corner radius of a group frame; 0 or more. |
+| `--nodeeditor-group-join-color` | `groupJoinColor` | color | `#7fd08a` | The outline of a group that a dragged node is about to join. |
+
+## 7. When a change does not show
+
+| What you see | Likely reason | What to do |
+| ------------ | ------------- | ---------- |
+| A property has no effect. | The value is not a colour, is a number out of range, or uses an unsupported unit. | Check it in the browser's developer tools: a valid value shows resolved. Use a plain number or `px`. |
+| A property has no effect on one editor. | It is set on an element that is not above the view's element. | Put it on the container you mount into, or on an ancestor. |
+| It works but ignores your dark mode. | The page's `color-scheme` is not `light dark`, or your switch is not a class or attribute that the view watches. | Add `color-scheme: light dark`, or call `view.refreshTheme()` after your switch. |
+| You swapped a stylesheet and nothing changed. | A stylesheet swap cannot be noticed. | Call `view.refreshTheme()`. |
+| The code value wins over your CSS. | Code is the top layer. | Remove the value from code, or set it to `undefined`. |
+| A custom font looks wrong for a moment. | The font was still loading. | Nothing: the view repaints when it is ready. |
+| You see no change after `setTheme({})`. | An empty patch changes nothing. | Pass the tokens you want, or `{ replace: true }` to start again. |
+
+## 8. How it works, and which browsers
+
+The view reads the custom properties with one hidden element inside its own element. It resolves
+each colour on that element under two different inherited colours and keeps it only when both
+answers agree, which drops a missing or invalid property and `currentColor`. The result is
+converted to sRGB by arithmetic. Reading is cheap: the raw property texts and the colour-scheme
+state are compared with the last read first, and nothing else happens when they are equal.
+
+The CSS layer has been tested in Chrome. Firefox and Safari are not tested yet; the functions it
+relies on are standard, but treat them as unverified. The design of the layers is in
+[the architecture page](../concepts/architecture.md#2-design-principles).
+
+## 9. Upgrading
+
+Seven theme keys got a `Color` suffix, so that the CSS names are even. Code that sets them in
+`theme` or `setTheme`, or reads them from `view.theme()`, must use the new names:
+
+| Before | Now |
+| ------ | --- |
+| `background` | `backgroundColor` |
+| `gridMinor` | `gridMinorColor` |
+| `gridMajor` | `gridMajorColor` |
+| `selection` | `selectionColor` |
+| `error` | `errorColor` |
+| `warning` | `warningColor` |
+| `groupJoin` | `groupJoinColor` |
+
+Two behaviours are sharper: `setTheme({}, { replace: true })` returns to the default plus the page's
+custom properties, and a token set to `undefined` in a patch takes your value away instead of
+setting the token to `undefined`.
+
+Previous: [The view](view.md) | Next: [React](react.md)

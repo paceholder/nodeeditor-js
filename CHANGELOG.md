@@ -6,6 +6,25 @@ contain breaking changes.
 
 ## Unreleased
 
+- Changed (breaking): seven theme keys have a `Color` suffix, so the CSS names are even:
+  `background` is `backgroundColor`, `gridMinor` is `gridMinorColor`, `gridMajor` is
+  `gridMajorColor`, `selection` is `selectionColor`, `error` is `errorColor`, `warning` is
+  `warningColor` and `groupJoin` is `groupJoinColor`. Code that sets them in `theme` or
+  `setTheme`, or reads them from `view.theme()`, must use the new names.
+- New: design tokens. Every scalar theme token has a CSS custom property, `--nodeeditor-` and the key in
+  kebab-case (`nodeFill` is `--nodeeditor-node-fill`), read from the view's own element or any ancestor.
+  A colour may use `var()`, `color-mix()`, `light-dark()` or any colour space; the view converts it
+  to sRGB. The theme is the built-in default, then these properties, then the `theme` option and
+  `setTheme`, which win. The view follows a change of the colour scheme, of the contrast
+  preference, of a class, the inline style or a theme attribute on its element or an ancestor,
+  and of the fonts; `view.refreshTheme()` covers the rest. New option `cssTheme` (`false` turns
+  the layer off), new view event `"theme"`, and a token reference in the view guide.
+- New: the font is a theme token and the view loads it, and repaints when it is ready. Text
+  measurements are cached per font and per set of loaded fonts, so a web font that arrives
+  late is measured again.
+- Changed: `setTheme(patch, { replace: true })` returns to the default plus the page's
+  properties (the same as before when no `--nodeeditor-*` property is defined), and a scalar set to
+  `undefined` in a patch takes that code value away instead of setting the token to `undefined`.
 - New: `view.dropTarget` for content that an app drags in from outside the view: `update`, `release`
   and `cancel`. The view draws a ghost (icon and title, snapped like a node move), reports early
   whether a drop would be refused, and raises one `"drop"` event with the app's payload and the

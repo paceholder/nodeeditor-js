@@ -102,7 +102,7 @@ This answers which props can change on a live view and which replace it.
 | Kind | Props | What a change does |
 | --- | --- | --- |
 | Live | `theme`, `locked`, `label`, `zoomLimits`, `input.toolOptions`, `input.chooseConnection` | Applied to the live view. Selection, viewport and any gesture stay; `chooseConnection` can be an inline function (the view always calls the latest one, and a pending choice is kept). |
-| Initial | `initialViewport`, `initialFit` | Read once at mount and ignored afterwards, like a `defaultValue`. An inline object costs nothing. To move the view later, use `view.viewport.set` or the fit command. |
+| Initial | `initialViewport`, `initialFit`, `cssTheme` | Read once at mount and ignored afterwards, like a `defaultValue`. An inline object costs nothing. To move the view later, use `view.viewport.set` or the fit command. |
 | Remount | `model`, `geometry`, `routes`, `routeEditors`, `zOrder`, `painters`, `assets`, `viewState`, `verdicts`, `gestureBitmap`, `frameClock`, `input` (on or off), `input.tools`, `input.keymap`, `input.platform`, `input.clipboard` | A fresh view replaces the old one, which is disposed first. |
 
 Every view option is sorted into one of these kinds in the source, so a new option cannot
@@ -126,8 +126,11 @@ anew on every render.
 This answers what happens when a `theme` or `input.toolOptions` prop changes.
 
 `theme` and `input.toolOptions` are replaced, not patched, when they change: a key you drop
-is back at its default, and removing the prop restores the default theme or tool options.
-The imperative `view.setTheme(patch)` and `view.setToolOptions(patch)` still merge. The
+is back at its default (or at the value of the page's `--nodeeditor-*` custom properties, which sit below the prop), and removing the prop restores the default theme or tool options.
+The imperative `view.setTheme(patch)` and `view.setToolOptions(patch)` still merge. The design
+tokens of the page need no prop: the component's `className` or `style` can set the `--nodeeditor-*`
+properties ([design tokens](theming.md)); `cssTheme={false}`
+turns them off at mount, and the view handle has `refreshTheme()` and the `"theme"` event. The
 component compares these props by value (plain data, entry by entry; functions by
 identity), so an inline object costs nothing while its contents are unchanged.
 
@@ -400,4 +403,4 @@ Hooks need a real DOM and a mounted view, so the repository tests them in browse
 server-render test runs in the Node project (`npm test`) and checks that the entry point
 imports and renders to a string without a browser.
 
-Previous: [The view](view.md) | Next: [Groups](groups.md)
+Previous: [Theming](theming.md) | Next: [Groups](groups.md)
