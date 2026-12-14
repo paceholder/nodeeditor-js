@@ -14,6 +14,9 @@ const port = (direction: "input" | "output", label: string): PortSpec => ({
   label,
 });
 
+/** The pump is a symbol node: an SVG picture that takes the theme's icon tint. */
+export const PUMP_TYPE = "pump";
+
 // Card geometry: a 28-unit title bar, then one 24-unit row per port on each side.
 export const NODE_TYPES = [
   ["input", "Input", 64, [port("output", "out")]],
@@ -28,6 +31,25 @@ export const NODE_TYPES = [
 
 export function createDemoModel(): GraphModel {
   const model = createGraphModel();
+  model.registry.register({
+    type: PUMP_TYPE,
+    label: "Pump",
+    defaultSize: { width: 80, height: 80 },
+    ports: () => [
+      {
+        direction: "input",
+        typeKey: "data",
+        label: "in",
+        placement: { x: 0, y: 0.55 },
+      },
+      {
+        direction: "output",
+        typeKey: "data",
+        label: "out",
+        placement: { x: 1, y: 0.225 },
+      },
+    ],
+  });
   for (const [type, label, height, ports] of NODE_TYPES) {
     model.registry.register({
       type,
@@ -64,5 +86,14 @@ export function createDemoModel(): GraphModel {
   seed({ kind: "connect", from: end(inputA, "out"), to: end(scale, "in") });
   seed({ kind: "connect", from: end(scale, "out"), to: end(sum, "a") });
   seed({ kind: "connect", from: end(inputB, "out"), to: end(sum, "b") });
+  const pumpNode = seed({
+    kind: "createNode",
+    type: PUMP_TYPE,
+    title: "Pump",
+    position: { x: 640, y: 70 },
+    payload: { asset: "pump" },
+  }).nodes[0];
+  if (pumpNode === undefined) throw new Error("the pump was not created");
+  seed({ kind: "connect", from: end(sum, "out"), to: end(pumpNode, "in") });
   return model;
 }

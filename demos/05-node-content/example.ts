@@ -15,12 +15,6 @@ import {
 } from "@paceholder/nodeeditor-js/view";
 import { addCheckbox, addLegend, swatch } from "../shared/controls.js";
 import { createDemoPage } from "../shared/page.js";
-import {
-  currentScheme,
-  LIGHT_EDITOR_THEME,
-  type Scheme,
-  watchScheme,
-} from "../shared/scheme.js";
 import "./content.css";
 import {
   createDemoModel,
@@ -81,12 +75,11 @@ export function mount(root: HTMLElement): () => void {
   });
   painters.portGlyphs.replace("signal", glyph);
   painters.portGlyphs.replace("level", glyph);
-  const themeFor = (scheme: Scheme): ThemeInput => ({
-    ...(scheme === "light" ? LIGHT_EDITOR_THEME : {}),
+  const theme: ThemeInput = {
     typeOverrides: {
       level: { portShape: "square", portFill: LEVEL_COLOUR },
     },
-  });
+  };
 
   // 3. The view. Every committed change repaints the scene, so a painter that reads the
   // wires shows a new lamp state at once.
@@ -94,14 +87,11 @@ export function mount(root: HTMLElement): () => void {
     model,
     geometry,
     painters,
-    theme: themeFor(currentScheme()),
+    theme,
     initialFit: true,
     // Drag a wire near one of its ends to move that end to another port.
     input: { toolOptions: { reconnect: {} } },
   });
-  const offScheme = watchScheme((scheme) =>
-    view.setTheme(themeFor(scheme), { replace: true }),
-  );
 
   // 4. The HTML controls (node-controls.ts). Like the painters' content, the view shows
   // content on a node at full detail only, so painted and HTML content go together.
@@ -183,7 +173,6 @@ export function mount(root: HTMLElement): () => void {
     offSelection();
     offChange();
     controls.dispose();
-    offScheme();
     view.dispose();
     model.dispose();
     root.replaceChildren();

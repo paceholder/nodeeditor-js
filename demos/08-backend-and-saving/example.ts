@@ -31,11 +31,6 @@ import {
   addLegend,
 } from "../shared/controls.js";
 import { createDemoPage } from "../shared/page.js";
-import {
-  currentScheme,
-  LIGHT_EDITOR_THEME,
-  watchScheme,
-} from "../shared/scheme.js";
 import { ADD_STEP, installContextMenu } from "./context-menu.js";
 import { type BackendSettings, createFakeBackend } from "./fake-backend.js";
 import {
@@ -147,13 +142,10 @@ export function mount(root: HTMLElement): () => void {
     "default",
     createConnectionPainter({ arrowhead: true }),
   );
-  const themeFor = () =>
-    currentScheme() === "light" ? LIGHT_EDITOR_THEME : {};
   const view = mountView(page.editor, {
     model,
     geometry,
     painters,
-    theme: themeFor(),
     initialFit: true,
     input: {
       keymap: [...DEFAULT_KEYMAP, { chord: "F", command: COMMAND_IDS.fitAll }],
@@ -161,9 +153,6 @@ export function mount(root: HTMLElement): () => void {
       toolOptions: { reconnect: {} },
     },
   });
-  const offScheme = watchScheme(() =>
-    view.setTheme(themeFor(), { replace: true }),
-  );
   const removePlaceholders = view.interaction.add(placeholderPainter(registry));
   repaint = () => view.interaction.invalidate();
 
@@ -274,7 +263,6 @@ export function mount(root: HTMLElement): () => void {
 
   return () => {
     offLock();
-    offScheme();
     removeMenu();
     removeCommand();
     removePlaceholders();

@@ -27,12 +27,6 @@ import {
   swatch,
 } from "../shared/controls.js";
 import { createDemoPage } from "../shared/page.js";
-import {
-  currentScheme,
-  LIGHT_EDITOR_THEME,
-  type Scheme,
-  watchScheme,
-} from "../shared/scheme.js";
 import { installContextMenu } from "./context-menu.js";
 import { followUndoStack, renderUndoStack } from "./undo-stack.js";
 
@@ -145,14 +139,12 @@ export function mount(root: HTMLElement): () => void {
   });
   painters.portGlyphs.replace("data", glyph);
   painters.portGlyphs.replace("control", glyph);
-  // Control ports are square and amber. `setTheme(..., { replace: true })` starts from the
-  // default theme, so this override goes into every theme the demo sets.
-  const themeFor = (scheme: Scheme): ThemeInput => ({
-    ...(scheme === "light" ? LIGHT_EDITOR_THEME : {}),
+  // Control ports are square and amber.
+  const theme: ThemeInput = {
     typeOverrides: {
       control: { portShape: "square", portFill: CONTROL_COLOUR },
     },
-  });
+  };
 
   // 4. The view. Pan, zoom, selection, moving, connecting, the clipboard and the default
   // keymap are built in; F for "fit all" is added here.
@@ -160,7 +152,7 @@ export function mount(root: HTMLElement): () => void {
     model,
     geometry,
     painters,
-    theme: themeFor(currentScheme()),
+    theme,
     initialFit: true,
     input: {
       keymap: [...DEFAULT_KEYMAP, { chord: "F", command: COMMAND_IDS.fitAll }],
@@ -168,9 +160,6 @@ export function mount(root: HTMLElement): () => void {
       toolOptions: { reconnect: {} },
     },
   });
-  const offScheme = watchScheme((scheme) =>
-    view.setTheme(themeFor(scheme), { replace: true }),
-  );
   const removeMenu = installContextMenu(view);
 
   // 5. Settings: grid snapping is a tool option that can change at run time.
@@ -227,7 +216,6 @@ export function mount(root: HTMLElement): () => void {
 
   return () => {
     offStack();
-    offScheme();
     removeMenu();
     view.dispose();
     model.dispose();

@@ -42,12 +42,6 @@ import {
   createTankPainter,
 } from "../05-node-content/painters.js";
 import { createDemoPage } from "../shared/page.js";
-import {
-  currentScheme,
-  LIGHT_EDITOR_THEME,
-  type Scheme,
-  watchScheme,
-} from "../shared/scheme.js";
 
 const PICTURES: Readonly<Record<string, string>> = {
   valve: valveUrl,
@@ -66,10 +60,6 @@ async function resolvePicture(ref: string) {
     : ({ kind: "svg", text: await res.text() } as const);
 }
 
-const TINT: Readonly<Record<Scheme, string>> = {
-  dark: "#c8ccd4",
-  light: "#45454f",
-};
 const LEVEL_COLOUR = "#3d8bd9";
 
 const port = (
@@ -255,30 +245,24 @@ export function mount(root: HTMLElement): () => void {
   painters.portGlyphs.replace("signal", glyph);
   painters.portGlyphs.replace("level", glyph);
 
-  const themeFor = (scheme: Scheme): ThemeInput => ({
-    ...(scheme === "light" ? LIGHT_EDITOR_THEME : {}),
-    iconTint: TINT[scheme],
+  const theme: ThemeInput = {
     typeOverrides: {
       level: { portShape: "square", portFill: LEVEL_COLOUR },
     },
-  });
+  };
   const view = mountView(page.editor, {
     model,
     geometry,
     painters,
     assets: { resolve: resolvePicture },
-    theme: themeFor(currentScheme()),
+    theme,
     initialFit: true,
     input: { toolOptions: { reconnect: {} } },
   });
-  const offScheme = watchScheme((scheme) =>
-    view.setTheme(themeFor(scheme), { replace: true }),
-  );
   const controls = attachNodeControls(model, view, { visible: true });
 
   return () => {
     controls.dispose();
-    offScheme();
     view.dispose();
     model.dispose();
     root.replaceChildren();
