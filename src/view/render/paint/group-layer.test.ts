@@ -73,7 +73,7 @@ function measuringContext() {
 }
 
 describe("group frame painter", () => {
-  it("is its own registration: a host painter replaces the default and node painting is unchanged", () => {
+  it("is its own registration: an app painter replaces the default and node painting is unchanged", () => {
     const { painters, deps, group } = setup();
     const id = group([a, b]);
     const { painter, inputs } = recorder();

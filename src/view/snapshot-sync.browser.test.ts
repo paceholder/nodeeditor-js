@@ -8,7 +8,7 @@ import {
   type IdGenerator,
   nodeId,
 } from "../core/index.js";
-import { fakeHost } from "../core/io/sync/test-kit.js";
+import { fakeBackend } from "../core/io/sync/test-kit.js";
 import { graphOps, twoPortNode } from "../core/space/scene/scene-fixtures.js";
 import { cleanupScope, frames, makeHost } from "./browser-support.js";
 import type { GestureCancelledEvent } from "./index.js";
@@ -29,7 +29,7 @@ const clientIds = (): IdGenerator => ({
   },
 });
 
-/** A host-owned document of three nodes mounted in a view. */
+/** A backend-owned document of three nodes mounted in a view. */
 function setup() {
   const seed = createGraphModel();
   seed.submit({
@@ -41,10 +41,10 @@ function setup() {
   });
   let last: Plain = JSON.parse(JSON.stringify(exportSnapshot(seed)));
   seed.dispose();
-  const host = fakeHost();
+  const backend = fakeBackend();
   const model = createSyncedModel({
     idGenerator: clientIds(),
-    onSubmit: host.onSubmit,
+    onSubmit: backend.onSubmit,
   });
   model.syncGraph(last);
   const view = mountView(makeHost(500, 320), {
@@ -70,7 +70,7 @@ function setup() {
   return {
     model,
     view,
-    host,
+    backend,
     cancelled,
     push,
     retitle,
@@ -81,8 +81,16 @@ function setup() {
 
 describe("a snapshot push is an incremental external change in a mounted view", () => {
   it("gestures survive unrelated pushes: selection, viewport and a drag of another node are kept", async () => {
-    const { model, view, host, cancelled, push, retitle, position, pointer } =
-      setup();
+    const {
+      model,
+      view,
+      backend,
+      cancelled,
+      push,
+      retitle,
+      position,
+      pointer,
+    } = setup();
     await frames();
     view.selection.replace([{ kind: "node", id: nodeId("a") }]);
     view.viewport.set({ zoom: 1.25, panX: -20, panY: 10 });
@@ -103,8 +111,8 @@ describe("a snapshot push is an incremental external change in a mounted view", 
     await frames();
     expect(cancelled).toEqual([]);
     expect(model.reader.getNode(nodeId("c"))?.title).toBe("Pushed twice");
-    expect(host.calls).toHaveLength(1);
-    expect(host.calls[0]?.patch.ops).toEqual([
+    expect(backend.calls).toHaveLength(1);
+    expect(backend.calls[0]?.patch.ops).toEqual([
       expect.objectContaining({ op: "update", entity: "node", id: "b" }),
     ]);
     expect(position("b")).toEqual({
@@ -112,17 +120,17 @@ describe("a snapshot push is an incremental external change in a mounted view", 
       y: (start?.y ?? 0) + 50,
     });
     expect(view.viewport.get()).toEqual({ zoom: 1.25, panX: -20, panY: 10 });
-    // The release is the only undo entry: it waits for the host, then is available.
+    // The release is the only undo entry: it waits for the backend, then is available.
     expect(model.historyState().undoCode).toBe("edit-pending");
-    const operation = host.calls[0]?.operationId ?? "";
-    host.answer(operation, { status: "accepted" });
+    const operation = backend.calls[0]?.operationId ?? "";
+    backend.answer(operation, { status: "accepted" });
     await frames();
     expect(model.pendingEdits()).toEqual([]);
     expect(model.historyState().canUndo).toBe(true);
   });
 
   it("a push removing the dragged node cancels the drag with a gesture-cancelled event", async () => {
-    const { model, host, cancelled, push, pointer } = setup();
+    const { model, backend, cancelled, push, pointer } = setup();
     await frames();
     pointer.down(300, 100);
     pointer.move(330, 130);
@@ -133,7 +141,7 @@ describe("a snapshot push is an incremental external change in a mounted view", 
     pointer.up(360, 150);
     await frames();
     expect(cancelled).toEqual([{ reason: "entity-removed", ids: ["b"] }]);
-    expect(host.calls).toEqual([]);
+    expect(backend.calls).toEqual([]);
     expect(model.reader.nodes()).toHaveLength(2);
     expect(model.historyState().canUndo).toBe(false);
   });
@@ -141,7 +149,7 @@ describe("a snapshot push is an incremental external change in a mounted view", 
 
 describe("Escape while an edit waits for the backend", () => {
   it("leaves the released edit pending and displayed: nothing is submitted twice and nothing is cancelled", async () => {
-    const { model, view, host, cancelled, position, pointer } = setup();
+    const { model, view, backend, cancelled, position, pointer } = setup();
     await frames();
     const start = position("b");
     pointer.down(300, 100);
@@ -156,7 +164,7 @@ describe("Escape while an edit waits for the backend", () => {
     await frames();
     expect(model.pendingEdits()).toHaveLength(1);
     expect(position("b")).toEqual(moved);
-    expect(host.calls).toHaveLength(1);
+    expect(backend.calls).toHaveLength(1);
     expect(cancelled).toEqual([]);
   });
 });

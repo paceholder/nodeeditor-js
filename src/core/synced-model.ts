@@ -1,10 +1,10 @@
 /**
- * The graph model over the snapshot adapter, for a host that owns the document.
+ * The graph model over the snapshot adapter, for a backend that owns the document.
  *
  * Commands, policy, validators and views work as on a local model. Edits show at once and
- * wait for the host's answer; the host syncs whole snapshots of its document, which the
+ * wait for the backend's answer; the backend syncs whole snapshots of its document, which the
  * model applies as incremental external changes. `idGenerator` is required: the IDs the
- * editor issues (connections) must be unique across every client of the host document.
+ * editor issues (connections) must be unique across every client of the backend document.
  */
 import type { OperationId } from "./base/ids/ids.js";
 import type { GraphReader } from "./data/model/reader.js";
@@ -27,7 +27,7 @@ import type {
 
 /**
  * Snapshot model options. `payloadCodecs` decode both pasted fragments and synced
- * snapshots, and `timeoutMs` is the one wait for everything the host answers (edits,
+ * snapshots, and `timeoutMs` is the one wait for everything the backend answers (edits,
  * undo and redo, and the connection validator).
  */
 export type SyncedModelOptions = Omit<SyncAdapterBaseOptions, "codecs"> &
@@ -40,7 +40,7 @@ export interface SyncedModel extends GraphModel {
    * Make `snapshot` the confirmed state and show it with the pending edits that still
    * apply, as one change of origin `external`. Not a reset: history, selection of
    * surviving entities and gestures on untouched entities are kept. `revision` is the
-   * host's own token for the snapshot (compared with `compareRevisions`, numeric by
+   * backend's own token for the snapshot (compared with `compareRevisions`, numeric by
    * default): a sync older than the last applied one is ignored as stale. It is never
    * the library's revision.
    */
@@ -53,13 +53,13 @@ export interface SyncedModel extends GraphModel {
   /** Every unsettled edit in submission order, with its state. */
   pendingEdits(): readonly PendingEdit[];
   /**
-   * The placeholders of delegated creations still waiting for the host or for their
+   * The placeholders of delegated creations still waiting for the backend or for their
    * node to arrive. Not part of the read model and never serialized.
    */
   placeholders(): readonly CreationPlaceholder[];
   /**
-   * The nodes, ports and connections a displayed edit still awaiting the host touches: the
-   * host has not confirmed their latest edit. A mounted view hands this to painters as
+   * The nodes, ports and connections a displayed edit still awaiting the backend touches: the
+   * backend has not confirmed their latest edit. A mounted view hands this to painters as
    * the `unconfirmed` flag; the library draws nothing for it.
    */
   unconfirmed(): UnconfirmedIds;

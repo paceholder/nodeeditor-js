@@ -15,7 +15,7 @@ import type {
 /** Unregistered node types show the placeholder. */
 export const fallbackNodePainter: NodePainter = placeholderNodePainter;
 
-/** A plain rounded box with a centered title; handy for hosts and tests. */
+/** A plain rounded box with a centered title; handy for apps and tests. */
 export const boxNodePainter: NodePainter = deepFreeze({
   paint(ctx, { node, bounds, style, detail, unit }) {
     ctx.beginPath();

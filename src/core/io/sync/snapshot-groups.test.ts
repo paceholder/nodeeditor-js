@@ -1,18 +1,18 @@
 import { describe, expect, it } from "vitest";
 import { groupId, nodeId } from "../../base/ids/ids.js";
-import { hostSnapshot, seededModel, watch } from "./test-kit.js";
+import { backendSnapshot, seededModel, watch } from "./test-kit.js";
 
 const g1 = groupId("G1");
 
-/** The host's snapshot with A and B in one group. */
-const withGroup = (title = "Hosted") => ({
-  ...hostSnapshot((s) => {
+/** The backend's snapshot with A and B in one group. */
+const withGroup = (title = "Shared") => ({
+  ...backendSnapshot((s) => {
     s.nodes = s.nodes.map((n) => ({ ...n, group: "G1" }));
   }),
   groups: [{ id: "G1", title }],
 });
 
-describe("groups in the snapshot: a host that pushes snapshots", () => {
+describe("groups in the snapshot: a backend that pushes snapshots", () => {
   it("a synced graph in which two nodes name a new group adds the group, with no local undo entry", () => {
     const { model } = seededModel();
     const seen = watch(model);
@@ -20,7 +20,7 @@ describe("groups in the snapshot: a host that pushes snapshots", () => {
     expect(pushed.status).toBe("applied");
     expect(model.reader.getGroup(g1)).toEqual({
       id: "G1",
-      title: "Hosted",
+      title: "Shared",
       locked: false,
       pinned: false,
     });
@@ -35,24 +35,22 @@ describe("groups in the snapshot: a host that pushes snapshots", () => {
     model.syncGraph(withGroup());
     model.syncGraph(withGroup("Renamed"));
     expect(model.reader.getGroup(g1)?.title).toBe("Renamed");
-    model.syncGraph(hostSnapshot());
+    model.syncGraph(backendSnapshot());
     expect(model.reader.groups()).toEqual([]);
     expect(model.reader.getNode(nodeId("A"))?.group).toBeUndefined();
   });
 
-  it("a local group edit is shown at once and submitted to the host as one patch", () => {
-    const { model, host } = seededModel();
+  it("a local group edit is shown at once and submitted to the backend as one patch", () => {
+    const { model, backend } = seededModel();
     const result = model.groupNodes([nodeId("A"), nodeId("B")], {
       title: "Mine",
     });
     expect(result.status).toBe("pending");
     expect(model.reader.groups().map((g) => g.title)).toEqual(["Mine"]);
-    expect(host.calls).toHaveLength(1);
-    expect(host.calls[0]?.patch.ops.map((o) => `${o.op}:${o.entity}`)).toEqual([
-      "add:group",
-      "update:node",
-      "update:node",
-    ]);
+    expect(backend.calls).toHaveLength(1);
+    expect(
+      backend.calls[0]?.patch.ops.map((o) => `${o.op}:${o.entity}`),
+    ).toEqual(["add:group", "update:node", "update:node"]);
   });
 
   it("refuses a synced graph whose node names a missing group and keeps the shown state", () => {

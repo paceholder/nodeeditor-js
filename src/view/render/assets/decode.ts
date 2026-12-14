@@ -62,7 +62,7 @@ async function decodeSvg(
   maxChars: number | undefined,
   tint: string | undefined,
 ): Promise<DecodeResult> {
-  // Screening runs on the host's text; the tint is a checked colour put in afterwards.
+  // Screening runs on the app's text; the tint is a checked colour put in afterwards.
   const screened = screenSvg(text, maxChars);
   if (!screened.ok) return fail("unsafe", screened.rejection.reason);
   const { width, height } = screened.value;

@@ -1,7 +1,7 @@
 /**
  * Generic editor-state hook: read any value from the mounted view and
  * re-render when one of the named view events fires and the value differs. The built-in
- * selection, viewport, hover and lock hooks are written with it, so a host can follow
+ * selection, viewport, hover and lock hooks are written with it, so app code can follow
  * any value it can read from the view the same way, e.g. a count derived from the selection
  * plus the lock flag.
  */

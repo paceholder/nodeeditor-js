@@ -1,5 +1,5 @@
 /**
- * Presence: remote cursors and selections supplied by the host in world
+ * Presence: remote cursors and selections supplied by the app in world
  * coordinates. Drawn by a built-in interaction painter, so setting presence repaints only
  * the interaction layer and never touches the model or emits model events.
  */

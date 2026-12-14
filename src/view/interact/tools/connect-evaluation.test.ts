@@ -17,7 +17,7 @@ const refused = (code: Parameters<typeof rejectionOf>[0]) =>
   );
 
 describe("backend refusal code", () => {
-  it("a host's own refusal is an incompatible target with the host's message, not a padlock", () => {
+  it("a backend's own refusal is an incompatible target with the backend's message, not a padlock", () => {
     expect(refused("backend-rejected")).toMatchObject({
       state: "incompatible",
       reason: "Because",

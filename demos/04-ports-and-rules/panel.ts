@@ -101,7 +101,7 @@ export function createLog(
       item.className = `p-${kind}`;
       const tag = document.createElement("span");
       tag.className = "p-tag";
-      tag.textContent = kind === "refused" ? "refused" : "host";
+      tag.textContent = kind === "refused" ? "refused" : "backend";
       item.append(tag, " ", text);
       list.prepend(item);
       while (list.childElementCount > max) list.lastElementChild?.remove();

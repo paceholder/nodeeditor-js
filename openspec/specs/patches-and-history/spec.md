@@ -96,7 +96,7 @@ Previews during a gesture SHALL NOT create history entries or submit edits; a co
 - **THEN** exactly one patch is submitted and at most one history entry is added
 
 ### Requirement: History availability through the command contract
-Undo and redo SHALL be exposed as commands with availability queries and human-readable descriptions, whether history is local or owned by the host.
+Undo and redo SHALL be exposed as commands with availability queries and human-readable descriptions, whether history is local or owned by the backend.
 
 #### Scenario: Availability query
 - **WHEN** the history is empty
@@ -128,10 +128,10 @@ An edit submitted from inside an event handler is queued and applied after the c
 - **THEN** that handler sees B applied and C not yet applied
 
 ### Requirement: Planning sees every registered validator
-A validator is a function that may refuse a patch before it commits; the model registers its own (capabilities, connection policy) and a host adds more with `addValidator`. Planning a command (`plan`) and asking whether it is available (`can`) SHALL run the same validators that a commit runs, including those added or removed after the model was created.
+A validator is a function that may refuse a patch before it commits; the model registers its own (capabilities, connection policy) and an app adds more with `addValidator`. Planning a command (`plan`) and asking whether it is available (`can`) SHALL run the same validators that a commit runs, including those added or removed after the model was created.
 
-#### Scenario: A host validator refuses everything
-- **WHEN** a host adds a validator that refuses every patch and asks whether a node can be created
+#### Scenario: A validator added by the app refuses everything
+- **WHEN** an app adds a validator that refuses every patch and asks whether a node can be created
 - **THEN** `can` reports unavailable with the validator's reason, `plan` reports rejected, and `execute` is rejected
 
 ### Requirement: Commands issued from inside a handler get distinct IDs
@@ -167,7 +167,7 @@ The local history SHALL accept an optional limit on the number of undo entries. 
 - **THEN** the first two undos are accepted and the third reports nothing to undo
 
 ### Requirement: One field name for refusals
-A refusal is a structured description (code, message, entity IDs) of why an edit, a command or an input was refused, or a list of them for whole-document validation. Every returned or emitted value that reports a refusal SHALL carry it in a field named `rejection`: result objects, edit and plan outcomes, command availability, policy outcomes, host verdicts, model and view events and the React command hook.
+A refusal is a structured description (code, message, entity IDs) of why an edit, a command or an input was refused, or a list of them for whole-document validation. Every returned or emitted value that reports a refusal SHALL carry it in a field named `rejection`: result objects, edit and plan outcomes, command availability, policy outcomes, connection validator verdicts, model and view events and the React command hook.
 
 #### Scenario: Rejected edit
 - **WHEN** a submitted edit is refused
@@ -182,10 +182,10 @@ A refusal is a structured description (code, message, entity IDs) of why an edit
 - **THEN** its outcome has kind `reject` and a `rejection` field
 
 ### Requirement: Reason and error are not refusals
-A field named `reason` SHALL hold only a plain-text explanation or an enumerated cause of a state that is not a refusal, such as an edit whose outcome is unknown or a connection still waiting for validation. A field named `error` SHALL hold only a value thrown by host code and caught by the library.
+A field named `reason` SHALL hold only a plain-text explanation or an enumerated cause of a state that is not a refusal, such as an edit whose outcome is unknown or a connection still waiting for validation. A field named `error` SHALL hold only a value thrown by app code and caught by the library.
 
 #### Scenario: Waiting for validation
-- **WHEN** a connect command runs while the host verdict is missing
+- **WHEN** a connect command runs while the validator's verdict is missing
 - **THEN** the result has status `unverified` and a plain-text `reason`
 
 #### Scenario: Throwing handler

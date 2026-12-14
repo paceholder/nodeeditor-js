@@ -5,7 +5,7 @@
  *
  * - `live`: applied to the mounted view when the value changes.
  * - `remount`: has no runtime setter, so a change of identity mounts a fresh view; the
- *   docs ask hosts to memoize those values.
+ *   docs ask apps to memoize those values.
  * - `initial`: read once at mount and ignored afterwards, like a `defaultValue`, so an
  *   inline object never costs the view.
  * - `nested`: `input` is split further, see `remountKeys`.
@@ -50,7 +50,7 @@ export interface NodeEditorProps extends ViewOptions {
    * the lock button of `ViewControls` or `view.setLocked`; the flag survives a remount.
    * With a `locked` prop the prop is the truth: a press of the lock button or a
    * `view.setLocked` call is reported here as an attempt and the view stays at the prop
-   * until the host passes a new value. Keep the lock in state and update it from here.
+   * until the app passes a new value. Keep the lock in state and update it from here.
    */
   readonly onLockedChange?: (locked: boolean) => void;
   /**
@@ -60,7 +60,7 @@ export interface NodeEditorProps extends ViewOptions {
   readonly onReady?: (view: ViewHandle) => void;
   /**
    * The view handle as a React ref (callback or object). It receives the view each time
-   * one is mounted and `null` when that view is disposed (unmount or remount), so the host
+   * one is mounted and `null` when that view is disposed (unmount or remount), so the app
    * never holds a disposed view. Prefer it to `onReady` when the handle is kept in a ref.
    */
   readonly ref?: Ref<ViewHandle>;

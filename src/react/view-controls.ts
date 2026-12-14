@@ -1,7 +1,7 @@
 /**
  * Optional controls panel: zoom in, zoom out, fit to content and a lock toggle.
  * Plain buttons with stable class names, inline SVG icons and no bundled stylesheet, placed
- * in a corner of the view (bottom-left by default). Hosts restyle it, move it, drop single
+ * in a corner of the view (bottom-left by default). Apps restyle it, move it, drop single
  * buttons, replace the icons, add buttons of their own as children, or render their own
  * controls with the hooks instead. The zoom and fit buttons run the view's commands, so
  * they follow availability: zoom in is disabled at the maximum zoom, for example.
@@ -27,7 +27,7 @@ export type ControlsCorner =
 /** The four built-in buttons. */
 export type ControlsButtonName = "zoomIn" | "zoomOut" | "fit" | "lock";
 
-/** Icons a host can replace. The lock button shows `locked` or `unlocked` by state. */
+/** Icons the app can replace. The lock button shows `locked` or `unlocked` by state. */
 export type ControlsIcon = "zoomIn" | "zoomOut" | "fit" | "locked" | "unlocked";
 
 const DEFAULT_LABELS: Readonly<Record<ControlsButtonName, string>> = {

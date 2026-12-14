@@ -175,8 +175,8 @@ export function settleOrQueue(
   return waiting;
 }
 
-/** `settle` from the host: a malformed answer is misuse. */
-export function settleFromHost(
+/** `settle` from the backend: a malformed answer is misuse. */
+export function settleFromBackend(
   state: SyncState,
   operationId: OperationId,
   answer: unknown,

@@ -14,11 +14,14 @@ import { createPainterRegistries } from "./render/registries/painters.js";
 const cleanup = cleanupScope();
 
 /**
- * A mounted view over a host-owned document (nodes A and B, connection AB) whose
+ * A mounted view over a backend-owned document (nodes A and B, connection AB) whose
  * painters record the `unconfirmed` flag they receive, per entity, from the last paint.
  */
 function setup(options: Parameters<typeof seededModel>[0] = {}) {
-  const { model, host } = seededModel({ registry: boxRegistry(), ...options });
+  const { model, backend } = seededModel({
+    registry: boxRegistry(),
+    ...options,
+  });
   const flags = new Map<string, boolean>();
   const placeholders: CreationPlaceholder[][] = [];
   const painters = createPainterRegistries();
@@ -39,12 +42,12 @@ function setup(options: Parameters<typeof seededModel>[0] = {}) {
     paint: (_ctx, _frame, state) =>
       void placeholders.push([...(state.placeholders?.() ?? [])]),
   });
-  return { model, host, view, flags, placeholders };
+  return { model, backend, view, flags, placeholders };
 }
 
 describe("unconfirmed flag per entity: painters receive it from the view state", () => {
-  it("a pending move marks its node unconfirmed for the node painter until the host accepts it", async () => {
-    const { model, host, view, flags } = setup();
+  it("a pending move marks its node unconfirmed for the node painter until the backend accepts it", async () => {
+    const { model, backend, view, flags } = setup();
     await frames();
     expect(flags.get("A")).toBe(false);
     model.submit(moveOf(model, "A", { x: 20, y: 30 }));
@@ -53,7 +56,7 @@ describe("unconfirmed flag per entity: painters receive it from the view state",
     expect(flags.get("B")).toBe(false);
     expect(flags.get("A.out")).toBe(false);
     expect(flags.get("AB")).toBe(false);
-    host.answer(host.calls[0]?.operationId ?? "", { status: "accepted" });
+    backend.answer(backend.calls[0]?.operationId ?? "", { status: "accepted" });
     await Promise.resolve();
     // An acceptance changes nothing displayed, so nothing repaints by itself.
     view.invalidate("scene");

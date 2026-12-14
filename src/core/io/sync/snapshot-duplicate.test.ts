@@ -4,15 +4,15 @@ import { rejectionOf } from "../../base/result.js";
 import { extractFragment } from "../fragment/extract.js";
 import { exportSnapshot } from "../snapshot/export.js";
 import {
+  backendSnapshot,
   boxRegistry,
   fakeCreator,
   flush,
-  hostSnapshot,
   seededModel,
   watch,
 } from "./test-kit.js";
 
-/** Nodes A and B (joined by AB) of a document whose host names new nodes. */
+/** Nodes A and B (joined by AB) of a document whose backend names new nodes. */
 function delegating() {
   const creator = fakeCreator();
   const { model } = seededModel({
@@ -28,8 +28,8 @@ const refusal = rejectionOf(
   "This store cannot copy a group of parts",
 );
 
-describe("paste, duplicate and unavailable creation through the host: paste", () => {
-  it("a create-fragment answered with unsupported-command settles rejected carrying the host's rejection unchanged", async () => {
+describe("paste, duplicate and unavailable creation through the backend: paste", () => {
+  it("a create-fragment answered with unsupported-command settles rejected carrying the backend's rejection unchanged", async () => {
     const { model, creator, seen } = delegating();
     const state = model.reader.state();
     const fragment = extractFragment(model.reader, {
@@ -63,7 +63,7 @@ describe("paste, duplicate and unavailable creation through the host: paste", ()
   });
 });
 
-describe("duplicate of a host-named document is one host operation", () => {
+describe("duplicate of a backend-named document is one backend operation", () => {
   it("accepted without a node ID settles accepted with no placeholder at any time; the copies arrive with a push", async () => {
     const { model, creator } = delegating();
     const result = model.execute({
@@ -90,7 +90,7 @@ describe("duplicate of a host-named document is one host operation", () => {
     expect(model.placeholders()).toEqual([]);
     expect(model.reader.nodes()).toHaveLength(2);
     model.syncGraph(
-      hostSnapshot((s) => {
+      backendSnapshot((s) => {
         s.nodes.push(
           { ...s.nodes[0], id: "A2", position: { x: 0, y: 100 }, ports: [] },
           { ...s.nodes[1], id: "B2", position: { x: 100, y: 100 }, ports: [] },
@@ -106,7 +106,7 @@ describe("duplicate of a host-named document is one host operation", () => {
     ]);
   });
 
-  it("the host refuses a duplicate: it settles rejected with the host's rejection unchanged and nothing is created", async () => {
+  it("the backend refuses a duplicate: it settles rejected with the backend's rejection unchanged and nothing is created", async () => {
     const { model, creator, seen } = delegating();
     const state = model.reader.state();
     const result = model.execute({

@@ -178,7 +178,7 @@ describe("groups in the snapshot", () => {
 });
 
 describe("snapshot diff reports group and membership changes", () => {
-  it("adds a new group with its members, so a host that pushes snapshots can create groups", () => {
+  it("adds a new group with its members, so a backend that pushes snapshots can create groups", () => {
     const model = loadedModel();
     const patch = diffOk(
       model.reader,

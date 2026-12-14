@@ -93,7 +93,7 @@ describe("gesture-cancelled", () => {
 
 describe("connection-rejected", () => {
   it("a commit the model refuses during a drag is reported with source gesture", async () => {
-    const refusal = rejectionOf("capacity-exhausted", "The host says no", [
+    const refusal = rejectionOf("capacity-exhausted", "The backend says no", [
       "aR",
       "bL",
     ]);
@@ -121,7 +121,7 @@ describe("connection-rejected", () => {
   });
 
   it("a refusal of a view command is reported with source command", async () => {
-    const refusal = rejectionOf("capacity-exhausted", "The host says no", [
+    const refusal = rejectionOf("capacity-exhausted", "The backend says no", [
       "aR",
     ]);
     const { model, rejected, view } = setup(

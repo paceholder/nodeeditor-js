@@ -1,7 +1,7 @@
 /**
  * Changes to the displayed read model that do not come from a local edit: the patch of a
  * sync and the recomputation after a rejection. Both are applied without validators (the
- * host is the authority) as one committed change of origin `external`, which never enters
+ * backend is the authority) as one committed change of origin `external`, which never enters
  * local history.
  */
 

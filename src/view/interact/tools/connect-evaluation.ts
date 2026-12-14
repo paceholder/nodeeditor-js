@@ -38,7 +38,7 @@ export function evaluationOf(
     case "pending":
       return pending(plan.reason);
     case "choice":
-      // Release asks the host chooser, if any; without one nothing is committed.
+      // Release asks the app's chooser, if any; without one nothing is committed.
       return {
         state: "choice",
         occupiedMark: false,

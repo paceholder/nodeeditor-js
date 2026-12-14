@@ -12,11 +12,11 @@ service, built-in node presets, and DOM overlay and presence slots.
 Node painters, port glyph painters, node geometry, connection-path painters and pickers, routing, themes, overlays, and interaction tools SHALL be registered through independent typed contracts. Changing one SHALL NOT require changing another.
 
 #### Scenario: New port glyph only
-- **WHEN** a host registers a new port glyph painter for one port type
+- **WHEN** an app registers a new port glyph painter for one port type
 - **THEN** node-body painters, connection painters, and geometry are unchanged and the new glyph is drawn
 
 #### Scenario: Reuse painter with new geometry
-- **WHEN** a host registers a new node geometry and reuses an existing node painter
+- **WHEN** an app registers a new node geometry and reuses an existing node painter
 - **THEN** the node is drawn and picked according to the new geometry
 
 ### Requirement: Renderer objects stay behind the boundary
@@ -126,7 +126,7 @@ The view SHOULD offer an option, off by default, that during a pan or zoom gestu
 - **THEN** the next frame is an exact repaint that shows the change
 
 ### Requirement: Theme tokens and overrides
-Each view instance SHALL accept theme tokens with per-type and per-entity overrides for colors, line widths, fonts, port shapes, selection, and diagnostics. No host CSS framework SHALL be required.
+Each view instance SHALL accept theme tokens with per-type and per-entity overrides for colors, line widths, fonts, port shapes, selection, and diagnostics. No CSS framework SHALL be required of the app.
 
 #### Scenario: Two themes on one model
 - **WHEN** two views of one model use different themes
@@ -136,7 +136,7 @@ Each view instance SHALL accept theme tokens with per-type and per-entity overri
 The view SHALL define a default z-order for routes, nodes, ports, labels, groups, decorations, and overlays, with explicit overrides. Picking SHALL follow the documented interactive order.
 
 #### Scenario: Override z-order
-- **WHEN** a host configures connections to draw above nodes
+- **WHEN** an app configures connections to draw above nodes
 - **THEN** connections paint above nodes and picking prefers them where they overlap
 
 ### Requirement: Body, painted, and hit bounds
@@ -153,12 +153,12 @@ The library SHALL offer alignment, equal spacing, and snap guides as explicit un
 - **WHEN** three selected nodes are aligned left
 - **THEN** one patch moves them and one undo restores their positions
 
-### Requirement: Asset service with host resolver
-The view SHALL load node images through an asset service that resolves asset references via a host-provided resolver. Painters SHALL reference assets by ID and SHALL NOT load images themselves. The library SHALL NOT fetch any resource without a configured resolver.
+### Requirement: Asset service with a resolver from the app
+The view SHALL load node images through an asset service that resolves asset references via an app-provided resolver. Painters SHALL reference assets by ID and SHALL NOT load images themselves. The library SHALL NOT fetch any resource without a configured resolver.
 
 #### Scenario: Painter draws an asset
 - **WHEN** a painter requests asset `pump-symbol` in a rectangle
-- **THEN** the service obtains it through the host resolver and draws it when ready
+- **THEN** the service obtains it through the app's resolver and draws it when ready
 
 #### Scenario: No resolver configured
 - **WHEN** no resolver is configured and a node references an asset
@@ -190,7 +190,7 @@ Missing, failed, or unsafe assets SHALL produce a visible bounded placeholder wi
 - **THEN** affected nodes show a placeholder with a diagnostic and their payloads are unchanged
 
 #### Scenario: Active SVG content
-- **WHEN** an SVG asset contains scripts or external references and no safe host policy resolves it
+- **WHEN** an SVG asset contains scripts or external references and no safe policy of the app resolves it
 - **THEN** it is rejected and a placeholder is drawn
 
 ### Requirement: Image-symbol node preset
@@ -208,29 +208,29 @@ The library SHALL ship a card node preset with a title, optional secondary label
 - **THEN** it is drawn with a title and port labels and its ports are pickable
 
 ### Requirement: DOM overlay slot
-The view SHALL provide a DOM overlay layer, aligned to the viewport transform, for focused editors, host menus, tooltips, and later React node bodies. An overlay element SHALL be anchorable to a world point, to a node, or to a fixed viewport point that stays in place while the view pans and zooms. Overlay content SHALL be created only on explicit mount and SHALL be removed on dispose. Controls in overlay content and overlays that keep every press SHALL handle their own pointer and keyboard input: they SHALL NOT start graph gestures or run graph shortcuts and clipboard commands. Which parts of an overlay take pointer input SHALL follow its pointer mode (see the overlay pointer modes rule).
+The view SHALL provide a DOM overlay layer, aligned to the viewport transform, for focused editors, app menus, tooltips, and later React node bodies. An overlay element SHALL be anchorable to a world point, to a node, or to a fixed viewport point that stays in place while the view pans and zooms. Overlay content SHALL be created only on explicit mount and SHALL be removed on dispose. Controls in overlay content and overlays that keep every press SHALL handle their own pointer and keyboard input: they SHALL NOT start graph gestures or run graph shortcuts and clipboard commands. Which parts of an overlay take pointer input SHALL follow its pointer mode (see the overlay pointer modes rule).
 
 #### Scenario: Inline editor on a node
-- **WHEN** the host opens a text editor overlay for a node
+- **WHEN** the app opens a text editor overlay for a node
 - **THEN** it appears at the node's screen position and is removed when closed or the view is disposed
 
 #### Scenario: Menu fixed on screen
-- **WHEN** a host attaches a menu element at the viewport position reported by a context-menu event and the user then zooms with the wheel
+- **WHEN** an app attaches a menu element at the viewport position reported by a context-menu event and the user then zooms with the wheel
 - **THEN** the menu stays at the same viewport position, and a click on one of its items starts no graph gesture
 
 #### Scenario: Menu following the graph
-- **WHEN** a host attaches a menu at the world position of a context-menu event and the user pans the view
+- **WHEN** an app attaches a menu at the world position of a context-menu event and the user pans the view
 - **THEN** the menu stays at that world position on screen
 
 ### Requirement: Presence overlay hook
-The view SHALL provide a hook for drawing host-supplied presence data, such as remote cursors and selections, in world coordinates. Presence data SHALL NOT enter the model, patches, snapshots, or history.
+The view SHALL provide a hook for drawing app-supplied presence data, such as remote cursors and selections, in world coordinates. Presence data SHALL NOT enter the model, patches, snapshots, or history.
 
 #### Scenario: Remote cursor
-- **WHEN** the host supplies a remote user's cursor position in world coordinates
+- **WHEN** the app supplies a remote user's cursor position in world coordinates
 - **THEN** it is drawn at that world position, follows pan and zoom, and no model change occurs
 
 ### Requirement: Overlay placement and node rectangle
-A node overlay anchor SHALL accept a placement relative to the node's body bounds (top-left default; above, below, left and right outside the body and centred on that edge; the other three corners pinning the element's same corner to the node's corner; centred) with a pixel offset, and the view SHALL report a node's on-screen rectangle as a plain value shaped like a `DOMRect` (position, size and the four edges) so host popover libraries can use it as a reference without an adapter. Overlay content SHALL stay aligned during pan, zoom, and node moves. The wheel and pointer presses over a control in overlay content, or over an overlay that keeps every press, SHALL NOT zoom the canvas or start a canvas gesture; over the empty overlay area, and over the other parts of a `"controls"` overlay, they SHALL act on the canvas.
+A node overlay anchor SHALL accept a placement relative to the node's body bounds (top-left default; above, below, left and right outside the body and centred on that edge; the other three corners pinning the element's same corner to the node's corner; centred) with a pixel offset, and the view SHALL report a node's on-screen rectangle as a plain value shaped like a `DOMRect` (position, size and the four edges) so popover libraries can use it as a reference without an adapter. Overlay content SHALL stay aligned during pan, zoom, and node moves. The wheel and pointer presses over a control in overlay content, or over an overlay that keeps every press, SHALL NOT zoom the canvas or start a canvas gesture; over the empty overlay area, and over the other parts of a `"controls"` overlay, they SHALL act on the canvas.
 
 #### Scenario: Placement above a node
 - **WHEN** an element is attached to a node with the "top" placement and the view is zoomed
@@ -241,7 +241,7 @@ A node overlay anchor SHALL accept a placement relative to the node's body bound
 - **THEN** the element's bottom-right corner sits on the body's bottom-right corner
 
 #### Scenario: Node rectangle as a value
-- **WHEN** a host asks for the rectangle of a node
+- **WHEN** an app asks for the rectangle of a node
 - **THEN** it receives the client-space rectangle of the body bounds with its four edges as well as its position and size, and nothing for an absent node
 
 #### Scenario: Wheel over overlay content
@@ -264,7 +264,7 @@ The view SHALL accept an initial fit option (with padding and maximum fit zoom) 
 - **THEN** the zoom becomes 1, one viewport notification is raised, and later wheel and fit stay inside the new range
 
 ### Requirement: View lock
-A view SHALL have a view-local lock state, settable at mount and at runtime, observable by the host. While locked, editing gestures and editing commands SHALL be unavailable with a stated reason; pan, zoom, fit, selection, inspection and hover SHALL keep working. The lock SHALL NOT relax adapter permissions, SHALL NOT produce history entries, and SHALL NOT be serialized.
+A view SHALL have a view-local lock state, settable at mount and at runtime, observable by the app. While locked, editing gestures and editing commands SHALL be unavailable with a stated reason; pan, zoom, fit, selection, inspection and hover SHALL keep working. The lock SHALL NOT relax adapter permissions, SHALL NOT produce history entries, and SHALL NOT be serialized.
 
 #### Scenario: Locked view ignores editing gestures
 - **WHEN** the view is locked and the user drags a node or a port
@@ -297,7 +297,7 @@ The view SHALL report an error caught from a painter through a `paint-error` vie
 - **THEN** the listener is called once for the scene layer with the first error
 
 ### Requirement: Asset cache keeps the visible set
-The asset cache holds bitmaps of host pictures under a byte budget. A bitmap drawn or stored in the frame being painted or the last painted one is pinned and SHALL NOT be evicted. Evicting an asset's last bitmap SHALL keep its decoded source, so a later draw SHALL NOT call the resolver. Still over budget, it SHALL release whole assets drawn in neither of those frames, least recently drawn first.
+The asset cache holds bitmaps of pictures from the app under a byte budget. A bitmap drawn or stored in the frame being painted or the last painted one is pinned and SHALL NOT be evicted. Evicting an asset's last bitmap SHALL keep its decoded source, so a later draw SHALL NOT call the resolver. Still over budget, it SHALL release whole assets drawn in neither of those frames, least recently drawn first.
 
 #### Scenario: Visible pictures exceed the budget
 - **WHEN** eight 512 by 512 pictures stay visible for 120 frames under a 4 MiB budget
@@ -315,10 +315,10 @@ When the pinned bitmaps and the sources of the assets drawn in those two frames 
 - **THEN** the statistics report over budget with at least 8 MiB pinned, and nothing the frame drew is evicted
 
 ### Requirement: Asset invalidation
-The view SHALL let the host invalidate one asset by reference, or every asset: their cached bitmaps and decoded sources SHALL be released, their failure state cleared, the scene repainted, and the next draw SHALL ask the host resolver again. A rasterization that fails SHALL also release every other cached size of that asset.
+The view SHALL let the app invalidate one asset by reference, or every asset: their cached bitmaps and decoded sources SHALL be released, their failure state cleared, the scene repainted, and the next draw SHALL ask the app's resolver again. A rasterization that fails SHALL also release every other cached size of that asset.
 
 #### Scenario: Swapping a symbol library
-- **WHEN** a ready asset is invalidated after the host changed what its resolver returns for it
+- **WHEN** a ready asset is invalidated after the app changed what its resolver returns for it
 - **THEN** the next frame calls the resolver again and the new picture is drawn
 
 #### Scenario: Failed rasterization
@@ -373,10 +373,10 @@ The view's mount options SHALL include a label that becomes the accessible name 
 - **THEN** its root's accessible name is "Node editor"
 
 ### Requirement: Group frame painter
-Painting a group frame SHALL be its own registration, separate from node painters, port glyphs, geometry, routing and path painters, so a host can replace it without touching any of them. The library SHALL ship a default frame painter that draws a filled rounded rectangle, a border, the title, and the padlock icon, with colors from theme tokens. A group's style key SHALL select a named style from the theme, and an unknown key SHALL fall back to the default style without an error. By default frames SHALL paint beneath connections and nodes, and picking SHALL prefer a port, node or connection over a frame at the same point. A selected group, a locked group, and a group about to gain a node SHALL each be distinguishable by more than color. Frames outside the visible area SHALL NOT be painted, and at the overview level of detail a frame SHALL be drawn without its title and icon. A frame painter that throws SHALL be contained and reported like a failing node painter.
+Painting a group frame SHALL be its own registration, separate from node painters, port glyphs, geometry, routing and path painters, so an app can replace it without touching any of them. The library SHALL ship a default frame painter that draws a filled rounded rectangle, a border, the title, and the padlock icon, with colors from theme tokens. A group's style key SHALL select a named style from the theme, and an unknown key SHALL fall back to the default style without an error. By default frames SHALL paint beneath connections and nodes, and picking SHALL prefer a port, node or connection over a frame at the same point. A selected group, a locked group, and a group about to gain a node SHALL each be distinguishable by more than color. Frames outside the visible area SHALL NOT be painted, and at the overview level of detail a frame SHALL be drawn without its title and icon. A frame painter that throws SHALL be contained and reported like a failing node painter.
 
 #### Scenario: Replace the frame painter
-- **WHEN** a host registers its own group frame painter
+- **WHEN** an app registers its own group frame painter
 - **THEN** frames are drawn by it and node, port and connection painting is unchanged
 
 #### Scenario: Frame beneath nodes
@@ -457,7 +457,7 @@ An overlay anchor SHALL accept a pointer mode, `"controls"` or `"all"`. In `"all
 - **THEN** the view zooms
 
 #### Scenario: A menu keeps every press
-- **WHEN** a host menu made of plain `div` items is attached at a viewport point and the user clicks an item
+- **WHEN** an app menu made of plain `div` items is attached at a viewport point and the user clicks an item
 - **THEN** no graph gesture starts
 
 #### Scenario: Overriding the default

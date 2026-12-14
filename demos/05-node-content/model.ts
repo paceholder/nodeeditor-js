@@ -1,5 +1,5 @@
 // The graph of demo 5: Switch nodes wired to Lamp nodes, and a Level node wired to a Tank.
-// A Switch keeps `on` and a Level keeps `value` in its payload, the host data the library
+// A Switch keeps `on` and a Level keeps `value` in its payload, the app's data the library
 // stores but never reads. Plain library calls; nothing here draws.
 import {
   type Command,
@@ -59,7 +59,7 @@ function sourcesOf(model: GraphModel, node: NodeId): NodeRecord[] {
 }
 
 // The page's own computation. The library has no data flow: it stores nodes, ports and
-// wires, and the page reads the wires to decide what a Lamp or a Tank shows, as a host would.
+// wires, and the page reads the wires to decide what a Lamp or a Tank shows, as an app would.
 
 /** A lamp is lit when any switch wired into it is on. */
 export function lampLit(model: GraphModel, lamp: NodeId): boolean {

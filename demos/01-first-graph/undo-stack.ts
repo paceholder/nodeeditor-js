@@ -1,6 +1,6 @@
 // The undo and redo stack as a list, for the panel's State section.
 //
-// The model tells a host only the label of the next undo and the next redo
+// The model tells the app only the label of the next undo and the next redo
 // (`historyState()` and the "history" event). The full list is rebuilt here from the
 // model's events: a "change" says where an edit came from (a new edit, an undo or a redo)
 // and the "history" event that follows it in the same dispatch says how the stack moved.

@@ -1,5 +1,5 @@
 /**
- * Reading a host answer. Answers come from host code, so their shape is checked before
+ * Reading a backend answer. Answers come from app code, so their shape is checked before
  * the settle table sees them: a malformed answer through `settle` is misuse, one through a
  * callback's promise becomes an unknown outcome.
  */

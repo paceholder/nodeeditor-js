@@ -62,7 +62,7 @@ describe("connection refusals are reported, never changed", () => {
     const { observed, seen } = setup();
     const fake: ExecuteResult = {
       status: "unverified",
-      reason: "Waiting for the host",
+      reason: "Waiting for the backend",
       missing: [
         { from: port("a", "aR"), to: port("b", "bL"), kind: "default" },
       ],
@@ -73,7 +73,10 @@ describe("connection refusals are reported, never changed", () => {
     );
     wrapped.execute({ kind: "duplicate", nodes: [], connections: [] } as never);
     expect(seen).toEqual([
-      rejectionOf("pending-validation", "Waiting for the host", ["aR", "bL"]),
+      rejectionOf("pending-validation", "Waiting for the backend", [
+        "aR",
+        "bL",
+      ]),
     ]);
   });
 

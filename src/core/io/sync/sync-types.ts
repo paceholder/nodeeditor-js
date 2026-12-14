@@ -1,10 +1,10 @@
 /**
  * Types of the snapshot synchronization adapter.
  *
- * The host owns the document. The adapter shows every local edit at once, hands it to the
- * host's `onSubmit` callback and settles it from the host's answer. Answers arrive as the
+ * The backend owns the document. The adapter shows every local edit at once, hands it to the
+ * backend's `onSubmit` callback and settles it from the backend's answer. Answers arrive as the
  * promise `onSubmit` returns, or later through `settle`. The adapter keeps the confirmed
- * state (what the host last said) apart from the displayed read model, which is always the
+ * state (what the backend last said) apart from the displayed read model, which is always the
  * confirmed state plus the pending edits that still apply.
  */
 import type { IdGenerator } from "../../base/ids/id-generator.js";
@@ -34,10 +34,10 @@ import type {
 import type { SnapshotError } from "../snapshot/snapshot-types.js";
 
 /**
- * The host's answer to one submission or creation. A rejection of an edit whose
+ * The backend's answer to one submission or creation. A rejection of an edit whose
  * `entities` is empty gets the IDs the edit touched. An accepted node creation names the
- * ID the host gave the node (built with `nodeId(text)`): the ID the node has in later
- * snapshots, not the ID of the host's own operation record; edits ignore it.
+ * ID the backend gave the node (built with `nodeId(text)`): the ID the node has in later
+ * snapshots, not the ID of the backend's own operation record; edits ignore it.
  */
 export type BackendAnswer =
   | { readonly status: "accepted"; readonly nodeId?: NodeId }
@@ -45,9 +45,9 @@ export type BackendAnswer =
   | { readonly status: "unknown"; readonly reason: string };
 
 /**
- * `pending`: handed to the host, no answer yet. `conflicted`: it no longer applies to the
- * confirmed state, so it is not displayed; the host still settles it. `unknown`: the
- * host could not tell whether it applied; it stays displayed and is never resubmitted.
+ * `pending`: handed to the backend, no answer yet. `conflicted`: it no longer applies to the
+ * confirmed state, so it is not displayed; the backend still settles it. `unknown`: the
+ * backend could not tell whether it applied; it stays displayed and is never resubmitted.
  */
 export type PendingEditState = "pending" | "conflicted" | "unknown";
 
@@ -62,7 +62,7 @@ export interface PendingEdit {
 }
 
 /**
- * Entities that a displayed edit still awaiting the host touches: the host has not
+ * Entities that a displayed edit still awaiting the backend touches: the backend has not
  * confirmed their latest edit. Painters may show them differently; the library does not.
  */
 export interface UnconfirmedIds {
@@ -72,7 +72,7 @@ export interface UnconfirmedIds {
 }
 
 /**
- * A node a delegated creation will add once the host has named it. Never part of the
+ * A node a delegated creation will add once the backend has named it. Never part of the
  * read model, never serialized and never in history; the view may paint it. A paste has
  * one per fragment node, sharing the operation ID; a duplicate by ID has none.
  */
@@ -85,7 +85,7 @@ export interface CreationPlaceholder {
   readonly state: "pending" | "unknown";
   /** The fragment-local key of the node, for a delegated paste. */
   readonly key?: string;
-  /** The ID the host named in its answer, while the node has not arrived yet. */
+  /** The ID the backend named in its answer, while the node has not arrived yet. */
   readonly nodeId?: NodeId;
 }
 
@@ -107,7 +107,7 @@ export type SyncOutcome =
     }
   | {
       readonly ok: true;
-      /** The sync carried a host revision older than the last applied one. */
+      /** The sync carried a backend revision older than the last applied one. */
       readonly status: "ignored";
       readonly reason: "stale";
       /** The library's revision, unchanged. */
@@ -128,16 +128,16 @@ export interface QueuedSync {
 
 export type SyncResult = SyncOutcome | QueuedSync;
 
-/** What the host's undo and redo callbacks receive. */
+/** What the backend's undo and redo callbacks receive. */
 export interface BackendHistoryRequest {
   readonly operationId: OperationId;
 }
 
 /**
  * Who keeps the undo history. `local` (the default): the adapter keeps a stack of the
- * user's edits in commit order, without syncs; an entry leaves it when the host rejects
+ * user's edits in commit order, without syncs; an entry leaves it when the backend rejects
  * the edit or it becomes conflicted, and undo waits while the newest edit is unanswered.
- * `host`: undo and redo go to the host's callbacks, availability comes from the host's
+ * `backend`: undo and redo go to the backend's callbacks, availability comes from the backend's
  * `historyState`, and the library records nothing; the effect arrives as a sync.
  */
 export type SyncHistoryOptions =
@@ -162,7 +162,7 @@ export type SyncHistoryOptions =
 export interface SyncAdapterBaseOptions extends GraphStructureOptions {
   /**
    * Issues the IDs the editor names (connections, and nodes while creation is local). A
-   * host-owned document needs IDs that are unique across clients, so there is no default.
+   * backend-owned document needs IDs that are unique across clients, so there is no default.
    */
   readonly idGenerator: IdGenerator;
   /**
@@ -172,7 +172,7 @@ export interface SyncAdapterBaseOptions extends GraphStructureOptions {
   readonly onSubmit: (submission: Submission) => Promise<BackendAnswer>;
   /**
    * Turn silence into an unknown outcome after this many milliseconds. There is no
-   * default: without it the adapter waits for the host indefinitely.
+   * default: without it the adapter waits for the backend indefinitely.
    */
   readonly timeoutMs?: number;
   /** Timer functions for `timeoutMs`; defaults to the global ones. */
@@ -182,7 +182,7 @@ export interface SyncAdapterBaseOptions extends GraphStructureOptions {
   /** Codecs for non-JSON payloads in synced snapshots. */
   readonly codecs?: PayloadCodecRegistry;
   /**
-   * Orders two host revisions (the optional second argument of `syncGraph`): negative
+   * Orders two backend revisions (the optional second argument of `syncGraph`): negative
    * when `a` is older than `b`, zero when equal, positive when newer. Defaults to numeric
    * order, which accepts only finite numbers.
    */
@@ -195,9 +195,9 @@ export interface SyncAdapterBaseOptions extends GraphStructureOptions {
 
 /**
  * Who names new nodes and their ports. `local` (the default): the editor does, with the
- * ID generator, and a creation is an ordinary submission. `delegated`: the host does;
+ * ID generator, and a creation is an ordinary submission. `delegated`: the backend does;
  * creation commands hand `onDelegate` an intent, nothing is shown until a synced snapshot
- * holds the node the host named, and a placeholder stands in for it meanwhile.
+ * holds the node the backend named, and a placeholder stands in for it meanwhile.
  */
 export type SyncCreationOptions =
   | { readonly nodeCreation?: "local" }
@@ -221,17 +221,17 @@ export interface SnapshotAdapter extends ModelAdapter {
    * Make `snapshot` the confirmed state and show it with the pending edits that still
    * apply, as one change of origin `external`. Not a reset: history, selection of
    * surviving entities and gestures on untouched entities are kept. `revision` is the
-   * host's own token for the snapshot, never the library's revision: a sync older than
+   * backend's own token for the snapshot, never the library's revision: a sync older than
    * the last applied one is ignored as stale; an equal, newer or missing one is applied.
    */
   syncGraph(graph: unknown, revision?: unknown): SyncResult;
-  /** The confirmed state: the last sync advanced by the edits the host accepted since. */
+  /** The confirmed state: the last sync advanced by the edits the backend accepted since. */
   confirmedReader(): GraphReader;
   /** Every unsettled edit in submission order. */
   pendingEdits(): readonly PendingEdit[];
   /** The placeholders of unsettled delegated creations, in delegation order. */
   placeholders(): readonly CreationPlaceholder[];
-  /** The entities whose latest displayed edit still awaits the host. */
+  /** The entities whose latest displayed edit still awaits the backend. */
   unconfirmed(): UnconfirmedIds;
   /**
    * Answer an edit or a delegated creation later (after a resynchronization, say), with

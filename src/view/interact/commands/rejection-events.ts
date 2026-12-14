@@ -1,5 +1,5 @@
 /**
- * Reports connection refusals to the host (D8). The model stays the authority:
+ * Reports connection refusals to the app (D8). The model stays the authority:
  * this only watches the results of commands that can create a connection (and of undo and
  * redo, which restore one) and hands every structured refusal to `report`. It never
  * changes a result.
@@ -61,7 +61,7 @@ export function observeConnectionRejections(
     if (rejection && wanted(rejection)) report(rejection);
   };
   const policyCode = (r: Rejection): boolean => POLICY_CODES.has(r.code);
-  // Inherit everything else from the host's model, whatever its shape (a class instance
+  // Inherit everything else from the app's model, whatever its shape (a class instance
   // keeps its prototype methods); only the three result-producing calls are observed.
   return Object.assign(Object.create(model) as EditableModel, {
     execute(command: Command) {

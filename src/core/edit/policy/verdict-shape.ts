@@ -1,4 +1,4 @@
-/** Check what a host validator answered: anything else is a validator failure. */
+/** Check what a connection validator answered: anything else is a validator failure. */
 import { type Rejection, rejectionOf } from "../../base/result.js";
 import type { ConnectionVerdict, VerdictProposal } from "./verdict-types.js";
 

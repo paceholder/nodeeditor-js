@@ -2,17 +2,17 @@
 
 ## Purpose
 
-Defines provided values: host-owned, typed, read-only values offered at a node or port, and
+Defines provided values: app-owned, typed, read-only values offered at a node or port, and
 explicit reference bindings that let consumers read them without creating ordinary graph
 connections or duplicating storage. The library never computes these values.
 
 ## Requirements
 
 ### Requirement: Provided value identity and ownership
-A provided value SHALL have a stable source identity, a type/schema key, and declared ownership at node or port level. The host SHALL choose ownership; the library SHALL NOT infer it from labels or dependency counts.
+A provided value SHALL have a stable source identity, a type/schema key, and declared ownership at node or port level. The app SHALL choose ownership; the library SHALL NOT infer it from labels or dependency counts.
 
 #### Scenario: Node-owned and port-owned values
-- **WHEN** a host declares `rowCount` owned by a node and `width` owned by one of its ports
+- **WHEN** an app declares `rowCount` owned by a node and `width` owned by one of its ports
 - **THEN** the model reports each value with its declared owner and type key
 
 ### Requirement: Reference bindings distinct from connections
@@ -23,7 +23,7 @@ The library SHALL support an explicit read-only reference binding that is distin
 - **THEN** adjacency and connection queries do not report it as a connection, and reference queries do
 
 ### Requirement: Many readers, one source per binding
-Many consumers MAY reference one offered value, subject to host limits. Each required consumer binding SHALL have exactly one selected source. Documentation SHALL note that readers can incur application processing cost.
+Many consumers MAY reference one offered value, subject to app limits. Each required consumer binding SHALL have exactly one selected source. Documentation SHALL note that readers can incur application processing cost.
 
 #### Scenario: Second reader
 - **WHEN** a second consumer references the same provided value
@@ -40,11 +40,11 @@ A consumer binding SHALL be able to target an application field that has no visi
 - **WHEN** a reference binding targets a node's display field that has no port
 - **THEN** the binding is created, saved in snapshots, and removed when the node is deleted
 
-### Requirement: Host-supplied source references
-The library SHALL reuse the host's source-reference scheme and SHALL NOT require a second value registry or copy values into the scene to create references. Source unavailable, pending, and stale SHALL be explicit states.
+### Requirement: App-supplied source references
+The library SHALL reuse the app's source-reference scheme and SHALL NOT require a second value registry or copy values into the scene to create references. Source unavailable, pending, and stale SHALL be explicit states.
 
 #### Scenario: Stale source
-- **WHEN** the host marks a referenced source as stale
+- **WHEN** the app marks a referenced source as stale
 - **THEN** every binding to it shows the stale state without the library reading or caching the value
 
 ### Requirement: Ownership preserved across presentation changes

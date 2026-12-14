@@ -259,7 +259,7 @@ export type PlanResult =
       readonly alternatives: readonly ChoiceAlternative[];
     }
   /**
-   * Validation has not finished. `missing` lists, as the plans the host would be
+   * Validation has not finished. `missing` lists, as the plans the validator would be
    * asked about, the connections that still need a verdict, so the caller can obtain them
    * (`verifyConnections`) and repeat the command.
    */
@@ -269,7 +269,7 @@ export type PlanResult =
       readonly missing: readonly VerdictProposal[];
     }
   /**
-   * The adapter names nodes on the host: a creation is handed over as an intent instead
+   * The adapter names nodes on the backend: a creation is handed over as an intent instead
    * of a patch, and nothing is created locally. `excluded` lists the references a
    * delegated paste or duplicate left out of the intent.
    */
@@ -295,7 +295,7 @@ export type ExecuteResult =
   | {
       readonly status: "unverified";
       readonly reason: string;
-      /** The plans that lack a host verdict; nothing was created. */
+      /** The plans that lack a validator verdict; nothing was created. */
       readonly missing: readonly VerdictProposal[];
     };
 
@@ -309,12 +309,12 @@ export interface PlanContext {
   readonly ids: IdAllocator;
   readonly registry: NodeTypeRegistry;
   readonly policy: ConnectionPolicy;
-  /** Resolved size limits of a node: library default, type, host hook. */
+  /** Resolved size limits of a node: library default, type, app hook. */
   sizeLimits(node: NodeRecord): ResolvedSizeLimits;
   /** Paste and duplicate planners, injected by the facade (they live in `core/io`). */
   readonly fragments?: FragmentPlanners;
   /**
-   * Present when the adapter's nodes are named by the host (`nodeCreation: "delegated"`):
+   * Present when the adapter's nodes are named by the backend (`nodeCreation: "delegated"`):
    * creation planners then mint no node or port ID and return a `delegated` plan whose
    * intent carries an operation ID from here.
    */

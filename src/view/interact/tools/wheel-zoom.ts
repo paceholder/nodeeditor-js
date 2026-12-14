@@ -1,7 +1,7 @@
 /**
  * Wheel navigation (D8): cursor-anchored zoom, and pan in
  * the `"pan"` wheel mode. The input is only reported as handled when the viewport would
- * actually change, so the host can call `preventDefault` selectively and let the page
+ * actually change, so the caller can call `preventDefault` selectively and let the page
  * scroll at a zoom limit or in scroll mode.
  *
  * A pinch (a wheel with the Control key, which is how browsers report a trackpad pinch,

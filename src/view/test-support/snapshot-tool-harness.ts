@@ -1,7 +1,7 @@
 /**
  * Tool harness over a snapshot model: the same tools, scene and router as
- * `createToolHarness`, but the document belongs to a fake host. Edits show at once and wait
- * for the test's answer; the test pushes changed copies of the host's snapshot.
+ * `createToolHarness`, but the document belongs to a fake backend. Edits show at once and wait
+ * for the test's answer; the test pushes changed copies of the backend's snapshot.
  */
 
 import type { GraphModelSettings } from "../../core/graph-model.js";
@@ -13,7 +13,7 @@ import {
   type SyncedModel,
   type SyncOutcome,
 } from "../../core/index.js";
-import { type FakeHost, fakeHost } from "../../core/io/sync/test-kit.js";
+import { type FakeBackend, fakeBackend } from "../../core/io/sync/test-kit.js";
 import { graphOps } from "../../core/space/scene/scene-fixtures.js";
 import {
   createToolHarness,
@@ -29,10 +29,10 @@ export interface PlainSnapshot {
 
 export interface SnapshotToolHarness extends ToolHarness {
   readonly model: SyncedModel;
-  readonly host: FakeHost;
+  readonly backend: FakeBackend;
   /** Push the last synced graph, changed by `edit` first; it becomes the last one. */
   push(edit: (snapshot: PlainSnapshot) => void): SyncOutcome;
-  /** Answer a submission (by its index in `host.calls`) and let the answer settle. */
+  /** Answer a submission (by its index in `backend.calls`) and let the answer settle. */
   answer(index: number, status: "accepted" | "rejected"): Promise<void>;
 }
 
@@ -63,7 +63,7 @@ const settle = async (): Promise<void> => {
   for (let i = 0; i < 5; i += 1) await Promise.resolve();
 };
 
-/** `nodes` and `connections` seed the host's first snapshot. */
+/** `nodes` and `connections` seed the backend's first snapshot. */
 export function createSnapshotToolHarness(
   opts: Omit<HarnessOptions, "model" | "modelOptions"> & {
     readonly modelOptions?: GraphModelSettings;
@@ -78,11 +78,11 @@ export function createSnapshotToolHarness(
     JSON.stringify(exportSnapshot(seed)),
   );
   seed.dispose();
-  const host = fakeHost();
+  const backend = fakeBackend();
   const model = createSyncedModel({
     ...opts.modelOptions,
     idGenerator: clientIds(),
-    onSubmit: host.onSubmit,
+    onSubmit: backend.onSubmit,
   });
   const first = model.syncGraph(last);
   if (first.status !== "applied") throw new Error("harness seed push failed");
@@ -91,7 +91,7 @@ export function createSnapshotToolHarness(
   return {
     ...harness,
     model,
-    host,
+    backend,
     push(edit) {
       const next = JSON.parse(JSON.stringify(last));
       edit(next);
@@ -101,9 +101,9 @@ export function createSnapshotToolHarness(
       return outcome;
     },
     async answer(index, status) {
-      const call = host.calls[index];
+      const call = backend.calls[index];
       if (!call) throw new Error(`no submission ${index}`);
-      host.answer(
+      backend.answer(
         call.operationId,
         status === "accepted"
           ? { status }
@@ -111,7 +111,7 @@ export function createSnapshotToolHarness(
               status,
               rejection: {
                 code: "conflict",
-                message: "The host refused the edit",
+                message: "The backend refused the edit",
                 entities: [],
               },
             },

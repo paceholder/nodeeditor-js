@@ -1,6 +1,6 @@
 // Install check build configuration, driven by environment variables set by
 // scripts/install-check.mjs: SMOKE_ENTRY (file), SMOKE_OUT (folder), SMOKE_SSR=1 (Node
-// bundle with every dependency inlined), SMOKE_DEDUPE=1 (the host's dedupe setting).
+// bundle with every dependency inlined), SMOKE_DEDUPE=1 (the app's dedupe setting).
 import { defineConfig } from "vite";
 
 const entry = process.env.SMOKE_ENTRY ?? "entry-core.ts";

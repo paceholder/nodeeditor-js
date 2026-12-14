@@ -1,12 +1,12 @@
-// The two places a host decides whether a connection is allowed.
+// The two places the app decides whether a connection is allowed.
 //
 // 1. The policy: synchronous, sees only the graph. Here it is the default policy (an
 //    output joins an input of the same type, undirected ports join undirected ports of
 //    the same type, each port keeps its limit), with two additions: its refusals are put
 //    in words with the port names, and a number link from a sensor to a controller can be
 //    one of two kinds, so the user is asked which.
-// 2. The validator: asynchronous, stands in for a service. It answers after a delay and,
-//    when the host says so, refuses links into the Logger.
+// 2. The validator: asynchronous, stands in for a backend. It answers after a delay and,
+//    when the backend says so, refuses links into the Logger.
 import {
   type ConnectionPolicy,
   type ConnectionValidator,
@@ -36,7 +36,7 @@ export function portName(graph: GraphReader, id: PortId): string {
 const withArticle = (word: string) =>
   `${/^[aeiou]/i.test(word) ? "an" : "a"} ${word}`;
 
-/** The default policy's reasons name port IDs; a host can say the same in words. */
+/** The default policy's reasons name port IDs; the app can say the same in words. */
 function inWords(
   rejection: Rejection,
   a: PortRecord | undefined,
@@ -109,7 +109,7 @@ export function createRulesPolicy(): ConnectionPolicy {
 }
 
 /** What the page can change while the demo runs. */
-export interface HostService {
+export interface BackendService {
   /** Milliseconds before the service answers. */
   delayMs: number;
   /** Refuse every link whose input is on the Logger. */
@@ -119,13 +119,13 @@ export interface HostService {
 }
 
 /**
- * Stands in for a service the editor cannot know about. The model asks it at most once per
+ * Stands in for a backend the editor cannot know about. The model asks it at most once per
  * proposal and aborts `signal` when nobody wants the answer any more. It reaches the graph
  * through `reader`, a closure over the model created after it.
  */
-export function createHostValidator(
+export function createBackendValidator(
   reader: () => GraphReader | undefined,
-  service: HostService,
+  service: BackendService,
 ): ConnectionValidator {
   return ({ proposal, signal }) =>
     new Promise((resolve) => {
@@ -140,18 +140,18 @@ export function createHostValidator(
           : "a link";
         const after = `${Math.round(performance.now() - asked)} ms`;
         if (service.refuseLogger && target?.type === "logger") {
-          service.onVerdict?.(`Host refused ${link} after ${after}`);
+          service.onVerdict?.(`Backend refused ${link} after ${after}`);
           resolve({
             valid: false,
             rejection: rejectionOf(
               "backend-rejected",
-              "The host accepts no new links into the Logger",
+              "The backend accepts no new links into the Logger",
               [proposal.to.port],
             ),
           });
           return;
         }
-        service.onVerdict?.(`Host allowed ${link} after ${after}`);
+        service.onVerdict?.(`Backend allowed ${link} after ${after}`);
         resolve({ valid: true });
       }, service.delayMs);
       signal.addEventListener(
@@ -159,7 +159,9 @@ export function createHostValidator(
         () => {
           if (answered) return;
           clearTimeout(timer);
-          service.onVerdict?.("Host request withdrawn: the pointer moved on");
+          service.onVerdict?.(
+            "Backend request withdrawn: the pointer moved on",
+          );
         },
         { once: true },
       );

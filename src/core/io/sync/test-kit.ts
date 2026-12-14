@@ -1,4 +1,4 @@
-/** Fixtures for snapshot adapter tests: a fake host, a seeded adapter and edit builders. */
+/** Fixtures for snapshot adapter tests: a fake backend, a seeded adapter and edit builders. */
 import { createCounterIdGenerator } from "../../base/ids/id-generator.js";
 import { type NodeId, nodeId, operationId } from "../../base/ids/ids.js";
 import type { GraphReader } from "../../data/model/reader.js";
@@ -32,8 +32,8 @@ import type {
   SyncLogEntry,
 } from "./sync-types.js";
 
-/** A host whose answers the test gives by hand, in any order. */
-export interface FakeHost {
+/** A backend whose answers the test gives by hand, in any order. */
+export interface FakeBackend {
   readonly calls: Submission[];
   /** Resolve the promise returned for the submission with this operation ID. */
   answer(id: string, answer: BackendAnswer): void;
@@ -41,7 +41,7 @@ export interface FakeHost {
   readonly onSubmit: (submission: Submission) => Promise<BackendAnswer>;
 }
 
-export function fakeHost(): FakeHost {
+export function fakeBackend(): FakeBackend {
   const calls: Submission[] = [];
   const waiting = new Map<
     string,
@@ -60,7 +60,7 @@ export function fakeHost(): FakeHost {
   };
 }
 
-/** A host that names created nodes; the test answers each intent by hand. */
+/** A backend that names created nodes; the test answers each intent by hand. */
 export function fakeCreator() {
   const intents: DelegatedIntent[] = [];
   const waiting = new Map<string, (a: BackendAnswer) => void>();
@@ -76,7 +76,7 @@ export function fakeCreator() {
   };
 }
 
-/** The node type of `hostSnapshot()`, so commands can create it. */
+/** The node type of `backendSnapshot()`, so commands can create it. */
 export function boxRegistry(): NodeTypeRegistry {
   const registry = createNodeTypeRegistry();
   registry.register({
@@ -89,7 +89,7 @@ export function boxRegistry(): NodeTypeRegistry {
 }
 
 /** A synced graph: nodes A at (0,0) and B at (100,0) with one connection. */
-export function hostSnapshot(
+export function backendSnapshot(
   mutate: (s: {
     nodes: Record<string, unknown>[];
     connections: Record<string, unknown>[];
@@ -130,51 +130,51 @@ export function hostSnapshot(
 
 export interface Seeded {
   readonly adapter: SnapshotAdapter;
-  readonly host: FakeHost;
+  readonly backend: FakeBackend;
   readonly logs: SyncLogEntry[];
 }
 
-/** An adapter on a fake host, seeded with `hostSnapshot()`. */
+/** An adapter on a fake backend, seeded with `backendSnapshot()`. */
 export function seeded(
   options: Partial<SyncAdapterBaseOptions> &
     SyncHistoryOptions &
     SyncCreationOptions = {},
-  host: FakeHost = fakeHost(),
+  backend: FakeBackend = fakeBackend(),
 ): Seeded {
   const logs: SyncLogEntry[] = [];
   const adapter = createSnapshotAdapter({
     idGenerator: createCounterIdGenerator(),
-    onSubmit: host.onSubmit,
+    onSubmit: backend.onSubmit,
     onLog: (entry) => logs.push(entry),
     ...options,
   });
-  const pushed = adapter.syncGraph(hostSnapshot());
+  const pushed = adapter.syncGraph(backendSnapshot());
   if (pushed.status !== "applied") throw new Error("seed push failed");
-  return { adapter, host, logs };
+  return { adapter, backend, logs };
 }
 
 export interface SeededModel {
   readonly model: SyncedModel;
-  readonly host: FakeHost;
+  readonly backend: FakeBackend;
 }
 
-/** A snapshot model on a fake host, seeded with `hostSnapshot()`. */
+/** A snapshot model on a fake backend, seeded with `backendSnapshot()`. */
 export function seededModel(
   options: Partial<
     Omit<SyncedModelOptions, "history" | "nodeCreation" | "onDelegate">
   > &
     SyncHistoryOptions &
     SyncCreationOptions = {},
-  host: FakeHost = fakeHost(),
+  backend: FakeBackend = fakeBackend(),
 ): SeededModel {
   const model = createSyncedModel({
     idGenerator: createCounterIdGenerator(),
-    onSubmit: host.onSubmit,
+    onSubmit: backend.onSubmit,
     ...options,
   });
-  const pushed = model.syncGraph(hostSnapshot());
+  const pushed = model.syncGraph(backendSnapshot());
   if (pushed.status !== "applied") throw new Error("seed push failed");
-  return { model, host };
+  return { model, backend };
 }
 
 let edits = 0;

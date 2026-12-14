@@ -58,7 +58,7 @@ export function toolSlot<S>(tool: Tool<S>): ToolSlot {
 export interface RouteResult {
   readonly effects: readonly ToolEffect[];
   /**
-   * False when the input was not used and the host should let the default happen: an
+   * False when the input was not used and the caller should let the default happen: an
    * unclaimed press (context menu), or a wheel that did not change the viewport.
    */
   readonly handled: boolean;
@@ -180,7 +180,7 @@ export function createToolRouter(tools: readonly ToolSlot[]): ToolRouter {
       const involved = active.gesture.involved();
       if (involved.length === 0) return IGNORED;
       // Any origin: the gesture computed what it will write from its start, so a change
-      // it did not make (undo, a host edit) would be overwritten on release. Its own commit
+      // it did not make (undo, an app edit) would be overwritten on release. Its own commit
       // never gets here, because the gesture has ended by the time its commit runs.
       const removed = involved.filter((id) => change.removed.includes(id));
       const touched =

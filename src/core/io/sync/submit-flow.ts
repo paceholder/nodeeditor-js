@@ -3,9 +3,9 @@
  *
  * A submission is checked against the displayed revision when it is submitted, applied to
  * the displayed read model at once (validators run as for the local adapter) and then
- * handed to the host's `onSubmit`, after its `change` event. Hand-overs run in commit
+ * handed to the backend's `onSubmit`, after its `change` event. Hand-overs run in commit
  * order and never wait for an earlier answer. The result is deferred: `settled` resolves
- * from the host's answer through the settle table.
+ * from the backend's answer through the settle table.
  */
 import type { OperationId } from "../../base/ids/ids.js";
 import { type Rejection, rejectionOf } from "../../base/result.js";
@@ -78,7 +78,7 @@ function startTimer(state: SyncState, entry: PendingEntry): void {
     entry.timer = undefined;
     settleOrQueue(state, entry.operationId, {
       status: "unknown",
-      reason: `The host did not answer within ${ms} ms`,
+      reason: `The backend did not answer within ${ms} ms`,
     });
   }, ms);
 }
@@ -96,7 +96,7 @@ function handOver(
   try {
     answer = Promise.resolve(deps.onSubmit(entry.submission));
   } catch (error) {
-    answerUnknown(`The host callback threw: ${thrown(error)}`);
+    answerUnknown(`The onSubmit callback threw: ${thrown(error)}`);
     return;
   }
   startTimer(state, entry);
@@ -104,16 +104,17 @@ function handOver(
     (value) => {
       const read = readAnswer(value);
       if (typeof read !== "string") settleOrQueue(state, id, read);
-      else answerUnknown(`The host answered with a malformed value: ${read}`);
+      else
+        answerUnknown(`The backend answered with a malformed value: ${read}`);
     },
     (error: unknown) =>
-      answerUnknown(`The host callback failed: ${thrown(error)}`),
+      answerUnknown(`The onSubmit callback failed: ${thrown(error)}`),
   );
 }
 
 /**
  * Apply a checked submission and schedule its hand-over. Returns a rejection when a
- * validator refused it, an acceptance for an empty patch (nothing for the host to
+ * validator refused it, an acceptance for an empty patch (nothing for the backend to
  * confirm), or undefined once it is pending.
  */
 export function runSubmission(

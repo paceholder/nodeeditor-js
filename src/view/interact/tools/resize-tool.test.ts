@@ -176,9 +176,9 @@ describe("resize tool", () => {
   });
 });
 
-describe("resize tool: changes to involved entities from a host-owned document", () => {
+describe("resize tool: changes to involved entities from a backend-owned document", () => {
   /** Node a selected, its bottom-right handle at (38, 18). */
-  const hosted = () => {
+  const synced = () => {
     const h = createSnapshotToolHarness({
       nodes: [cornerNode("a", 0, 0), cornerNode("b", 200, 0)],
       modelOptions: { registry: resizableType() },
@@ -188,7 +188,7 @@ describe("resize tool: changes to involved entities from a host-owned document",
   };
 
   it("a push removing the resized node cancels with entity-removed and submits nothing", () => {
-    const h = hosted();
+    const h = synced();
     h.down({ x: 38, y: 18 });
     h.move({ x: 60, y: 30 });
     h.push((s) => {
@@ -196,11 +196,11 @@ describe("resize tool: changes to involved entities from a host-owned document",
     });
     expect(h.cancellations).toEqual([{ reason: "entity-removed", ids: ["a"] }]);
     h.up({ x: 60, y: 30 });
-    expect(h.host.calls).toEqual([]);
+    expect(h.backend.calls).toEqual([]);
   });
 
   it("a push changing the resized node cancels with external-change", () => {
-    const h = hosted();
+    const h = synced();
     h.down({ x: 38, y: 18 });
     h.move({ x: 60, y: 30 });
     h.push((s) => {
@@ -210,11 +210,11 @@ describe("resize tool: changes to involved entities from a host-owned document",
       { reason: "external-change", ids: ["a"] },
     ]);
     h.up({ x: 60, y: 30 });
-    expect(h.host.calls).toEqual([]);
+    expect(h.backend.calls).toEqual([]);
   });
 
-  it("a rollback after the host rejects an edit of the resized node cancels with external-change", async () => {
-    const h = hosted();
+  it("a rollback after the backend rejects an edit of the resized node cancels with external-change", async () => {
+    const h = synced();
     h.model.execute({
       kind: "moveNodes",
       moves: [{ node: N("a"), position: { x: 20, y: 50 } }],
@@ -227,11 +227,11 @@ describe("resize tool: changes to involved entities from a host-owned document",
       { reason: "external-change", ids: ["a"] },
     ]);
     h.up({ x: 60, y: 70 });
-    expect(h.host.calls).toHaveLength(1);
+    expect(h.backend.calls).toHaveLength(1);
   });
 
   it("an unrelated push does not cancel; the release submits one resize", () => {
-    const h = hosted();
+    const h = synced();
     h.down({ x: 38, y: 18 });
     h.move({ x: 78, y: 38 });
     h.push((s) => {
@@ -239,7 +239,7 @@ describe("resize tool: changes to involved entities from a host-owned document",
     });
     h.up({ x: 78, y: 38 });
     expect(h.cancellations).toEqual([]);
-    expect(h.host.calls).toHaveLength(1);
+    expect(h.backend.calls).toHaveLength(1);
     expect(sizeOf(h, "a")).toEqual({ width: 80, height: 40 });
   });
 });

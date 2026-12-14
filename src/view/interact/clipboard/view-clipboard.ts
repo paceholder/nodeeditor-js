@@ -11,7 +11,7 @@ import {
 } from "../../../core/index.js";
 import type { ClipboardService, SystemClipboard } from "./clipboard-types.js";
 
-/** What `ViewHandle.clipboard` offers a host: export/import dialogs and a toolbar paste. */
+/** What `ViewHandle.clipboard` offers the app: export/import dialogs and a toolbar paste. */
 export type ViewClipboard = Pick<
   ClipboardService,
   "exportText" | "importText" | "pasteFromSystem" | "on"

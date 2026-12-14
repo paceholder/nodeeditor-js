@@ -2,7 +2,7 @@
  * Internal state shared by the parts of the snapshot adapter.
  *
  * Two stores: `displayed` is the read model everybody reads; `confirmed` holds what the
- * host last said (the last synced snapshot, advanced by the edits it accepted since). The
+ * backend last said (the last synced snapshot, advanced by the edits it accepted since). The
  * pending entries sit between them, in submission order.
  */
 import type { IdCounters, IdGenerator } from "../../base/ids/id-generator.js";
@@ -55,17 +55,17 @@ export interface PendingEntry {
   readonly resolve: (outcome: Settlement) => void;
 }
 
-/** A delegated creation waiting for the host's answer or for its node to arrive. */
+/** A delegated creation waiting for the backend's answer or for its node to arrive. */
 export interface CreationEntry {
   readonly operationId: OperationId;
   readonly intent: DelegatedIntent;
   state: "pending" | "unknown";
   /**
-   * The host has given its answer; later answers are logged no-ops until the outcome
-   * becomes unknown, when the host settles the creation again.
+   * The backend has given its answer; later answers are logged no-ops until the outcome
+   * becomes unknown, when the backend settles the creation again.
    */
   answered: boolean;
-  /** The ID the host named, until a synced snapshot holds it. */
+  /** The ID the backend named, until a synced snapshot holds it. */
   claimed?: NodeId;
   /**
    * The confirmed state when the creation was handed over: a named ID found there
@@ -111,7 +111,7 @@ export const NO_HISTORY_HOOKS: HistoryHooks = {
 export interface SyncState {
   readonly displayed: StoreView;
   confirmed: StoreView;
-  /** Whether stores freeze their records (the confirmed state is readable by hosts). */
+  /** Whether stores freeze their records (the confirmed state is readable by app code). */
   readonly freeze: boolean;
   readonly hub: EventHub;
   /** Set once by the adapter, after the history keeper is built. */
@@ -125,8 +125,8 @@ export interface SyncState {
   readonly syncLimits: Partial<SnapshotLimits> | undefined;
   readonly timeoutMs: number | undefined;
   readonly compareRevisions: (a: unknown, b: unknown) => number;
-  /** The host revision of the last applied sync that carried one. */
-  lastHostRevision: { readonly value: unknown } | undefined;
+  /** The backend revision of the last applied sync that carried one. */
+  lastBackendRevision: { readonly value: unknown } | undefined;
   readonly timers: VerdictTimers;
   readonly log: (entry: SyncLogEntry) => void;
   readonly notifyCommit: (notice: CommitNotice) => void;
@@ -143,7 +143,7 @@ export const findEntry = (
   state.entries.find((e) => e.operationId === operationId);
 
 /**
- * The entities a displayed edit awaiting the host touches directly. Conflicted edits are
+ * The entities a displayed edit awaiting the backend touches directly. Conflicted edits are
  * not displayed, so what they touch shows confirmed state.
  */
 export function unconfirmedOf(

@@ -1,9 +1,9 @@
 /**
  * History kept by the backend for the snapshot adapter.
  *
- * No local stack exists and nothing is recorded. Undo and redo call the host's callbacks
- * and are pending until the host answers; their effect arrives as an ordinary sync.
- * Availability and labels come from the host's `historyState` provider, which is read
+ * No local stack exists and nothing is recorded. Undo and redo call the backend's callbacks
+ * and are pending until the backend answers; their effect arrives as an ordinary sync.
+ * Availability and labels come from the backend's `historyState` provider, which is read
  * whenever the state is asked for; a `history` event is published after a commit, a sync
  * or an answer whenever the provider's value changed.
  */
@@ -26,11 +26,11 @@ type BackendHistory = Extract<SyncHistoryOptions, { history: "backend" }>;
 const thrown = (error: unknown): string =>
   error instanceof Error ? error.message : String(error);
 
-export function createHostSyncHistory(
+export function createBackendSyncHistory(
   state: SyncState,
-  host: BackendHistory,
+  backend: BackendHistory,
 ): SyncHistory {
-  const read = () => host.historyState();
+  const read = () => backend.historyState();
   const announce = historyAnnouncer(state, read);
 
   function step(kind: "undo" | "redo", operationId: OperationId): SubmitResult {
@@ -67,7 +67,7 @@ export function createHostSyncHistory(
       } else {
         state.log({
           operationId,
-          message: `The host's ${kind} ${operationId} has an unknown outcome: ${answer.reason}`,
+          message: `The backend's ${kind} ${operationId} has an unknown outcome: ${answer.reason}`,
         });
         resolve({
           ok: false,
@@ -86,26 +86,27 @@ export function createHostSyncHistory(
     let answer: Promise<BackendAnswer>;
     try {
       answer = Promise.resolve(
-        (kind === "undo" ? host.onUndo : host.onRedo)({ operationId }),
+        (kind === "undo" ? backend.onUndo : backend.onRedo)({ operationId }),
       );
     } catch (error) {
-      unknown(`The host callback threw: ${thrown(error)}`);
+      unknown(`The undo or redo callback threw: ${thrown(error)}`);
       return { status: "pending", operationId, settled };
     }
     const ms = state.timeoutMs;
     if (ms !== undefined)
       timer = state.timers.setTimeout(() => {
         timer = undefined;
-        unknown(`The host did not answer within ${ms} ms`);
+        unknown(`The backend did not answer within ${ms} ms`);
       }, ms);
     answer.then(
       (value) => {
         const checked = readAnswer(value);
         if (typeof checked === "string")
-          unknown(`The host answered with a malformed value: ${checked}`);
+          unknown(`The backend answered with a malformed value: ${checked}`);
         else finish(checked);
       },
-      (error: unknown) => unknown(`The host callback failed: ${thrown(error)}`),
+      (error: unknown) =>
+        unknown(`The undo or redo callback failed: ${thrown(error)}`),
     );
     return { status: "pending", operationId, settled };
   }

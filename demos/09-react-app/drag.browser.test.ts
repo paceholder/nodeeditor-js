@@ -49,7 +49,7 @@ const anchorOf = (host: HTMLElement, content: string, nth = 0) => {
   return element;
 };
 
-describe("host content inside a node does not stop the node from being moved", () => {
+describe("app content inside a node does not stop the node from being moved", () => {
   it("dragging a Value node by its title and the Colour node by its readout moves them", async () => {
     // Wide enough that the whole editor area is on screen, where real input can reach it.
     await page.viewport(1280, 800);

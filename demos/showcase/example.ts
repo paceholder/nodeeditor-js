@@ -3,7 +3,7 @@
 // drawn as SVG and PNG symbols. Cards with HTML controls drive it: a switch runs the pump
 // and lights a lamp, number fields set the pump speed and the valve opening. A painted
 // tank shows the product level, which the page computes from the two numbers: a toy
-// simulation, as a host would run one.
+// simulation, as an app would run one.
 import {
   type Command,
   createCardGeometry,

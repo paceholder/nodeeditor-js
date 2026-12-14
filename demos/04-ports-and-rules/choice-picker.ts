@@ -1,4 +1,4 @@
-// A host picker for the policy's choice of connection kind. The library ships no picker:
+// The app's own picker for the policy's choice of connection kind. The library ships no picker:
 // when the policy offers several alternatives for the port a link is dropped on, the view
 // calls this function and waits. The answer is an option key, or undefined to cancel; the
 // view aborts `signal` on Escape or a press elsewhere, and the picker then closes.

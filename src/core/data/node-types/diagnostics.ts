@@ -2,7 +2,7 @@
  * Placeholder diagnostics (model side).
  *
  * A node whose type is not registered stays in the model with its payload intact. This
- * query reports such nodes so a view can draw placeholders and a host can warn.
+ * query reports such nodes so a view can draw placeholders and the app can warn.
  */
 import type { NodeId } from "../../base/ids/ids.js";
 import type { GraphReader } from "../model/reader.js";

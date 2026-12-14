@@ -6,7 +6,7 @@ import { graphOps, twoPortNode } from "./scene-fixtures.js";
 
 const n = nodeId;
 
-/** Two connected nodes; a host policy allows resizing the fixture type. */
+/** Two connected nodes; an app policy allows resizing the fixture type. */
 function model() {
   const m = createGraphModel({ capabilityPolicy: { decide: () => true } });
   m.submit({

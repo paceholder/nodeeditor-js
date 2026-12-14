@@ -63,14 +63,14 @@ Before committing a composite connection, the library SHALL show member mappings
 - **THEN** the preview lists each member mapping and each unbound offer before release
 
 ### Requirement: Atomic assemblies
-Creating, deleting, reconnecting, copying, and undoing an assembly SHALL be atomic. Editing an individual member binding SHALL require an explicit unpack or member-edit action permitted by the host.
+Creating, deleting, reconnecting, copying, and undoing an assembly SHALL be atomic. Editing an individual member binding SHALL require an explicit unpack or member-edit action permitted by the app.
 
 #### Scenario: One undo removes assembly
 - **WHEN** an assembly of three member bindings is created and then undone once
 - **THEN** all three bindings are removed together
 
 #### Scenario: Member edit without permission
-- **WHEN** a user tries to detach one member of an assembly and the host does not permit unpacking
+- **WHEN** a user tries to detach one member of an assembly and the app does not permit unpacking
 - **THEN** the edit is rejected and the assembly is unchanged
 
 ### Requirement: Collapsed and expanded presentation
@@ -81,8 +81,8 @@ An assembly SHALL be presentable as one collapsed cable or as expanded member la
 - **THEN** the patch history contains no binding changes
 
 ### Requirement: Signature separate from compatibility policy
-Signature description SHALL be separate from compatibility policy. Hosts SHALL be able to add shape, format, version, or other checks without changing core geometry or adding node subclasses.
+Signature description SHALL be separate from compatibility policy. Apps SHALL be able to add shape, format, version, or other checks without changing core geometry or adding node subclasses.
 
-#### Scenario: Host adds version check
-- **WHEN** a host policy rejects members whose schema versions differ
+#### Scenario: App adds version check
+- **WHEN** a policy of the app rejects members whose schema versions differ
 - **THEN** that rule takes effect without changes to signature declarations or rendering

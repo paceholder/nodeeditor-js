@@ -109,8 +109,8 @@ describe("commit-time revalidation", () => {
   });
 });
 
-describe("host policy", () => {
-  it("accepts signal to hydraulic when the host policy says so", () => {
+describe("app policy", () => {
+  it("accepts signal to hydraulic when the app policy says so", () => {
     const fallback = createDefaultConnectionPolicy();
     const policy: ConnectionPolicy = {
       evaluate(p, graph) {

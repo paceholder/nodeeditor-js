@@ -1,6 +1,6 @@
 /**
  * What an external authority has not confirmed yet, read from the bound model for the
- * painters: which entities an edit awaiting the host touches, and the placeholders of
+ * painters: which entities an edit awaiting the backend touches, and the placeholders of
  * delegated creations. A model offers them when it has `unconfirmed()` and
  * `placeholders()` (the snapshot model does); any other model has neither.
  *
@@ -50,30 +50,30 @@ export function pendingStateOf(model: unknown): PendingState | undefined {
 }
 
 /**
- * The model's pending state merged with the host's view state for the painters. A part
+ * The model's pending state merged with the app's view state for the painters. A part
  * neither offers stays unset (a plain local model leaves both unset); a part only one
  * offers is read from it directly, so a paint allocates no list for it.
  */
 export function mergePendingState(
   own: PendingState | undefined,
-  host: Partial<PendingState>,
+  app: Partial<PendingState>,
 ): Partial<PendingState> {
-  const hostFlag = host.isUnconfirmed?.bind(host);
-  const hostList = host.placeholders?.bind(host);
+  const appFlag = app.isUnconfirmed?.bind(app);
+  const appList = app.placeholders?.bind(app);
   const isUnconfirmed =
-    own && hostFlag
-      ? (id: string) => own.isUnconfirmed(id) || hostFlag(id) === true
+    own && appFlag
+      ? (id: string) => own.isUnconfirmed(id) || appFlag(id) === true
       : (own?.isUnconfirmed ??
-        (hostFlag && ((id: string) => hostFlag(id) === true)));
+        (appFlag && ((id: string) => appFlag(id) === true)));
   const placeholders =
-    own && hostList
+    own && appList
       ? (): readonly CreationPlaceholder[] => {
           const mine = own.placeholders();
-          const theirs = hostList();
+          const theirs = appList();
           if (theirs.length === 0) return mine;
           return mine.length === 0 ? theirs : [...mine, ...theirs];
         }
-      : (own?.placeholders ?? hostList);
+      : (own?.placeholders ?? appList);
   return {
     ...(isUnconfirmed ? { isUnconfirmed } : {}),
     ...(placeholders ? { placeholders } : {}),

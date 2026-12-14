@@ -158,9 +158,9 @@ describe("connect tool", () => {
   });
 });
 
-describe("connect tool: changes to involved entities from a host-owned document", () => {
+describe("connect tool: changes to involved entities from a backend-owned document", () => {
   /** Port centers as in `pair`: a.R = (40, 10), b.L = (200, 10). */
-  const hosted = () =>
+  const synced = () =>
     createSnapshotToolHarness({
       nodes: [
         cornerNode("a", 0, 0),
@@ -170,7 +170,7 @@ describe("connect tool: changes to involved entities from a host-owned document"
     });
 
   it("a push removing the source node cancels with entity-removed and submits nothing", () => {
-    const h = hosted();
+    const h = synced();
     h.down({ x: 40, y: 10 });
     h.move({ x: 120, y: 10 });
     h.push((s) => {
@@ -180,11 +180,11 @@ describe("connect tool: changes to involved entities from a host-owned document"
       { reason: "entity-removed", ids: ["a", "aR"] },
     ]);
     h.up({ x: 200, y: 10 });
-    expect(h.host.calls).toEqual([]);
+    expect(h.backend.calls).toEqual([]);
   });
 
   it("a push changing the source node cancels with external-change", () => {
-    const h = hosted();
+    const h = synced();
     h.down({ x: 40, y: 10 });
     h.move({ x: 120, y: 10 });
     h.push((s) => {
@@ -194,11 +194,11 @@ describe("connect tool: changes to involved entities from a host-owned document"
       { reason: "external-change", ids: ["a"] },
     ]);
     h.up({ x: 200, y: 10 });
-    expect(h.host.calls).toEqual([]);
+    expect(h.backend.calls).toEqual([]);
   });
 
-  it("a rollback after the host rejects an edit of the source node cancels with external-change", async () => {
-    const h = hosted();
+  it("a rollback after the backend rejects an edit of the source node cancels with external-change", async () => {
+    const h = synced();
     h.model.execute({
       kind: "moveNodes",
       moves: [{ node: nodeId("a"), position: { x: 20, y: 50 } }],
@@ -211,11 +211,11 @@ describe("connect tool: changes to involved entities from a host-owned document"
       { reason: "external-change", ids: ["a"] },
     ]);
     h.up({ x: 200, y: 10 });
-    expect(h.host.calls).toHaveLength(1);
+    expect(h.backend.calls).toHaveLength(1);
   });
 
   it("an unrelated push does not cancel; the release submits one connect", () => {
-    const h = hosted();
+    const h = synced();
     h.down({ x: 40, y: 10 });
     h.move({ x: 120, y: 10 });
     h.push((s) => {
@@ -226,7 +226,7 @@ describe("connect tool: changes to involved entities from a host-owned document"
     expect(h.log.commits).toEqual([
       expect.objectContaining({ kind: "connect" }),
     ]);
-    expect(h.host.calls).toHaveLength(1);
+    expect(h.backend.calls).toHaveLength(1);
     expect(h.model.reader.connections()).toHaveLength(1);
   });
 });
@@ -456,7 +456,7 @@ const validated = () => {
   return { h, calls };
 };
 
-describe("connect tool waits for a host verdict", () => {
+describe("connect tool waits for a validator verdict", () => {
   it("a pending target is shown during the drag, asked about once, and turns compatible when the verdict arrives", async () => {
     const { h, calls } = validated();
     h.down({ x: 40, y: 10 });
@@ -541,7 +541,7 @@ describe("connect tool waits for a host verdict", () => {
     h.down({ x: 40, y: 10 });
     h.move({ x: 200, y: 10 });
     h.up({ x: 200, y: 10 });
-    const reason = rejectionOf("type-mismatch", "Not on this host", [
+    const reason = rejectionOf("type-mismatch", "Not on this backend", [
       "aR",
       "bL",
     ]);
@@ -552,7 +552,7 @@ describe("connect tool waits for a host verdict", () => {
     expect(h.log.rejections).toEqual([
       expect.objectContaining({
         code: "type-mismatch",
-        message: "Not on this host",
+        message: "Not on this backend",
       }),
     ]);
     expect(h.model.reader.connections()).toHaveLength(0);
@@ -668,7 +668,7 @@ describe("connect tool waits for a host verdict", () => {
     h.down({ x: 40, y: 10 });
     h.move({ x: 120, y: 10 });
     h.move({ x: 200, y: 10 });
-    await calls[0]?.fail(new Error("host down"));
+    await calls[0]?.fail(new Error("backend down"));
     expect(lastConnect(h.log.previews)?.candidates[0]?.evaluation.code).toBe(
       "validator-failed",
     );

@@ -2,7 +2,7 @@
  * Document wrapper checks.
  *
  * Format tag and version are checked before anything else is read; an unknown or newer
- * version is an error and is never guessed. Migrations are supplied by the host as
+ * version is an error and is never guessed. Migrations are supplied by the app as
  * functions and are never read from the document.
  */
 
@@ -65,7 +65,7 @@ type Migrated = Result<
   readonly SnapshotError[]
 >;
 
-/** Check the document wrapper and run host migrations; never throws. */
+/** Check the document wrapper and run the app's migrations; never throws. */
 export function runMigrations(
   parsed: unknown,
   migrations: Readonly<Record<number, Migration>> = {},

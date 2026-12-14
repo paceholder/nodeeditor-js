@@ -57,7 +57,7 @@
   color: var(--g-muted);
 }
 
-/* The log of refusals and host answers. */
+/* The log of refusals and backend answers. */
 .p-log {
   max-height: 220px;
   overflow-y: auto;

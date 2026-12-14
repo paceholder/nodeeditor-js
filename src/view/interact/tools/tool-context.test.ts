@@ -189,7 +189,7 @@ describe("evaluating a reconnect", () => {
     read();
     read();
     expect(planned).toBe(1);
-    // A verdict settles without a new revision: the host drops the cache by hand.
+    // A verdict settles without a new revision: the app drops the cache by hand.
     context.invalidate();
     read();
     expect(planned).toBe(2);

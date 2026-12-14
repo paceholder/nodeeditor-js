@@ -69,9 +69,9 @@ export interface ClipboardService {
   /** Paste `text` (a native paste event) or else the in-app buffer. */
   paste(text?: string, placement?: Placement): PasteOutcome;
   duplicate(): PasteOutcome;
-  /** The fragment text of the current selection, for a host export dialog. */
+  /** The fragment text of the current selection, for an app export dialog. */
   exportText(): Result<string, Rejection>;
-  /** Paste text from a host import dialog. */
+  /** Paste text from an app import dialog. */
   importText(text: string, placement?: Placement): PasteOutcome;
   /** Read the system clipboard (may prompt) and paste it. */
   pasteFromSystem(): Promise<PasteOutcome>;

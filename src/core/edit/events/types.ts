@@ -46,8 +46,8 @@ export type FailureEvent =
     };
 
 /**
- * An external adapter cannot tell whether an edit applied (the host said so, or did not
- * answer in time). The host should sync a fresh snapshot and then settle the edit. It is
+ * An external adapter cannot tell whether an edit applied (the backend said so, or did not
+ * answer in time). The backend should sync a fresh snapshot and then settle the edit. It is
  * also requested when the display could not be recomputed after a rejection (a payload
  * codec failed): the edit is settled, but the display shows it until the next sync.
  */
@@ -59,7 +59,7 @@ export interface ResyncRequestedEvent {
 /**
  * A pending edit no longer applies to the authority's confirmed state (a synced snapshot
  * removed or changed what it edits, or an earlier edit was refused). It has left the
- * display and stays listed as conflicted until the host settles it.
+ * display and stays listed as conflicted until the backend settles it.
  */
 export interface ConflictEvent {
   readonly operationId: OperationId;

@@ -3,7 +3,7 @@ import { nodeId } from "../../base/ids/ids.js";
 import { ok, rejectionOf } from "../../base/result.js";
 import { createPayloadCodecRegistry } from "../snapshot/snapshot-errors.js";
 import {
-  hostSnapshot,
+  backendSnapshot,
   moveOf,
   positionOf,
   retitle,
@@ -30,7 +30,7 @@ function poisoned() {
   });
   const s = seeded({ codecs });
   s.adapter.syncGraph(
-    hostSnapshot((snap) => {
+    backendSnapshot((snap) => {
       (snap.nodes[0] as { payload: unknown }).payload = { poison: true };
     }),
   );

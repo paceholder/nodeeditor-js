@@ -272,9 +272,9 @@ describe("route editing in a mounted view", () => {
     expect(model.historyState().undoLabel).toBe(before);
   });
 
-  it("Editor replaced: presses use the host editor", async () => {
+  it("Editor replaced: presses use the app editor", async () => {
     const { model, view, c1 } = await setup();
-    const host: RouteEditor = {
+    const appEditor: RouteEditor = {
       handles: () => [
         {
           id: "g",
@@ -296,7 +296,7 @@ describe("route editing in a mounted view", () => {
       activate: () => undefined,
       cursor: () => "move",
     };
-    view.routeEditors.replace("default", host);
+    view.routeEditors.replace("default", appEditor);
     view.selection.replace([selConn(c1)]);
     await frames();
     mouse(view).drag([250, 175], [270, 175]);

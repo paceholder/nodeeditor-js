@@ -19,8 +19,8 @@ export interface IdGenerator {
   ): { readonly id: string; readonly counters: IdCounters };
   /**
    * Return the counters advanced past an externally supplied ID. Must be pure and must never
-   * move the counters backwards. Host generators may omit it; callers then use the counters
-   * as-is.
+   * move the counters backwards. Generators the app supplies may omit it; callers then use
+   * the counters as-is.
    */
   observe?(id: string, counters: IdCounters): IdCounters;
   /**

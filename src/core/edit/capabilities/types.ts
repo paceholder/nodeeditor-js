@@ -2,7 +2,7 @@
  * Capability contracts.
  *
  * `CapabilityAction` is defined with the records, since records carry per-action
- * overrides. Resolution order: model read-only, host policy, record override, type
+ * overrides. Resolution order: model read-only, app policy, record override, type
  * default, model default, then the library default (deny `resize`, allow everything else).
  */
 import type { GraphReader } from "../../data/model/reader.js";
@@ -14,7 +14,7 @@ import type {
 
 export type { CapabilityAction, CapabilityOverrides };
 
-/** Host hook. Return `true`/`false` to decide, or `undefined` to defer to later layers. */
+/** App hook. Return `true`/`false` to decide, or `undefined` to defer to later layers. */
 export interface CapabilityPolicy {
   decide(
     action: CapabilityAction,

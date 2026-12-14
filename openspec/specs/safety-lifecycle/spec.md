@@ -9,18 +9,18 @@ application-data editing explicit and localizable.
 ## Requirements
 
 ### Requirement: Untrusted imported content
-Imported graph data, URLs, and markup SHALL be treated as untrusted. The library SHALL NOT execute document-provided scripts, handlers, or painter code. Built-in asset handling SHALL reject active or externally fetching SVG and HTML content unless an explicit host policy resolves it.
+Imported graph data, URLs, and markup SHALL be treated as untrusted. The library SHALL NOT execute document-provided scripts, handlers, or painter code. Built-in asset handling SHALL reject active or externally fetching SVG and HTML content unless an explicit app policy resolves it.
 
 #### Scenario: Script inside SVG asset
 - **WHEN** an imported SVG asset contains a script element or an event handler attribute
 - **THEN** the built-in asset handler rejects it and the node shows a missing-asset diagnostic
 
 #### Scenario: External reference inside SVG
-- **WHEN** an SVG asset references an external image URL and no host policy allows it
+- **WHEN** an SVG asset references an external image URL and no app policy allows it
 - **THEN** no request is made and the asset is rejected
 
 ### Requirement: Trusted renderer registrations only
-Custom JavaScript and React renderers SHALL be trusted host registrations. A document SHALL NOT cause code to be loaded; references to unregistered renderers SHALL fall back to diagnostics.
+Custom JavaScript and React renderers SHALL be trusted app registrations. A document SHALL NOT cause code to be loaded; references to unregistered renderers SHALL fall back to diagnostics.
 
 #### Scenario: Unknown painter key in document
 - **WHEN** a document names a painter key that is not registered
@@ -38,11 +38,11 @@ The library SHALL enforce configurable document, fragment, and resource limits. 
 - **THEN** loading is rejected with a limit error
 
 ### Requirement: Trusted extension boundary documented
-The documentation SHALL state that trusted synchronous callbacks (painters, policies, codecs) run as ordinary host code that the library cannot sandbox or preempt; catching their exceptions SHALL NOT be described as isolation.
+The documentation SHALL state that trusted synchronous callbacks (painters, policies, codecs) run as ordinary app code that the library cannot sandbox or preempt; catching their exceptions SHALL NOT be described as isolation.
 
 #### Scenario: Documentation statement
 - **WHEN** the extension documentation is reviewed
-- **THEN** it states the trusted-extension boundary and the host's responsibility for callback cost
+- **THEN** it states the trusted-extension boundary and the app's responsibility for callback cost
 
 ### Requirement: Per-instance disposal
 Each editor instance SHALL own its lifecycle. Dispose SHALL release listeners, pointer capture, observers, workers, subscriptions, scheduled frames, and owned assets, and SHALL be safe to call more than once.
@@ -78,10 +78,10 @@ Missing fonts or assets, unavailable optional workers, container resize, and can
 - **THEN** the node renders a missing-asset placeholder with its bounds and ports intact
 
 ### Requirement: Localizable messages
-Messages SHALL be localizable and host labels SHALL be supported without using translated strings as identifiers. Layout SHALL tolerate long and Unicode labels, including text edited through IME.
+Messages SHALL be localizable and app labels SHALL be supported without using translated strings as identifiers. Layout SHALL tolerate long and Unicode labels, including text edited through IME.
 
 #### Scenario: Localized rejection message
-- **WHEN** a host supplies translations and a connection is rejected
+- **WHEN** an app supplies translations and a connection is rejected
 - **THEN** the shown message is translated while the rejection code stays the same
 
 #### Scenario: Long Unicode label
@@ -121,7 +121,7 @@ An SVG asset's intrinsic size is read from its `width` and `height` attributes o
 - **THEN** no bitmap wider than 4096 pixels is requested
 
 ### Requirement: SVG blobs screened by media-type prefix
-A host-supplied blob SHALL be screened as SVG when its media type starts with `image/svg+xml`, ignoring case and any parameters. The screen SHALL reject `set` and `animate` elements that target a link attribute. SVG SHALL be decoded only through an image element, which runs no script and fetches nothing, and the documentation SHALL name that as the isolation the screen adds to.
+An app-supplied blob SHALL be screened as SVG when its media type starts with `image/svg+xml`, ignoring case and any parameters. The screen SHALL reject `set` and `animate` elements that target a link attribute. SVG SHALL be decoded only through an image element, which runs no script and fetches nothing, and the documentation SHALL name that as the isolation the screen adds to.
 
 #### Scenario: Media type with parameters
 - **WHEN** the resolver returns a blob of type `image/svg+xml;charset=utf-8` that holds a script element
@@ -132,15 +132,15 @@ A host-supplied blob SHALL be screened as SVG when its media type starts with `i
 - **THEN** the screen rejects it
 
 ### Requirement: Immutable exported constants
-Every constant object or array exported by the view entry points SHALL be frozen, including nested objects and arrays, so one view or host cannot change another's defaults.
+Every constant object or array exported by the view entry points SHALL be frozen, including nested objects and arrays, so one view or app cannot change another's defaults.
 
 #### Scenario: Changing the default theme
-- **WHEN** a host assigns a new background color to the exported default theme
+- **WHEN** an app assigns a new background color to the exported default theme
 - **THEN** the assignment fails and views keep the original default
 
 ### Requirement: Independent change subscriptions
 Every subscription the view offers SHALL be independent per call: subscribing one handler twice SHALL deliver each notification twice, and each returned unsubscribe function SHALL remove only its own subscription.
 
 #### Scenario: One handler subscribed twice
-- **WHEN** a host subscribes one handler twice to a painter registry and calls the first unsubscribe
+- **WHEN** an app subscribes one handler twice to a painter registry and calls the first unsubscribe
 - **THEN** the handler is still called once per later registration change

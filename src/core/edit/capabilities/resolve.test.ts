@@ -26,7 +26,7 @@ describe("capability resolution order", () => {
     expect(resolveCapability("move", overridden, c, graph).ok).toBe(true);
   });
 
-  it("host policy beats record override and type default", () => {
+  it("app policy beats record override and type default", () => {
     const c = ctx({
       policy: { decide: (action) => (action === "move" ? false : undefined) },
       typeDefaults: () => ({ move: true }),
@@ -36,7 +36,7 @@ describe("capability resolution order", () => {
     expect(resolveCapability("rotate", n, c, graph).ok).toBe(true);
   });
 
-  it("host policy may allow what a type default denies", () => {
+  it("app policy may allow what a type default denies", () => {
     const c = ctx({
       policy: { decide: () => true },
       typeDefaults: () => ({ move: false }),
@@ -44,7 +44,7 @@ describe("capability resolution order", () => {
     expect(resolveCapability("move", node, c, graph).ok).toBe(true);
   });
 
-  it("read-only denies everything and beats the host policy", () => {
+  it("read-only denies everything and beats the app policy", () => {
     const c = ctx({ readOnly: () => true, policy: { decide: () => true } });
     expect(resolveCapability("edit", node, c, graph).ok).toBe(false);
   });
@@ -61,7 +61,7 @@ describe("model-wide capability defaults", () => {
     expect(resolveCapability("rotate", node, c, graph).ok).toBe(true);
   });
 
-  it("the type default, the record override and the host policy each win over it", () => {
+  it("the type default, the record override and the app policy each win over it", () => {
     const base = { modelDefaults: () => ({ move: false }) };
     expect(
       allowed(ctx({ ...base, typeDefaults: () => ({ move: true }) })),

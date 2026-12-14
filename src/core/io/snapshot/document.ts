@@ -37,7 +37,7 @@ import {
   type SnapshotError,
 } from "./snapshot-types.js";
 
-/** View-local state that a host may choose to store with the document. */
+/** View-local state that the app may choose to store with the document. */
 export type DocumentViewport = DocumentViewportData;
 
 export interface SaveOptions {
@@ -52,7 +52,7 @@ export interface SaveOptions {
 }
 
 export interface LoadDocumentOptions extends LoadOptions {
-  /** Host-supplied migrations from version N to N + 1. Never read from the document. */
+  /** Migrations the app supplies from version N to N + 1. Never read from the document. */
   readonly migrations?: Readonly<Record<number, Migration>>;
 }
 

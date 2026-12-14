@@ -24,7 +24,7 @@ When docking is enabled, placement and movement SHALL preview compatible nearby 
 - **THEN** the chosen candidate does not alternate between frames
 
 ### Requirement: Opt-in and suppressible docking
-Docking SHALL be opt-in per tool or host and suppressible per gesture by a modifier. Moving near another node SHALL NOT change topology unless docking is enabled and confirmed.
+Docking SHALL be opt-in per tool or app and suppressible per gesture by a modifier. Moving near another node SHALL NOT change topology unless docking is enabled and confirmed.
 
 #### Scenario: Docking disabled
 - **WHEN** docking is disabled and a node is dropped touching a compatible port
@@ -41,7 +41,7 @@ On confirmation or release, the snapped position and the new binding SHALL commi
 - **WHEN** the user releases on a docking candidate
 - **THEN** one patch moves the node and adds the connection, and one undo reverts both
 
-#### Scenario: Dock rejected by host
+#### Scenario: Dock rejected by app
 - **WHEN** the adapter rejects the dock plan
 - **THEN** neither the position nor the binding changes
 

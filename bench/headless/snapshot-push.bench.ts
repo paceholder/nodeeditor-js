@@ -26,8 +26,8 @@ interface PushFixture {
   readonly moved: GraphSnapshot;
 }
 
-/** The host never answers: the edits it receives stay pending. */
-const silentHost = (): Promise<BackendAnswer> => new Promise(() => {});
+/** The backend never answers: the edits it receives stay pending. */
+const silentBackend = (): Promise<BackendAnswer> => new Promise(() => {});
 
 function pushFixture(nodes: number, pending: boolean): PushFixture {
   const spec = customSpec(nodes);
@@ -44,7 +44,7 @@ function pushFixture(nodes: number, pending: boolean): PushFixture {
   };
   const model = createSyncedModel({
     idGenerator: createCounterIdGenerator(),
-    onSubmit: silentHost,
+    onSubmit: silentBackend,
     registry: createFixtureNodeTypes(),
   });
   if (model.syncGraph(base).status !== "applied")

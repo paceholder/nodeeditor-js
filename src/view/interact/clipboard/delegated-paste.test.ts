@@ -10,10 +10,10 @@ import { nodeKey } from "../selection/selection-model.js";
 import { clipboardSetup } from "./clipboard-fixtures.js";
 import type { PasteOutcome } from "./clipboard-types.js";
 
-/** Nodes A and B of a host-owned document whose host names new nodes, both selected. */
+/** Nodes A and B of a backend-owned document whose backend names new nodes, both selected. */
 function delegating() {
   const creator = fakeCreator();
-  const { model, host } = seededModel({
+  const { model, backend } = seededModel({
     registry: boxRegistry(),
     nodeCreation: "delegated",
     onDelegate: creator.onDelegate,
@@ -22,18 +22,18 @@ function delegating() {
   s.selection.replace([nodeKey(nodeId("A")), nodeKey(nodeId("B"))]);
   const reports: PasteOutcome[] = [];
   s.service.on("paste", (e) => reports.push(e));
-  return { ...s, model, host, creator, reports };
+  return { ...s, model, backend, creator, reports };
 }
 
-/** The host's own refusal, with a message the library must not change. */
+/** The backend's own refusal, with a message the library must not change. */
 const refusal = rejectionOf(
   "unsupported-command",
   "This store cannot create several records in one call",
 );
 
-describe("paste, duplicate and unavailable creation, and a duplicate of a host-named document as one host operation: the host refuses", () => {
-  it("a refused duplicate settles rejected, the view reports the host's message unchanged, and nothing is created", async () => {
-    const { model, host, creator, reports, service } = delegating();
+describe("paste, duplicate and unavailable creation, and a duplicate of a backend-named document as one backend operation: the backend refuses", () => {
+  it("a refused duplicate settles rejected, the view reports the backend's message unchanged, and nothing is created", async () => {
+    const { model, backend, creator, reports, service } = delegating();
     const before = exportSnapshot(model);
     const outcome = service.duplicate();
     expect(outcome).toEqual({
@@ -58,14 +58,14 @@ describe("paste, duplicate and unavailable creation, and a duplicate of a host-n
       rejection: refusal,
     });
     await flush();
-    // Validation identity: the view's report carries the host's rejection as it was.
+    // Validation identity: the view's report carries the backend's rejection as it was.
     expect(reports).toEqual([outcome, { ok: false, rejection: refusal }]);
     const last = reports[1];
     expect(last && !last.ok && last.rejection.message).toBe(refusal.message);
     expect(exportSnapshot(model)).toEqual(before);
     expect(model.placeholders()).toEqual([]);
     expect(model.pendingEdits()).toEqual([]);
-    expect(host.calls).toEqual([]);
+    expect(backend.calls).toEqual([]);
   });
 
   it("a refused paste of copied nodes is reported the same way", async () => {

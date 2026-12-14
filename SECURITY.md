@@ -18,6 +18,6 @@ described in the changelog once it is available.
 ## Scope
 
 The library parses untrusted input in several places: graph snapshots, pasted clipboard
-text, and SVG pictures supplied through a host's asset resolver. Reports about those paths
+text, and SVG pictures supplied through the app's asset resolver. Reports about those paths
 (crashes, unbounded memory or time, escaping the canvas, script execution) are in scope.
-Problems in the host application that embeds the library are not.
+Problems in the application that embeds the library are not.

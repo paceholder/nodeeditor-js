@@ -1,5 +1,5 @@
 /**
- * Hover payload: plain data by stable IDs, no DOM event, so a host can
+ * Hover payload: plain data by stable IDs, no DOM event, so app code can
  * build tooltips, popovers and cross-panel highlights from it.
  */
 import type {

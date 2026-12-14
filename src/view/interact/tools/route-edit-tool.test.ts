@@ -71,9 +71,9 @@ describe("route-edit tool: entities a drag involves", () => {
   });
 });
 
-describe("route-edit tool: changes to involved entities from a host-owned document", () => {
-  /** The wire of `setup`, selected, on a host-owned document. */
-  const hosted = () => {
+describe("route-edit tool: changes to involved entities from a backend-owned document", () => {
+  /** The wire of `setup`, selected, on a backend-owned document. */
+  const synced = () => {
     const routeEditors = createRouteEditorRegistry();
     routeEditors.register("default", createOrthogonalSegmentEditor());
     const h = createSnapshotToolHarness({
@@ -88,7 +88,7 @@ describe("route-edit tool: changes to involved entities from a host-owned docume
   };
 
   it("a push removing the wire cancels with entity-removed and submits nothing", () => {
-    const { h, id } = hosted();
+    const { h, id } = synced();
     h.down({ x: 120, y: 50 });
     h.move({ x: 140, y: 50 });
     h.push((s) => {
@@ -96,11 +96,11 @@ describe("route-edit tool: changes to involved entities from a host-owned docume
     });
     expect(h.cancellations).toEqual([{ reason: "entity-removed", ids: [id] }]);
     h.up({ x: 140, y: 50 });
-    expect(h.host.calls).toEqual([]);
+    expect(h.backend.calls).toEqual([]);
   });
 
   it("a push changing the wire's route cancels with external-change", () => {
-    const { h, id } = hosted();
+    const { h, id } = synced();
     h.down({ x: 120, y: 50 });
     h.move({ x: 140, y: 50 });
     h.push((s) => {
@@ -108,11 +108,11 @@ describe("route-edit tool: changes to involved entities from a host-owned docume
     });
     expect(h.cancellations).toEqual([{ reason: "external-change", ids: [id] }]);
     h.up({ x: 140, y: 50 });
-    expect(h.host.calls).toEqual([]);
+    expect(h.backend.calls).toEqual([]);
   });
 
-  it("a rollback after the host rejects an edit of the wire cancels with external-change", async () => {
-    const { h, id } = hosted();
+  it("a rollback after the backend rejects an edit of the wire cancels with external-change", async () => {
+    const { h, id } = synced();
     h.model.execute({ kind: "setRoute", connection: id, route: [V(130)] });
     h.down({ x: 130, y: 50 });
     h.move({ x: 150, y: 50 });
@@ -121,11 +121,11 @@ describe("route-edit tool: changes to involved entities from a host-owned docume
     expect(routeOf(h, id)).toBeUndefined();
     expect(h.cancellations).toEqual([{ reason: "external-change", ids: [id] }]);
     h.up({ x: 150, y: 50 });
-    expect(h.host.calls).toHaveLength(1);
+    expect(h.backend.calls).toHaveLength(1);
   });
 
   it("an unrelated push does not cancel; the release submits one setRoute", () => {
-    const { h, id } = hosted();
+    const { h, id } = synced();
     h.down({ x: 120, y: 50 });
     h.move({ x: 160, y: 55 });
     h.push((s) => {
@@ -133,7 +133,7 @@ describe("route-edit tool: changes to involved entities from a host-owned docume
     });
     h.up({ x: 160, y: 55 });
     expect(h.cancellations).toEqual([]);
-    expect(h.host.calls).toHaveLength(1);
+    expect(h.backend.calls).toHaveLength(1);
     expect(routeOf(h, id)).toEqual([V(160)]);
   });
 });

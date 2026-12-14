@@ -1,7 +1,7 @@
 /**
  * The verdict cache.
  *
- * Keeps the host validator's answers by connection plan so the synchronous policy can read
+ * Keeps the connection validator's answers by connection plan so the synchronous policy can read
  * them. Evaluating never starts a request: `request` is the only way to call the validator,
  * and it joins a request already in flight for the same plan, so repeated evaluations of one
  * plan cost one round trip.
@@ -88,7 +88,7 @@ export interface VerdictCache {
   dispose(): void;
 }
 
-/** What a tool or host may do with a model's cache; the model keeps the rest to itself. */
+/** What a tool or app code may do with a model's cache; the model keeps the rest to itself. */
 export type VerdictService = Pick<
   VerdictCache,
   "lookup" | "request" | "cancel" | "release" | "forgetFailures" | "subscribe"

@@ -1,5 +1,5 @@
 /**
- * Paste when the host names nodes (a duplicate goes by ID: `plan-delegated-duplicate.ts`).
+ * Paste when the backend names nodes (a duplicate goes by ID: `plan-delegated-duplicate.ts`).
  *
  * The fragment has already been validated and its types checked, exactly as for a local
  * paste. Instead of a patch the planner builds one create-fragment intent: the nodes with
@@ -7,7 +7,7 @@
  * offset, and, only when the command asked to preserve them, the connections to existing
  * ports outside the fragment. Nothing is created and no ID is minted. The connection
  * policy does not judge these connections: their fragment ports do not exist in the
- * library yet, so the host owns that decision.
+ * library yet, so the backend owns that decision.
  */
 import type { NodeId, OperationId, PortId } from "../../base/ids/ids.js";
 import type { Payload } from "../../data/model/records.js";

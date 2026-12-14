@@ -3,7 +3,7 @@ import { connectionId } from "./base/ids/ids.js";
 import { end, make, makeModel } from "./edit/commands/test-kit.js";
 import { createDefaultConnectionPolicy } from "./edit/policy/default-policy.js";
 
-describe("host verdicts are cleared right after commit", () => {
+describe("validator verdicts are cleared right after commit", () => {
   it("a verdict an edit invalidates no longer approves the next queued edit", async () => {
     const model = makeModel({
       connectionValidator: async () => ({ valid: true }),

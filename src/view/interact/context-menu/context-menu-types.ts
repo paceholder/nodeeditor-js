@@ -1,6 +1,6 @@
 /**
- * Context-menu event payload (D2): plain data by stable IDs, no DOM event, so a
- * host builds and places its own menu the same way for mouse, pen, touch and keyboard.
+ * Context-menu event payload (D2): plain data by stable IDs, no DOM event, so the
+ * app builds and places its own menu the same way for mouse, pen, touch and keyboard.
  */
 import type {
   ConnectionId,
@@ -85,7 +85,7 @@ export interface ViewEventMap {
   readonly "paint-error": PaintErrorEvent;
   /**
    * The user asked to edit a group's title (double-click on the title strip, or F2) while
-   * the built-in editor is turned off: a host opens its own editor and commits with the
+   * the built-in editor is turned off: the app opens its own editor and commits with the
    * `group.rename` command.
    */
   readonly "group-title-edit": GroupTitleEditEvent;

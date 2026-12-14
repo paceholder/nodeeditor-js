@@ -1,6 +1,6 @@
 /**
  * The editing surface a view needs beyond reads and change events: dry-run planning,
- * execution, capability checks and history. A `GraphModel` fits. Hosts with an external
+ * execution, capability checks and history. A `GraphModel` fits. Apps with an external
  * adapter provide the same shape; a read-only `ViewModel` simply cannot edit.
  */
 import type { GraphModel } from "../../../core/index.js";

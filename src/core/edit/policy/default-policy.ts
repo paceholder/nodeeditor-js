@@ -11,7 +11,7 @@
  *    `parallel` is enabled.
  * 6. Attachment limit at each port, ignoring the connection being replaced.
  *
- * Cycles through different nodes are never checked, so they are allowed. Hosts replace
+ * Cycles through different nodes are never checked, so they are allowed. Apps replace
  * the policy object, or wrap this one and delegate to it.
  *
  * Messages are for people (the connect preview shows them): ports by label and nodes by

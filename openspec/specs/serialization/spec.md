@@ -27,7 +27,7 @@ One validator SHALL check every incoming snapshot or fragment for structure, dup
 - **THEN** validation fails with a duplicate-ID error naming that ID
 
 #### Scenario: Validator reused by snapshot mode
-- **WHEN** a snapshot-mode adapter pushes a host snapshot with a dangling connection endpoint
+- **WHEN** a snapshot-mode adapter pushes a backend snapshot with a dangling connection endpoint
 - **THEN** the same validator rejects it and the read model keeps its previous state
 
 ### Requirement: Snapshot export and load
@@ -85,7 +85,7 @@ Structurally valid nodes or schemas of unregistered types SHALL load as diagnost
 - **THEN** the load is rejected with an unsupported-version error
 
 ### Requirement: Deterministic round trip
-Saving unchanged state SHALL produce identical output, including dynamic port IDs and manual route intent. Host-managed formats SHALL be supported through adapters that produce graph snapshots, without requiring a duplicate local document.
+Saving unchanged state SHALL produce identical output, including dynamic port IDs and manual route intent. Backend-managed formats SHALL be supported through adapters that produce graph snapshots, without requiring a duplicate local document.
 
 #### Scenario: Load-save is stable
 - **WHEN** a saved document is loaded and saved again without edits
@@ -99,7 +99,7 @@ The library SHALL provide explicit format-migration hooks and fragment export op
 - **THEN** it loads in the current format and the migration warnings are reported
 
 ### Requirement: No network access on open
-Opening a document SHALL NOT contact a server. Asset references SHALL be explicit and resolved only through a host-configured resource provider.
+Opening a document SHALL NOT contact a server. Asset references SHALL be explicit and resolved only through an app-configured resource provider.
 
 #### Scenario: Asset URL in document
 - **WHEN** a document containing asset references is loaded and no resource provider is configured
@@ -145,7 +145,7 @@ Before version 1.0 the snapshot field `idCounters` was named `idCursor`. Validat
 - **THEN** loading fails with one `invalid-shape` error at `idCursor` naming `idCursor` and `idCounters`, and the model's ID counters are unchanged
 
 ### Requirement: Loading never throws
-Snapshot validation, snapshot load, document load and fragment parsing SHALL return errors instead of throwing when a host migration throws, a payload codec throws, or reading a property of the input object throws.
+Snapshot validation, snapshot load, document load and fragment parsing SHALL return errors instead of throwing when an app migration throws, a payload codec throws, or reading a property of the input object throws.
 
 #### Scenario: A migration that throws
 - **WHEN** a document at version 0 is loaded with a version-0 migration that throws
@@ -156,7 +156,7 @@ Snapshot validation, snapshot load, document load and fragment parsing SHALL ret
 - **THEN** validation returns an error instead of throwing
 
 ### Requirement: Groups in the snapshot
-The graph snapshot SHALL list groups in document order, each with its ID, title, lock state and optional style key, and each node SHALL name the group it belongs to, if any. The shared validator SHALL reject, with a structural error giving the path, a node that names a missing group, a group that no node names, a duplicate group ID, and a group ID that collides with another entity's ID. Export followed by load SHALL reproduce groups, membership and group order exactly. The addition SHALL NOT change the format version: a document without groups SHALL be written exactly as before groups existed and SHALL stay readable by a library version that predates them, and a document saved before groups existed SHALL load unchanged. A clipboard fragment SHALL contain a group when the group is selected, together with all its members; on paste or duplicate the group SHALL get a new ID and its copied members SHALL belong to the copy. A copied node whose group is not part of the fragment SHALL be pasted as a free node. Comparing two snapshots SHALL report added, removed and changed groups and membership changes, so a host that pushes snapshots can change groups.
+The graph snapshot SHALL list groups in document order, each with its ID, title, lock state and optional style key, and each node SHALL name the group it belongs to, if any. The shared validator SHALL reject, with a structural error giving the path, a node that names a missing group, a group that no node names, a duplicate group ID, and a group ID that collides with another entity's ID. Export followed by load SHALL reproduce groups, membership and group order exactly. The addition SHALL NOT change the format version: a document without groups SHALL be written exactly as before groups existed and SHALL stay readable by a library version that predates them, and a document saved before groups existed SHALL load unchanged. A clipboard fragment SHALL contain a group when the group is selected, together with all its members; on paste or duplicate the group SHALL get a new ID and its copied members SHALL belong to the copy. A copied node whose group is not part of the fragment SHALL be pasted as a free node. Comparing two snapshots SHALL report added, removed and changed groups and membership changes, so a backend that pushes snapshots can change groups.
 
 #### Scenario: Round trip with groups
 - **WHEN** a model with two groups, one of them locked, is exported and the result is loaded into a new model
@@ -182,8 +182,8 @@ The graph snapshot SHALL list groups in document order, each with its ID, title,
 - **WHEN** one member node is selected without its group, copied and pasted
 - **THEN** the pasted node belongs to no group
 
-#### Scenario: Host pushes a snapshot with a new group
-- **WHEN** a host in snapshot mode pushes a snapshot in which two existing nodes now name a new group
+#### Scenario: Backend pushes a snapshot with a new group
+- **WHEN** a backend in snapshot mode pushes a snapshot in which two existing nodes now name a new group
 - **THEN** the model gains that group with those members and no local undo entry is added
 
 ### Requirement: Snapshot diff against the read model

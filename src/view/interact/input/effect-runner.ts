@@ -29,7 +29,7 @@ export interface EffectHost {
   viewport(op: ViewportOp): void;
   /** Hand a choice release to the choice controller; omitted: ignored. */
   choose?(request: ChoiceRelease): void;
-  /** Start the host validator for a pair without a verdict; omitted: ignored. */
+  /** Start the connection validator for a pair without a verdict; omitted: ignored. */
   requestVerdict?(source: Endpoint, target: Endpoint, command?: Command): void;
   /** A connection was refused during the gesture; omitted: ignored. */
   rejected?(rejection: Rejection): void;

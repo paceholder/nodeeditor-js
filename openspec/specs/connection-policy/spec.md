@@ -2,17 +2,17 @@
 
 ## Purpose
 
-Defines how proposed connections are validated: the host-replaceable connection policy, the
+Defines how proposed connections are validated: the replaceable connection policy, the
 default preset for directed and undirected ports, structured outcomes, commit-time
 revalidation, and the guarantee that every input route uses the same policy.
 
 ## Requirements
 
 ### Requirement: Replaceable connection policy
-The library SHALL ship a documented default connection policy and SHALL let hosts replace or extend type compatibility, direction rules, cardinality, detach permission, and connection kind. The policy, not the model structure, decides whether a connection is valid.
+The library SHALL ship a documented default connection policy and SHALL let apps replace or extend type compatibility, direction rules, cardinality, detach permission, and connection kind. The policy, not the model structure, decides whether a connection is valid.
 
-#### Scenario: Host policy replaces default
-- **WHEN** a host installs a policy that allows a signal output to connect to a hydraulic input
+#### Scenario: App policy replaces default
+- **WHEN** an app installs a policy that allows a signal output to connect to a hydraulic input
 - **THEN** that connection is accepted even though the default policy would reject it
 
 ### Requirement: Default directed preset
@@ -64,10 +64,10 @@ Pointer gestures, keyboard commands, programmatic edits, paste, and replacement 
 - **THEN** the command is rejected with the same reason
 
 ### Requirement: Structured policy outcomes
-Policy evaluation SHALL return one of: accept with a connection plan, reject with a reason, choice required (with the alternatives), or pending/unverified. A Boolean alone SHALL NOT be the policy contract. A pending outcome SHALL be resolvable: it becomes accept or reject when the host validator's verdict arrives, and until then the target SHALL NOT be shown or committed as accepted. Each alternative of a choice-required outcome SHALL carry a key that is unique within that outcome and stable across repeated evaluations of the same proposal against the same graph, and MAY carry a display label. A proposal that names one of those keys SHALL be evaluated to that alternative and accepted, or else rejected. A connect command that names a key SHALL be planned through the same policy, so a chosen alternative is validated like any other connection. If the policy still answers choice required for a named key, the command SHALL be rejected with a choice-required reason instead of picking.
+Policy evaluation SHALL return one of: accept with a connection plan, reject with a reason, choice required (with the alternatives), or pending/unverified. A Boolean alone SHALL NOT be the policy contract. A pending outcome SHALL be resolvable: it becomes accept or reject when the connection validator's verdict arrives, and until then the target SHALL NOT be shown or committed as accepted. Each alternative of a choice-required outcome SHALL carry a key that is unique within that outcome and stable across repeated evaluations of the same proposal against the same graph, and MAY carry a display label. A proposal that names one of those keys SHALL be evaluated to that alternative and accepted, or else rejected. A connect command that names a key SHALL be planned through the same policy, so a chosen alternative is validated like any other connection. If the policy still answers choice required for a named key, the command SHALL be rejected with a choice-required reason instead of picking.
 
 #### Scenario: Validator unavailable
-- **WHEN** a policy depends on a host validator that has not answered yet
+- **WHEN** a policy depends on a connection validator that has not answered yet
 - **THEN** the outcome is pending/unverified and the target is not shown as accepted
 
 #### Scenario: Pending becomes accepted
@@ -112,7 +112,7 @@ A connection SHALL be revalidated at commit against current entity revisions and
 ### Requirement: No implicit conversions
 Type conversions or insertion of auxiliary nodes SHALL appear explicitly in the connection plan. The library SHALL NOT invent casts, default values, adapters, or extra nodes solely to make a connection valid.
 
-#### Scenario: Host-proposed converter
+#### Scenario: App-proposed converter
 - **WHEN** a policy proposes inserting a converter node between incompatible ports
 - **THEN** the plan lists the converter node and both resulting connections before confirmation
 
@@ -130,14 +130,14 @@ A connection's identity SHALL be independent of its path, paint style, labels, a
 - **WHEN** a connection's style is changed from solid to dashed and its route is edited
 - **THEN** it keeps the same ID and endpoints and no remove/add pair appears in the patch
 
-### Requirement: Host validator and verdict cache
-A host SHALL be able to supply an asynchronous validator for connection proposals: a function that receives the proposal, an opaque revision token and an abort signal and answers with a verdict. The policy contract SHALL stay synchronous: a wrapper policy SHALL answer `pending` while the verdict for a proposal is unknown and `accept` or `reject` once it is known, from a verdict cache keyed by the connection plan the base policy produced (endpoint ports in the policy's orientation and connection kind). Evaluating a proposal, checking whether a command is available and undoing an edit SHALL only read the cache and SHALL NOT start a validator request; a request SHALL start only from an explicit call by a tool or by the host. Each rejection SHALL be structured (code, message, affected entities). A reply that is not a well-formed verdict SHALL be treated as a validator failure. A verdict SHALL stay current while only changes elsewhere in the graph happen: only a change touching the proposal's ports or their nodes SHALL make it stale, and a verdict that arrives for a stale entry SHALL be discarded; if the tool that asked still wants that candidate it SHALL be requested once more, and a second discard SHALL settle as a rejection that names the staleness. Repeated evaluations of one key SHALL cause at most one validator call while the verdict is current. The library SHALL impose no timeout unless the host configures one. A validator that fails or exceeds the configured timeout SHALL yield a rejection with a distinct reason, not `accept` and not an endless pending state, and that rejection SHALL NOT outlive the gesture that asked: a new request for the same proposal SHALL call the validator again. The graph model SHALL own the cache, every view on the model SHALL share it, disposing a view SHALL abort only the requests no other view still wants, and a model reset SHALL abort every request in flight, clear the cache and ignore answers that arrive later. Evaluation SHALL stay deterministic for equal cache contents.
+### Requirement: Connection validator and verdict cache
+An app SHALL be able to supply an asynchronous validator for connection proposals: a function that receives the proposal, an opaque revision token and an abort signal and answers with a verdict. The policy contract SHALL stay synchronous: a wrapper policy SHALL answer `pending` while the verdict for a proposal is unknown and `accept` or `reject` once it is known, from a verdict cache keyed by the connection plan the base policy produced (endpoint ports in the policy's orientation and connection kind). Evaluating a proposal, checking whether a command is available and undoing an edit SHALL only read the cache and SHALL NOT start a validator request; a request SHALL start only from an explicit call by a tool or by the app. Each rejection SHALL be structured (code, message, affected entities). A reply that is not a well-formed verdict SHALL be treated as a validator failure. A verdict SHALL stay current while only changes elsewhere in the graph happen: only a change touching the proposal's ports or their nodes SHALL make it stale, and a verdict that arrives for a stale entry SHALL be discarded; if the tool that asked still wants that candidate it SHALL be requested once more, and a second discard SHALL settle as a rejection that names the staleness. Repeated evaluations of one key SHALL cause at most one validator call while the verdict is current. The library SHALL impose no timeout unless the app configures one. A validator that fails or exceeds the configured timeout SHALL yield a rejection with a distinct reason, not `accept` and not an endless pending state, and that rejection SHALL NOT outlive the gesture that asked: a new request for the same proposal SHALL call the validator again. The graph model SHALL own the cache, every view on the model SHALL share it, disposing a view SHALL abort only the requests no other view still wants, and a model reset SHALL abort every request in flight, clear the cache and ignore answers that arrive later. Evaluation SHALL stay deterministic for equal cache contents.
 
 #### Scenario: One round trip per proposal
 - **WHEN** the same two ports are evaluated 50 times during one drag and a tool requested a verdict once
 - **THEN** the validator is called once, the outcome is `pending` until it answers, and `accept` or `reject` afterwards
 
-#### Scenario: Evaluation never calls the host
+#### Scenario: Evaluation never calls the validator
 - **WHEN** a proposal with no verdict is evaluated, checked with `can`, or dry-run
 - **THEN** the outcome is `pending` or unavailable for now and the validator is not called
 
@@ -173,15 +173,15 @@ A host SHALL be able to supply an asynchronous validator for connection proposal
 - **WHEN** the model is reset while a request is in flight and the verdict arrives afterwards
 - **THEN** the verdict is ignored and the cache is empty
 
-### Requirement: Rejection delivery to the host
-A structured rejection produced by a verdict, by the policy or by commit revalidation, during a pointer gesture or from a view command, SHALL be emitted as a `connection-rejected` event of the view with its code, message, affected entities and whether it came from a gesture or a command, so a host can show it in its own surface. The preview SHALL keep showing the reason at the target. Emitting SHALL NOT change the policy outcome or the model.
+### Requirement: Rejection delivery to the app
+A structured rejection produced by a verdict, by the policy or by commit revalidation, during a pointer gesture or from a view command, SHALL be emitted as a `connection-rejected` event of the view with its code, message, affected entities and whether it came from a gesture or a command, so an app can show it in its own surface. The preview SHALL keep showing the reason at the target. Emitting SHALL NOT change the policy outcome or the model.
 
-#### Scenario: Host shows its own message
+#### Scenario: App shows its own message
 - **WHEN** a verdict rejects a dragged connection and the user releases on the target
 - **THEN** one `connection-rejected` event carries the validator's code and message with source gesture, and the model is unchanged
 
 ### Requirement: Availability and results without a verdict
-Checking whether a command that would create a connection is available SHALL report it unavailable for now, with the pending-validation reason, while its plan has no current verdict, and SHALL NOT start a validator request. A command that creates connections without a current verdict for each of them (connect, reconnect, paste, duplicate) SHALL return the unverified result, SHALL create nothing, and SHALL list the proposals that lack a verdict so the host can obtain them before repeating the command.
+Checking whether a command that would create a connection is available SHALL report it unavailable for now, with the pending-validation reason, while its plan has no current verdict, and SHALL NOT start a validator request. A command that creates connections without a current verdict for each of them (connect, reconnect, paste, duplicate) SHALL return the unverified result, SHALL create nothing, and SHALL list the proposals that lack a verdict so the app can obtain them before repeating the command.
 
 #### Scenario: Availability without a verdict
 - **WHEN** a toolbar asks whether connecting two ports is available and the validator has not answered

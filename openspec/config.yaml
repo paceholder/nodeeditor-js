@@ -12,7 +12,7 @@ context: |
   docs/archive/spec-coverage.md maps the archive to the specs.
 
   Neutrality: library files are application-neutral. No product names, customer names,
-  backend specifics, or domain jargon of any particular host application. Example scenarios
+  backend specifics, or domain jargon of any particular application. Example scenarios
   use generic wording ("physical-system schematic", "image-symbol node", "typed physical domain").
 
   Settled decisions (2026-10-29 interview):
@@ -24,10 +24,10 @@ context: |
   - Node appearance: geometry (outline, hit shape, port anchors/normals) and painter function
     are separate registrations. Presets: image-symbol node (SVG/raster picture, ports anywhere
     on the outline, rotate/mirror) as primary; card node as secondary.
-  - Assets: view-layer asset service; SVG and raster loaded via host resolver, rasterized into
+  - Assets: view-layer asset service; SVG and raster loaded via the app's resolver, rasterized into
     zoom-bucketed ImageBitmap caches with LRU eviction. SVG->Path2D conversion is a later option.
   - Ports carry a direction field supplied by the model: input | output | undirected. The
-    connection policy (host-replaceable) decides validity; default preset supports directed and
+    connection policy (replaceable by the app) decides validity; default preset supports directed and
     undirected same-type connections.
   - IDs: opaque strings. Pluggable generator; default per-document counter with type prefix
     (n1, p1, c1) and a persisted high-water mark so deleted IDs are never reused.
@@ -38,7 +38,7 @@ context: |
   - Read snapshots: deep-readonly TypeScript types; Object.freeze in dev/test builds only.
   - Model placement: the library always keeps its own read model; authority sits behind an
     adapter (local adapter accepts synchronously; external adapter accepts later). Pending layer
-    holds optimistic edits; rejection rolls back. Two external modes: snapshot mode (host pushes
+    holds optimistic edits; rejection rolls back. Two external modes: snapshot mode (backend pushes
     full snapshots, library diffs them) and revisioned mode (changes@revision + operation IDs).
   - Collaboration: server-authoritative; the library contains no merge/CRDT logic. Remote edits
     arrive as external changes; pending local edits re-apply on top. Presence is an overlay hook.

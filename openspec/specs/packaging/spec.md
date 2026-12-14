@@ -9,7 +9,7 @@ matrix, and deployment-friendly optional assets.
 ## Requirements
 
 ### Requirement: ESM package with typed entry points
-The library SHALL be published as the MIT-licensed package `@paceholder/nodeeditor-js` containing ESM JavaScript, TypeScript declarations, and explicit exports for the core, view, view-advanced, and react entry points. The view entry point SHALL export what a host application uses to mount and customize an editor; engine building blocks SHALL be exported only from the view-advanced entry point. Each public name SHALL have exactly one entry point that exports it. Plain JavaScript users SHALL NOT need a TypeScript build step.
+The library SHALL be published as the MIT-licensed package `@paceholder/nodeeditor-js` containing ESM JavaScript, TypeScript declarations, and explicit exports for the core, view, view-advanced, and react entry points. The view entry point SHALL export what app code uses to mount and customize an editor; engine building blocks SHALL be exported only from the view-advanced entry point. Each public name SHALL have exactly one entry point that exports it. Plain JavaScript users SHALL NOT need a TypeScript build step.
 
 #### Scenario: Plain JavaScript import
 - **WHEN** a plain JavaScript module imports `@paceholder/nodeeditor-js` and `@paceholder/nodeeditor-js/view` from a static page
@@ -24,7 +24,7 @@ The library SHALL be published as the MIT-licensed package `@paceholder/nodeedit
 - **THEN** no name is exported by more than one entry point, and the view entry point does not re-export core names
 
 #### Scenario: Building blocks are separate
-- **WHEN** a host mounts an editor with custom node painters, geometry, connection policy and tools
+- **WHEN** an app mounts an editor with custom node painters, geometry, connection policy and tools
 - **THEN** every import it needs comes from `@paceholder/nodeeditor-js` and `@paceholder/nodeeditor-js/view`, and none from `@paceholder/nodeeditor-js/view/advanced`
 
 ### Requirement: No required infrastructure
@@ -51,7 +51,7 @@ The package SHALL ship small complete examples for plain JavaScript, a React app
 ### Requirement: No global side effects
 The library SHALL NOT apply global CSS resets, require fonts, bundle React, create application singletons, or resolve remote assets implicitly. Style injection or scoping and peer dependencies SHALL be documented.
 
-#### Scenario: Host page styles untouched
+#### Scenario: The app's page styles untouched
 - **WHEN** an editor is mounted on a page with its own styles
 - **THEN** no style outside the editor container changes
 
@@ -100,7 +100,7 @@ The built `dist/` output SHALL install and build in a fresh consumer project tha
 current Vite and TypeScript, with React 19 as an optional peer dependency and no import-time
 side effects. The package SHALL be ESM only and ship its type declarations. A dependency on the
 git repository, pinned to a tag or commit, SHALL produce a working `dist/` through a build step
-that runs at install time, with the build tools available at that time; this matters for hosts
+that runs at install time, with the build tools available at that time; this matters for apps
 that build in containers and CI, where a sibling folder does not exist. The consumption path (git dependency, packed tarball,
 registry status) SHALL be documented.
 
@@ -166,8 +166,8 @@ Each built JavaScript file SHALL end with at most one source-map comment.
 - **WHEN** the last lines of every built JavaScript file are read
 - **THEN** none contains two source-map comments
 
-### Requirement: Entries export only names a host needs
-Each public entry point SHALL export only names a host needs to mount, configure or extend the editor, including the names for writing a custom geometry, router, painter, connection policy, tool or model adapter. A name only the library's own modules use, such as a low-level math helper, a finiteness predicate or an internal gesture step, SHALL NOT be exported. The number of exported names and of runtime values per entry SHALL NOT exceed a ceiling the repository states and checks.
+### Requirement: Entries export only names an app needs
+Each public entry point SHALL export only names an app needs to mount, configure or extend the editor, including the names for writing a custom geometry, router, painter, connection policy, tool or model adapter. A name only the library's own modules use, such as a low-level math helper, a finiteness predicate or an internal gesture step, SHALL NOT be exported. The number of exported names and of runtime values per entry SHALL NOT exceed a ceiling the repository states and checks.
 
 #### Scenario: Removed internal name stays out
 - **WHEN** the entries are built

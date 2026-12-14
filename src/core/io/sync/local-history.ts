@@ -3,13 +3,13 @@
  *
  * The stack holds the user's recorded edits in commit order (pushes never enter it). An
  * entry is pushed when its edit is committed to the display and taken out again when the
- * host rejects the edit or it becomes conflicted, so the stack never holds an edit the
- * host refused. Answers may arrive in any order; the stack keeps commit order.
+ * backend rejects the edit or it becomes conflicted, so the stack never holds an edit the
+ * backend refused. Answers may arrive in any order; the stack keeps commit order.
  *
  * Undo is refused with `edit-pending` while the entry it would revert still waits for the
- * host (pending or unknown), and undo and redo both while an earlier undo or redo does:
+ * backend (pending or unknown), and undo and redo both while an earlier undo or redo does:
  * reverting underneath an unanswered edit would reorder the user's work. Undo of a
- * confirmed entry submits its inverse like any other edit; when the host rejects that
+ * confirmed entry submits its inverse like any other edit; when the backend rejects that
  * undo, the entry goes back where it was.
  */
 import type { OperationId } from "../../base/ids/ids.js";
@@ -39,8 +39,8 @@ interface Step {
   readonly entry: HistoryEntry;
 }
 
-const WAITING_EDIT = "Waiting for the host to answer the last edit";
-const WAITING_STEP = "Waiting for the host to answer the last undo or redo";
+const WAITING_EDIT = "Waiting for the backend to answer the last edit";
+const WAITING_STEP = "Waiting for the backend to answer the last undo or redo";
 
 export function createLocalSyncHistory(
   state: SyncState,
@@ -48,10 +48,10 @@ export function createLocalSyncHistory(
   limit: number | undefined,
 ): SyncHistory {
   const history = createLocalHistory(limit === undefined ? {} : { limit });
-  /** Recorded edits the host has not accepted yet, by operation. */
+  /** Recorded edits the backend has not accepted yet, by operation. */
   const recorded = new Map<OperationId, HistoryEntry>();
   const unanswered = new Set<HistoryEntry>();
-  /** Undo and redo submissions the host has not answered yet. */
+  /** Undo and redo submissions the backend has not answered yet. */
   const steps = new Map<OperationId, Step>();
 
   const blocked = (kind: "undo" | "redo"): string | undefined => {

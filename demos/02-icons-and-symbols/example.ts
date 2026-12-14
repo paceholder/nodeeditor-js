@@ -1,6 +1,6 @@
 // Demo 2: icons and symbols. An image-symbol node is a picture with ports placed on it.
 // The library never fetches a picture itself: a node names it by a reference and the
-// host's resolver says what the reference means. A monochrome SVG drawn in `currentColor`
+// app's resolver says what the reference means. A monochrome SVG drawn in `currentColor`
 // takes the `iconTint` theme token; a raster picture is drawn as it is. Rotating and
 // mirroring turn the picture, its ports and the wire ends together.
 import {
@@ -38,7 +38,7 @@ import pumpUrl from "./pictures/pump.svg?url";
 import tankUrl from "./pictures/tank.svg?url";
 import valveUrl from "./pictures/valve.svg?url";
 
-// The only code that fetches. A reference the host does not know is a failed asset.
+// The only code that fetches. A reference the app does not know is a failed asset.
 const PICTURES: Readonly<Record<string, string>> = {
   "valve-symbol": valveUrl,
   "pump-symbol": pumpUrl,
@@ -212,7 +212,7 @@ export function mount(root: HTMLElement): () => void {
     },
   });
 
-  // 4. The view, with the host's resolver. R, Shift+R, M and Shift+M are in the default
+  // 4. The view, with the app's resolver. R, Shift+R, M and Shift+M are in the default
   // keymap.
   const view = mountView(page.editor, {
     model,

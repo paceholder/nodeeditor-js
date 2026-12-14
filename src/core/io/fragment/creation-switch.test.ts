@@ -78,7 +78,7 @@ describe("refusing creation for the whole model", () => {
     expect(model.createNode("pipe", { x: 0, y: 0 }).status).toBe("rejected");
   });
 
-  it("delegated creation is refused before the host is asked", () => {
+  it("delegated creation is refused before the backend is asked", () => {
     const { model, intents, pair } = delegatingModel({ noCreation: true });
     for (const command of [
       { kind: "createNode", type: "pipe", position: { x: 0, y: 0 } },

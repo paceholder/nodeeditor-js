@@ -58,7 +58,7 @@ Moving selected nodes SHALL be one gesture preserving their relative positions, 
 - **THEN** the preview marks the locked node as not moving and the commit moves only the permitted nodes
 
 ### Requirement: Connection gestures
-The view SHALL support drag-to-connect and click-to-route with finish, backtrack of the last corner, cancel, and optional endpoint reconnection. Tool-specific right-click behavior SHALL NOT disable ordinary context menus outside that tool: outside such a tool a right-click raises the context-menu event, or the browser's own menu when the host registered no listener.
+The view SHALL support drag-to-connect and click-to-route with finish, backtrack of the last corner, cancel, and optional endpoint reconnection. Tool-specific right-click behavior SHALL NOT disable ordinary context menus outside that tool: outside such a tool a right-click raises the context-menu event, or the browser's own menu when the app registered no listener.
 
 #### Scenario: Drag to connect
 - **WHEN** the user drags from a port and releases on a compatible port
@@ -114,7 +114,7 @@ Shortcuts and wheel handling SHALL be scoped to the active editor. Typing target
 - **THEN** the editor has focus and the last edit is undone
 
 ### Requirement: Unified commands
-Menus, shortcuts, toolbars, and programmatic callers SHALL invoke the same identifiable commands, each with an availability query that explains unavailability and with structured error results. A host menu SHALL be able to list the registered commands with their label keys, query each one's availability for the current selection, and run one, with the same patch and history behavior as its shortcut.
+Menus, shortcuts, toolbars, and programmatic callers SHALL invoke the same identifiable commands, each with an availability query that explains unavailability and with structured error results. An app menu SHALL be able to list the registered commands with their label keys, query each one's availability for the current selection, and run one, with the same patch and history behavior as its shortcut.
 
 #### Scenario: Disabled command explains why
 - **WHEN** the delete command's availability is queried for a selection containing only locked nodes
@@ -125,11 +125,11 @@ Menus, shortcuts, toolbars, and programmatic callers SHALL invoke the same ident
 - **THEN** both produce identical patches
 
 #### Scenario: Menu item runs a command
-- **WHEN** a host menu opened from the context-menu event on a node runs the delete command, and the user then presses the undo shortcut
+- **WHEN** an app menu opened from the context-menu event on a node runs the delete command, and the user then presses the undo shortcut
 - **THEN** the node is deleted as one history entry exactly as with the Delete shortcut, and the undo restores it
 
 #### Scenario: Paste here from a canvas menu
-- **WHEN** a host menu opened on empty canvas runs the paste command with the event's world position
+- **WHEN** an app menu opened on empty canvas runs the paste command with the event's world position
 - **THEN** the fragment is pasted centred at that position as one history entry
 
 ### Requirement: One committed edit per gesture
@@ -167,7 +167,7 @@ The view SHALL auto-pan when the pointer nears the viewport edge during moving o
 - **THEN** no animation frames are requested
 
 #### Scenario: Auto-pan turned off
-- **WHEN** the host sets the auto-pan option to off and a node is dragged into the edge band
+- **WHEN** the app sets the auto-pan option to off and a node is dragged into the edge band
 - **THEN** the viewport does not move; with the default options auto-pan is on
 
 #### Scenario: Pan gestures do not auto-pan
@@ -218,7 +218,7 @@ When exactly one node is selected and it may be resized, the view SHALL show one
 - **THEN** the adapter receives exactly one resize command
 
 ### Requirement: Context-menu event
-The view SHALL raise a context-menu event that hosts subscribe to on the view handle, and SHALL ship no menu. It SHALL fire for the platform context-menu gesture, a touch long-press, and the menu key or Shift+F10 while the editor has focus. It SHALL report the target (node, port, connection or canvas) by stable IDs with the ordered hit list, the selection, the invocation kind, the modifiers, and client, viewport and world positions.
+The view SHALL raise a context-menu event that apps subscribe to on the view handle, and SHALL ship no menu. It SHALL fire for the platform context-menu gesture, a touch long-press, and the menu key or Shift+F10 while the editor has focus. It SHALL report the target (node, port, connection or canvas) by stable IDs with the ordered hit list, the selection, the invocation kind, the modifiers, and client, viewport and world positions.
 
 #### Scenario: Right-click a port
 - **WHEN** a listener is registered and the user right-clicks a port of an unselected node
@@ -248,7 +248,7 @@ A pointer or touch invocation on an unselected entity SHALL first make it the se
 - **THEN** the browser's own context menu opens and the view's selection is unchanged
 
 ### Requirement: Context-menu scoping and gestures
-Text fields, contentEditable, IME composition and host overlay content SHALL NOT raise the event. A secondary-button press SHALL NOT start a tool. A press below its drag threshold when the menu is invoked SHALL be cancelled without commit or selection-on-release; during a drag past the threshold no event SHALL be raised. One invocation SHALL raise at most one event, even when the browser also reports it.
+Text fields, contentEditable, IME composition and content the app placed in the overlay SHALL NOT raise the event. A secondary-button press SHALL NOT start a tool. A press below its drag threshold when the menu is invoked SHALL be cancelled without commit or selection-on-release; during a drag past the threshold no event SHALL be raised. One invocation SHALL raise at most one event, even when the browser also reports it.
 
 #### Scenario: Right press starts no gesture
 - **WHEN** a listener is registered and the user presses the secondary button on a node and moves the pointer by 50 CSS pixels before releasing
@@ -263,7 +263,7 @@ Text fields, contentEditable, IME composition and host overlay content SHALL NOT
 - **THEN** no event is raised and the text field keeps the key
 
 #### Scenario: Context menu on overlay content
-- **WHEN** a listener is registered and the user right-clicks host content placed in the overlay
+- **WHEN** a listener is registered and the user right-clicks app content placed in the overlay
 - **THEN** no event is raised and the browser default for that content applies
 
 #### Scenario: No event during a drag
@@ -286,7 +286,7 @@ While a context-menu listener is registered, a touch that stays within the touch
 - **THEN** no event is raised and releasing selects the node as before
 
 ### Requirement: Connection-choice request
-The release target SHALL be the first port in the existing deterministic candidate order that is compatible or requires a choice; the host SHALL never be asked which port. Only when the policy returns a choice with several alternatives for that target SHALL the view ask a host chooser, and it SHALL ship no picker. The request SHALL carry the source, the target, its alternatives as keyed options in policy order, the release position, and a cancellation signal.
+The release target SHALL be the first port in the existing deterministic candidate order that is compatible or requires a choice; the app SHALL never be asked which port. Only when the policy returns a choice with several alternatives for that target SHALL the view ask a chooser supplied by the app, and it SHALL ship no picker. The request SHALL carry the source, the target, its alternatives as keyed options in policy order, the release position, and a cancellation signal.
 
 #### Scenario: Policy offers two connection kinds
 - **WHEN** a chooser is installed, the policy returns two alternatives for a port pair, and the user releases a drag on that target port
@@ -303,11 +303,11 @@ The release target SHALL be the first port in the existing deterministic candida
 ### Requirement: Pending choice resolution
 While a choice is pending, the preview SHALL stay at the release point, only Escape among graph shortcuts SHALL run, and nothing SHALL be committed. Choosing an option SHALL submit one connect command, revalidated at commit. Declining, a failing chooser, an unknown key, Escape, a new press outside overlay content, disposal, a reset, or removal of the source or target port SHALL commit nothing, clear the preview, abort the signal, and ignore later answers.
 
-#### Scenario: Host picks an option
+#### Scenario: App picks an option
 - **WHEN** a choice between two connection kinds is pending and the chooser resolves with the second option's key
 - **THEN** one connection of the second kind is created as one history entry and the preview is cleared
 
-#### Scenario: Host declines
+#### Scenario: App declines
 - **WHEN** the chooser resolves with no option
 - **THEN** no command is submitted, the history is unchanged, and the preview is cleared
 
@@ -328,7 +328,7 @@ While a choice is pending, the preview SHALL stay at the release point, only Esc
 - **THEN** the signal is aborted, nothing is committed, and no listener or timer remains
 
 #### Scenario: Revalidated at commit
-- **WHEN** a choice is pending, another edit fills the chosen target's last free slot, and the host then picks that option
+- **WHEN** a choice is pending, another edit fills the chosen target's last free slot, and the app then picks that option
 - **THEN** the connect command is rejected with the exhausted-capacity reason and no connection is created
 
 ### Requirement: Release without a chooser
@@ -390,18 +390,18 @@ The view SHALL provide keyboard commands to focus or reveal entities, change sel
 - **THEN** the context-menu event is raised for that node with invocation keyboard, and the browser's own menu does not open
 
 ### Requirement: Usable shipped controls
-DOM controls shipped by the library (overlay editors, dialogs) SHALL have visible focus and no keyboard trap, and reject, pending, and error states SHALL NOT be conveyed by color alone. The library SHALL ship no context menu. Hosts supply one through the context-menu hook, which leaves focus with the host while its menu is open, and keys pressed in a host menu in the overlay SHALL run no graph shortcut. Screen-reader parity for the graph canvas is a non-goal.
+DOM controls shipped by the library (overlay editors, dialogs) SHALL have visible focus and no keyboard trap, and reject, pending, and error states SHALL NOT be conveyed by color alone. The library SHALL ship no context menu. Apps supply one through the context-menu hook, which leaves focus with the app while its menu is open, and keys pressed in an app menu in the overlay SHALL run no graph shortcut. Screen-reader parity for the graph canvas is a non-goal.
 
 #### Scenario: Escape leaves a menu
-- **WHEN** a host menu opened from the context-menu event has focus in the overlay and the user presses Escape
-- **THEN** no graph shortcut runs, so the selection is unchanged, and the host can close its menu and return focus to the editor root
+- **WHEN** an app menu opened from the context-menu event has focus in the overlay and the user presses Escape
+- **THEN** no graph shortcut runs, so the selection is unchanged, and the app can close its menu and return focus to the editor root
 
 #### Scenario: Rejection not color-only
 - **WHEN** a connection target is incompatible during a gesture
 - **THEN** the target shows a non-color cue such as a glyph or text reason in addition to color
 
 ### Requirement: Hover event
-The view SHALL raise a `"hover"` event through `view.on` when the entity under the pointer changes. The payload SHALL be plain data by stable IDs: the entity kind (node, port, connection), its IDs, and for a node its screen rectangle in client coordinates, or a leave form when no entity is under the pointer. Detection SHALL reuse geometric picking and the spatial index, never pixel lookups. The event SHALL fire at most once per animation frame and only when the hovered entity changes. It SHALL NOT fire during a gesture (drag, marquee, pan, connection drag) and SHALL respect the level-of-detail rule that hides ports when zoomed out. A connection's hit member MAY be included when the picker already returns it. Delays (for example a one-second tooltip delay) and popover content stay in the host. The pointer moving over a control in overlay content, or over an overlay that keeps every press, SHALL NOT change the hover: it neither picks the entity beneath nor ends the current hover. Over the other parts of a `"controls"` overlay the hover SHALL follow the canvas beneath.
+The view SHALL raise a `"hover"` event through `view.on` when the entity under the pointer changes. The payload SHALL be plain data by stable IDs: the entity kind (node, port, connection), its IDs, and for a node its screen rectangle in client coordinates, or a leave form when no entity is under the pointer. Detection SHALL reuse geometric picking and the spatial index, never pixel lookups. The event SHALL fire at most once per animation frame and only when the hovered entity changes. It SHALL NOT fire during a gesture (drag, marquee, pan, connection drag) and SHALL respect the level-of-detail rule that hides ports when zoomed out. A connection's hit member MAY be included when the picker already returns it. Delays (for example a one-second tooltip delay) and popover content stay in the app. The pointer moving over a control in overlay content, or over an overlay that keeps every press, SHALL NOT change the hover: it neither picks the entity beneath nor ends the current hover. Over the other parts of a `"controls"` overlay the hover SHALL follow the canvas beneath.
 
 #### Scenario: Enter, move within, leave
 - **WHEN** the pointer moves onto a node, moves within it, and then leaves it
@@ -409,7 +409,7 @@ The view SHALL raise a `"hover"` event through `view.on` when the entity under t
 
 #### Scenario: Node rectangle in the payload
 - **WHEN** the pointer enters a node
-- **THEN** the event carries the node's ID and its screen rectangle, so a host can place a popover without a second query
+- **THEN** the event carries the node's ID and its screen rectangle, so an app can place a popover without a second query
 
 #### Scenario: Overlay content does not change the hover
 - **WHEN** a node is hovered and the pointer moves onto an overlay that keeps every press and sits over another node
@@ -432,7 +432,7 @@ The view SHALL raise a `"hover"` event through `view.on` when the entity under t
 - **THEN** at most one event is raised for that frame, for the final entity
 
 ### Requirement: Hover state
-The view SHALL expose the current hover target as state (`view.hover`) and SHALL feed the default `isHovered` painting state from it, so painters can show hover styling without host wiring. Hover state SHALL NOT enter the model, patches, snapshots, or history.
+The view SHALL expose the current hover target as state (`view.hover`) and SHALL feed the default `isHovered` painting state from it, so painters can show hover styling without app wiring. Hover state SHALL NOT enter the model, patches, snapshots, or history.
 
 #### Scenario: Default hovered styling input
 - **WHEN** the pointer is over a node and a painter reads the hovered flag
@@ -445,10 +445,10 @@ The view SHALL expose the current hover target as state (`view.hover`) and SHALL
 ### Requirement: Pending target resolution
 While the connect tool's candidate target is pending, the target SHALL show the pending state, distinct from compatible, incompatible and choice-required and not color alone, and the gesture SHALL stay responsive: the preview follows the pointer and cancellation works. A release on a pending target SHALL keep the preview at the release point and commit nothing until the verdict arrives; an accepted verdict SHALL then submit one connect command, revalidated at commit, and a rejected, failed or timed-out verdict SHALL commit nothing, clear the preview and deliver the rejection as a `connection-rejected` event. Escape, a new press outside overlay content, disposal, locking the view, and the cancellations of the rule that gestures react to changes of the entities they involve (a reset, or removal of the source or target port) SHALL cancel the wait, abort the validator request, ignore a later verdict for it, and commit nothing. A cancelled wait SHALL NOT delay the next gesture: a new press cancels the waiting gesture and then starts normally. Validation SHALL NOT make a submitted edit cancellable because nothing is submitted while waiting.
 
-A connection alternative picked through the host chooser SHALL be judged the same way: when it lacks a verdict, the target SHALL show pending and the choice SHALL wait, committing one connect when the verdict is accepted and delivering a `connection-rejected` event otherwise. The wait SHALL end with nothing committed, and its validator request SHALL be aborted, on every cancellation above, and, as for a gesture, when a node or port of the picked connection is removed or is changed by a change with origin `external`; the view SHALL then emit a `gesture-cancelled` event carrying the reason and the entity IDs. A change committed by the choice itself SHALL NOT cancel it.
+A connection alternative picked through the app's chooser SHALL be judged the same way: when it lacks a verdict, the target SHALL show pending and the choice SHALL wait, committing one connect when the verdict is accepted and delivering a `connection-rejected` event otherwise. The wait SHALL end with nothing committed, and its validator request SHALL be aborted, on every cancellation above, and, as for a gesture, when a node or port of the picked connection is removed or is changed by a change with origin `external`; the view SHALL then emit a `gesture-cancelled` event carrying the reason and the entity IDs. A change committed by the choice itself SHALL NOT cancel it.
 
 #### Scenario: Picked alternative judged by the validator
-- **WHEN** the host chooser picks an alternative and the validator then accepts it
+- **WHEN** the app's chooser picks an alternative and the validator then accepts it
 - **THEN** exactly one connect command of the picked kind is submitted; if the validator rejects it, nothing is committed and a `connection-rejected` event carries the reason; Escape during the wait commits nothing and aborts the request
 
 #### Scenario: Picked alternative waiting while an involved entity changes
@@ -484,7 +484,7 @@ A connection alternative picked through the host chooser SHALL be judged the sam
 - **THEN** the wait is cancelled, the request is aborted, a `gesture-cancelled` event states the lock, and a verdict that arrives later has no effect
 
 ### Requirement: Gestures react to changes of the entities they involve
-A tool SHALL be able to declare, for the state of a running gesture, the nodes, ports and connections the gesture reads or will write. When an entity so declared is removed, from any origin, the view SHALL cancel the gesture. When one is changed by a change with origin `external`, the view SHALL cancel it too. A change that does not touch the declared entities SHALL leave the gesture running, its preview unaffected. A change committed by the gesture itself SHALL NOT cancel it. A cancelled gesture SHALL submit nothing, and the view SHALL emit a `gesture-cancelled` event carrying the reason and the entity IDs, so a host can tell the user. A reset SHALL cancel every gesture.
+A tool SHALL be able to declare, for the state of a running gesture, the nodes, ports and connections the gesture reads or will write. When an entity so declared is removed, from any origin, the view SHALL cancel the gesture. When one is changed by a change with origin `external`, the view SHALL cancel it too. A change that does not touch the declared entities SHALL leave the gesture running, its preview unaffected. A change committed by the gesture itself SHALL NOT cancel it. A cancelled gesture SHALL submit nothing, and the view SHALL emit a `gesture-cancelled` event carrying the reason and the entity IDs, so an app can tell the user. A reset SHALL cancel every gesture.
 
 #### Scenario: Unrelated change during a drag
 - **WHEN** node A is being dragged and an external change renames node B
@@ -520,9 +520,9 @@ A gesture involves the nodes, ports and connections its tool declares for its st
 - **WHEN** node A is being dragged and an undo moves A back to an earlier position
 - **THEN** the drag is cancelled with reason `entity-changed`, nothing is submitted on release, and A keeps the position the undo gave it
 
-#### Scenario: Host edit during a resize
-- **WHEN** node A is being resized and the host changes A's size with a local edit
-- **THEN** the resize is cancelled and the host's size stays
+#### Scenario: App edit during a resize
+- **WHEN** node A is being resized and the app changes A's size with a local edit
+- **THEN** the resize is cancelled and the app's size stays
 
 ### Requirement: Control-wheel zoom over the canvas
 A wheel event with the Control key held, which is also how browsers report a trackpad pinch, SHALL zoom the view about the pointer in every wheel mode and SHALL always be consumed over the canvas, including at a zoom limit, so the browser never zooms the page instead.
@@ -568,21 +568,21 @@ A key binding SHALL be able to declare that auto-repeated key presses do not run
 - **THEN** the node moves by one step and the history gains one entry
 
 ### Requirement: Accessible root
-The view's root element SHALL have the role `application`, a role description, and an accessible name that the host can replace and that defaults to "Node editor". The canvases SHALL be hidden from assistive technology.
+The view's root element SHALL have the role `application`, a role description, and an accessible name that the app can replace and that defaults to "Node editor". The canvases SHALL be hidden from assistive technology.
 
 #### Scenario: Default name
 - **WHEN** a view is mounted without a label
 - **THEN** its root has the role `application` and the accessible name "Node editor"
 
-#### Scenario: Host label
-- **WHEN** the host sets the root's accessible name to "Circuit diagram"
+#### Scenario: App label
+- **WHEN** the app sets the root's accessible name to "Circuit diagram"
 - **THEN** its root's accessible name is "Circuit diagram"
 
 ### Requirement: Tool contract on the advanced entry
 The names needed only to write an interaction tool (the tool, transition, context, input and effect types, the slot factory and the built-in tool factories) SHALL be exported from the advanced view entry and not from the main view entry, and SHALL be documented as subject to change before version 1.0. The main view entry SHALL keep what mounting and configuring tools needs.
 
 #### Scenario: Importing the tool contract
-- **WHEN** a host imports the tool type from the main view entry
+- **WHEN** an app imports the tool type from the main view entry
 - **THEN** type checking fails, and importing it from the advanced entry succeeds
 
 ### Requirement: Group and ungroup shortcuts
@@ -624,7 +624,7 @@ The browser's native copy, cut and paste events, from a key press or the browser
 - **THEN** the node is removed as one history entry and its fragment is written to the event's clipboard data
 
 #### Scenario: Command still runs from the API
-- **WHEN** a view is mounted with a keymap that has no binding for the copy command and the host runs the copy command through the view's command API with a node selected
+- **WHEN** a view is mounted with a keymap that has no binding for the copy command and the app runs the copy command through the view's command API with a node selected
 - **THEN** the command copies the node, because the keymap governs only keyboard and browser-menu input
 
 ### Requirement: Native clipboard bindings are only for copy, cut and paste
@@ -634,43 +634,43 @@ A keymap binding can be marked native, which means the key press is left to the 
 - **WHEN** a view is mounted with a keymap that binds a chord to the undo command and marks that binding as native, and the user presses that chord on the focused root
 - **THEN** the key-down runs undo once and is default-prevented, and no clipboard command runs
 
-### Requirement: Host handled clipboard commands
-A command that a host registers under the ID of the built-in copy, cut, paste or duplicate command SHALL replace the built-in one for every route that runs that ID: its shortcut, the matching native clipboard event (with that event's arguments) and a host menu. When it runs, the library SHALL NOT encode a fragment, fill its clipboard buffer, write the system clipboard, report a paste, or change the model. Removing the replacement SHALL leave no command under that ID for the life of the view.
+### Requirement: Clipboard commands handled by the app
+A command that an app registers under the ID of the built-in copy, cut, paste or duplicate command SHALL replace the built-in one for every route that runs that ID: its shortcut, the matching native clipboard event (with that event's arguments) and an app menu. When it runs, the library SHALL NOT encode a fragment, fill its clipboard buffer, write the system clipboard, report a paste, or change the model. Removing the replacement SHALL leave no command under that ID for the life of the view.
 
-#### Scenario: Paste handed to the host
-- **WHEN** the host replaces the paste command with one that only records its call, and the user presses the platform paste shortcut on the focused view, so the browser fires a native paste event with some text
-- **THEN** the host's command runs once with that text, the graph and the history are unchanged, and the view reports no paste
+#### Scenario: Paste handed to the app
+- **WHEN** the app replaces the paste command with one that only records its call, and the user presses the platform paste shortcut on the focused view, so the browser fires a native paste event with some text
+- **THEN** the app's command runs once with that text, the graph and the history are unchanged, and the view reports no paste
 
-#### Scenario: Duplicate handed to the host
-- **WHEN** the host replaces the duplicate command with one that only records its call, a node is selected, and the user presses the platform duplicate shortcut
-- **THEN** the host's command runs once, it can read the selected node from the view's selection, and no node is added
+#### Scenario: Duplicate handed to the app
+- **WHEN** the app replaces the duplicate command with one that only records its call, a node is selected, and the user presses the platform duplicate shortcut
+- **THEN** the app's command runs once, it can read the selected node from the view's selection, and no node is added
 
-#### Scenario: Cut handed to the host deletes nothing
-- **WHEN** the host replaces the cut command with one that only records its call, a node is selected, and the browser fires a native cut event
-- **THEN** the host's command runs once with the event's text sink, the node is still in the graph, and the history gains no entry
+#### Scenario: Cut handed to the app deletes nothing
+- **WHEN** the app replaces the cut command with one that only records its call, a node is selected, and the browser fires a native cut event
+- **THEN** the app's command runs once with the event's text sink, the node is still in the graph, and the history gains no entry
 
-#### Scenario: Menu runs the host's command
-- **WHEN** the host replaces the paste command and a host menu runs the paste command with a world position
-- **THEN** the host's command runs with that position and the library pastes nothing
+#### Scenario: Menu runs the app's command
+- **WHEN** the app replaces the paste command and an app menu runs the paste command with a world position
+- **THEN** the app's command runs with that position and the library pastes nothing
 
 #### Scenario: Removing a replacement does not restore the built-in
-- **WHEN** the host replaces the paste command and later removes its replacement, and the browser fires a native paste event with fragment text on the focused root
+- **WHEN** the app replaces the paste command and later removes its replacement, and the browser fires a native paste event with fragment text on the focused root
 - **THEN** no command runs under that ID, nothing is pasted, and the command API reports the paste command as unknown
 
 #### Scenario: Replacement respects the view lock
-- **WHEN** the host replaces the paste command without allowing it while locked, the view is locked, and the browser fires a native paste event on the focused root
-- **THEN** the host's command does not run and the paste is refused with the view-locked reason
+- **WHEN** the app replaces the paste command without allowing it while locked, the view is locked, and the browser fires a native paste event on the focused root
+- **THEN** the app's command does not run and the paste is refused with the view-locked reason
 
 ### Requirement: Pointer position in the command context
 The context a view passes to a running command SHALL include the world position of the pointer while the pointer is over the view, the same point the built-in paste centres a fragment on, and SHALL leave it absent while the pointer is outside the view or the view has no pointer input. The field SHALL be optional, so a context built without it stays valid.
 
 #### Scenario: Paste shortcut with the pointer over the view
-- **WHEN** the host replaces the paste command, the pointer rests over the view at a known world position, and the user presses the platform paste shortcut
-- **THEN** the host's command receives a context whose pointer position equals that world position
+- **WHEN** the app replaces the paste command, the pointer rests over the view at a known world position, and the user presses the platform paste shortcut
+- **THEN** the app's command receives a context whose pointer position equals that world position
 
 #### Scenario: Pointer outside the view
-- **WHEN** the host replaces the duplicate command, the pointer has left the view, and the user presses the platform duplicate shortcut
-- **THEN** the host's command receives a context without a pointer position
+- **WHEN** the app replaces the duplicate command, the pointer has left the view, and the user presses the platform duplicate shortcut
+- **THEN** the app's command receives a context without a pointer position
 
 ### Requirement: Snapping the node's corner
 With a grid step set, a node move SHALL snap the top-left of the dragged node's displayed bounds, the body box after rotation and mirroring, to the grid, and the other moved nodes SHALL follow by the same offset. The suppression modifier SHALL turn snapping off, and with no grid step nothing SHALL snap.
@@ -734,7 +734,7 @@ A port that holds as many connections as its attachment limit SHALL NOT start a 
 - **THEN** a new connection is drawn from it
 
 ### Requirement: Reconnect release and cancellation
-Releasing on empty space SHALL cancel the reconnect and keep the connection (the default), or delete the connection when the host option `onEmptyDrop` is `delete`; a delete SHALL be one history entry and subject to the delete capability. Escape, pointercancel, lost capture, window blur, a hidden or unmounted view, locking the view, a pointer move that arrives without the button that started the gesture, a context menu before the drag threshold and a second touch SHALL cancel it, and so SHALL any committed change, from any origin (local edit, undo, redo or external), that removes or changes an entity this gesture involves: the connection, its fixed end port and that port's node, and while a verdict is awaited also the target port and its node. The `gesture-cancelled` event SHALL name the reason (`entity-removed`, `external-change` or `entity-changed` for a change). The gesture's own commit SHALL NOT cancel it. A cancelled gesture SHALL discard the provisional path, show the connection again and submit nothing. A `reconnect` command rejected at commit SHALL leave the original connection unchanged and emit the rejection as a `connection-rejected` event. A policy choice outcome for the target SHALL commit nothing and show the choice-required cue. A connection that the capability model or the view lock forbids detaching SHALL show no cue and start no reconnect. The tool SHALL be off unless the host sets the option `reconnect` to an object; an empty object enables it with the defaults, and `reconnect: false` turns it off.
+Releasing on empty space SHALL cancel the reconnect and keep the connection (the default), or delete the connection when the option `onEmptyDrop` is `delete`; a delete SHALL be one history entry and subject to the delete capability. Escape, pointercancel, lost capture, window blur, a hidden or unmounted view, locking the view, a pointer move that arrives without the button that started the gesture, a context menu before the drag threshold and a second touch SHALL cancel it, and so SHALL any committed change, from any origin (local edit, undo, redo or external), that removes or changes an entity this gesture involves: the connection, its fixed end port and that port's node, and while a verdict is awaited also the target port and its node. The `gesture-cancelled` event SHALL name the reason (`entity-removed`, `external-change` or `entity-changed` for a change). The gesture's own commit SHALL NOT cancel it. A cancelled gesture SHALL discard the provisional path, show the connection again and submit nothing. A `reconnect` command rejected at commit SHALL leave the original connection unchanged and emit the rejection as a `connection-rejected` event. A policy choice outcome for the target SHALL commit nothing and show the choice-required cue. A connection that the capability model or the view lock forbids detaching SHALL show no cue and start no reconnect. The tool SHALL be off unless the app sets the option `reconnect` to an object; an empty object enables it with the defaults, and `reconnect: false` turns it off.
 
 #### Scenario: Drop on empty space cancels
 - **WHEN** the option is `cancel` and the user releases on empty space
@@ -753,7 +753,7 @@ Releasing on empty space SHALL cancel the reconnect and keep the connection (the
 - **THEN** the gesture is cancelled with reason `entity-removed` and nothing is submitted
 
 #### Scenario: Undo during a reconnect
-- **WHEN** the user drags an end and an undo, run by the host while the drag lasts, changes the connection
+- **WHEN** the user drags an end and an undo, run by the app while the drag lasts, changes the connection
 - **THEN** the gesture is cancelled with reason `entity-changed`, nothing is submitted on release, and the connection keeps what the undo gave it
 
 #### Scenario: Lost release
@@ -765,7 +765,7 @@ Releasing on empty space SHALL cancel the reconnect and keep the connection (the
 - **THEN** the commit is rejected with code `capacity-exhausted` and the original connection is unchanged
 
 #### Scenario: Off by default
-- **WHEN** the host sets no `reconnect` option and the user drags a connection near its end
+- **WHEN** the app sets no `reconnect` option and the user drags a connection near its end
 - **THEN** no cue is shown and no reconnect starts
 
 #### Scenario: Detach not permitted

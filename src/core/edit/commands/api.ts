@@ -5,7 +5,7 @@
  * on the patch. `execute` plans and, when ready, submits through the normal pipeline, so
  * commit-time validators apply again. `can` is a plan without a submit.
  *
- * When the adapter's nodes are named by the host, creation commands plan a `delegated`
+ * When the adapter's nodes are named by the backend, creation commands plan a `delegated`
  * outcome instead of a patch and `execute` hands its intent to the adapter. A creation
  * refusal (read-only mode) is reported before any delegation.
  */
@@ -47,7 +47,7 @@ export interface CommandHost {
   reportRejection(operationId: OperationId, rejection: Rejection): void;
   /** Who names new nodes; `delegated` plans creations as intents for `delegate`. */
   readonly nodeCreation: "local" | "delegated";
-  /** Hand a creation intent to the host (only called when `nodeCreation` is `delegated`). */
+  /** Hand a creation intent to the backend (only called when `nodeCreation` is `delegated`). */
   delegate(intent: DelegatedIntent): SubmitResult;
 }
 
@@ -56,10 +56,10 @@ export interface CommandEnvironment {
   readonly policy: ConnectionPolicy;
   /**
    * The validators `plan` dry-runs: the live list registered for commits, read on every
-   * plan, so validators a host adds later are seen too.
+   * plan, so validators the app adds later are seen too.
    */
   validators(): readonly PatchValidator[];
-  /** Host refinement of the type's size limits. */
+  /** App refinement of the type's size limits. */
   readonly sizeLimits?: SizeLimitPolicy;
   /** Paste and duplicate planners; without them those commands are unsupported. */
   readonly fragments?: FragmentPlanners;
@@ -142,7 +142,7 @@ export function createCommandApi(
     if (refused.code !== "pending-validation") {
       return { kind: "rejected", rejection: refused };
     }
-    // The patch is fine but some connection lacks a host verdict.
+    // The patch is fine but some connection lacks a validator verdict.
     const staged = stagedAfter(host.reader, planned.patch);
     return {
       kind: "pending",
@@ -198,7 +198,7 @@ export function createCommandApi(
       if (planned.kind === "rejected") {
         return { available: false, rejection: planned.rejection };
       }
-      // Unavailable for now: a host verdict is missing. `can` never asks for it.
+      // Unavailable for now: a validator verdict is missing. `can` never asks for it.
       if (planned.kind === "pending") {
         return {
           available: false,

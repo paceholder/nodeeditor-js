@@ -9,18 +9,18 @@ decorations. Paths are presentation; they never change topology or application d
 ## Requirements
 
 ### Requirement: Built-in route modes
-The library SHALL supply straight, cubic-Bezier, and orthogonal route modes. Routing, path painting, labels and decorations, and picking SHALL be separately replaceable registrations. A connection's route SHALL be selected by its connection kind; a kind without a registration SHALL use the default route, which is Bezier unless the host configures another.
+The library SHALL supply straight, cubic-Bezier, and orthogonal route modes. Routing, path painting, labels and decorations, and picking SHALL be separately replaceable registrations. A connection's route SHALL be selected by its connection kind; a kind without a registration SHALL use the default route, which is Bezier unless the app configures another.
 
 #### Scenario: Switch route mode
 - **WHEN** the route registered for a connection kind changes from Bezier to orthogonal
 - **THEN** the paths of that kind are recomputed while their IDs, endpoints, and painter stay unchanged, no patch or history entry is created, and connections of other kinds are not recomputed
 
 #### Scenario: Replace picker only
-- **WHEN** a host registers a custom picker for one connection kind
+- **WHEN** an app registers a custom picker for one connection kind
 - **THEN** the existing router and painter for that kind keep working unchanged
 
 #### Scenario: Default route unchanged
-- **WHEN** a host registers no route at all
+- **WHEN** an app registers no route at all
 - **THEN** every connection is drawn with the cubic-Bezier route as before
 
 ### Requirement: Orthogonal route shape
@@ -118,7 +118,7 @@ Drag previews that move or resize nodes SHALL route incident connections with th
 A custom path SHALL provide finite bounds, renderer-neutral drawing data, endpoint tangents or normals as needed, and hit-testing with nearest-point support. No SVG-only or Canvas-only type SHALL be required in the headless model.
 
 #### Scenario: Custom path is pickable
-- **WHEN** a host registers a custom path that supplies bounds and nearest-point support
+- **WHEN** an app registers a custom path that supplies bounds and nearest-point support
 - **THEN** the path is culled, drawn, and selectable like a built-in path
 
 #### Scenario: Missing picker contract
@@ -210,7 +210,7 @@ If routing runs asynchronously, pending work SHALL be bounded and superseded or 
 - **THEN** panning, picking, and cancelling still work and the route shows a failure status
 
 ### Requirement: Route-only edits keep topology
-Route edits and path recomputation SHALL be presentation changes only. They SHALL NOT change connection identity, endpoints, or application payloads, and SHALL NOT invoke host application-data commands implicitly.
+Route edits and path recomputation SHALL be presentation changes only. They SHALL NOT change connection identity, endpoints, or application payloads, and SHALL NOT invoke application-data commands implicitly.
 
 #### Scenario: Move a segment
 - **WHEN** a user moves an orthogonal segment and the change commits
@@ -246,8 +246,8 @@ Pointer mechanics for editing a route SHALL be a registration per connection kin
 - **THEN** no route edit starts and the model is unchanged
 
 #### Scenario: Editor replaced
-- **WHEN** a host registers its own route editor for an orthogonal kind
-- **THEN** presses on that kind's connections use the host editor, and its router and painter are unchanged
+- **WHEN** an app registers its own route editor for an orthogonal kind
+- **THEN** presses on that kind's connections use the app's editor, and its router and painter are unchanged
 
 ### Requirement: Orthogonal segment drag
 With the orthogonal segment editor, each segment of a selected orthogonal connection SHALL be draggable perpendicular to its direction, with a square grip drawn on it and a resize cursor while hovered. Dragging the first or last segment SHALL keep the port stub (the escape segment of the port escape and clearance rule) fixed and add a step after it. Dragging SHALL preview the re-routed connection and on release commit one route edit: the dragged segment becomes a pinned segment at its new coordinate, and earlier pins of the connection are kept. The orthogonal router SHALL route through the pins in order and adapt only free segments, adding bends when a pin cannot be reached otherwise, and SHALL report which path segment realizes each pin. Routing with pins SHALL be deterministic and independent of end order. A drag cancelled with Escape SHALL leave the model unchanged.
@@ -321,7 +321,7 @@ When a route edit commits, the editor SHALL drop every pin whose removal leaves 
 - **THEN** no pin is stored and no history entry is added
 
 ### Requirement: Route constraints are bounded
-A route constraint is a pinned segment a connection's route must pass along, stored on the connection. A connection SHALL hold at most 256 route constraints; record validation SHALL reject more with `limit-exceeded`, and snapshot validation SHALL accept a lower host limit and check the count before reading the entries.
+A route constraint is a pinned segment a connection's route must pass along, stored on the connection. A connection SHALL hold at most 256 route constraints; record validation SHALL reject more with `limit-exceeded`, and snapshot validation SHALL accept a lower limit set by the app and check the count before reading the entries.
 
 #### Scenario: A route with a million pins
 - **WHEN** a snapshot connection carries a million route constraints

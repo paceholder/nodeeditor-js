@@ -196,7 +196,7 @@ describe("view controls", () => {
     expect(button("fit")?.querySelector("svg")).not.toBeNull();
   });
 
-  it("a host adds its own button as a child of the panel", async () => {
+  it("the app adds its own button as a child of the panel", async () => {
     let pressed = 0;
     const { view, press } = await mount({
       children: createElement(

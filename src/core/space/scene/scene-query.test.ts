@@ -116,7 +116,7 @@ describe("queryRect order", () => {
   });
 
   // A patch cannot give two live entities one seq, so a reader that reports one seq for
-  // every entity stands in for a host source that does.
+  // every entity stands in for an app source that does.
   const sameSeq = (model: ReturnType<typeof buildModel>) => ({
     reader: { ...model.reader, seqOf: () => 5 },
     on: model.on,

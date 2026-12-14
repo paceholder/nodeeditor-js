@@ -5,7 +5,13 @@ import { MisuseError } from "../../base/result.js";
 import type { HistoryState } from "../../edit/adapter/types.js";
 import { createSyncedModel, type SyncedModel } from "../../synced-model.js";
 import type { BackendAnswer } from "./sync-types.js";
-import { flush, hostSnapshot, moveOf, seededModel, watch } from "./test-kit.js";
+import {
+  backendSnapshot,
+  flush,
+  moveOf,
+  seededModel,
+  watch,
+} from "./test-kit.js";
 
 /** A backend history whose answers and state the test controls. */
 function backendHistory(initial: HistoryState) {
@@ -36,13 +42,13 @@ const _titleOf = (m: SyncedModel, id: string) =>
   m.reader.getNode(nodeId(id))?.title;
 
 describe("history kept by the backend, availability through the command contract", () => {
-  it("undo is forwarded to the host once, reported pending, and applies no local patch", async () => {
+  it("undo is forwarded to the backend once, reported pending, and applies no local patch", async () => {
     const h = backendHistory({
       canUndo: true,
       undoLabel: "Move",
       canRedo: false,
     });
-    const { model, host } = seededModel(h.options);
+    const { model, backend } = seededModel(h.options);
     const seen = watch(model);
     const before = model.revision();
     const result = model.execute({ kind: "undo" });
@@ -50,7 +56,7 @@ describe("history kept by the backend, availability through the command contract
     expect(h.onUndo).toHaveBeenCalledTimes(1);
     expect(h.onUndo).toHaveBeenCalledWith({ operationId: result.operationId });
     expect(model.revision()).toBe(before);
-    expect(host.calls).toEqual([]);
+    expect(backend.calls).toEqual([]);
     expect(seen.changes).toEqual([]);
     h.answer({ status: "accepted" });
     expect(await result.settled).toMatchObject({
@@ -59,14 +65,14 @@ describe("history kept by the backend, availability through the command contract
     });
     // The effect arrives as an ordinary push.
     model.syncGraph(
-      hostSnapshot((s) => {
+      backendSnapshot((s) => {
         (s.nodes[0] as { position: unknown }).position = { x: 9, y: 9 };
       }),
     );
     expect(seen.changes.map((c) => c.origin)).toEqual(["external"]);
   });
 
-  it("the history state and the undo command report the host's availability and reason, and nothing reaches the host", () => {
+  it("the history state and the undo command report the backend's availability and reason, and nothing reaches the backend", () => {
     const h = backendHistory({
       canUndo: false,
       undoReason: "The server keeps no earlier version",
@@ -90,14 +96,14 @@ describe("history kept by the backend, availability through the command contract
     expect(h.onUndo).not.toHaveBeenCalled();
   });
 
-  it("availability follows the host's value after a push, and the user's edits leave no local entry", async () => {
+  it("availability follows the backend's value after a push, and the user's edits leave no local entry", async () => {
     const h = backendHistory({ canUndo: false, canRedo: false });
-    const { model, host } = seededModel(h.options);
+    const { model, backend } = seededModel(h.options);
     const seen = watch(model);
     const edit = model.submit(moveOf(model, "A", { x: 5, y: 5 }), {
       label: "Move",
     });
-    host.answer(edit.operationId, { status: "accepted" });
+    backend.answer(edit.operationId, { status: "accepted" });
     await flush();
     expect(model.historyState()).toEqual({ canUndo: false, canRedo: false });
     h.set({
@@ -107,7 +113,7 @@ describe("history kept by the backend, availability through the command contract
       redoLabel: "Rename",
     });
     model.syncGraph(
-      hostSnapshot((s) => {
+      backendSnapshot((s) => {
         (s.nodes[0] as { position: unknown }).position = { x: 5, y: 5 };
       }),
     );
@@ -119,7 +125,7 @@ describe("history kept by the backend, availability through the command contract
     expect(model.can({ kind: "redo" })).toEqual({ available: true });
   });
 
-  it("a host undo refusal carries the host's rejection, and an unknown answer requests resynchronization", async () => {
+  it("a backend undo refusal carries the backend's rejection, and an unknown answer requests resynchronization", async () => {
     const h = backendHistory({
       canUndo: true,
       undoLabel: "Move",

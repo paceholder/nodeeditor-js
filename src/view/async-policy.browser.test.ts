@@ -23,7 +23,7 @@ import { mountView } from "./mount-view.js";
 const cleanup = cleanupScope();
 const settle = () => new Promise((r) => setTimeout(r, 0));
 
-/** A host validator the test answers by hand. */
+/** A connection validator the test answers by hand. */
 function slowValidator() {
   const calls: Array<
     VerdictRequest & {
@@ -102,7 +102,7 @@ function dragTo(pointer: ReturnType<typeof mouse>, release = true) {
 }
 
 describe("pending target resolution in a mounted view", () => {
-  it("the drag asks the host once, and an accepted verdict lets the release connect without moving the pointer", async () => {
+  it("the drag asks the validator once, and an accepted verdict lets the release connect without moving the pointer", async () => {
     const { model, calls, first } = setup();
     const { pointer } = first;
     await frames();
@@ -152,7 +152,7 @@ describe("pending target resolution in a mounted view", () => {
     expect(model.historyState().undoLabel).toBeDefined();
   });
 
-  it("a refused verdict commits nothing and the host event carries its code and message", async () => {
+  it("a refused verdict commits nothing and the event to the app carries its code and message", async () => {
     const { model, calls, first } = setup();
     const { pointer, rejected } = first;
     await frames();
@@ -174,7 +174,7 @@ describe("pending target resolution in a mounted view", () => {
     });
   });
 
-  it("a host's own refusal commits nothing and reaches the host as connection-rejected with its code", async () => {
+  it("a backend's own refusal commits nothing and reaches the app as connection-rejected with its code", async () => {
     const { model, calls, first } = setup();
     const { pointer, rejected } = first;
     await frames();
@@ -231,7 +231,7 @@ describe("pending target resolution in a mounted view", () => {
     dragTo(first.pointer);
     dragTo(second.pointer, false);
     expect(calls).toHaveLength(1);
-    await calls[0]?.fail(new Error("host down"));
+    await calls[0]?.fail(new Error("backend down"));
     key(first.view.element, "Escape");
     // The second view keeps the failure it is showing, and asks nobody again.
     second.pointer.up(...TO);
@@ -288,7 +288,7 @@ function twoKinds(): ConnectionPolicy {
 }
 
 /**
- * The view sees the model's changes as external while `asExternal` runs, the way a host
+ * The view sees the model's changes as external while `asExternal` runs, the way an external
  * adapter reports edits made by someone else.
  */
 function viewedAsExternal(model: GraphModel) {
@@ -338,7 +338,7 @@ function choiceSetup() {
   const { seen, asExternal } = viewedAsExternal(model);
   const view = mountView(makeHost(500, 300), {
     model: seen,
-    // The host picks "slow" at once; the picked alternative is what the validator judges.
+    // The app picks "slow" at once; the picked alternative is what the validator judges.
     input: { platform: "other", chooseConnection: () => "slow" },
   });
   cleanup(() => view.dispose());
@@ -363,7 +363,7 @@ function choiceSetup() {
   };
 }
 
-describe("a picked alternative is judged by the host validator", () => {
+describe("a picked alternative is judged by the connection validator", () => {
   it("the pick asks for the verdict of the picked kind, shows pending, and an accepted verdict creates the wire once", async () => {
     const { model, calls, pointer } = choiceSetup();
     await frames();
@@ -381,7 +381,7 @@ describe("a picked alternative is judged by the host validator", () => {
     expect(model.reader.connections()).toHaveLength(0);
   });
 
-  it("a refused verdict creates nothing and reaches the host as connection-rejected", async () => {
+  it("a refused verdict creates nothing and reaches the app as connection-rejected", async () => {
     const { model, calls, pointer, rejected } = choiceSetup();
     await frames();
     dragTo(pointer);
@@ -433,7 +433,7 @@ describe("a picked alternative is judged by the host validator", () => {
 });
 
 describe("a picked alternative waiting for its verdict follows the cancellation rules of a gesture", () => {
-  it("an external change of an involved node cancels the wait, aborts the request, tells the host and ignores a later verdict", async () => {
+  it("an external change of an involved node cancels the wait, aborts the request, tells the app and ignores a later verdict", async () => {
     const c = choiceSetup();
     await frames();
     dragTo(c.pointer);

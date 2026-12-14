@@ -1,17 +1,17 @@
 /**
  * Delegated node creation in the snapshot adapter.
  *
- * The host names created nodes and their ports, so a creation is handed to `onDelegate`
+ * The backend names created nodes and their ports, so a creation is handed to `onDelegate`
  * as an intent and nothing is shown until a synced snapshot holds the node. Meanwhile
- * the creation keeps a placeholder (`placeholdersOf`). The host answers with the ID it
+ * the creation keeps a placeholder (`placeholdersOf`). The backend answers with the ID it
  * gave the node; the creation settles accepted with that ID once the confirmed state
  * holds a node with it (at once when a sync already brought it). Matching is by that ID
  * only. An ID another creation claimed, one an unsettled local edit adds, or one a node
  * had before the hand-over, is refused with `node-id-claimed`. Silence past `timeoutMs`,
  * or a named node that does not arrive in time, makes the outcome unknown: the
- * placeholder stays, marked unknown, and resynchronization is requested. The host then
+ * placeholder stays, marked unknown, and resynchronization is requested. The backend then
  * settles it like any unknown edit, even when it had answered before. A fragment (paste)
- * or a duplicate by ID settles from the answer alone, since the host names its nodes
+ * or a duplicate by ID settles from the answer alone, since the backend names its nodes
  * without telling which they are. A duplicate has no placeholder.
  */
 import type { NodeId, OperationId } from "../../base/ids/ids.js";
@@ -124,7 +124,7 @@ function claim(state: SyncState, entry: CreationEntry, id: NodeId): void {
       entry,
       rejectionOf(
         "node-id-claimed",
-        `The host named node ${id} for this creation, but that ID is already claimed`,
+        `The backend named node ${id} for this creation, but that ID is already claimed`,
         [id],
       ),
     );
@@ -141,7 +141,7 @@ export function settleCreation(
   answer: BackendAnswer,
 ): boolean {
   const problem = creationAnswerProblem(entry, answer);
-  // After an unknown outcome the host settles the creation again (as for an edit).
+  // After an unknown outcome the backend settles the creation again (as for an edit).
   const ignored =
     (entry.answered && entry.state !== "unknown") ||
     problem !== undefined ||

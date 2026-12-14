@@ -10,7 +10,7 @@ import { lockedMembership, membershipOps } from "./group-membership.js";
 import { ready, rejected, rejectedWith, unknownEntity } from "./ops.js";
 import type { PlanContext, PlannerFor, PlanResult } from "./types.js";
 
-/** Title of a group created without one. Hosts pass their own for other languages. */
+/** Title of a group created without one. Apps pass their own for other languages. */
 export const DEFAULT_GROUP_TITLE = "Group";
 
 function missingNode(

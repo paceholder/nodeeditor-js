@@ -5,16 +5,16 @@ import type { Deferred } from "../../edit/adapter/types.js";
 import type { SyncedModel } from "../../synced-model.js";
 import { exportSnapshot } from "../snapshot/export.js";
 import {
+  backendSnapshot,
   boxRegistry,
   fakeCreator,
   flush,
-  hostSnapshot,
   manualTimers,
   seededModel,
   watch,
 } from "./test-kit.js";
 
-/** A node the host created, as its next snapshot lists it. */
+/** A node the backend created, as its next snapshot lists it. */
 const created = (id: string, x = 300) => ({
   id,
   type: "box",
@@ -27,14 +27,14 @@ const created = (id: string, x = 300) => ({
 function delegating(timeoutMs?: number) {
   const creator = fakeCreator();
   const timers = manualTimers();
-  const { model, host } = seededModel({
+  const { model, backend } = seededModel({
     registry: boxRegistry(),
     nodeCreation: "delegated",
     onDelegate: creator.onDelegate,
     timers,
     ...(timeoutMs === undefined ? {} : { timeoutMs }),
   });
-  return { model, host, creator, timers, seen: watch(model) };
+  return { model, backend, creator, timers, seen: watch(model) };
 }
 
 /** A creation through the command, which a delegating adapter leaves pending. */
@@ -46,9 +46,9 @@ function create(model: SyncedModel): Deferred {
 
 const settledOf = (result: Deferred) => result.settled;
 
-describe("node creation goes through the adapter: delegated to the host", () => {
-  it("the host gets one create-node intent, the read model is unchanged and the result is pending", () => {
-    const { model, creator, host, seen } = delegating();
+describe("node creation goes through the adapter: delegated to the backend", () => {
+  it("the backend gets one create-node intent, the read model is unchanged and the result is pending", () => {
+    const { model, creator, backend, seen } = delegating();
     const state = model.reader.state();
     const result = create(model);
     expect(result.status).toBe("pending");
@@ -60,12 +60,12 @@ describe("node creation goes through the adapter: delegated to the host", () => 
         position: { x: 300, y: 50 },
       },
     ]);
-    expect(host.calls).toEqual([]);
+    expect(backend.calls).toEqual([]);
     expect(model.reader.state()).toBe(state);
     expect(seen.changes).toEqual([]);
   });
 
-  it("the node arriving in a push settles the result with the ID the host named, as an external change without a history entry", async () => {
+  it("the node arriving in a push settles the result with the ID the backend named, as an external change without a history entry", async () => {
     const { model, creator, seen } = delegating();
     const result = create(model);
     creator.answer(result.operationId, {
@@ -74,7 +74,7 @@ describe("node creation goes through the adapter: delegated to the host", () => 
     });
     await flush();
     expect(model.placeholders()[0]?.nodeId).toBe("N1");
-    model.syncGraph(hostSnapshot((s) => s.nodes.push(created("N1"))));
+    model.syncGraph(backendSnapshot((s) => s.nodes.push(created("N1"))));
     expect(seen.events).toEqual(["change:external"]);
     expect(await settledOf(result)).toMatchObject({
       status: "accepted",
@@ -88,7 +88,7 @@ describe("node creation goes through the adapter: delegated to the host", () => 
   it("an answer naming a node a push already brought settles at once", async () => {
     const { model, creator } = delegating();
     const result = create(model);
-    model.syncGraph(hostSnapshot((s) => s.nodes.push(created("N1"))));
+    model.syncGraph(backendSnapshot((s) => s.nodes.push(created("N1"))));
     expect(model.placeholders()).toHaveLength(1);
     creator.answer(result.operationId, {
       status: "accepted",
@@ -112,7 +112,7 @@ describe("node creation goes through the adapter: delegated to the host", () => 
     });
     await flush();
     model.syncGraph(
-      hostSnapshot((s) => s.nodes.push(created("Y"), created("X"))),
+      backendSnapshot((s) => s.nodes.push(created("Y"), created("X"))),
     );
     expect(await settledOf(one)).toMatchObject({ nodeId: "X" });
     expect(await settledOf(two)).toMatchObject({ nodeId: "Y" });
@@ -134,7 +134,7 @@ describe("node creation goes through the adapter: delegated to the host", () => 
     expect(seen.resyncs.map((e) => e.operationId)).toEqual([
       result.operationId,
     ]);
-    model.syncGraph(hostSnapshot((s) => s.nodes.push(created("N1"))));
+    model.syncGraph(backendSnapshot((s) => s.nodes.push(created("N1"))));
     expect(model.placeholders()).toEqual([]);
   });
 
@@ -146,7 +146,7 @@ describe("node creation goes through the adapter: delegated to the host", () => 
       nodeId: nodeId("operation-77"),
     });
     await flush();
-    model.syncGraph(hostSnapshot((s) => s.nodes.push(created("N1"))));
+    model.syncGraph(backendSnapshot((s) => s.nodes.push(created("N1"))));
     expect(model.placeholders()).toHaveLength(1);
     timers.fire();
     expect(await settledOf(result)).toMatchObject({ status: "unknown" });
@@ -180,7 +180,7 @@ describe("node creation goes through the adapter: delegated to the host", () => 
     expect(seen.failures).toHaveLength(2);
   });
 
-  it("a refusal settles rejected with the host's rejection, drops the placeholder and changes nothing", async () => {
+  it("a refusal settles rejected with the backend's rejection, drops the placeholder and changes nothing", async () => {
     const { model, creator, seen } = delegating();
     const state = model.reader.state();
     const result = create(model);
@@ -207,7 +207,7 @@ describe("node creation goes through the adapter: delegated to the host", () => 
         nodeId: nodeId("N1"),
       }),
     ).toBe(true);
-    model.syncGraph(hostSnapshot((s) => s.nodes.push(created("N1"))));
+    model.syncGraph(backendSnapshot((s) => s.nodes.push(created("N1"))));
     expect(model.placeholders()).toEqual([]);
   });
 

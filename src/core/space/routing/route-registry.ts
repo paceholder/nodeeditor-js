@@ -2,7 +2,7 @@
  * Route registry keyed by connection kind.
  *
  * Like the painter registries: a kind without a registration uses the default router,
- * Bezier unless the host passes another. Changing a registration notifies subscribers with
+ * Bezier unless the app passes another. Changing a registration notifies subscribers with
  * the kind, so a scene recomputes only that kind's paths; routes are presentation, so no
  * patch or history entry results.
  */

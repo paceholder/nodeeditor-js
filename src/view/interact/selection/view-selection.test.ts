@@ -14,7 +14,7 @@ function setup() {
   return { model, selection: createViewSelection(model) };
 }
 
-describe("the host's view of the selection names entities, never keys", () => {
+describe("the app's view of the selection names entities, never keys", () => {
   it("replace, add, toggle and clear take entities and report whether the selection differs", () => {
     const { selection } = setup();
     expect(selection.replace([node("a")])).toBe(true);

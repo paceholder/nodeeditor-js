@@ -128,7 +128,7 @@ const groupCommand: EditorCommand<GroupArgs | undefined> = {
     const result = ctx.model.execute(planned.value);
     const outcome = outcomeOf(result);
     if (!outcome.ok) return outcome;
-    // Shown at once even while a host's answer is pending: read the group back.
+    // Shown at once even while the backend's answer is pending: read the group back.
     const first = planned.value.nodes[0];
     const created = first && ctx.reader?.getNode(first)?.group;
     if (created !== undefined) {

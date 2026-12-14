@@ -1,6 +1,6 @@
 // The only computation on this page: mixing three channel values into a colour. The
 // library has no data flow; it stores nodes, ports and wires. Which value arrives at which
-// input is read from the wires by the page (graph-hooks.ts), the way a host adds its own
+// input is read from the wires by the page (graph-hooks.ts), the way an app adds its own
 // propagation on top of the graph.
 
 export const CHANNEL_MAX = 255;

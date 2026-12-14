@@ -99,7 +99,7 @@ describe("live options", () => {
     expect(changes).toEqual([true, false, true, false]);
   });
 
-  it("with a locked prop the lock button is an attempt: it is reported and the view stays at the prop until the host passes a new value", async () => {
+  it("with a locked prop the lock button is an attempt: it is reported and the view stays at the prop until the app passes a new value", async () => {
     const m = model();
     const seen: Seen = { view: null };
     const attempts: boolean[] = [];
@@ -119,12 +119,12 @@ describe("live options", () => {
     await act(async () => lock()?.click());
     expect(attempts).toEqual([true]);
     expect(seen.view?.locked).toBe(false);
-    // The host accepts: it passes true. The view locks, with no second report.
+    // The app accepts: it passes true. The view locks, with no second report.
     await r.rerender(tree(props(true), seen));
     await frames();
     expect(seen.view?.locked).toBe(true);
     expect(attempts).toEqual([true]);
-    // The host refuses a later unlock attempt by leaving the prop alone.
+    // The app refuses a later unlock attempt by leaving the prop alone.
     await act(async () => lock()?.click());
     expect(attempts).toEqual([true, false]);
     expect(seen.view?.locked).toBe(true);

@@ -1,6 +1,6 @@
 /**
  * Connection-choice hook types (D3). The view ships no picker: when the policy
- * offers several alternatives for the release target, it asks one host function, which
+ * offers several alternatives for the release target, it asks one app function, which
  * answers with an option key or `undefined`, now or later.
  */
 import type { ConnectionPlan, Endpoint, Point } from "../../../core/index.js";

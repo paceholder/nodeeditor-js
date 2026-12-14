@@ -4,10 +4,10 @@ import { rejectionOf } from "../../base/result.js";
 import type { Deferred } from "../../edit/adapter/types.js";
 import type { SyncedModel } from "../../synced-model.js";
 import {
+  backendSnapshot,
   boxRegistry,
   fakeCreator,
   flush,
-  hostSnapshot,
   manualTimers,
   seededModel,
   watch,
@@ -25,14 +25,14 @@ const created = (id: string) => ({
 function delegating(timeoutMs?: number) {
   const creator = fakeCreator();
   const timers = manualTimers();
-  const { model, host } = seededModel({
+  const { model, backend } = seededModel({
     registry: boxRegistry(),
     nodeCreation: "delegated",
     onDelegate: creator.onDelegate,
     timers,
     ...(timeoutMs === undefined ? {} : { timeoutMs }),
   });
-  return { model, host, creator, timers, seen: watch(model) };
+  return { model, backend, creator, timers, seen: watch(model) };
 }
 
 function create(model: SyncedModel): Deferred {
@@ -41,7 +41,7 @@ function create(model: SyncedModel): Deferred {
   return result;
 }
 
-/** A creation the host accepted as N1, whose node did not arrive before the timeout. */
+/** A creation the backend accepted as N1, whose node did not arrive before the timeout. */
 async function unknownAfterAnswer() {
   const s = delegating(5000);
   const result = create(s.model);
@@ -56,8 +56,8 @@ async function unknownAfterAnswer() {
   return { ...s, result };
 }
 
-describe("node creation through the host: an unknown outcome settles after resynchronization", () => {
-  it("a creation whose node did not arrive in time and that the host then rejects drops the placeholder with a failure event", async () => {
+describe("node creation through the backend: an unknown outcome settles after resynchronization", () => {
+  it("a creation whose node did not arrive in time and that the backend then rejects drops the placeholder with a failure event", async () => {
     const { model, result, seen } = await unknownAfterAnswer();
     const refusal = rejectionOf("conflict", "The store never created it");
     expect(
@@ -72,7 +72,7 @@ describe("node creation through the host: an unknown outcome settles after resyn
     ]);
   });
 
-  it("a creation whose node did not arrive in time and that the host then accepts under another ID settles when that node arrives", async () => {
+  it("a creation whose node did not arrive in time and that the backend then accepts under another ID settles when that node arrives", async () => {
     const { model, result } = await unknownAfterAnswer();
     expect(
       model.settle(result.operationId, {
@@ -81,7 +81,7 @@ describe("node creation through the host: an unknown outcome settles after resyn
       }),
     ).toBe(true);
     expect(model.placeholders()).toMatchObject([{ nodeId: "N2" }]);
-    model.syncGraph(hostSnapshot((s) => s.nodes.push(created("N2"))));
+    model.syncGraph(backendSnapshot((s) => s.nodes.push(created("N2"))));
     expect(model.placeholders()).toEqual([]);
   });
 
@@ -96,9 +96,9 @@ describe("node creation through the host: an unknown outcome settles after resyn
   });
 });
 
-describe("node creation through the host: an ID already claimed is refused", () => {
+describe("node creation through the backend: an ID already claimed is refused", () => {
   it("an ID a pending local edit adds is refused with node-id-claimed", async () => {
-    const { model, creator, host } = delegating();
+    const { model, creator, backend } = delegating();
     const b = model.reader.getNode(nodeId("B"));
     if (!b) throw new Error("no B");
     model.submit({
@@ -110,7 +110,7 @@ describe("node creation through the host: an ID already claimed is refused", () 
         },
       ],
     });
-    expect(host.calls).toHaveLength(1);
+    expect(backend.calls).toHaveLength(1);
     const result = create(model);
     creator.answer(result.operationId, {
       status: "accepted",

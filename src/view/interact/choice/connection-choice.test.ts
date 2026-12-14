@@ -71,7 +71,7 @@ function setup(chooser?: ConnectionChooser) {
 const flush = () => new Promise((r) => setTimeout(r, 0));
 
 describe("pending connection choice", () => {
-  it("Host picks an option: one connect naming the key, preview cleared", async () => {
+  it("App picks an option: one connect naming the key, preview cleared", async () => {
     const d = deferred();
     const s = setup(d.chooser);
     s.choice.open(release);
@@ -99,7 +99,7 @@ describe("pending connection choice", () => {
     expect(request?.signal.aborted).toBe(false);
   });
 
-  it("Host declines: nothing committed, preview cleared, signal aborted", async () => {
+  it("App declines: nothing committed, preview cleared, signal aborted", async () => {
     const d = deferred();
     const s = setup(d.chooser);
     s.choice.open(release);
@@ -200,7 +200,7 @@ describe("pending connection choice", () => {
   });
 });
 
-/** A choice whose picked alternative waits for a host verdict the test settles. */
+/** A choice whose picked alternative waits for a validator verdict the test settles. */
 function verifying() {
   const commits: Command[] = [];
   const requested: Command[] = [];
@@ -242,7 +242,7 @@ function verifying() {
   };
 }
 
-describe("a picked alternative waits for its host verdict", () => {
+describe("a picked alternative waits for its validator verdict", () => {
   it("the pick asks for the verdict, shows pending, and commits once when it settles", async () => {
     const s = verifying();
     s.choice.open(release);
@@ -301,7 +301,7 @@ describe("a picked alternative waits for its host verdict", () => {
     }
   });
 
-  it("removing an involved port or node cancels the wait and tells the host; an unrelated removal does not", async () => {
+  it("removing an involved port or node cancels the wait and tells the app; an unrelated removal does not", async () => {
     const s = verifying();
     s.choice.open(release);
     s.d.resolve("fast");
@@ -320,7 +320,7 @@ describe("a picked alternative waits for its host verdict", () => {
     expect(s.commits).toEqual([]);
   });
 
-  it("an external change of an involved entity cancels the wait and tells the host; an unrelated one does not", async () => {
+  it("an external change of an involved entity cancels the wait and tells the app; an unrelated one does not", async () => {
     const s = verifying();
     s.choice.open(release);
     s.d.resolve("fast");
@@ -351,7 +351,7 @@ describe("a picked alternative waits for its host verdict", () => {
     expect(s.cancellations).toEqual([]);
   });
 
-  it("a choice the host is still deciding is not told about external changes", async () => {
+  it("a choice the app is still deciding is not told about external changes", async () => {
     const s = verifying();
     s.choice.open(release);
     s.choice.externallyChanged(["aR"]);

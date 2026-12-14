@@ -81,7 +81,7 @@ describe("observe external IDs", () => {
   });
 });
 
-describe("host generator", () => {
+describe("generator supplied by the app", () => {
   it("works through the same contract without observe", () => {
     let n = 0;
     const uuidLike: IdGenerator = {

@@ -1,5 +1,5 @@
 /**
- * Starts and follows host verdict requests for connect gestures (D4, D6).
+ * Starts and follows validator verdict requests for connect gestures (D4, D6).
  *
  * Tool state machines stay pure: they ask for a verdict through the `request-verdict` and
  * `validate-wait` effects, and this driver turns the effect into a call on the model's

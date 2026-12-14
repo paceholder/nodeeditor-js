@@ -3,7 +3,7 @@ import type { IdCounters, IdGenerator } from "../../base/ids/id-generator.js";
 import { makeModel } from "../commands/test-kit.js";
 import { mergeIdCounters } from "./id-counters.js";
 
-/** A host generator that keeps a text counter per kind and has no observe or merge. */
+/** A generator from the app that keeps a text counter per kind and has no observe or merge. */
 const textGenerator = (): IdGenerator => ({
   next(kind, counters) {
     const next = `${String(counters[kind] ?? "")}a`;

@@ -7,7 +7,7 @@ import ts from "typescript";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 /**
- * The entries export only names a host needs. Names that were judged internal and removed
+ * The entries export only names app code needs. Names that were judged internal and removed
  * must not come back, and the number of exports per entry may not grow without a decision
  * (raise the ceiling in the same change that adds a name, with its reason).
  */
@@ -24,49 +24,49 @@ type Entry = keyof typeof ENTRIES;
 /**
  * Ceilings for every exported name (values and types) and for runtime values alone.
  * Core rose by three names and one value for the submission intent decoder
- * (`decodeIntents`, `Intent`, `IntentKind`), which hosts of an external adapter need to map
- * a submitted patch to store calls.
+ * (`decodeIntents`, `Intent`, `IntentKind`), which the app code of an external adapter needs
+ * to map a submitted patch to backend calls.
  * Core rose by twelve names and one value for the snapshot model, the first external
- * adapter a host can use (`createSyncedModel`, `SyncedModel`, `SyncedModelOptions`,
+ * adapter an app can use (`createSyncedModel`, `SyncedModel`, `SyncedModelOptions`,
  * `SyncHistoryOptions`, `BackendAnswer`, `BackendHistoryRequest`, `PendingEdit`,
  * `PendingEditState`, `SyncOutcome`, `SyncResult`, `QueuedSync`, `SyncLogEntry`), and by one
  * name each for the `resync-requested` and `conflict` events it publishes
  * (`ResyncRequestedEvent`, `ConflictEvent`).
- * Core rose by three names for delegated node creation, which a host that names nodes
- * must type: the intent its `onDelegate` callback receives (`DelegatedIntent`; its
+ * Core rose by three names for delegated node creation, which app code whose backend names
+ * nodes must type: the intent its `onDelegate` callback receives (`DelegatedIntent`; its
  * members are reached by narrowing on `kind`), the option union that turns it on
  * (`SyncCreationOptions`) and the placeholder `placeholders()` lists
  * (`CreationPlaceholder`).
  * Core rose by one name for the unconfirmed flag (`UnconfirmedIds`, what the snapshot
- * model's `unconfirmed()` returns): a host that paints or reports unconfirmed entities
+ * model's `unconfirmed()` returns): app code that paints or reports unconfirmed entities
  * outside a mounted view reads it directly; the view reads it for its painters.
  * Core rose by two names that the built declarations of `SyncedModelOptions` refer to
  * (`GraphModelSettings`, `SyncAdapterBaseOptions`); without them a consumer's own
  * declaration build can fail with TS2742.
- * Core rose by thirteen names and six values for groups, which are model entities a host
+ * Core rose by thirteen names and six values for groups, which are model entities app code
  * reads, validates and paints: the record and its ID (`GroupRecord`, `GroupId`, `groupId`,
  * `validateGroupRecord`, `MAX_GROUP_TITLE_LENGTH`, `GroupFieldChanges`), the scene's frame
  * entries and hits (`GroupEntry`, `GroupHit`, `GroupFramePart`), and the frame geometry a
- * custom frame painter or a headless host needs (`GroupFrameMetrics`, `groupFrame`,
+ * custom frame painter or headless app code needs (`GroupFrameMetrics`, `groupFrame`,
  * `groupTitleStrip`, `groupLockBox`).
  * View rose by nine names and one value for groups: the frame painter contract and its
  * default (`GroupFramePainter`, `GroupFramePaintInput`, `createGroupFramePainter`), the
  * group colors of the theme (`GroupStyleTokens`), the options that turn drag membership
- * and the title editor on or off, with the partial form a host passes (`GroupOptions`,
+ * and the title editor on or off, with the partial form the app passes (`GroupOptions`,
  * `ToolOptionsInput`), the arguments of the group commands (`GroupArgs`,
- * `RenameGroupArgs`) and the event a host editor answers (`GroupTitleEditEvent`).
+ * `RenameGroupArgs`) and the event an app's editor answers (`GroupTitleEditEvent`).
  * Advanced rose by one name and one value for the built-in tool that handles the lock
  * icon and title double-click of a group frame (`createGroupFrameTool`), exported with
- * the other built-in tools for hosts that reorder them.
+ * the other built-in tools for apps that reorder them.
  * Core rose by one name for the model option `capabilityDefaults` (`CapabilityDefaults`):
- * `GraphModelSettings` refers to it, and a host builds the value it passes.
+ * `GraphModelSettings` refers to it, and the app builds the value it passes.
  * Endpoint reconnection added one name to view (`ReconnectOptions`, the partial form of
- * the `reconnect` tool option a host passes to turn it on) and one name and one value
+ * the `reconnect` tool option the app passes to turn it on) and one name and one value
  * to advanced (`reconnectTool`, the built-in tool, exported with the others).
  * Group pins added one name and one value to core (`groupPinBox`, beside `groupLockBox`, so
  * a custom view can place the icon).
  * Shared icons added two names and two values to advanced (`drawPadlock`, `drawPin`), so a
- * host legend or custom painter draws the same padlock and pin as the library.
+ * legend of the app or a custom painter draws the same padlock and pin as the library.
  * Overlay pointer modes added one type name to view (`OverlayPointerMode`), the type of the
  * new `pointer` field on overlay anchors.
  * The default icon tint added one name and one value to advanced (`iconTintOf`), so a custom

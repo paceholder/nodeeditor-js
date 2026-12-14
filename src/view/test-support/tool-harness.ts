@@ -76,7 +76,7 @@ export interface HarnessOptions {
   readonly options?: ToolOptionsInput;
   /** Port-hiding zoom (the theme's `lodHidePortsBelow`); omitted keeps ports pickable. */
   readonly hidePortsBelow?: number;
-  /** Pretend a host connection chooser is installed. */
+  /** Pretend an app connection chooser is installed. */
   readonly chooser?: boolean;
 }
 
@@ -98,7 +98,7 @@ export interface ToolHarness {
     readonly cursors: CursorKind[];
     /** Releases handed to the connection chooser. */
     readonly chooses: ChoiceRelease[];
-    /** Connection refusals reported to the host during gestures. */
+    /** Connection refusals reported to the app during gestures. */
     readonly rejections: Rejection[];
     /** Groups whose title editor a gesture asked for. */
     readonly titleEdits: GroupId[];

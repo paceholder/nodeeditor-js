@@ -70,7 +70,7 @@ With the whole of F-LARGE on screen (fit-all at a 1440×900 CSS-pixel viewport, 
 - **THEN** gesture bitmap reuse is off, so every measured frame is a full repaint
 
 ### Requirement: Bounded dirty-driven work
-Presentation work SHALL be dirty-driven and bounded. Ordinary pointer motion SHALL NOT copy the full graph, scan every connection per visible connection, or re-evaluate host application values.
+Presentation work SHALL be dirty-driven and bounded. Ordinary pointer motion SHALL NOT copy the full graph, scan every connection per visible connection, or re-evaluate application values.
 
 #### Scenario: Pointer hover
 - **WHEN** the pointer moves over the canvas without changing state

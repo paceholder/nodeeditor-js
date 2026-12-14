@@ -135,7 +135,7 @@ export function mountView(
   // Selected nodes the current drag leaves in place; they get a padlock badge.
   const blocked = createIdSet();
   const baseState = options.viewState ?? EMPTY_VIEW_STATE;
-  // The view's own selection and hover feed the painters next to any host-supplied state.
+  // The view's own selection and hover feed the painters next to any app-supplied state.
   const selection = createSelectionModel();
   const offSelection = [
     ...(options.model ? [selection.bindToModel(options.model)] : []),
@@ -233,7 +233,7 @@ export function mountView(
   });
   const dirtyAll = (): void => markDirty("background", "scene", "interaction");
 
-  // Runs on the first measurable layout, once, unless the host chose the viewport.
+  // Runs on the first measurable layout, once, unless the app chose the viewport.
   let pendingInitialFit = options.initialViewport
     ? undefined
     : options.initialFit;
@@ -333,7 +333,7 @@ export function mountView(
   });
 
   // The view moved under a resting pointer: the entity beneath it may have changed.
-  // Hosts subscribe through the view's one event channel.
+  // Apps subscribe through the view's one event channel.
   const viewSelection = createViewSelection(selection);
   offSelection.push(
     selection.on(() => editing.emit("selection", viewSelection.state())),
