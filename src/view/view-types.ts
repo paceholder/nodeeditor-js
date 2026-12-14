@@ -20,6 +20,7 @@ import type { CommandRegistry } from "./interact/commands/command-registry.js";
 import type { KeyBinding, Platform } from "./interact/commands/keymap.js";
 import type { FitOptions } from "./interact/commands/view-fit.js";
 import type { ViewEventMap } from "./interact/context-menu/context-menu-types.js";
+import type { DropTarget } from "./interact/drop-target/drop-types.js";
 import type { HoverTarget } from "./interact/hover/hover-types.js";
 import type {
   OverlayAnchor,
@@ -228,6 +229,12 @@ export interface ViewHandle {
     type: K,
     handler: (event: ViewEventMap[K]) => void,
   ): () => void;
+  /**
+   * Drop target for content the app drags in from outside the view (a component from its
+   * own library, say): feed it the pointer with `update`, then `release` or `cancel`. The
+   * view draws a ghost and raises one `"drop"` event; the app creates the node.
+   */
+  readonly dropTarget: DropTarget;
   /** Install, replace or remove (`undefined`) the connection chooser; cancels a pending choice. */
   setConnectionChooser(chooser: ConnectionChooser | undefined): void;
   /** The tool options in effect (defaults merged with the mount and runtime overrides). */

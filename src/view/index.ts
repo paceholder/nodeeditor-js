@@ -65,6 +65,12 @@ export type {
   ViewEventMap,
 } from "./interact/context-menu/context-menu-types.js";
 export type {
+  DropEvent,
+  DropItem,
+  DropResult,
+  DropTarget,
+} from "./interact/drop-target/drop-types.js";
+export type {
   HoverEvent,
   HoverTarget,
 } from "./interact/hover/hover-types.js";

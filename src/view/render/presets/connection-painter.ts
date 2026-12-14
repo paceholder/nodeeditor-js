@@ -1,11 +1,13 @@
 /**
  * Connection preset. Strokes the path geometry (straight or cubic) in
  * world space and always draws endpoint dots exactly at the path ends, which are the
- * port anchors. An optional arrowhead marks the target end. Dashes can mark a kind.
+ * port anchors. An optional arrowhead marks the target end. Dashes come from the painter's `dash` option when it
+ * is given, otherwise from the theme's `connectionDash` pattern (world units).
  */
 import { endTangents } from "../../../core/index.js";
 import { tracePath } from "../primitives/trace-path.js";
 import type { ConnectionPainter } from "../registries/painter-types.js";
+import { dashOf } from "../theme/resolve-style.js";
 
 export interface ConnectionPainterOptions {
   readonly arrowhead?: boolean;
@@ -23,8 +25,11 @@ export function createConnectionPainter(
       ctx.lineJoin = "round";
       ctx.lineWidth = w;
       ctx.strokeStyle = style.connectionColor;
+      const themed = dashOf(style);
       if (options.dash) {
         ctx.setLineDash([options.dash[0] * w, options.dash[1] * w]);
+      } else if (themed.length > 0) {
+        ctx.setLineDash([...themed]);
       }
       ctx.beginPath();
       tracePath(ctx, path);

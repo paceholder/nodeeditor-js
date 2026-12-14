@@ -1,7 +1,11 @@
 /// <reference types="@vitest/browser-playwright" />
 import { describe, expect, it } from "vitest";
 import { viewportToWorld } from "../core/index.js";
-import { buildModel, twoPortNode } from "../core/space/scene/scene-fixtures.js";
+import {
+  buildModel,
+  graphOps,
+  twoPortNode,
+} from "../core/space/scene/scene-fixtures.js";
 import { cleanupScope, frames, makeHost } from "./browser-support.js";
 import type { ViewOptions } from "./mount-view.js";
 import { mountView } from "./mount-view.js";
@@ -56,5 +60,54 @@ describe("initial fit", () => {
     const view = mounted({});
     await frames();
     expect(view.viewport.get()).toEqual({ zoom: 1, panX: 0, panY: 0 });
+  });
+
+  describe("a model that is empty at the first layout", () => {
+    const content = () =>
+      graphOps([
+        twoPortNode("a", 0, 0),
+        twoPortNode("b", 2000, 1200),
+        twoPortNode("c", -500, 900),
+      ]);
+
+    it("fits the first content when it arrives, once", async () => {
+      const model = buildModel([]);
+      const view = mounted({ model, initialFit: { paddingPx: 20 } });
+      await frames();
+      expect(view.viewport.get()).toEqual({ zoom: 1, panX: 0, panY: 0 });
+      model.submit({ ops: content() });
+      await frames();
+      const fitted = view.viewport.get();
+      expect(fitted.zoom).toBeLessThan(1);
+      const topLeft = viewportToWorld(fitted, { x: 20, y: 20 });
+      const bottomRight = viewportToWorld(fitted, { x: 480, y: 280 });
+      expect(topLeft.x).toBeLessThanOrEqual(-500);
+      expect(bottomRight.x).toBeGreaterThanOrEqual(2000);
+      // A later change of the content does not fit again.
+      model.submit({ ops: graphOps([twoPortNode("d", 5000, 5000)]) });
+      await frames();
+      expect(view.viewport.get()).toEqual(fitted);
+    });
+
+    it("does not fit content that arrives after the user moved the view", async () => {
+      const model = buildModel([]);
+      const view = mounted({ model, initialFit: true });
+      await frames();
+      view.viewport.panBy(30, 10);
+      const moved = view.viewport.get();
+      model.submit({ ops: content() });
+      await frames();
+      expect(view.viewport.get()).toEqual(moved);
+    });
+
+    it("does not wait for content when an initial viewport is given", async () => {
+      const model = buildModel([]);
+      const initialViewport = { zoom: 1, panX: 7, panY: 9 };
+      const view = mounted({ model, initialFit: true, initialViewport });
+      await frames();
+      model.submit({ ops: content() });
+      await frames();
+      expect(view.viewport.get()).toEqual(initialViewport);
+    });
   });
 });

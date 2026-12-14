@@ -33,6 +33,12 @@ export interface StyleTokens {
   readonly portRadius: number;
   readonly connectionColor: string;
   readonly connectionWidth: number;
+  /**
+   * Dash pattern of connections: lengths of dash and gap in world units, so it scales
+   * with the zoom. Absent or empty draws a solid line; a pattern that is not a list of
+   * finite, non-negative numbers is ignored (`dashOf`).
+   */
+  readonly connectionDash?: readonly number[];
 }
 
 /** The values one group frame is painted with. */
