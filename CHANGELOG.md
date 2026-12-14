@@ -6,6 +6,15 @@ contain breaking changes.
 
 ## Unreleased
 
+- New: `view.dropTarget` for content that an app drags in from outside the view: `update`, `release`
+  and `cancel`. The view draws a ghost (icon and title, snapped like a node move), reports early
+  whether a drop would be refused, and raises one `"drop"` event with the app's payload and the
+  node's centre and top-left corner. New types `DropTarget`, `DropItem`, `DropResult`, `DropEvent`.
+- Changed: `initialFit` on a view whose model is empty at the first layout now waits and fits once
+  when the first nodes arrive (a document synced after mount), unless the user panned or zoomed
+  first. It did nothing useful before.
+- New: the theme token `connectionDash`, a dash pattern for connections in world units, for all
+  connections, one connection kind or one connection.
 - Changed (breaking): the rejection code `host-refused` is `backend-rejected`.
 - Changed (breaking for TypeScript code that names it): the exported type `StoreOptions` is
   `GraphStructureOptions`. The graph container inside a model is now called the graph structure
