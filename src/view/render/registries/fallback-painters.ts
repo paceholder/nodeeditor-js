@@ -6,6 +6,7 @@
 import { deepFreeze } from "../../platform/deep-freeze.js";
 import { placeholderNodePainter } from "../primitives/placeholder.js";
 import { tracePath } from "../primitives/trace-path.js";
+import { dashOf } from "../theme/resolve-style.js";
 import type {
   ConnectionPainter,
   NodePainter,
@@ -63,7 +64,10 @@ export const fallbackConnectionPainter: ConnectionPainter = deepFreeze({
     ctx.lineWidth = style.connectionWidth * unit;
     ctx.lineCap = "round";
     ctx.strokeStyle = style.connectionColor;
+    const dash = dashOf(style);
+    if (dash.length > 0) ctx.setLineDash([...dash]);
     ctx.stroke();
+    ctx.setLineDash([]);
     // Endpoint dots stay visible at every detail level.
     const r = style.connectionWidth * unit * 1.25;
     ctx.fillStyle = style.connectionColor;

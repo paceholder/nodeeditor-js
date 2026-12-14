@@ -71,10 +71,12 @@ type Entry = keyof typeof ENTRIES;
  * new `pointer` field on overlay anchors.
  * The default icon tint added one name and one value to advanced (`iconTintOf`), so a custom
  * painter that draws icons uses the same rule as the image-symbol preset.
+ * The drop target added four type names to view (`DropTarget`, `DropItem`, `DropResult`,
+ * `DropEvent`), the shapes of `view.dropTarget` and of the `"drop"` event.
  */
 const MAX_NAMES: Record<Entry, number> = {
   core: 325,
-  view: 145,
+  view: 149,
   advanced: 100,
   react: 26,
 };

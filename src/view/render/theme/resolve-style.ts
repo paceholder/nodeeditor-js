@@ -58,6 +58,26 @@ export function resolveGroupStyle(
   return named ? { ...theme, ...named } : theme;
 }
 
+const NO_DASH: readonly number[] = Object.freeze([]);
+const validPatterns = new WeakSet<readonly number[]>();
+
+/**
+ * The dash pattern a style asks for, in world units: the empty pattern (solid) when it has
+ * none or when it is not a list of finite, non-negative numbers that is not all zeros.
+ */
+export function dashOf(style: ResolvedStyle): readonly number[] {
+  const pattern = style.connectionDash;
+  if (pattern === undefined || pattern.length === 0) return NO_DASH;
+  if (validPatterns.has(pattern)) return pattern;
+  const ok =
+    Array.isArray(pattern) &&
+    pattern.every((n) => Number.isFinite(n) && n >= 0) &&
+    pattern.some((n) => n > 0);
+  if (!ok) return NO_DASH;
+  validPatterns.add(pattern);
+  return pattern;
+}
+
 /**
  * The colour for `currentColor` in a monochrome icon: the style's icon tint, or its text
  * colour when no tint is set, so an icon shows on the theme's background by default.

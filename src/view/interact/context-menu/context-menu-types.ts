@@ -14,6 +14,7 @@ import type {
 } from "../../../core/index.js";
 import type { LayerName } from "../../platform/frame-scheduler.js";
 import type { ViewRect } from "../../platform/view-rect.js";
+import type { DropEvent } from "../drop-target/drop-types.js";
 import type { HoverEvent } from "../hover/hover-types.js";
 import type { SelectionState } from "../selection/view-selection.js";
 import type { GestureCancellation, Modifiers } from "../tools/tool-types.js";
@@ -76,6 +77,11 @@ export interface ViewEventMap {
    * pointer gesture, or from a view command. The model is unchanged.
    */
   readonly "connection-rejected": ConnectionRejectedEvent;
+  /**
+   * Content that the app dragged in from outside was released over the view at an accepted
+   * position. The app answers with the ordinary create command.
+   */
+  readonly drop: DropEvent;
   /** A gesture ended because of a change to what it involves, or a lock. */
   readonly "gesture-cancelled": GestureCancelledEvent;
   /**

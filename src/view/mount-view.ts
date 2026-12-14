@@ -11,7 +11,10 @@ import {
   createRouteRegistry,
   DEFAULT_VIEWPORT,
   nodeId,
+  rejectionOf,
 } from "../core/index.js";
+import { isEditable } from "./interact/commands/editable-model.js";
+import { createDropTarget } from "./interact/drop-target/drop-target.js";
 import { createOverlayHost } from "./interact/overlay/overlay-host.js";
 import { createPresence } from "./interact/overlay/presence.js";
 import { createSelectionModel } from "./interact/selection/selection-model.js";
@@ -233,6 +236,9 @@ export function mountView(
   });
   const dirtyAll = (): void => markDirty("background", "scene", "interaction");
 
+  // An initial fit that found the model empty, waiting for the first nodes. A pan or a
+  // zoom before they arrive cancels it.
+  let contentFit: typeof options.initialFit;
   // Runs on the first measurable layout, once, unless the app chose the viewport.
   let pendingInitialFit = options.initialViewport
     ? undefined
@@ -260,7 +266,9 @@ export function mountView(
     if (pendingInitialFit) {
       const fit = pendingInitialFit;
       pendingInitialFit = undefined;
-      editing.fitAll(fit === true ? {} : fit);
+      // An empty model has nothing to fit: wait for the first content, once.
+      if (reader && reader.nodes().length === 0) contentFit = fit;
+      else editing.fitAll(fit === true ? {} : fit);
     }
     dirtyAll();
     // Resizing cleared the canvases. Resize observers run after layout and before the
@@ -270,6 +278,7 @@ export function mountView(
   const viewport = createViewportState(
     metrics,
     () => {
+      contentFit = undefined;
       viewportNotifier.markChanged();
       // The only viewport-only scene reason: the next frame may reuse the bitmap.
       bitmap?.viewportChanged();
@@ -343,6 +352,58 @@ export function mountView(
     viewportNotifier.on((v) => editing.emit("viewport", v)),
   ];
 
+  const dropTarget = createDropTarget({
+    interaction,
+    assetsFor: (ctx, scale) => assets.drawer(ctx, scale),
+    worldAt(clientX, clientY) {
+      if (!metrics.isMeasurable()) return undefined;
+      const r = metrics.clientRect();
+      const { width, height } = metrics.size();
+      const inside =
+        clientX >= r.left &&
+        clientX <= r.left + width &&
+        clientY >= r.top &&
+        clientY <= r.top + height;
+      const at = inside ? viewport.clientToWorld(clientX, clientY) : undefined;
+      return at?.ok ? at.value : undefined;
+    },
+    gridStep: () => editing.toolOptions().gridStep,
+    locked: () => editing.locked(),
+    creationRefusal(nodeType, position) {
+      const model = options.model;
+      if (!model || !isEditable(model)) {
+        return rejectionOf("capability-denied", "The model cannot be edited");
+      }
+      if (nodeType === undefined) return undefined;
+      const answer = model.can({
+        kind: "createNode",
+        type: nodeType,
+        position,
+      });
+      return answer.available ? undefined : answer.rejection;
+    },
+    emit: (event) => editing.emit("drop", event),
+  });
+  // A lock ends a drag in progress.
+  const offDropLock = editing.on("lock", ({ locked }) => {
+    if (locked) dropTarget.end();
+  });
+
+  // The first nodes of a model that was empty at the initial fit: fit them once.
+  const fitFirstContent = (): void => {
+    const fit = contentFit;
+    if (!fit || !reader || reader.nodes().length === 0) return;
+    if (!metrics.isMeasurable()) return;
+    contentFit = undefined;
+    editing.fitAll(fit === true ? {} : fit);
+  };
+  const offContentFit = options.model
+    ? [
+        options.model.on("change", fitFirstContent),
+        options.model.on("reset", fitFirstContent),
+      ]
+    : [];
+
   const offPainters = [
     painters.nodes.onChange(() => markDirty("scene")),
     painters.portGlyphs.onChange(() => markDirty("scene")),
@@ -351,7 +412,10 @@ export function mountView(
     painters.group.onChange(() => markDirty("scene")),
     routeEditors.onChange(() => markDirty("scene")),
     // A ready or failed asset repaints the scene.
-    assets.onChange(() => markDirty("scene")),
+    assets.onChange(() => {
+      markDirty("scene");
+      if (dropTarget.active()) markDirty("interaction");
+    }),
   ];
 
   return {
@@ -384,6 +448,7 @@ export function mountView(
       on: editing.clipboard.on,
     },
     on: editing.on,
+    dropTarget,
     setConnectionChooser: editing.setConnectionChooser,
     toolOptions: editing.toolOptions,
     setToolOptions: editing.setToolOptions,
@@ -446,6 +511,9 @@ export function mountView(
       if (disposed) return;
       disposed = true;
       for (const off of offPainters) off();
+      for (const off of offContentFit) off();
+      offDropLock();
+      dropTarget.dispose();
       for (const off of offViewportHover) off();
       // First: a gesture in flight is cancelled while everything it touches still exists.
       editing.dispose();
