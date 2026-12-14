@@ -8,12 +8,13 @@ change is proposed, reprioritized, finished or archived.
 
 | # | Change | Open tasks | Next step |
 | - | ------ | ---------- | --------- |
-| 1 | [`add-docking`](changes/add-docking/proposal.md) | 10 of 10 | Ready to start |
-| 2 | [`fix-safari-clipboard`](changes/fix-safari-clipboard/proposal.md) | 16 of 16 | Owner decides the scope; needs a real Safari |
-| 3 | [`add-host-integration-checks`](changes/add-host-integration-checks/proposal.md) | 25 of 25 | Ready to start |
-| 4 | [`cache-picking-polylines`](changes/cache-picking-polylines/proposal.md) | 9 of 9 | Owner decides the thresholds |
-| 5 | [`close-archive-gaps`](changes/close-archive-gaps/proposal.md) | 19 of 19 | Needs a reference machine and memory ceiling |
-| 6 | [`add-keyboard-navigation`](changes/add-keyboard-navigation/proposal.md) | 15 of 15 | Owner approval (widens the accessibility decision) |
+| 1 | [`add-design-token-theming`](changes/add-design-token-theming/proposal.md) | 1 of 17 | Review, merge, then archive |
+| 2 | [`add-docking`](changes/add-docking/proposal.md) | 10 of 10 | Ready to start |
+| 3 | [`fix-safari-clipboard`](changes/fix-safari-clipboard/proposal.md) | 16 of 16 | Owner decides the scope; needs a real Safari |
+| 4 | [`add-host-integration-checks`](changes/add-host-integration-checks/proposal.md) | 25 of 25 | Ready to start |
+| 5 | [`cache-picking-polylines`](changes/cache-picking-polylines/proposal.md) | 9 of 9 | Owner decides the thresholds |
+| 6 | [`close-archive-gaps`](changes/close-archive-gaps/proposal.md) | 19 of 19 | Needs a reference machine and memory ceiling |
+| 7 | [`add-keyboard-navigation`](changes/add-keyboard-navigation/proposal.md) | 15 of 15 | Owner approval (widens the accessibility decision) |
 
 ## Ideas
 
@@ -73,6 +74,8 @@ Roughly in order; each needs a proposal first.
     happens today)
 31. Collapsed connections: two ports of chained components that touch directly are joined without a drawn wire, so a chain of physical components reads as one run (needs the schematic port work first)
 32. Drop target extras (nobody has asked yet): take the ghost's size and title from the node type registry when the item names a registered type; an optional adapter that turns native HTML5 drag and drop, and dropped files, into the drop target's calls; a guide recipe for a palette built from the registry's creatable types
+33. Theming extras (nobody has asked yet): forced-colours and high-contrast handling; per-type and per-entity values from CSS, or better a style key in the document that a theme maps to tokens (groups already work this way); the font split into family, size and weight; publishing the effective tokens as CSS variables for HTML on nodes and the app's own panels; Firefox and Safari checks of the CSS layer; tinting a multi-colour SVG
+34. Theming, next steps: one text measurer owned by each view and passed to painters like `assets` (so a font load resets it in one place; replaces the per-document font counter); watching the result of the theme with CSS transitions on hidden probes, which would notice stylesheet swaps and media queries without the attribute list (needs Firefox and Safari checks); the stand-in of a tint change per draw site, not per reference; a review of the uneven CSS names (`--nodeeditor-selection-color`, `--nodeeditor-error-color` next to `--nodeeditor-text-color`) before 1.0
 
 ## Housekeeping
 
