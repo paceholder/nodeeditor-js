@@ -57,7 +57,7 @@ All options are optional:
 | `verdicts`        | Where connection verdicts come from. Default: the model's own `verdicts`, present when it was created with a `connectionValidator` ([verdicts](#verdicts-connecting-while-a-validator-decides)). |
 | `initialViewport` | `{ zoom, panX, panY }`. |
 | `zoomLimits`      | `{ min?, max? }`: narrows the zoom range for this view ([section 8](#8-viewport-picking-and-coordinate-conversion)). |
-| `initialFit`      | `true` or `{ paddingPx, maxZoom }`: fit the content once when the container first has a size; skipped when `initialViewport` is given ([section 8](#8-viewport-picking-and-coordinate-conversion)). |
+| `initialFit`      | `true` or `{ paddingPx, maxZoom }`: fit the content once when the container first has a size, or when the first nodes arrive if the model is still empty then and the user has not moved the view; skipped when `initialViewport` is given ([section 8](#8-viewport-picking-and-coordinate-conversion)). |
 | `locked`          | Start with editing refused ([the view lock](#the-view-lock)). Default: unlocked. |
 | `label`           | The accessible name of the editor. Default: "Node editor". |
 | `gestureBitmap`   | `{ minVisible?, settleMs?, maxZoomRatio?, maxUncovered? }`: reuse the last scene frame as a picture while panning or zooming a large visible set ([section 7](#reusing-the-last-frame-during-a-gesture)). Off when absent. |
@@ -534,6 +534,16 @@ unset, the style's `textColor` is used. Set it in the theme, or per node type or
 through the overrides; a theme change recolours the icons without reloading them. A painter
 of your own gets the same colour with `iconTintOf(style)` from
 `@paceholder/nodeeditor-js/view/advanced`.
+
+**Dashed connections.** `connectionDash` is the dash pattern of connections: lengths of dash and
+gap in world units, so the pattern scales with the zoom (unlike the line width, which is in
+pixels while `screenSpaceLines` is on). Absent or empty is solid, so
+`view.setTheme({ connectionDash: [6, 3] })` dashes every connection and
+`view.setTheme({ connectionDash: [] })` turns it off. It follows the override tables, so
+`typeOverrides: { signal: { connectionDash: [2, 2] } }` dashes one connection kind. A pattern
+with a negative or non-finite number is ignored by the built-in painters, and the overview
+level (zoomed far out) draws connections solid; a painter of your own reads
+`style.connectionDash` and checks it itself.
 
 **Group frames** have their own tokens (`groupFill`, `groupStroke`, `groupTitleColor`,
 `groupRadius`, `groupJoin`) and a `groupStyles` table of named styles that a group's
@@ -1206,6 +1216,7 @@ unsubscribe function:
 | `"gesture-cancelled"` | A gesture ended because of something other than the user ([verdicts](#verdicts-connecting-while-a-validator-decides)). |
 | `"paint-error"` | A painter threw ([section 3](#when-a-painter-throws)). |
 | `"context-menu"` | The user asked for a context menu (below). |
+| `"drop"` | Content that your app dragged in was released over the view ([drop target](#drop-target-content-dragged-in-from-outside)). |
 | `"group-title-edit"` | The user asked to edit a group's title while the built-in title editor is off (see [groups](groups.md)). |
 
 There is no other subscription style on the viewport or the selection.
@@ -1351,6 +1362,47 @@ answer arrives, without the pointer moving.
 
 Demo 4 (`demos/04-ports-and-rules/rules.ts`) wires a delayed validator that can refuse
 new links into the Logger.
+
+### Drop target: content dragged in from outside
+
+Dragging a component from your own library tree onto the canvas is your app's gesture: it owns
+the drag source (pointer events or native drag and drop). The view owns the ghost, the grid
+snap and the report. Feed `view.dropTarget` the pointer while the content is over the view:
+
+```ts
+const item = {
+  payload: { component: "pump" },            // yours; the view never reads it
+  size: { width: 120, height: 60 },          // the node's size in world units
+  title: "Pump",                             // drawn below the ghost
+  icon: { asset: "pump.svg", tint: "#7fb0e0" }, // the key the node painter resolves
+  nodeType: "pump",                          // lets update refuse early
+};
+
+window.addEventListener("pointermove", (e) => {
+  const state = view.dropTarget.update(e.clientX, e.clientY, item);
+  // state.inside, state.position (centre), state.topLeft, state.rejection
+});
+window.addEventListener("pointerup", () => view.dropTarget.release());
+window.addEventListener("keydown", (e) => e.key === "Escape" && view.dropTarget.cancel());
+
+view.on("drop", ({ payload, position, topLeft }) => {
+  // The ordinary create command: permissions, the backend's answer, placeholders and
+  // history work as for any other creation.
+  model.execute({ kind: "createNode", type: "pump", position });
+});
+```
+
+- `update` returns where a drop would land and why it would be refused. The ghost is drawn in
+  the refused state when the view is locked, when the model cannot be edited, or when the model
+  does not allow creating `nodeType` (without a `nodeType` only the first two are checked).
+  Outside the view `update` returns `{ inside: false }` and no ghost is drawn.
+- The ghost is centred on the pointer. With a `gridStep` its top-left corner snaps to the grid,
+  as a moved node's corner does, and `position` (the node's centre, what `createNode` takes)
+  and `topLeft` both follow from the snapped bounds.
+- `release()` raises one `"drop"` event when the last position was accepted, then clears the
+  ghost; `cancel()` clears it without an event. Locking the view or disposing it ends a drag.
+- The view creates nothing itself, so a backend that names nodes is asked exactly as for a
+  creation from a menu.
 
 ## 12. Clipboard and your own commands
 

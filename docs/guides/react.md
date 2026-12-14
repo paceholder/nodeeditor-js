@@ -148,7 +148,9 @@ compared by its `min` and `max`, so an inline object is fine and a change update
 mounted view. A value the view cannot use (a `min` above the `max`, say) is ignored with a
 development warning and the previous limits stay, so a transient bad value from state
 cannot unmount the tree. `initialFit` fits the content once when the view first has a size
-and is skipped when `initialViewport` is given.
+(or, for a model that is empty then, when its first nodes arrive, unless the user moved the
+view first) and is skipped when `initialViewport` is given. The handle's `dropTarget` is the same
+object as on a plain view ([drop target](view.md#drop-target-content-dragged-in-from-outside)).
 
 ## 3. The lock: uncontrolled or controlled
 
