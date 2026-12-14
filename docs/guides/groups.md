@@ -196,7 +196,7 @@ your own, can draw the same icons with `drawPadlock(ctx, box, locked, lineWidth)
 fill and stroke with the context's current colors.
 
 Colors come from the theme: `groupFill`, `groupStroke`, `groupTitleColor`, `groupRadius`,
-`groupJoin`. A group's `style` key selects a named style; an unknown key uses the default.
+`groupJoinColor`. A group's `style` key selects a named style; an unknown key uses the default.
 
 ```ts
 view.setTheme({

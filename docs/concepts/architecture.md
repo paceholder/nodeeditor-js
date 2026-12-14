@@ -307,7 +307,8 @@ The names app code meets most often:
 5. `mountView()`: puts a model on screen and returns the view handle.
 6. Painters (`createPainterRegistries` and the presets): what nodes, ports and wires
    look like; node geometry is a separate registration.
-7. Theme (`DEFAULT_THEME`, `mergeTheme`, `view.setTheme`).
+7. Theme (`DEFAULT_THEME`, `mergeTheme`, `view.setTheme`, and the page's CSS custom
+   properties, which the view reads itself).
 8. Tools (`defaultToolSlots()` and the tool contract): how input becomes edits.
 9. Selection (`view.selection`): belongs to the view, never to the document.
 
@@ -331,7 +332,9 @@ This section answers which rules decide where a piece of code belongs.
   override (`typeOverrides`, keyed by node type, port type key or connection kind) changes
   one kind of entity; an entity override (`entityOverrides`, keyed by ID) changes one
   entity and wins over the type. Groups pick a named style from `groupStyles` by their
-  `style` key instead. The theme belongs to the view, so two views of one model can look
+  `style` key instead. The theme is layered: the built-in default, then the CSS custom
+  properties of the page (design tokens, so an app's own design system and its light and
+  dark modes reach the canvas), then what code sets, which wins. The theme belongs to the view, so two views of one model can look
   different, and nothing about style is in the document except a group's `style` key.
 - **Stable identity.** Entities are addressed by opaque IDs, never by array index, label
   or position, and a deleted ID is never handed out again.
@@ -766,7 +769,7 @@ src/view/                                             (@paceholder/nodeeditor-js
               frame-scheduler.ts, viewport-state.ts, model-binding.ts,
               render-stats.ts, zoom-limits.ts, pending-state.ts
   render/     primitives/        grid, path tracing, placeholder, icons, paint frame
-              theme/             theme tokens, style resolution
+              theme/             theme tokens, style resolution, reading the page's CSS
               assets/            asset service, SVG screening,
                                  zoom buckets, bitmap cache
               registries/        painter contracts and registries, route editor

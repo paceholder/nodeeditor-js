@@ -57,6 +57,7 @@ All options are optional:
 | `verdicts`        | Where connection verdicts come from. Default: the model's own `verdicts`, present when it was created with a `connectionValidator` ([verdicts](#verdicts-connecting-while-a-validator-decides)). |
 | `initialViewport` | `{ zoom, panX, panY }`. |
 | `zoomLimits`      | `{ min?, max? }`: narrows the zoom range for this view ([section 8](#8-viewport-picking-and-coordinate-conversion)). |
+| `cssTheme`        | `false` turns the CSS layer of the theme off; read at mount ([design tokens](theming.md)). |
 | `initialFit`      | `true` or `{ paddingPx, maxZoom }`: fit the content once when the container first has a size, or when the first nodes arrive if the model is still empty then and the user has not moved the view; skipped when `initialViewport` is given ([section 8](#8-viewport-picking-and-coordinate-conversion)). |
 | `locked`          | Start with editing refused ([the view lock](#the-view-lock)). Default: unlocked. |
 | `label`           | The accessible name of the editor. Default: "Node editor". |
@@ -442,14 +443,14 @@ painter or detail level can hide them.
 Node badges are round filled discs of constant size on screen, in one row on the node's top
 edge: the first is centred on the body's top-right corner, the next ones further left with
 a small gap between discs. They are drawn in the node's own space, so they turn with a
-rotated node. An `error` or `warning` `status` gives a plain dot in the theme's `error` or
-`warning` colour.
+rotated node. An `error` or `warning` `status` gives a plain dot in the theme's `errorColor` or
+`warningColor` colour.
 
 A selected node that the current drag cannot move (the view is locked, or a capability
 denies the move) gets a padlock badge for the duration of the drag, first in the row: a
-larger disc in the `warning` colour holding a closed padlock. It is the same icon, at the
+larger disc in the `warningColor` colour holding a closed padlock. It is the same icon, at the
 same size and line width, as a group frame's padlock (its box side is the group frame
-metric `lockSizePx`), drawn in whichever of `background` and `textColor` contrasts more with
+metric `lockSizePx`), drawn in whichever of `backgroundColor` and `textColor` contrasts more with
 the disc. Badges differ by shape and size, not only by colour. Only the scene layer repaints
 for the padlock, once when the drag starts and once when it ends.
 
@@ -464,7 +465,7 @@ reaches the console.
 A painter that threw is not called again for that node or connection until the entity
 changes, the painter is replaced or the theme changes, so it is reported once, not on every
 frame. Meanwhile the entity shows an error state: a node is drawn as a dashed outline in the
-theme's `error` colour with an error badge, and a connection as a dashed line in that
+theme's `errorColor` colour with an error badge, and a connection as a dashed line in that
 colour. A port glyph that throws loses only its own glyph, and is not called again for that
 port under the same conditions.
 
@@ -484,12 +485,13 @@ one kind of entity or for one entity.
 
 A theme is plain data (`ThemeTokens`): colours, line widths, fonts, grid spacing, selection
 colour, port shape, and the level-of-detail thresholds. Painters read it through `style`.
-Each view owns its theme, so two views of one model can look different.
+Each view owns its theme, so two views of one model can look different. You can set it in
+code, as below, or from CSS custom properties ([design tokens](theming.md)).
 
 ```ts
 const view = mountView(container, {
   model,
-  theme: { background: "#101418", nodeStroke: "#9fb3c8" },
+  theme: { backgroundColor: "#101418", nodeStroke: "#9fb3c8" },
 });
 
 view.theme().connectionColor;                // read the current tokens
@@ -497,6 +499,13 @@ view.setTheme({ gridSpacing: 40 });          // patch; scalars replace
 ```
 
 `setTheme` repaints the background and scene layers and never touches geometry.
+
+### Design tokens, light and dark, your own design system
+
+A theme can also come from CSS custom properties such as `--nodeeditor-node-fill`, which the view
+reads from its own element and follows when the page changes (a class, a theme attribute, the
+system's light or dark setting). That is covered, with every setting, in the
+[theming guide](theming.md). The rest of this section is about code.
 
 Overrides tailor individual node types, port types, connection kinds or single entities:
 
@@ -519,7 +528,7 @@ view.setTheme({ typeOverrides: { pump: undefined } });
 ```
 
 To state the whole theme at once, pass `{ replace: true }`: the patch is then applied to the
-default theme, as at mount, and earlier patches no longer count. `setToolOptions(patch,
+default theme and the CSS layer, as at mount, and earlier patches no longer count. `setToolOptions(patch,
 { replace: true })` likewise makes the patch the whole set of tool overrides. The React
 component uses these two forms for its `theme` and `input.toolOptions` props.
 
@@ -546,7 +555,7 @@ level (zoomed far out) draws connections solid; a painter of your own reads
 `style.connectionDash` and checks it itself.
 
 **Group frames** have their own tokens (`groupFill`, `groupStroke`, `groupTitleColor`,
-`groupRadius`, `groupJoin`) and a `groupStyles` table of named styles that a group's
+`groupRadius`, `groupJoinColor`) and a `groupStyles` table of named styles that a group's
 `style` key selects; the frame painter is the single slot `painters.group`. The frame, its
 lock and pin icons and the styles are described in
 [groups](groups.md#5-painting-and-styles).
@@ -1211,6 +1220,7 @@ unsubscribe function:
 | `"selection"` | The selection or its primary entity changed; same value as `view.selection.state()`. |
 | `"hover"` | The entity under a resting pointer changed (below). |
 | `"lock"` | The view lock changed. |
+| `"theme"` | The theme the view paints with changed: a `setTheme` call, or the page's custom properties ([design tokens](theming.md)). |
 | `"availability"` | What a command can do changed for a reason no other event reports: a command was registered or removed, the clipboard buffer was filled, or the zoom limits moved. |
 | `"connection-rejected"` | A connection was refused ([verdicts](#verdicts-connecting-while-a-validator-decides)). |
 | `"gesture-cancelled"` | A gesture ended because of something other than the user ([verdicts](#verdicts-connecting-while-a-validator-decides)). |
@@ -1591,4 +1601,4 @@ them with live reload, and the site built from `main` is at
 <https://paceholder.github.io/nodeeditor-js/>. Demo 1 (`demos/01-first-graph`) is the
 smallest: a model, a view, a context menu and the undo history.
 
-Previous: [Using the model](using-the-model.md) | Next: [React](react.md)
+Previous: [Using the model](using-the-model.md) | Next: [Theming](theming.md)
