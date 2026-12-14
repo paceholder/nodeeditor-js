@@ -70,7 +70,7 @@ describe("default keymap", () => {
     expect(command(other, key("Delete", { ctrlKey: true }))).toBeUndefined();
   });
 
-  it("hosts can replace the bindings", () => {
+  it("apps can replace the bindings", () => {
     const custom = createKeymap("other", [
       { chord: "F", command: "view.fitAll" },
     ]);
@@ -188,9 +188,9 @@ describe("one step per held key", () => {
     expect(repeat(key("m", { shiftKey: true }))).toBe(false);
     expect(repeat(key("d", { ctrlKey: true }))).toBe(false);
     expect(repeat(key("z", { ctrlKey: true }))).toBe(true);
-    // A host binding repeats unless it says otherwise.
-    const host = createKeymap("other", [{ chord: "X", command: "host.x" }]);
-    expect(host.resolve(key("x"), 1)?.repeat).toBe(true);
+    // An app binding repeats unless it says otherwise.
+    const app = createKeymap("other", [{ chord: "X", command: "app.x" }]);
+    expect(app.resolve(key("x"), 1)?.repeat).toBe(true);
   });
 });
 
@@ -204,7 +204,7 @@ describe("native clipboard bindings are only for copy, cut and paste", () => {
   it("a native mark on any other command is ignored", () => {
     const m = createKeymap("other", [
       { chord: "Mod+Z", command: COMMAND_IDS.undo, native: true },
-      { chord: "Mod+D", command: "host.duplicate", native: true },
+      { chord: "Mod+D", command: "app.duplicate", native: true },
     ]);
     expect(m.resolve(key("z", { ctrlKey: true }), 1)).toMatchObject({
       command: COMMAND_IDS.undo,

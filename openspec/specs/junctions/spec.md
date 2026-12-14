@@ -9,7 +9,7 @@ patch machinery, without built-in application meaning.
 ## Requirements
 
 ### Requirement: Crossing versus meeting point
-The view SHALL distinguish visual crossings from logical meeting points. A filled meeting indicator SHALL appear only where the model or host policy identifies a shared attachment.
+The view SHALL distinguish visual crossings from logical meeting points. A filled meeting indicator SHALL appear only where the model or the app's policy identifies a shared attachment.
 
 #### Scenario: Two paths cross
 - **WHEN** two unrelated connections cross visually
@@ -20,7 +20,7 @@ The view SHALL distinguish visual crossings from logical meeting points. A fille
 - **THEN** a meeting indicator is drawn at the junction
 
 ### Requirement: Drop on route requests a branch plan
-Dropping a connection onto an existing route SHALL request a branch plan from policy. The host MAY reject it, attach to an existing junction, or materialize a new identifiable junction with dynamic ports.
+Dropping a connection onto an existing route SHALL request a branch plan from policy. The app MAY reject it, attach to an existing junction, or materialize a new identifiable junction with dynamic ports.
 
 #### Scenario: Branch accepted
 - **WHEN** a user drops a new connection onto a branchable route and policy materializes a junction
@@ -41,7 +41,7 @@ Junction creation, route split or replacement, port growth, and new bindings SHA
 A junction's appearance, compatibility, labels, port count, and limits SHALL be defined through the normal node type, geometry, painter, and policy extension points. The library SHALL NOT interpret multi-way attachment.
 
 #### Scenario: Custom junction type
-- **WHEN** a host registers a junction type with a custom painter and a maximum of four ports
+- **WHEN** an app registers a junction type with a custom painter and a maximum of four ports
 - **THEN** junctions of that type use the painter and a fifth attachment is rejected by policy
 
 ### Requirement: Explicit junction removal

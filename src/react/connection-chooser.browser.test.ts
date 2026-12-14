@@ -62,8 +62,8 @@ function Probe(props: { into: Seen }): null {
   return null;
 }
 
-/** A host whose chooser is a new function on every render and sets state when asked. */
-function StatefulHost(props: {
+/** An app component whose chooser is a new function on every render and sets state when asked. */
+function StatefulApp(props: {
   model: ReturnType<typeof makeModel>;
   seen: Seen;
   settles: Array<(key: string | undefined) => void>;
@@ -114,13 +114,13 @@ const connect = (seen: Seen) =>
   });
 
 describe("connection chooser prop", () => {
-  it("an inline chooser that sets host state does not abort the choice it just opened", async () => {
+  it("an inline chooser that sets app state does not abort the choice it just opened", async () => {
     const model = makeModel();
     const seen: Seen = { view: null };
     const settles: Array<(key: string | undefined) => void> = [];
     const aborted: boolean[] = [];
     const r = await renderReact(
-      createElement(StatefulHost, { model, seen, settles, aborted }),
+      createElement(StatefulApp, { model, seen, settles, aborted }),
     );
     rendered.push(r);
     await frames();

@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import { MisuseError } from "../../base/result.js";
 import { loadSnapshot } from "../snapshot/load.js";
 import {
-  hostSnapshot,
+  backendSnapshot,
   seeded,
   seededModel,
   titleOf,
@@ -10,7 +10,7 @@ import {
 } from "./test-kit.js";
 
 const titled = (title: string) =>
-  hostSnapshot((s) => {
+  backendSnapshot((s) => {
     (s.nodes[1] as { title: string }).title = title;
   });
 
@@ -45,7 +45,7 @@ describe("revisioned snapshot push, an incremental external change", () => {
     expect(titleOf(adapter, "B")).toBe("newer");
   });
 
-  it("a host comparison replaces the numeric default for tokens of its own", () => {
+  it("a comparison the app supplies replaces the numeric default for the backend's own tokens", () => {
     const compareRevisions = vi.fn((a: unknown, b: unknown) =>
       String(a).localeCompare(String(b)),
     );
@@ -63,7 +63,7 @@ describe("revisioned snapshot push, an incremental external change", () => {
     expect(() => adapter.syncGraph(titled("x"), "v2")).toThrow(MisuseError);
   });
 
-  it("the host token never appears as the library's integer revision", () => {
+  it("the backend token never appears as the library's integer revision", () => {
     const { model } = seededModel();
     const start = model.revision();
     const result = model.syncGraph(titled("big"), 1_000_000);
@@ -77,7 +77,7 @@ describe("revisioned snapshot push, an incremental external change", () => {
   it("a refused push does not advance the last revision", () => {
     const { adapter } = seeded();
     adapter.syncGraph(titled("one"), 1);
-    const bad = hostSnapshot((s) => {
+    const bad = backendSnapshot((s) => {
       s.connections.push({
         id: "dangling",
         from: { node: "A", port: "A.out" },
@@ -111,7 +111,7 @@ describe("revisioned snapshot push, an incremental external change", () => {
   it("replacing the document forgets the last revision", () => {
     const { model } = seededModel();
     model.syncGraph(titled("nine"), 9);
-    expect(loadSnapshot(model, hostSnapshot()).ok).toBe(true);
+    expect(loadSnapshot(model, backendSnapshot()).ok).toBe(true);
     expect(model.syncGraph(titled("one"), 1).status).toBe("applied");
   });
 });

@@ -210,7 +210,7 @@ kbd {
   font-size: 0.95em;
 }
 
-/* A control drawn inside a node by the host. */
+/* A control drawn inside a node by the app. */
 .g-node-slider {
   display: flex;
   align-items: center;
@@ -231,7 +231,7 @@ kbd {
   font-variant-numeric: tabular-nums;
 }
 
-/* A readout drawn inside a node by the host: one row per input, then the mixed colour. */
+/* A readout drawn inside a node by the app: one row per input, then the mixed colour. */
 .g-node-readout {
   box-sizing: border-box;
   width: 232px;
@@ -365,7 +365,7 @@ kbd {
   font-size: 12px;
 }
 
-/* A host context menu in the editor's overlay. */
+/* The app's own context menu in the editor's overlay. */
 .g-menu {
   display: flex;
   flex-direction: column;

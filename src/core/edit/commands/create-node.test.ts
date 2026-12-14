@@ -236,7 +236,7 @@ describe("paste, duplicate and unavailable creation: paste fragments under a del
     ]);
   });
 
-  it("an invalid or oversized fragment is rejected and the host is not called", () => {
+  it("an invalid or oversized fragment is rejected and the backend is not called", () => {
     const { model, intents, seed, pair } = delegatingModel({ maxNodes: 1 });
     const broken = {
       kind: "paste",

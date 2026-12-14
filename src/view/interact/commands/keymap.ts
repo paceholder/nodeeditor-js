@@ -1,7 +1,7 @@
 /**
  * Keymap (D9). Chords resolve to command IDs, so a shortcut runs the same
  * command as the API. `Mod` is Cmd on macOS and Ctrl elsewhere; the platform is injected
- * (detection reads `navigator` only when the host asks, never at import: the server rendering safety rule).
+ * (detection reads `navigator` only when the app asks, never at import: the server rendering safety rule).
  */
 import { deepFreeze } from "../../platform/deep-freeze.js";
 import { COMMAND_IDS } from "./builtin-commands.js";

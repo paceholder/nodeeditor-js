@@ -1,5 +1,5 @@
 /**
- * Host verdicts for a picked connection alternative. Adapts the verdict
+ * Connection validator verdicts for a picked connection alternative. Adapts the verdict
  * driver, the model's dry-run planner and the tool context to the narrow
  * `ChoiceVerification` the choice controller needs. DOM-free.
  */

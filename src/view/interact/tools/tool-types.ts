@@ -106,7 +106,7 @@ export type CancelReason =
   | "entity-changed"
   /** The view was locked. */
   | "locked"
-  /** A press started a new gesture while one waited for a host verdict. */
+  /** A press started a new gesture while one waited for a validator verdict. */
   | "new-press"
   /**
    * A move arrived without the button that started the gesture: the browser never
@@ -152,7 +152,7 @@ export type ToolInput =
     }
   | { readonly type: "cancel"; readonly reason: CancelReason }
   /**
-   * A host verdict settled, or one a tool may have read went away: evaluations
+   * A validator verdict settled, or one a tool may have read went away: evaluations
    * are dropped and a gesture that shows or waits on a pending target re-reads it.
    */
   | { readonly type: "verdict" };
@@ -187,10 +187,10 @@ export type ToolEffect =
   | { readonly type: "select"; readonly change: SelectionChange }
   | { readonly type: "viewport"; readonly op: ViewportOp }
   | { readonly type: "cursor"; readonly cursor: CursorKind }
-  /** Ask the host chooser to pick a policy alternative; the preview stays. */
+  /** Ask the app's chooser to pick a policy alternative; the preview stays. */
   | { readonly type: "choose"; readonly request: ChoiceRelease }
   /**
-   * Start the host validator for this pair if it has no verdict yet; evaluating never
+   * Start the connection validator for this pair if it has no verdict yet; evaluating never
    * does. Safe to repeat: a request in flight is joined.
    */
   | {
@@ -207,7 +207,7 @@ export type ToolEffect =
       readonly target: Endpoint;
       readonly command?: Command;
     }
-  /** A connection was refused during the gesture; the host may show the reason. */
+  /** A connection was refused during the gesture; the app may show the reason. */
   | { readonly type: "reject"; readonly rejection: Rejection }
   /** Open the title editor of a group (a double-click on its title strip). */
   | { readonly type: "edit-group-title"; readonly group: GroupId };
@@ -258,10 +258,10 @@ export interface ToolContext {
    */
   canDetach(connection: ConnectionId): Availability;
   readonly options: ToolOptions;
-  /** A host connection chooser is installed. */
+  /** An app connection chooser is installed. */
   readonly chooserInstalled: boolean;
   /**
-   * A host validator can answer pending connections. Without one a pending
+   * A connection validator can answer pending connections. Without one a pending
    * target is never waited for, since no verdict would ever arrive.
    */
   readonly verdictsInstalled: boolean;

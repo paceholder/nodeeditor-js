@@ -2,9 +2,9 @@
  * Snapshot sync: an incremental external change, never a reset.
  *
  * 1. Validate with the shared validator and its size limits and decode payloads; a
- *    problem refuses the sync with nothing changed. A sync whose host revision is older
+ *    problem refuses the sync with nothing changed. A sync whose backend revision is older
  *    than the last applied one is then ignored as stale, again with nothing changed and
- *    no event. The host revision is the host's token and never the library's revision.
+ *    no event. The backend revision is the backend's token and never the library's revision.
  * 2. The snapshot is the candidate confirmed state. Rebase the pending edits on a scratch
  *    copy of it: an edit it already holds is skipped, one that no longer applies becomes a
  *    conflict.
@@ -39,7 +39,7 @@ const refused = (rejection: readonly SnapshotError[]): SyncOutcome => ({
 });
 
 function isStale(state: SyncState, revision: unknown): boolean {
-  const last = state.lastHostRevision;
+  const last = state.lastBackendRevision;
   return (
     revision !== undefined &&
     last !== undefined &&
@@ -90,7 +90,7 @@ export function pushNow(
   if (!patch.ok) return refused(patch.rejection);
 
   state.confirmed = candidate;
-  if (revision !== undefined) state.lastHostRevision = { value: revision };
+  if (revision !== undefined) state.lastBackendRevision = { value: revision };
   state.counters = advanceIdCounters(state.generator, state.counters, {
     ops: [],
     idCounters: replacement.idCounters,

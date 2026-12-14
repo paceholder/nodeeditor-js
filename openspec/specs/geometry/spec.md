@@ -143,7 +143,7 @@ Index query results consumed for painting or picking SHALL be returned in, or so
 The geometry scene is the derived set of node and connection bounds, hit shapes and paths that painting and picking query through a spatial index. The scene SHALL leave out (neither paint nor hit) a node or connection whose computed bounds are not finite, and the built-in spatial indexes SHALL refuse a non-finite box with a misuse error, so one bad entry can never hide the others from queries.
 
 #### Scenario: A geometry that returns NaN bounds
-- **WHEN** a host geometry returns NaN painted bounds for one node among others
+- **WHEN** a geometry supplied by the app returns NaN painted bounds for one node among others
 - **THEN** that node is not in the scene and a rectangle query and a pick still find every other node
 
 #### Scenario: Inserting a NaN box
@@ -161,5 +161,5 @@ The AABB tree stores each entry under a box enlarged by a margin, so small moves
 A node geometry answers bounds, hit shape and port anchors from the node's record. A geometry SHALL be able to declare which content fields (`title`, `status`, `payload`, `capabilities`) its answers depend on, and the scene SHALL rebuild the node and its connections when one of those fields changes. Changes of undeclared content fields SHALL NOT rebuild the node's geometry.
 
 #### Scenario: A geometry sized from the title
-- **WHEN** a host geometry that declares `title` sizes the node from its title, and the title changes
+- **WHEN** a geometry supplied by the app that declares `title` sizes the node from its title, and the title changes
 - **THEN** the scene's node bounds follow the new title

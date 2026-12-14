@@ -25,7 +25,7 @@ export type CandidateState =
   | "occupied"
   | "unavailable"
   | "pending"
-  /** The policy offers several alternatives; a host chooser picks one. */
+  /** The policy offers several alternatives; the app's chooser picks one. */
   | "choice";
 
 export interface ConnectionEvaluation {

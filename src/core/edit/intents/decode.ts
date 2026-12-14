@@ -110,7 +110,7 @@ export function decodeIntents(
     slot<"move">("move", () => ({ kind: "move", nodes: [], routes: [] }));
 
   for (const op of ops) {
-    // Group edits have no intent of their own; a host sees them as raw operations.
+    // Group edits have no intent of their own; the app sees them as raw operations.
     if (op.entity === "group") {
       other(op);
       continue;

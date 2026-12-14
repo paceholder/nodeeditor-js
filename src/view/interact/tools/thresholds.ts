@@ -14,7 +14,7 @@ export interface GroupOptions {
   readonly dragMembership: boolean;
   /**
    * Double-click on a title and F2 open the built-in text editor. Off: the view raises
-   * the `group-title-edit` event instead, for a host editor.
+   * the `group-title-edit` event instead, for an app editor.
    */
   readonly titleEditor: boolean;
 }
@@ -108,7 +108,7 @@ export const DEFAULT_TOOL_OPTIONS: ToolOptions = deepFreeze({
   reconnect: false,
 });
 
-/** `ToolOptions` as a host gives them: nested group and reconnect options may be partial. */
+/** `ToolOptions` as app code gives them: nested group and reconnect options may be partial. */
 export type ToolOptionsInput = Partial<
   Omit<ToolOptions, "groups" | "reconnect">
 > & {

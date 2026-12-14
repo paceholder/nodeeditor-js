@@ -36,7 +36,7 @@ export function contextOf(
   };
 }
 
-/** Put a non-JSON payload on a node, the way a host with Dates in payloads would. */
+/** Put a non-JSON payload on a node, the way an app with Dates in payloads would. */
 export function setRawPayload(
   model: GraphModel,
   id: NodeId,

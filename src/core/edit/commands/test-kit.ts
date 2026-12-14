@@ -86,7 +86,7 @@ export function firstConnection(model: GraphModel): ConnectionId {
 }
 
 /**
- * A model over an adapter whose nodes are named by the host: a local adapter seeded
+ * A model over an adapter whose nodes are named by the backend: a local adapter seeded
  * with `seed`'s document, declaring delegated creation and recording what it is handed.
  * The generator counts every call, so a test can prove no ID was minted.
  */

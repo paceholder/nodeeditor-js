@@ -49,7 +49,7 @@ describe("verifyConnections", () => {
     expect(model.reader.connections()).toHaveLength(2);
   });
 
-  it("rejects with the verdict's reason when the host refuses the connection", async () => {
+  it("rejects with the verdict's reason when the connection validator refuses the connection", async () => {
     const reason = {
       code: "type-mismatch" as const,
       message: "Not these two",

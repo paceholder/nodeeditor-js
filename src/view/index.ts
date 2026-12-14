@@ -1,5 +1,5 @@
-// Framework-independent browser view (Canvas2D symbol renderer, tools, overlays): what a
-// host needs to mount and customize an editor. Core names come from `@paceholder/nodeeditor-js` and
+// Framework-independent browser view (Canvas2D symbol renderer, tools, overlays): what
+// app code needs to mount and customize an editor. Core names come from `@paceholder/nodeeditor-js` and
 // building blocks from `@paceholder/nodeeditor-js/view/advanced`; no name has two paths.
 // Browser APIs may only be touched during explicit mount, never at import time.
 

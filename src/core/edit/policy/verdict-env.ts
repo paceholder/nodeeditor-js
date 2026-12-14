@@ -43,7 +43,7 @@ export const globalTimers: VerdictTimers = {
 export function globalAbortController(): AbortControllerLike {
   if (!globals.AbortController) {
     throw new MisuseError(
-      "The host validator needs AbortController: inject `createAbortController` in this environment",
+      "The connection validator needs AbortController: inject `createAbortController` in this environment",
     );
   }
   return new globals.AbortController();

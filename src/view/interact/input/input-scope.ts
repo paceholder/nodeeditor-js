@@ -4,7 +4,7 @@
  * shortcuts; keys typed into a field, `contentEditable` hosts (overlay editors included)
  * and IME composition are left to the page.
  *
- * Host content in the overlay is sorted by `targetRole`: a control in it handles its own
+ * App content in the overlay is sorted by `targetRole`: a control in it handles its own
  * input, an overlay in `"all"` pointer mode keeps every pointer event, and the rest of a
  * `"controls"` overlay is treated as the canvas underneath.
  */
@@ -75,7 +75,7 @@ export function shouldHandleKey(event: KeyboardEvent): boolean {
 }
 
 /**
- * True when the event came from host DOM placed in the overlay (not the overlay layer
+ * True when the event came from app DOM placed in the overlay (not the overlay layer
  * itself), whatever its pointer mode.
  */
 export function isOverlayContent(
@@ -115,7 +115,7 @@ const isControl = (el: ElementLike): boolean =>
 
 /**
  * The elements from the target up to the attached overlay element (a child of the overlay
- * layer), or undefined when the target is not inside the overlay's host content.
+ * layer), or undefined when the target is not inside the overlay's app content.
  */
 function attachedPath(
   target: EventTarget | null,

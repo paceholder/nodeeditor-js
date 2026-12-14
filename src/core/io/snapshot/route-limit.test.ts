@@ -58,7 +58,7 @@ describe("route constraints are bounded", () => {
     ]);
   });
 
-  it("a host can lower the snapshot limit", () => {
+  it("the app can lower the snapshot limit", () => {
     const r = validateSnapshot(snapshotWithRoute(pins(5)), {
       limits: { maxRouteConstraints: 4 },
     });

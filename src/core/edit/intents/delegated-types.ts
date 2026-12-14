@@ -1,10 +1,10 @@
 /**
- * Creation intents handed to a host that names nodes and their ports.
+ * Creation intents handed to a backend that names nodes and their ports.
  *
  * An adapter whose `nodeCreation` is `"delegated"` never creates a node locally: the
- * planner builds one of these instead of a patch, and the adapter hands it to the host
+ * planner builds one of these instead of a patch, and the adapter hands it to the backend
  * through `delegate`. Unlike the decoded intents, these carry no library IDs for what is
- * to be created, because the host has not named it yet; entities inside a fragment are
+ * to be created, because the backend has not named it yet; entities inside a fragment are
  * addressed with keys local to the fragment.
  */
 import type {
@@ -21,7 +21,7 @@ import type {
 } from "../../data/model/records.js";
 import type { Vec2 } from "../../data/model/values.js";
 
-/** Create one node of a registered type; the host names it and its ports. */
+/** Create one node of a registered type; the backend names it and its ports. */
 export interface DelegatedCreateNode {
   readonly kind: "create-node";
   readonly operationId: OperationId;
@@ -81,7 +81,7 @@ export interface FragmentConnectionIntent {
 }
 
 /**
- * Create a validated fragment (a paste; a duplicate is a `DelegatedDuplicate`). The host creates the nodes, then the
+ * Create a validated fragment (a paste; a duplicate is a `DelegatedDuplicate`). The backend creates the nodes, then the
  * connections between the ports it named, adding `offset` to every fragment position.
  * Connections to existing ports appear only when the command asked to preserve them.
  */
@@ -90,14 +90,14 @@ export interface DelegatedCreateFragment {
   readonly operationId: OperationId;
   readonly nodes: readonly FragmentNodeIntent[];
   readonly connections: readonly FragmentConnectionIntent[];
-  /** Groups the host creates around the nodes that name them; omitted when none. */
+  /** Groups the backend creates around the nodes that name them; omitted when none. */
   readonly groups?: readonly FragmentGroupIntent[];
   readonly offset: Vec2;
 }
 
 /**
- * Duplicate nodes the host already holds, as one operation in its store. No fragment is
- * built: the host copies the listed records itself, adds `offset` to every copied
+ * Duplicate nodes the backend already holds, as one operation on its side. No fragment is
+ * built: the backend copies the listed records itself, adds `offset` to every copied
  * position, and syncs a snapshot holding the copies. It answers `accepted` without a
  * node ID. No placeholder is shown meanwhile.
  */

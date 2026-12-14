@@ -173,10 +173,10 @@ describe("duplicate and paste fragments with groups", () => {
     );
   });
 
-  it("when the host names nodes, a pasted fragment's create-fragment intent lists the group and each node's group key", () => {
+  it("when the backend names nodes, a pasted fragment's create-fragment intent lists the group and each node's group key", () => {
     const { model, pair } = delegatingModel();
     const made = model.groupNodes([pair.a.node, pair.b.node], {
-      title: "Hosted",
+      title: "Shared",
     });
     expect(made.status).toBe("accepted");
     const id = model.reader.groups()[0]?.id;
@@ -191,7 +191,7 @@ describe("duplicate and paste fragments with groups", () => {
     if (plan.kind !== "delegated" || plan.intent.kind !== "create-fragment")
       throw new Error(`got ${plan.kind}`);
     expect(plan.intent.groups).toEqual([
-      { key: "group-1", title: "Hosted", locked: false, pinned: false },
+      { key: "group-1", title: "Shared", locked: false, pinned: false },
     ]);
     expect(plan.intent.nodes.map((n) => n.group)).toEqual([
       "group-1",

@@ -1,6 +1,6 @@
 /**
  * Public entry points: each public name has exactly one import path. The view
- * entry holds what a host needs to mount and customize an editor, `view/advanced` holds
+ * entry holds what app code needs to mount and customize an editor, `view/advanced` holds
  * the building blocks, and neither re-exports core.
  */
 import { readdirSync, readFileSync } from "node:fs";

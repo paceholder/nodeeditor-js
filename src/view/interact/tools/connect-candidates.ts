@@ -81,7 +81,7 @@ export function connectPreview(
       evaluation: evaluate(e),
     }));
   // The release target: the first candidate the policy accepts, offers a choice for, or,
-  // when a host validator is installed, has not been answered yet.
+  // when a connection validator is installed, has not been answered yet.
   const target = candidates.find(
     (c) =>
       c.evaluation.state === "compatible" ||
@@ -98,7 +98,7 @@ export function connectPreview(
 }
 
 /**
- * The preview of a picked alternative that waits for its host verdict: the
+ * The preview of a picked alternative that waits for its validator verdict: the
  * release-point preview with the target drawn as pending instead of choice-required.
  */
 export function pendingPreview(

@@ -204,7 +204,7 @@ describe("gesture bitmap reuse", () => {
     ["model change", "model"],
     ["selection change", "selection"],
     ["theme change", "theme"],
-    ["host invalidation", "invalidate"],
+    ["app invalidation", "invalidate"],
   ] as const)(
     "change during a gesture: a %s mid-pan makes the next frame exact",
     async (_label, kind) => {

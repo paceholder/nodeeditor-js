@@ -64,9 +64,9 @@ export interface ToolContextDeps {
   readonly hidePortsBelow?: () => number;
   /** The view's zoom range; omitted: the absolute bounds. */
   readonly zoomRange?: { readonly min: number; readonly max: number };
-  /** Whether a host connection chooser is installed; omitted: none. */
+  /** Whether an app connection chooser is installed; omitted: none. */
   readonly chooserInstalled?: () => boolean;
-  /** Whether a host validator answers pending connections; omitted: none. */
+  /** Whether a connection validator answers pending connections; omitted: none. */
   readonly verdictsInstalled?: () => boolean;
   /** Route editors per connection kind; omitted: none. */
   readonly routeEditors?: Pick<RouteEditorRegistry, "get">;
@@ -88,7 +88,7 @@ export function sizeLimitsOf(model: object): SizeLimitsLookup | undefined {
     : undefined;
 }
 
-/** The context factory; `invalidate` drops cached evaluations that depend on host verdicts. */
+/** The context factory; `invalidate` drops cached evaluations that depend on validator verdicts. */
 export type ToolContextProvider = (() => ToolContext) & {
   invalidate(): void;
 };

@@ -94,7 +94,7 @@ export interface ViewOptions {
   /** Painter registries; a fresh set with fallbacks is created when omitted. */
   readonly painters?: PainterRegistries;
   readonly theme?: ThemeInput;
-  /** Host asset resolver and cache budget; without a resolver nothing is fetched. */
+  /** App asset resolver and cache budget; without a resolver nothing is fetched. */
   readonly assets?: AssetOptions;
   /** Selection/hover/hidden state; the selection model is the intended source. */
   readonly viewState?: ViewState;
@@ -106,8 +106,8 @@ export interface ViewOptions {
    */
   readonly zoomLimits?: ZoomLimits;
   /**
-   * Where the host's connection verdicts live. Defaults to the model's own
-   * `verdicts`, present when the model was created with a `connectionValidator`; a host
+   * Where the connection validator's verdicts live. Defaults to the model's own
+   * `verdicts`, present when the model was created with a `connectionValidator`; an app
    * with an external adapter passes its own service. Connect gestures ask it about
    * targets whose verdict is unknown and wait for the answer. Views on one model
    * share it.
@@ -192,7 +192,7 @@ export interface ViewHandle {
   readonly routeEditors: RouteEditorRegistry;
   /** Ordered painters for previews and tool drawing, with explicit invalidation. */
   readonly interaction: Pick<InteractionLayer, "add" | "invalidate">;
-  /** Host DOM aligned to the viewport. */
+  /** App DOM aligned to the viewport. */
   readonly overlay: {
     attach(element: HTMLElement, anchor: OverlayAnchor): OverlayHandle;
   };
@@ -213,7 +213,7 @@ export interface ViewHandle {
     "run" | "availability" | "list" | "register"
   >;
   /**
-   * Clipboard text for host export/import dialogs and a toolbar Paste button.
+   * Clipboard text for app export/import dialogs and a toolbar Paste button.
    * `on("paste")` reports every paste and duplicate, with the excluded external
    * connections; `on("clipboard-error")` reports a refused system clipboard.
    */

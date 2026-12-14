@@ -5,7 +5,7 @@
  * executes the same command; IDs are deterministic for unchanged ID counters, so both see
  * the same patch. An accepted result selects the new nodes and connections at once; a
  * pending one (external authority) selects them when it settles accepted. A delegated one
- * (the host names the nodes) reports nothing created, since the host creates it. A
+ * (the backend names the nodes) reports nothing created, since the backend creates it. A
  * pending paste or duplicate that the authority later refuses hands that refusal,
  * unchanged, to `refused`; nothing was created.
  */
@@ -55,7 +55,7 @@ function whenSettled(
 }
 
 /**
- * The host creates the fragment and names what it creates, so nothing is known or
+ * The backend creates the fragment and names what it creates, so nothing is known or
  * selected here; the created entities arrive with a later sync.
  */
 function delegated(

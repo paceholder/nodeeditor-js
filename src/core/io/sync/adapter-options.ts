@@ -7,7 +7,7 @@ export function checkOptions(options: SnapshotAdapterOptions): void {
     throw new MisuseError("createSnapshotAdapter expects options");
   if (typeof options.idGenerator?.next !== "function")
     throw new MisuseError(
-      "A host-owned document needs a globally unique ID generator: pass `idGenerator`",
+      "A backend-owned document needs a globally unique ID generator: pass `idGenerator`",
     );
   if (typeof options.onSubmit !== "function")
     throw new MisuseError("createSnapshotAdapter needs an `onSubmit` callback");

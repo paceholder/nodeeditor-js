@@ -1,7 +1,7 @@
 /**
- * Duplicate when the host names nodes: one duplicate intent carrying IDs.
+ * Duplicate when the backend names nodes: one duplicate intent carrying IDs.
  *
- * The host already holds every record to copy, so nothing is extracted, encoded or
+ * The backend already holds every record to copy, so nothing is extracted, encoded or
  * validated as a fragment: the planner checks that the nodes and groups exist and that
  * the node types may be created, then lists the node IDs in paint order, the groups to
  * copy, the connections the copy re-creates, and the offset a local duplicate would add.

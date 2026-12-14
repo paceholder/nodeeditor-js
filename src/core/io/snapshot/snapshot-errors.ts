@@ -103,7 +103,7 @@ export function guarded<T>(
   }
 }
 
-/** Run a host payload codec step; a throw becomes a failed result. */
+/** Run a step of the app's payload codec; a throw becomes a failed result. */
 export function runCodec<T>(
   step: () => Result<T, Rejection>,
 ): Result<T, Rejection> {
@@ -165,7 +165,7 @@ export function prefixError(
   return { ...error, path };
 }
 
-/** Size limits for untrusted input. Hosts may lower them. */
+/** Size limits for untrusted input. Apps may lower them. */
 export interface SnapshotLimits {
   readonly maxNodes: number;
   readonly maxConnections: number;

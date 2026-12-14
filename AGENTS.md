@@ -31,14 +31,14 @@ tools, performance baseline). Use `/opsx:apply <change>` to implement a change a
 `/opsx:archive` when it is done. Don't silently change a requirement or settle a decision
 that isn't recorded — ask.
 
-Library files stay application-neutral: no product names or host-specific backend
+Library files stay application-neutral: no product names or app-specific backend
 details; examples use generic wording ("physical-system schematic", "image-symbol node").
 
 The sibling directory `../nodeeditor` is the C++/Qt predecessor (QtNodes) and is useful
 as a behavioral reference (model/view split, `AbstractGraphModel`, geometry/painter
 abstractions, undo commands). Do not port its design wholesale: the spec explicitly
 rejects role-based variant lookups (`NodeRole`/`QVariant`-style APIs), index-based port
-addressing, and a model base class every host must inherit.
+addressing, and a model base class every app's model must inherit.
 
 ## Commands
 
@@ -74,7 +74,7 @@ strictly downward:
 | `@paceholder/nodeeditor-js/view/advanced`  | `src/view/advanced.ts` | same as view                                  |
 | `@paceholder/nodeeditor-js/react`          | `src/react`            | view + React (peer dependency)                |
 
-`view` exports what a host needs to mount and customize an editor; `view/advanced`
+`view` exports what app code needs to mount and customize an editor; `view/advanced`
 exports the building blocks (frame scheduler, DOM input, tool router, layer painters,
 fallbacks). Each public name has exactly one entry point, and `view` does not re-export
 core (checked by `src/view/entry-points.test.ts`).
@@ -109,7 +109,7 @@ Layering rules that are release gates in the spec:
 - **No side effects at import time**: view/react modules must be
   importable during SSR; browser setup happens on mount. `sideEffects: false`.
 - **Model adapter owns state and history**: the local in-memory
-  document is one adapter; external hosts plug in their own. Views never keep a
+  document is one adapter; an app with a backend plugs in its own. Views never keep a
   second authoritative graph — the scene is a derived projection plus indexes/caches.
 - **Patches are the core primitive**: a command (intent) is planned into
   a patch (`+` add / `-` remove / `~` update with old and new values), submitted with an

@@ -10,17 +10,17 @@ import type { Endpoint } from "../../data/model/records.js";
 import { end, make, makeModel } from "../../edit/commands/test-kit.js";
 import { createSyncedModel } from "../../synced-model.js";
 import {
+  backendSnapshot,
   boxRegistry,
+  fakeBackend,
   fakeCreator,
-  fakeHost,
   flush,
-  hostSnapshot,
   seededModel,
   watch,
 } from "./test-kit.js";
 
 /**
- * A generator as a host would supply it: every ID carries a per-client token, so two
+ * A generator as the app would supply it: every ID carries a per-client token, so two
  * clients of one document never issue the same ID. `asked` records the kinds requested.
  */
 function clientGenerator(token: string, asked: string[] = []): IdGenerator {
@@ -41,9 +41,9 @@ const at = (node: string, port: string): Endpoint => ({
   port: portId(port),
 });
 
-/** `hostSnapshot()` plus node C, and the given connections. */
+/** `backendSnapshot()` plus node C, and the given connections. */
 function withC(connections: readonly Record<string, unknown>[] = []) {
-  return hostSnapshot((s) => {
+  return backendSnapshot((s) => {
     s.nodes.push({
       id: "C",
       type: "box",
@@ -71,7 +71,7 @@ function connectFrom(
 
 describe("client-issued connection IDs", () => {
   it("a push that holds the connection under the client's ID produces no operation, and its selection survives", async () => {
-    const { model, host } = seededModel({
+    const { model, backend } = seededModel({
       idGenerator: clientGenerator("tab7"),
     });
     model.syncGraph(withC());
@@ -81,7 +81,7 @@ describe("client-issued connection IDs", () => {
     expect(id).toBe("tab7-connection-1");
     selection.replace([connectionKey(id)]);
     await flush();
-    host.answer(host.calls[0]?.operationId ?? "", { status: "accepted" });
+    backend.answer(backend.calls[0]?.operationId ?? "", { status: "accepted" });
     await flush();
     const seen = watch(model);
     const pushed = model.syncGraph(
@@ -121,13 +121,13 @@ describe("identifier generation under a delegating adapter", () => {
   });
 });
 
-describe("globally unique IDs for a host-owned document", () => {
+describe("globally unique IDs for a backend-owned document", () => {
   it("creating a snapshot model without an ID generator throws a misuse error and creates nothing", () => {
-    const host = fakeHost();
+    const backend = fakeBackend();
     let made: unknown;
     expect(() => {
       // @ts-expect-error the ID generator is a required option
-      made = createSyncedModel({ onSubmit: host.onSubmit });
+      made = createSyncedModel({ onSubmit: backend.onSubmit });
     }).toThrow(MisuseError);
     expect(made).toBeUndefined();
   });
@@ -140,8 +140,10 @@ describe("globally unique IDs for a host-owned document", () => {
     const second = connectFrom(two.model, at("B", "B.in"), at("C", "C.p"));
     expect(first).not.toBe(second);
     await flush();
-    for (const { host } of [one, two])
-      host.answer(host.calls[0]?.operationId ?? "", { status: "accepted" });
+    for (const { backend } of [one, two])
+      backend.answer(backend.calls[0]?.operationId ?? "", {
+        status: "accepted",
+      });
     await flush();
     const shared = withC([
       { id: first, from: at("A", "A.out"), to: at("C", "C.p") },

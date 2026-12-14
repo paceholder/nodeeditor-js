@@ -1,7 +1,7 @@
 /**
  * Asset service.
  *
- * Lifecycle per asset: unrequested -> resolving -> decoding -> ready | failed. The host
+ * Lifecycle per asset: unrequested -> resolving -> decoding -> ready | failed. The app's
  * resolver supplies bytes; with no resolver nothing is fetched and the asset reads as
  * failed. Ready assets are rasterized per zoom bucket into a byte-budgeted LRU cache;
  * while a sharper bucket is prepared the nearest cached one is drawn scaled.

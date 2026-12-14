@@ -154,7 +154,7 @@ export interface EditingDeps {
   readonly zoomLimits: ResolvedZoomLimits;
   /** Start locked. */
   readonly locked: boolean;
-  /** Host connection verdicts; defaults to the model's own `verdicts`. */
+  /** Connection validator verdicts; defaults to the model's own `verdicts`. */
   readonly verdicts?: VerdictService;
 }
 
@@ -263,7 +263,7 @@ export function attachEditing(deps: EditingDeps): Editing {
     }
     return fitCommands.commands;
   };
-  // Group title editing: the built-in field, or an event for a host editor.
+  // Group title editing: the built-in field, or an event for an app editor.
   let toolOptions: ToolOptionsInput =
     (deps.input !== false && deps.input?.toolOptions) || {};
   const titleEditor: GroupTitleEditor | undefined =

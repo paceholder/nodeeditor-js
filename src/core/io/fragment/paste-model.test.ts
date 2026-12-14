@@ -92,7 +92,7 @@ describe("paste is validated before anything changes", () => {
                 kind: "reject",
                 rejection: {
                   code: "type-mismatch",
-                  message: "Host forbids this connection",
+                  message: "Validator forbids this connection",
                   entities: [],
                 },
               }
@@ -104,7 +104,7 @@ describe("paste is validated before anything changes", () => {
     const before = count(model);
     const result = model.execute({ kind: "paste", fragment, placement });
     expect(result.status === "rejected" && result.rejection.message).toBe(
-      "Host forbids this connection",
+      "Validator forbids this connection",
     );
     expect(count(model)).toEqual(before);
     expect(model.historyState().undoLabel).toBe("Connect");

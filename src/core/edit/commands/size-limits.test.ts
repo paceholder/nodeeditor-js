@@ -45,7 +45,7 @@ describe("size-limit resolution", () => {
     });
   });
 
-  it("the host hook sees the record and the type's limits", () => {
+  it("the app hook sees the record and the type's limits", () => {
     const registry = registryWith({ min: { width: 20, height: 10 } });
     const seen: unknown[] = [];
     const limits = resolveSizeLimits(

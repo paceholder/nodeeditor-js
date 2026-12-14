@@ -1,11 +1,11 @@
 /**
- * Handing a delegated creation to the host.
+ * Handing a delegated creation to the backend.
  *
  * `delegate` registers the creation (and so its placeholder) and calls `onDelegate` while
  * the adapter dispatches, so a sync or `settle` made inside the callback is queued. The
  * answer, a malformed answer (which becomes unknown) and the timeout all go through the
  * creation settle rules in `creation-flow.ts`. The timeout runs from the hand-over and
- * covers both the host's answer and the arrival of the node it named.
+ * covers both the backend's answer and the arrival of the node it named.
  */
 import type { OperationId } from "../../base/ids/ids.js";
 import { MisuseError, rejectionOf } from "../../base/result.js";
@@ -55,7 +55,7 @@ function handOver(
   try {
     answer = Promise.resolve(onDelegate(entry.intent));
   } catch (error) {
-    unknown(`The host callback threw: ${thrown(error)}`);
+    unknown(`The onDelegate callback threw: ${thrown(error)}`);
     return;
   }
   const ms = state.timeoutMs;
@@ -70,7 +70,7 @@ function handOver(
               entry,
               entry.claimed
                 ? `Node ${entry.claimed} did not arrive within ${ms} ms`
-                : `The host did not answer within ${ms} ms`,
+                : `The backend did not answer within ${ms} ms`,
             ),
           );
       };
@@ -81,14 +81,15 @@ function handOver(
     (value) => {
       const read = readAnswer(value);
       if (typeof read === "string")
-        unknown(`The host answered with a malformed value: ${read}`);
+        unknown(`The backend answered with a malformed value: ${read}`);
       else {
         const problem = creationAnswerProblem(entry, read);
-        if (problem) unknown(`The host answered badly: ${problem}`);
+        if (problem) unknown(`The backend answered badly: ${problem}`);
         else answerOrQueue(state, id, read);
       }
     },
-    (error: unknown) => unknown(`The host callback failed: ${thrown(error)}`),
+    (error: unknown) =>
+      unknown(`The onDelegate callback failed: ${thrown(error)}`),
   );
 }
 

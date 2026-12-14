@@ -24,7 +24,7 @@ describe("error lists are bounded", () => {
     expect(last?.message).toMatch(/^699900 more errors were omitted/);
   });
 
-  it("a host can choose the bound", () => {
+  it("the app can choose the bound", () => {
     const r = validateSnapshot(graph(junk(3)), { limits: { maxErrors: 4 } });
     expect(!r.ok && r.rejection).toHaveLength(5);
   });

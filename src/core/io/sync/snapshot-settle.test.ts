@@ -4,9 +4,9 @@ import { MisuseError, rejectionOf } from "../../base/result.js";
 import { loadSnapshot } from "../snapshot/load.js";
 import { settleEffect } from "./snapshot-settle.js";
 import {
+  backendSnapshot,
   fakeCreator,
   flush,
-  hostSnapshot,
   moveOf,
   positionOf,
   retitle,
@@ -24,7 +24,7 @@ function conflictedMove() {
   const sub = submission(s.adapter, moveOf(s.adapter, "A", { x: 50, y: 5 }));
   s.adapter.submit(sub);
   s.adapter.syncGraph(
-    hostSnapshot((snap) => {
+    backendSnapshot((snap) => {
       snap.nodes.splice(0, 1);
       snap.connections.length = 0;
     }),
@@ -33,7 +33,7 @@ function conflictedMove() {
   return { ...s, sub, seen: watch(s.adapter) };
 }
 
-/** A pending move of A whose outcome the host reported as unknown. */
+/** A pending move of A whose outcome the backend reported as unknown. */
 function unknownMove() {
   const s = seeded();
   const sub = submission(s.adapter, moveOf(s.adapter, "A", { x: 50, y: 5 }));
@@ -173,10 +173,10 @@ describe("settling edits: one table for every answer", () => {
   });
 
   it("a promise answer followed by settle for the same edit changes nothing the second time", async () => {
-    const { adapter, host, logs } = seeded();
+    const { adapter, backend, logs } = seeded();
     const sub = submission(adapter, moveOf(adapter, "A", { x: 50, y: 5 }));
     adapter.submit(sub);
-    host.answer(sub.operationId, { status: "accepted" });
+    backend.answer(sub.operationId, { status: "accepted" });
     await flush();
     const seen = watch(adapter);
     const logged = logs.length;
@@ -192,13 +192,13 @@ describe("settling edits: one table for every answer", () => {
   });
 
   it("a malformed settle answer is misuse, and a malformed promise answer becomes an unknown outcome", async () => {
-    const { adapter, host } = seeded();
+    const { adapter, backend } = seeded();
     const sub = submission(adapter, moveOf(adapter, "A", { x: 50, y: 5 }));
     adapter.submit(sub);
     expect(() =>
       adapter.settle(sub.operationId, { status: "rejected" } as never),
     ).toThrow(MisuseError);
-    host.answer(sub.operationId, { status: "maybe" } as never);
+    backend.answer(sub.operationId, { status: "maybe" } as never);
     await flush();
     expect(adapter.pendingEdits()[0]?.state).toBe("unknown");
   });
@@ -229,7 +229,7 @@ describe("settling edits when the document is replaced or the adapter disposed",
     adapter.on("reset", (e) => resets.push(e.revision));
     const loaded = loadSnapshot(
       adapter,
-      hostSnapshot((s) => {
+      backendSnapshot((s) => {
         (s.nodes[0] as { title: string }).title = "loaded";
       }),
     );
@@ -254,15 +254,15 @@ describe("settling edits when the document is replaced or the adapter disposed",
     }
   });
 
-  it("dispose settles every unsettled result as rejected with disposed and publishes nothing, even when the host answers later", async () => {
-    const { adapter, host } = seeded();
+  it("dispose settles every unsettled result as rejected with disposed and publishes nothing, even when the backend answers later", async () => {
+    const { adapter, backend } = seeded();
     const seen = watch(adapter);
     const pending = adapter.submit(
       submission(adapter, moveOf(adapter, "A", { x: 50, y: 5 })),
     );
     seen.changes.length = 0;
     adapter.dispose();
-    host.answer(host.calls[0]?.operationId ?? "", { status: "accepted" });
+    backend.answer(backend.calls[0]?.operationId ?? "", { status: "accepted" });
     await flush();
     if (pending.status !== "pending") throw new Error("expected pending");
     expect(await pending.settled).toMatchObject({

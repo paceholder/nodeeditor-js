@@ -224,7 +224,7 @@ describe("verdict failures", () => {
     });
   });
 
-  it("times out only when the host configures a timeout", async () => {
+  it("times out only when the app configures a timeout", async () => {
     vi.useFakeTimers();
     const none = setup();
     void none.cache.request(plan("a", "b"));

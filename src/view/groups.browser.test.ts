@@ -295,12 +295,12 @@ describe("group title is shown and editable in the browser", () => {
       title: "Group",
       rect: { left: origin.left + 64, top: origin.top + 50, height: 24 },
     });
-    // The first click selected the group, so the host commits with the rename command.
+    // The first click selected the group, so the app commits with the rename command.
     expect(view.selection.groups()).toEqual([id]);
-    expect(view.commands.run("group.rename", { title: "Host named" }).ok).toBe(
+    expect(view.commands.run("group.rename", { title: "App named" }).ok).toBe(
       true,
     );
-    expect(model.reader.getGroup(id)?.title).toBe("Host named");
+    expect(model.reader.getGroup(id)?.title).toBe("App named");
   });
 });
 

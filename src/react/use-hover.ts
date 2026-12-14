@@ -19,7 +19,7 @@ const EVENTS = ["hover"] as const;
 const OPTIONS = { fallback: null, isEqual: same };
 
 /**
- * The hovered node, port or connection, or null. A host that wants a delay before showing
+ * The hovered node, port or connection, or null. An app that wants a delay before showing
  * a tooltip keeps it on its side; use `view.on("hover")` for the node's screen rectangle.
  */
 export function useHover(): HoverTarget | null {

@@ -23,13 +23,13 @@ export type RejectionCode =
   | "history-unavailable"
   | "disposed"
   // External authority
-  /** Undo refused while the newest edit still waits for the host's answer. */
+  /** Undo refused while the newest edit still waits for the backend's answer. */
   | "edit-pending"
-  /** The host named a created node with an ID another operation already claimed. */
+  /** The backend named a created node with an ID another operation already claimed. */
   | "node-id-claimed"
-  /** The host refused a connection whose ID another entity already uses. */
+  /** The backend refused a connection whose ID another entity already uses. */
   | "connection-id-claimed"
-  /** The whole document was replaced while the edit waited for the host. */
+  /** The whole document was replaced while the edit waited for the backend. */
   | "document-replaced"
   // Node types and commands
   | "unknown-type"

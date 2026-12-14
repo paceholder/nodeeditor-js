@@ -9,7 +9,7 @@
  * independently of geometry. At the `overview` detail level nodes and connections are
  * drawn in style batches by `overview-painter.ts` instead (D3).
  *
- * Painters are host code and may throw. Every painter call is isolated: the saved state
+ * Painters are app code and may throw. Every painter call is isolated: the saved state
  * is always restored, the error goes to `fault`, and the rest of the layer still paints.
  */
 
@@ -77,7 +77,7 @@ export interface ViewState {
    */
   isBlocked?(id: string): boolean;
   /**
-   * Nodes a delegated creation will add once the host has named them. Not in the scene;
+   * Nodes a delegated creation will add once the backend has named them. Not in the scene;
    * interaction painters receive them and the library draws nothing. Omitted: none.
    */
   placeholders?(): readonly CreationPlaceholder[];

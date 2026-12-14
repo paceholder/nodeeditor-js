@@ -3,7 +3,7 @@
  *
  * The policy, not the model structure, decides whether a connection is valid. It returns
  * a structured outcome, never a bare Boolean, so callers can explain a refusal, show
- * alternatives, or wait for a host validator.
+ * alternatives, or wait for a connection validator.
  */
 import type { ConnectionId } from "../../base/ids/ids.js";
 import type { Rejection } from "../../base/result.js";

@@ -3,7 +3,7 @@
  * sampler recording every frame interval, and returns a one-line summary for the panel.
  * Navigation uses the viewport API; the selection move uses real pointer events so the
  * move tool and its preview are exercised; the live stream submits batch patches to the
- * model the way a host adapter would.
+ * model the way app code would.
  */
 import type { GraphModel, PatchOp } from "@paceholder/nodeeditor-js";
 import { COMMAND_IDS, type ViewHandle } from "@paceholder/nodeeditor-js/view";

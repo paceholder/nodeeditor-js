@@ -38,7 +38,7 @@ describe("external references on paste", () => {
     expect(copy && model.reader.connectionsOfNode(copy)).toEqual([]);
   });
 
-  it("re-creates an external connection with host approval in the same entry", () => {
+  it("re-creates an external connection with validator approval in the same entry", () => {
     const model = makeModel();
     const { source, sink } = sourceToSink(model);
     const plan = ready(

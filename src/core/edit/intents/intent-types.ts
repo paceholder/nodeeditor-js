@@ -1,7 +1,7 @@
 /**
  * Named intents decoded from a submitted patch.
  *
- * A host whose store offers calls such as "move these nodes" or "connect these ports" maps
+ * App code whose backend offers calls such as "move these nodes" or "connect these ports" maps
  * intents to calls instead of interpreting patch operations. Every intent carries old and
  * new values. Rotation is the absolute number of quarter turns and mirroring the absolute
  * flag, never a step or a toggle, so replaying an intent is harmless. One gesture is one

@@ -2,9 +2,9 @@
  * createNode planner.
  *
  * With a local adapter it builds the node and its ports with IDs from the generator, as
- * one patch. When the host names nodes (`ctx.delegation`), it checks the type the same
+ * one patch. When the backend names nodes (`ctx.delegation`), it checks the type the same
  * way and returns a `delegated` plan holding a create-node intent: no ID is minted, no
- * factory runs (the host builds the node and its ports) and nothing is created locally.
+ * factory runs (the backend builds the node and its ports) and nothing is created locally.
  */
 
 import type { NodeId, PortId } from "../../base/ids/ids.js";
@@ -36,7 +36,7 @@ export function portRecord(
   };
 }
 
-/** Run host factories; a throw or failed Result becomes a `factory-failed` rejection. */
+/** Run the app's factories; a throw or failed Result becomes a `factory-failed` rejection. */
 function runFactories(
   def: NodeTypeDefinition,
   command: {

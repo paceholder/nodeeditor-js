@@ -1,18 +1,18 @@
 /**
  * The pending connection choice (D4). A release on a choice target hands
- * the policy alternatives here; this asks the host chooser and waits. It lives outside
- * the tool router, because no pointer is down while the host decides. The answer is
+ * the policy alternatives here; this asks the app's chooser and waits. It lives outside
+ * the tool router, because no pointer is down while the app decides. The answer is
  * applied only while its token is current: choosing commits one `connect` naming the
  * policy key, and every other exit (decline, a failing chooser, an unknown key, cancel,
  * removal of an involved port, a new chooser, dispose) aborts the signal and commits
  * nothing. The preview stays until either. DOM-free; the mount wiring supplies the host.
  *
- * With a host validator, the picked alternative is a plan nobody has judged: instead of
+ * With a connection validator, the picked alternative is a plan nobody has judged: instead of
  * committing at once the choice asks for its verdict and waits, with the target
  * drawn as pending and the same cancellations as the pick; it commits when the verdict
  * settles and the model reports any refusal. Like a connect gesture that waits,
  * that wait also ends when a port or node of the picked connection is removed or changed
- * from outside, and the host is told why; its own commit never cancels it.
+ * from outside, and the app is told why; its own commit never cancels it.
  */
 import type { Command, Point } from "../../../core/index.js";
 import type {
@@ -36,12 +36,12 @@ interface ChoiceOpen {
 export type ChoiceState =
   | { readonly kind: "idle" }
   | ({ readonly kind: "pending" } & ChoiceOpen)
-  /** The host picked; the picked connection waits for its host verdict. */
+  /** The app picked; the picked connection waits for its validator verdict. */
   | ({ readonly kind: "verifying"; readonly command: Command } & ChoiceOpen);
 
-/** The host verdict service as the choice sees it; omitted without a validator. */
+/** The validator verdict service as the choice sees it; omitted without a validator. */
 export interface ChoiceVerification {
-  /** Whether the command still lacks a host verdict (it would plan as pending). */
+  /** Whether the command still lacks a validator verdict (it would plan as pending). */
   awaiting(command: Command): boolean;
   /** Ask the validator for the command's verdict; joins a request in flight. */
   request(command: Command): void;
@@ -70,14 +70,14 @@ export interface ConnectionChoice {
   open(release: ChoiceRelease): void;
   /** End a pending choice with nothing committed. */
   cancel(): void;
-  /** A host verdict settled: a picked connection that waited for it is committed. */
+  /** A validator verdict settled: a picked connection that waited for it is committed. */
   verdictSettled(): void;
   /** Cancel when a removed ID is the source or target node or port. */
   entitiesRemoved(ids: readonly string[]): void;
   /**
    * Entities were changed from outside the editor (an external change): a picked
    * connection that waits for its verdict is cancelled when one of its ports or nodes is
-   * among them. A choice the host is still deciding is unaffected.
+   * among them. A choice the app is still deciding is unaffected.
    */
   externallyChanged(ids: readonly string[]): void;
   pending(): boolean;
@@ -167,7 +167,7 @@ export function createConnectionChoice(
         answer(token, undefined);
         return;
       }
-      // A synchronous answer applies within this call (host rules, tests).
+      // A synchronous answer applies within this call (app rules, tests).
       if (result === undefined || typeof result === "string") {
         answer(token, result);
       } else {

@@ -59,7 +59,7 @@ async function mount(
       null,
       createElement(
         Theme.Provider,
-        { value: "from-host" },
+        { value: "from-app" },
         createElement(NodeEditor, {
           model,
           input: { platform: "other", keymap: KEYMAP },
@@ -84,11 +84,11 @@ async function mount(
 }
 
 describe("node overlay", () => {
-  it("Context inside the overlay: content reads the host's context value", async () => {
+  it("Context inside the overlay: content reads the app's context value", async () => {
     const { view } = await mount({});
     await frames();
     const label = view.overlayElement.querySelector("#label");
-    expect(label?.textContent).toBe("from-host");
+    expect(label?.textContent).toBe("from-app");
   });
 
   it.each([

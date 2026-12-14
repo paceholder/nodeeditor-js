@@ -146,7 +146,7 @@ describe("connection chooser in the view", () => {
     const { model, requests, answer, connect } = setup();
     connect();
     expect(requests).toHaveLength(1);
-    // Another edit fills b.bL's only slot while the host is choosing.
+    // Another edit fills b.bL's only slot while the app is choosing.
     const other = model.execute({
       kind: "connect",
       from: { node: nodeId("c"), port: portId("cR") },

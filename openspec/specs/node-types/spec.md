@@ -2,17 +2,17 @@
 
 ## Purpose
 
-Defines how hosts register node types and how node instances expose appearance, geometry,
+Defines how apps register node types and how node instances expose appearance, geometry,
 transforms, labels, status, and diagnostics. Node painting, geometry, and tools are separate
 registrations so each can change without touching the others.
 
 ## Requirements
 
 ### Requirement: Type registration
-The library SHALL let hosts register node types, each with default payload creation, appearance, geometry, capability defaults, and optional property-editor integration. Adding or changing one type SHALL NOT require editing a central switch statement or any other type's registration.
+The library SHALL let apps register node types, each with default payload creation, appearance, geometry, capability defaults, and optional property-editor integration. Adding or changing one type SHALL NOT require editing a central switch statement or any other type's registration.
 
 #### Scenario: Register a new type in isolation
-- **WHEN** a host registers a `Pump` type with its own payload factory, geometry, and painter
+- **WHEN** an app registers a `Pump` type with its own payload factory, geometry, and painter
 - **THEN** nodes of type `Pump` can be created and rendered without modifying code for any other type
 
 #### Scenario: Capability defaults from type
@@ -27,7 +27,7 @@ Nodes SHALL support both standard card shapes and arbitrary custom shapes with i
 - **THEN** the node is not hit
 
 #### Scenario: Node without ports
-- **WHEN** a host creates a node whose type declares no ports
+- **WHEN** an app creates a node whose type declares no ports
 - **THEN** the node renders, can be selected and moved, and has no attachment targets
 
 ### Requirement: Sizes and port layouts
@@ -65,7 +65,7 @@ Nodes SHALL support movement, quarter-turn rotation, and horizontal and vertical
 - **THEN** the node's mirror flag and rotation are both back to their previous values
 
 ### Requirement: Capability-gated resizing
-Resizing SHALL be governed by the node's resize capability and SHALL respect type- or instance-declared minimum and maximum sizes. Resizing SHALL be opt-in: unless the node's type, a record override or the host capability policy allows it, the resize capability SHALL be denied. A resize SHALL keep a chosen point of the node's local frame (centre, edge midpoint or corner) fixed in world space for any rotation and mirroring. An interactive resize SHALL clamp to the limits while dragging; a resize command whose size lies outside the limits SHALL be rejected with an out-of-range reason. The position change a resize implies SHALL be judged by the resize capability, not the move capability.
+Resizing SHALL be governed by the node's resize capability and SHALL respect type- or instance-declared minimum and maximum sizes. Resizing SHALL be opt-in: unless the node's type, a record override or the app's capability policy allows it, the resize capability SHALL be denied. A resize SHALL keep a chosen point of the node's local frame (centre, edge midpoint or corner) fixed in world space for any rotation and mirroring. An interactive resize SHALL clamp to the limits while dragging; a resize command whose size lies outside the limits SHALL be rejected with an out-of-range reason. The position change a resize implies SHALL be judged by the resize capability, not the move capability.
 
 #### Scenario: Resize clamped to bounds
 - **WHEN** a resize command requests a width below the node's declared minimum
@@ -88,7 +88,7 @@ Resizing SHALL be governed by the node's resize capability and SHALL respect typ
 - **THEN** the command is rejected with an out-of-range reason naming the node, and the size and position are unchanged
 
 #### Scenario: Instance limits refine type limits
-- **WHEN** the node type declares a minimum width of 20 and the host's size-limit hook raises it to 40 for one node
+- **WHEN** the node type declares a minimum width of 20 and the app's size-limit hook raises it to 40 for one node
 - **THEN** a resize of that node to width 30 is rejected while the same resize of another node of the type is accepted
 
 #### Scenario: Opposite side stays fixed on a rotated node
@@ -108,14 +108,14 @@ Resizing SHALL be governed by the node's resize capability and SHALL respect typ
 - **THEN** the load succeeds with the stored size, and the undo restores that stored size
 
 #### Scenario: Externally applied sizes
-- **WHEN** an external adapter or a host snapshot changes the size of a node whose type did not opt in to resizing
+- **WHEN** an external adapter or a backend snapshot changes the size of a node whose type did not opt in to resizing
 - **THEN** the change is applied, because external changes are already decided by their authority
 
 ### Requirement: Independent labels and decorations
 Node title, optional secondary label, port labels, tooltip/inspector metadata, validation state, and progress/status decorations SHALL be independently updatable. Updating status SHALL NOT require replacing the node or changing its identity.
 
 #### Scenario: Status update keeps identity
-- **WHEN** a host sets a node's status decoration to "error"
+- **WHEN** an app sets a node's status decoration to "error"
 - **THEN** the node keeps its ID, payload, connections, and selection, and only its decoration changes
 
 ### Requirement: Interactive React node content
@@ -129,7 +129,7 @@ The library SHALL support interactive React content inside node bodies and focus
 Nodes whose type is not registered, or whose assets cannot be loaded, SHALL appear as placeholders with their identity, bounds, ports, and a diagnostic. Missing extensions SHALL NOT make nodes disappear or destroy their payloads.
 
 #### Scenario: Unregistered type
-- **WHEN** a snapshot contains a node of a type the host has not registered
+- **WHEN** a snapshot contains a node of a type the app has not registered
 - **THEN** the node is shown as a placeholder with a diagnostic and its payload is preserved unchanged in later snapshots
 
 #### Scenario: Missing image asset
@@ -137,10 +137,10 @@ Nodes whose type is not registered, or whose assets cannot be loaded, SHALL appe
 - **THEN** the node keeps its geometry and ports and shows a missing-asset indicator
 
 ### Requirement: Independent extension registrations
-Node-body painting, port painting, connection painting, node geometry, and tool behavior SHALL be registered independently. A host SHALL be able to reuse one painter with different geometries or policies.
+Node-body painting, port painting, connection painting, node geometry, and tool behavior SHALL be registered independently. An app SHALL be able to reuse one painter with different geometries or policies.
 
 #### Scenario: Reuse painter with new geometry
-- **WHEN** a host registers a new geometry for an existing type and keeps its painter
+- **WHEN** an app registers a new geometry for an existing type and keeps its painter
 - **THEN** the node renders with the new outline and anchors without any change to painter code
 
 ### Requirement: Creatable types and create-at-position

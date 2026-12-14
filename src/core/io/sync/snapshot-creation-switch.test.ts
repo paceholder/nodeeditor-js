@@ -2,13 +2,13 @@ import { describe, expect, it } from "vitest";
 import { nodeId } from "../../base/ids/ids.js";
 import { extractFragment } from "../fragment/extract.js";
 import {
+  backendSnapshot,
   boxRegistry,
   fakeCreator,
-  hostSnapshot,
   seededModel,
 } from "./test-kit.js";
 
-/** Nodes A and B of a host-owned document whose host names new nodes, creation off. */
+/** Nodes A and B of a backend-owned document whose backend names new nodes, creation off. */
 function closed() {
   const creator = fakeCreator();
   const { model } = seededModel({
@@ -20,8 +20,8 @@ function closed() {
   return { model, creator };
 }
 
-describe("refusing creation for the whole model in a host-owned document", () => {
-  it("a delegated paste is refused before the host is asked and shows nothing", () => {
+describe("refusing creation for the whole model in a backend-owned document", () => {
+  it("a delegated paste is refused before the backend is asked and shows nothing", () => {
     const { model, creator } = closed();
     const fragment = extractFragment(model.reader, { nodes: [nodeId("A")] });
     if (!fragment.ok) throw new Error("extract failed");
@@ -40,7 +40,7 @@ describe("refusing creation for the whole model in a host-owned document", () =>
   it("a synced graph can still add nodes", () => {
     const { model } = closed();
     const pushed = model.syncGraph(
-      hostSnapshot((s) =>
+      backendSnapshot((s) =>
         s.nodes.push({
           id: "N1",
           type: "box",

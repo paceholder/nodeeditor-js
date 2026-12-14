@@ -37,8 +37,8 @@ The local document SHALL mint IDs through a pluggable generator. The default gen
 - **WHEN** a document whose highest node ID is `n9` (with `n9` deleted) is saved, loaded, and a node is created
 - **THEN** the new node's ID is not `n9` or any earlier node ID
 
-#### Scenario: Host-supplied generator
-- **WHEN** a host configures a generator that returns UUID strings
+#### Scenario: App-supplied generator
+- **WHEN** an app configures a generator that returns UUID strings
 - **THEN** new entities receive IDs from that generator and the library never parses or orders them numerically
 
 #### Scenario: Undo restores identity
@@ -140,7 +140,7 @@ A port record names its owning node, and the node lists its ports. A patch (add,
 - **THEN** the patch is accepted and no port names `a` without being listed by it
 
 ### Requirement: Capabilities are judged before the patch
-A capability is a permission for an action on a node (move, resize, rotate, mirror, edit, connect, disconnect, delete), resolved from read-only mode, the host policy, the node's own override, its type's default and the library default. Every operation of a locally submitted patch SHALL be judged against the node as it was before the patch, whatever other operations or fields of the same patch change. A node added by the same patch SHALL be judged as it is staged.
+A capability is a permission for an action on a node (move, resize, rotate, mirror, edit, connect, disconnect, delete), resolved from read-only mode, the app's policy, the node's own override, its type's default and the library default. Every operation of a locally submitted patch SHALL be judged against the node as it was before the patch, whatever other operations or fields of the same patch change. A node added by the same patch SHALL be judged as it is staged.
 
 #### Scenario: Changing to an unlocked type does not unlock the move
 - **WHEN** a node's type declares `edit: false` and `move: false`, and one operation changes the node to a type without locks and moves it
@@ -206,14 +206,14 @@ The default ID generator mints IDs from one counter per entity kind (`n1`, `p1`,
 - **THEN** loading fails with an error at `idCounters.n`
 
 ### Requirement: ID counters merge forward for numbers and text
-When a patch commits, its ID counters are merged into the model's ID counters. A host ID generator MAY provide a `merge` function, which then decides. Without one, a number SHALL replace a smaller number, and a text value (or a value of another type) SHALL replace the current one.
+When a patch commits, its ID counters are merged into the model's ID counters. An ID generator supplied by the app MAY provide a `merge` function, which then decides. Without one, a number SHALL replace a smaller number, and a text value (or a value of another type) SHALL replace the current one.
 
 #### Scenario: A text counter with no observe function
-- **WHEN** a host generator keeps text values in its ID counters, has no `observe` or `merge`, and four nodes are created one after another
+- **WHEN** an ID generator supplied by the app keeps text values in its ID counters, has no `observe` or `merge`, and four nodes are created one after another
 - **THEN** all four creates are accepted with four different IDs
 
 ### Requirement: One revision type
-A revision is a non-negative integer that counts the changes shown by a model's read model, starting at 0. The model, its reader, the graph state, accepted edit outcomes, change and reset events, the snapshot load report and the host validator request SHALL all express a revision as that same integer, so two of them compare with plain equality. A host's own revision token, such as a server revision attached to a pushed snapshot, is a separate value and SHALL NOT be required to fit this type.
+A revision is a non-negative integer that counts the changes shown by a model's read model, starting at 0. The model, its reader, the graph state, accepted edit outcomes, change and reset events, the snapshot load report and the connection validator request SHALL all express a revision as that same integer, so two of them compare with plain equality. A backend's own revision token, such as a server revision attached to a pushed snapshot, is a separate value and SHALL NOT be required to fit this type.
 
 #### Scenario: Reader and model agree
 - **WHEN** an edit is accepted
@@ -231,7 +231,7 @@ The core entry point SHALL export a constructor that turns a text into an operat
 - **THEN** it throws a misuse error
 
 ### Requirement: Model-wide capability defaults
-The model SHALL accept default capabilities for every node as an option. They SHALL be the lowest layer of capability resolution above the library default: read-only mode, the host policy, the node's own override and its type's default SHALL each win over them, in that order. An action no layer decides SHALL stay allowed, except resize, which the library denies unless a layer allows it.
+The model SHALL accept default capabilities for every node as an option. They SHALL be the lowest layer of capability resolution above the library default: read-only mode, the app's policy, the node's own override and its type's default SHALL each win over them, in that order. An action no layer decides SHALL stay allowed, except resize, which the library denies unless a layer allows it.
 
 #### Scenario: Resize off for every node
 - **WHEN** the model is created with the default `resize: false` and a node type declares nothing about resize
@@ -246,9 +246,9 @@ The model SHALL accept default capabilities for every node as an option. They SH
 - **THEN** every edit is still rejected as read-only
 
 ### Requirement: Refusing creation for the whole model
-With the default `create: false`, creation commands SHALL be refused up front with `not-creatable`: create node, paste and duplicate, whether or not creation is delegated to the host, and the command SHALL report itself unavailable to the view. A node type that declares `creatable: true` SHALL be exempt. Creation by the host itself, through a pushed snapshot, SHALL NOT be affected.
+With the default `create: false`, creation commands SHALL be refused up front with `not-creatable`: create node, paste and duplicate, whether or not creation is delegated to the backend, and the command SHALL report itself unavailable to the view. A node type that declares `creatable: true` SHALL be exempt. Creation by the backend itself, through a pushed snapshot, SHALL NOT be affected.
 
-#### Scenario: Delegated creation refused before the host
+#### Scenario: Delegated creation refused before the backend
 - **WHEN** creation is delegated, the default is `create: false`, and the user pastes a node
 - **THEN** the paste is rejected with `not-creatable`, the delegate is not called and nothing is shown
 
@@ -257,5 +257,5 @@ With the default `create: false`, creation commands SHALL be refused up front wi
 - **THEN** the create, paste and duplicate commands report unavailable with that reason
 
 #### Scenario: A pushed snapshot can still add nodes
-- **WHEN** the default is `create: false` and the host pushes a snapshot with a new node
+- **WHEN** the default is `create: false` and the backend pushes a snapshot with a new node
 - **THEN** the node appears

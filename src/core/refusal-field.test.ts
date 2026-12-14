@@ -70,13 +70,13 @@ describe("one field name for refusals", () => {
     expect(r.others).toEqual([]);
   });
 
-  it("a refused host verdict is read from rejection", async () => {
+  it("a refused validator verdict is read from rejection", async () => {
     const model = makeModel({
       connectionValidator: async () => ({
         valid: false,
         rejection: {
           code: "type-mismatch",
-          message: "The host refuses",
+          message: "The validator refuses",
           entities: [],
         },
       }),

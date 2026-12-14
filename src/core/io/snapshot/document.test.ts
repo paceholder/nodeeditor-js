@@ -11,7 +11,7 @@ function withPayload(payload: unknown) {
   const nodes = input.nodes as Record<string, unknown>[];
   nodes[0] = { ...nodes[0], payload: null };
   const model = loadedModel(input);
-  // Bypass the type system the way a host with a Date in its payload would.
+  // Bypass the type system the way an app with a Date in its payload would.
   const node = model.reader.getNode("n1" as never);
   if (!node) throw new Error("setup");
   model.replaceDocument({
@@ -202,7 +202,7 @@ describe("loading", () => {
     expect(second.ok && second.value).toBe(first.value);
   });
 
-  it("applies a host migration from an older version and returns its warnings", () => {
+  it("applies a migration from the app from an older version and returns its warnings", () => {
     const text = JSON.stringify({
       format: "@paceholder/nodeeditor-js/document",
       version: 0,

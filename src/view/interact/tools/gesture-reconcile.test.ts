@@ -73,7 +73,7 @@ describe("gestures yield to any change of their entities", () => {
     h.move({ x: 60, y: 10 });
     h.up({ x: 60, y: 10 });
     expect(cornerOf(h, "a")).toEqual({ x: 40, y: 0 });
-    // A new drag of a, and an undo (a toolbar button, a host call) while it runs.
+    // A new drag of a, and an undo (a toolbar button, an app call) while it runs.
     h.down({ x: 60, y: 10 });
     h.move({ x: 120, y: 10 });
     h.model.undo();
@@ -84,7 +84,7 @@ describe("gestures yield to any change of their entities", () => {
     expect(cornerOf(h, "a")).toEqual({ x: 0, y: 0 });
   });
 
-  it("a local host edit of the resized node cancels the resize and keeps the host's size", () => {
+  it("a local app edit of the resized node cancels the resize and keeps the app's size", () => {
     const registry = createNodeTypeRegistry();
     registry.register({
       type: "t",
@@ -100,12 +100,12 @@ describe("gestures yield to any change of their entities", () => {
     h.down({ x: 38, y: 18 });
     h.move({ x: 60, y: 30 });
     expect(h.router.activeTool).toBe("resize");
-    const host = h.model.execute({
+    const edit = h.model.execute({
       kind: "resizeNode",
       node: nodeId("a"),
       size: { width: 80, height: 50 },
     });
-    expect(host.status).toBe("accepted");
+    expect(edit.status).toBe("accepted");
     expect(h.router.activeTool).toBeUndefined();
     expect(h.cancellations).toEqual([{ reason: "entity-changed", ids: ["a"] }]);
     h.up({ x: 60, y: 30 });

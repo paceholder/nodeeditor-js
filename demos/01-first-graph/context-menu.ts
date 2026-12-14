@@ -1,4 +1,4 @@
-// A host context menu. The library ships no menu: it raises "context-menu" with the target
+// The app's own context menu. The library ships no menu: it raises "context-menu" with the target
 // and positions, and this code builds a plain DOM list in the view's overlay. Every item is
 // a registered command run through `view.commands`, so it matches the shortcut, says why it
 // is unavailable, and undoes the same way.

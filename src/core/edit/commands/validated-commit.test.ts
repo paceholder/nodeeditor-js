@@ -14,7 +14,7 @@ const refusal = {
   rejection: { code: "type-mismatch", message: "Not allowed", entities: [] },
 } as const satisfies ConnectionVerdict;
 
-/** A model whose connections need a host verdict, with a tool-like way to obtain one. */
+/** A model whose connections need a validator verdict, with a tool-like way to obtain one. */
 function setup(base: ConnectionPolicy = createDefaultConnectionPolicy()) {
   const answers = new Map<string, ConnectionVerdict>();
   const cache = createVerdictCache({

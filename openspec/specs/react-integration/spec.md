@@ -9,7 +9,7 @@ capability of React content inside nodes. React is never required by core or the
 ## Requirements
 
 ### Requirement: Provider, mount component, and hooks
-The react entry point SHALL provide a mounting component, a provider, and hooks for instance access, selection, viewport, command availability (also as a single hook that returns availability, the reason and a run function), history state, hover, and entity-level subscriptions by node or connection ID, so inspectors and palettes can be built as ordinary React components. The mounting component SHALL create exactly one view on mount and dispose it on unmount; options with a runtime setter, including the view lock, SHALL update without remounting, and other option changes SHALL remount cleanly. The theme and tool-option props SHALL describe the whole value, so a dropped key returns to its default. Every mount option SHALL be classified explicitly, so a new option cannot be added without deciding whether a change updates, remounts or is ignored. The component SHALL report lock changes made inside the editor to the host through a callback, SHALL give the host the view handle when one is mounted, and SHALL accept child components that read the editor it renders, so controls and overlays work without a separate provider. An editor that unmounts SHALL clear the shared view slot only when the slot is its own. Hook snapshots SHALL be referentially stable while their value is unchanged.
+The react entry point SHALL provide a mounting component, a provider, and hooks for instance access, selection, viewport, command availability (also as a single hook that returns availability, the reason and a run function), history state, hover, and entity-level subscriptions by node or connection ID, so inspectors and palettes can be built as ordinary React components. The mounting component SHALL create exactly one view on mount and dispose it on unmount; options with a runtime setter, including the view lock, SHALL update without remounting, and other option changes SHALL remount cleanly. The theme and tool-option props SHALL describe the whole value, so a dropped key returns to its default. Every mount option SHALL be classified explicitly, so a new option cannot be added without deciding whether a change updates, remounts or is ignored. The component SHALL report lock changes made inside the editor to the app through a callback, SHALL give the app the view handle when one is mounted, and SHALL accept child components that read the editor it renders, so controls and overlays work without a separate provider. An editor that unmounts SHALL clear the shared view slot only when the slot is its own. Hook snapshots SHALL be referentially stable while their value is unchanged.
 
 #### Scenario: Inspector follows selection
 - **WHEN** an inspector component uses the selection hook and the user selects a node
@@ -37,11 +37,11 @@ The react entry point SHALL provide a mounting component, a provider, and hooks 
 
 #### Scenario: Lock owned by the view
 - **WHEN** the editor has no lock prop and the lock changes through the lock button or the view's API, and the view is later remounted
-- **THEN** every change reaches the host's lock callback, and the new view starts in the same state
+- **THEN** every change reaches the app's lock callback, and the new view starts in the same state
 
 #### Scenario: Lock controlled by the prop
 - **WHEN** the editor has a lock prop and the lock button is pressed or the view's API asks for a different state
-- **THEN** the host's lock callback receives the requested state as an attempt and the view stays at the prop until the host passes a new value, which locks or unlocks it without a second callback
+- **THEN** the app's lock callback receives the requested state as an attempt and the view stays at the prop until the app passes a new value, which locks or unlocks it without a second callback
 
 #### Scenario: Initial and inline options
 - **WHEN** an initial-viewport or initial-fit prop changes, or the zoom limits are passed as a new object with the same values, on a mounted editor
@@ -122,11 +122,11 @@ Focused React content SHALL stay mounted and focused across unrelated graph refr
 - **THEN** the editor closes, reports that the node was removed, and submits nothing
 
 ### Requirement: Anchored node overlay
-The react entry point SHALL provide a component or hook that portals React children into one overlay slot anchored to one node, using the placement options of the overlay placement rule. It SHALL attach on mount, detach on unmount, hide while the node is absent from the model, and call an optional callback when the node is removed from the model being shown; unmounting the editor or replacing its model SHALL NOT count as a removal. Host React context SHALL be available inside the content. It is intended for a handful of nodes at a time; the integration SHALL NOT mount React content per node for the whole graph (the React content inside nodes rule is separate).
+The react entry point SHALL provide a component or hook that portals React children into one overlay slot anchored to one node, using the placement options of the overlay placement rule. It SHALL attach on mount, detach on unmount, hide while the node is absent from the model, and call an optional callback when the node is removed from the model being shown; unmounting the editor or replacing its model SHALL NOT count as a removal. React context from the app SHALL be available inside the content. It is intended for a handful of nodes at a time; the integration SHALL NOT mount React content per node for the whole graph (the React content inside nodes rule is separate).
 
 #### Scenario: Context inside the overlay
-- **WHEN** the anchored overlay renders a component that reads a host context value
-- **THEN** it receives the value provided above the editor in the host tree
+- **WHEN** the anchored overlay renders a component that reads an app context value
+- **THEN** it receives the value provided above the editor in the app's tree
 
 #### Scenario: Text field keeps its keys
 - **WHEN** the overlay holds a text field with focus, a node is selected, and the user presses Delete or a letter bound to a graph command
@@ -149,7 +149,7 @@ The react entry point SHALL provide a component or hook that portals React child
 - **THEN** the callback is not called
 
 ### Requirement: View controls
-The react entry point SHALL provide an optional, compact controls panel with zoom in, zoom out, fit-to-content, and a lock toggle. It SHALL render plain buttons with stable class names and no required stylesheet, SHALL default to a bottom-left corner placement over the view, and hosts MAY restyle, reposition, omit single buttons, replace the icons, add buttons of their own as children, or replace it. The icons SHALL be inline vector graphics rather than text glyphs, and the lock icon SHALL differ between the locked and unlocked states. Fit, zoom in and zoom out SHALL run the registered view commands, so the buttons reflect command availability; zoom in SHALL be unavailable at the maximum zoom and zoom out at the minimum, and the zoom commands SHALL keep working while the view is locked. The lock toggle SHALL switch the view's lock state and show it as pressed or released.
+The react entry point SHALL provide an optional, compact controls panel with zoom in, zoom out, fit-to-content, and a lock toggle. It SHALL render plain buttons with stable class names and no required stylesheet, SHALL default to a bottom-left corner placement over the view, and apps MAY restyle, reposition, omit single buttons, replace the icons, add buttons of their own as children, or replace it. The icons SHALL be inline vector graphics rather than text glyphs, and the lock icon SHALL differ between the locked and unlocked states. Fit, zoom in and zoom out SHALL run the registered view commands, so the buttons reflect command availability; zoom in SHALL be unavailable at the maximum zoom and zoom out at the minimum, and the zoom commands SHALL keep working while the view is locked. The lock toggle SHALL switch the view's lock state and show it as pressed or released.
 
 #### Scenario: Fit button
 - **WHEN** the user presses the fit control with nodes outside the visible area
@@ -163,8 +163,8 @@ The react entry point SHALL provide an optional, compact controls panel with zoo
 - **WHEN** the zoom reaches the configured maximum, by the button or by the zoom command
 - **THEN** the zoom-in button is disabled with the reason "Already at the maximum zoom", and the zoom-out button stays enabled
 
-#### Scenario: Host button
-- **WHEN** a host passes a button of its own as a child of the panel
+#### Scenario: App button
+- **WHEN** an app passes a button of its own as a child of the panel
 - **THEN** it appears after the built-in buttons in the same panel and works like them
 
 #### Scenario: Zoom limits respected
@@ -172,13 +172,13 @@ The react entry point SHALL provide an optional, compact controls panel with zoo
 - **THEN** the zoom stays at the maximum
 
 ### Requirement: One event channel and a generic state hook
-The view SHALL announce every piece of view state a host can follow through the single `view.on` channel: `"viewport"` (at most once per animation frame, after painting), `"selection"` (the node IDs, the connection IDs and the primary entity), `"hover"`, `"lock"` and `"availability"` (raised when a command is registered or removed, the clipboard buffer is filled, or the zoom limits move, which change what a command can do without any other event). There SHALL be no second subscription style on the viewport or the selection. The react entry point SHALL export one generic hook that reads any value from the mounted view and re-renders when a named event fires and the value differs, and the built-in selection, viewport, hover and lock hooks SHALL be written with it. The selection hook SHALL report the selected node IDs, the selected connection IDs and the primary entity with its kind, and SHALL NOT expose the view's internal selection keys. The view's own selection handle and its event SHALL speak the same language: the handle reads and changes the selection by entity (kind and ID), and the `"selection"` event carries the same value as the hook.
+The view SHALL announce every piece of view state an app can follow through the single `view.on` channel: `"viewport"` (at most once per animation frame, after painting), `"selection"` (the node IDs, the connection IDs and the primary entity), `"hover"`, `"lock"` and `"availability"` (raised when a command is registered or removed, the clipboard buffer is filled, or the zoom limits move, which change what a command can do without any other event). There SHALL be no second subscription style on the viewport or the selection. The react entry point SHALL export one generic hook that reads any value from the mounted view and re-renders when a named event fires and the value differs, and the built-in selection, viewport, hover and lock hooks SHALL be written with it. The selection hook SHALL report the selected node IDs, the selected connection IDs and the primary entity with its kind, and SHALL NOT expose the view's internal selection keys. The view's own selection handle and its event SHALL speak the same language: the handle reads and changes the selection by entity (kind and ID), and the `"selection"` event carries the same value as the hook.
 
 #### Scenario: Selection through the event channel
-- **WHEN** a host subscribes to `"selection"` and the selection is replaced, extended, then replaced with the same keys
+- **WHEN** an app subscribes to `"selection"` and the selection is replaced, extended, then replaced with the same keys
 - **THEN** it hears two events carrying the node IDs, connection IDs and the primary entity, and nothing for the repeat
 
-#### Scenario: Host-defined state
+#### Scenario: App-defined state
 - **WHEN** a component reads the selection size and the lock flag with the generic hook, naming the `"selection"` and `"lock"` events
 - **THEN** it re-renders when either changes and shows the new values, and not otherwise
 
@@ -191,10 +191,10 @@ The view SHALL announce every piece of view state a host can follow through the 
 - **THEN** it returns the fallback value it was given
 
 ### Requirement: Connection chooser survives re-renders
-An inline connection chooser passed to the mounting component SHALL NOT abort a choice that is pending when the host re-renders and passes a new function. The view SHALL call the most recent function. The chooser SHALL be installed or removed on the view only when the prop goes between present and absent.
+An inline connection chooser passed to the mounting component SHALL NOT abort a choice that is pending when the app re-renders and passes a new function. The view SHALL call the most recent function. The chooser SHALL be installed or removed on the view only when the prop goes between present and absent.
 
 #### Scenario: Chooser that sets state
-- **WHEN** a chooser opens a menu by setting host state, the host re-renders with a new chooser function, and the user then picks an option
+- **WHEN** a chooser opens a menu by setting app state, the app re-renders with a new chooser function, and the user then picks an option
 - **THEN** the request was not aborted and the connection is committed
 
 ### Requirement: State hooks read on change only
@@ -212,7 +212,7 @@ When the mounting component builds a new view for the same model (the editor hid
 - **THEN** the new view has the same viewport and selection
 
 ### Requirement: View handle by reference
-The mounting component SHALL accept a `ref` that receives the view handle when a view is mounted and `null` when it is disposed, so the host never keeps a disposed view.
+The mounting component SHALL accept a `ref` that receives the view handle when a view is mounted and `null` when it is disposed, so the app never keeps a disposed view.
 
 #### Scenario: Unmount clears the ref
 - **WHEN** the editor unmounts

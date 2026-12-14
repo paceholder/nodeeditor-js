@@ -28,7 +28,7 @@ The library SHALL support flat visual groups with stable ID, title, explicit mem
 - **THEN** the group is removed and its member nodes remain
 
 ### Requirement: Membership changes only by command or by a drop
-Group membership SHALL change only through an explicit membership command or through the drop of a move gesture described in the rule for dropping to join and dragging out to leave. Membership SHALL NOT change because of how nodes come to lie after any other edit, such as a keyboard move, a paste, an undo, or a change pushed by the host. Moving a group SHALL move each member node exactly once and update incident routes without duplicating connection edits.
+Group membership SHALL change only through an explicit membership command or through the drop of a move gesture described in the rule for dropping to join and dragging out to leave. Membership SHALL NOT change because of how nodes come to lie after any other edit, such as a keyboard move, a paste, an undo, or a change pushed by the backend. Moving a group SHALL move each member node exactly once and update incident routes without duplicating connection edits.
 
 #### Scenario: Dragging a node over a group
 - **WHEN** a free node is dragged over a group's frame and the gesture is cancelled before release
@@ -179,7 +179,7 @@ A group SHALL have a lock state stored in the document, off for a new group. Whi
 - **THEN** the command is rejected with a reason naming the lock and nothing moves
 
 ### Requirement: Group title is shown and editable
-The frame SHALL draw the group's title in its title strip, shortened with an ellipsis when it does not fit. Double-clicking the title strip, or pressing F2 while exactly one group is selected, SHALL open a text editor in place over the title. Pressing Enter, moving focus out of the editor, or pressing the pointer anywhere outside it SHALL close the editor and commit the text as one rename and one history entry when it differs from the current title; Escape SHALL close the editor without a change. The editor SHALL draw no border or ring of its own; the text caret and the selected text SHALL show that it has focus. It SHALL keep graph shortcuts from running while it has focus. A title SHALL be limited in length, and a longer one SHALL be rejected with a reason. A view option SHALL turn the built-in editor off, in which case the same double-click and key SHALL raise an event a host can answer with its own editor.
+The frame SHALL draw the group's title in its title strip, shortened with an ellipsis when it does not fit. Double-clicking the title strip, or pressing F2 while exactly one group is selected, SHALL open a text editor in place over the title. Pressing Enter, moving focus out of the editor, or pressing the pointer anywhere outside it SHALL close the editor and commit the text as one rename and one history entry when it differs from the current title; Escape SHALL close the editor without a change. The editor SHALL draw no border or ring of its own; the text caret and the selected text SHALL show that it has focus. It SHALL keep graph shortcuts from running while it has focus. A title SHALL be limited in length, and a longer one SHALL be rejected with a reason. A view option SHALL turn the built-in editor off, in which case the same double-click and key SHALL raise an event an app can answer with its own editor.
 
 #### Scenario: Rename in place
 - **WHEN** the user double-clicks a group's title, types a new name and presses Enter

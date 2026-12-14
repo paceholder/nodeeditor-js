@@ -8,18 +8,18 @@
  *
  * Browsers target a clipboard event at the focused element only when it is editable, and
  * otherwise at the selection or the body. So the listeners sit on the document and act
- * only while focus is inside this editor's root, never in a text field or other host
+ * only while focus is inside this editor's root, never in a text field or other app
  * content in the overlay (an overlay editor or menu keeps its own clipboard). Two editors on one page therefore never share an
  * event.
  *
  * The keymap decides: an event runs its command only while some chord is bound to that
- * command, so a host that unbinds a clipboard command turns off every keyboard and menu
+ * command, so an app that unbinds a clipboard command turns off every keyboard and menu
  * route to it. The API still runs it.
  *
  * There is no timed fallback: a native chord does nothing by itself, and the event alone
  * runs the command, so one shortcut is always one command. Browsers read the system
  * clipboard asynchronously before a paste event, so guessing that "no event came" after
- * some delay would race the real event. Hosts without the events use `view.clipboard`.
+ * some delay would race the real event. Apps without the events use `view.clipboard`.
  */
 import { isOverlayContent, isTypingTarget } from "../input/input-scope.js";
 
@@ -31,7 +31,7 @@ export interface ClipboardEventsDeps {
   readonly run: (id: string, args: unknown) => { readonly ok: boolean };
   /** The command IDs per event type (defaults: edit.copy, edit.cut, edit.paste). */
   readonly commands?: Partial<Record<"copy" | "cut" | "paste", string>>;
-  /** The view's overlay layer; focus on host content inside it is not the editor's. */
+  /** The view's overlay layer; focus on app content inside it is not the editor's. */
   readonly overlay?: HTMLElement;
   /**
    * Whether the keymap binds a chord to a command. An event whose command is unbound runs

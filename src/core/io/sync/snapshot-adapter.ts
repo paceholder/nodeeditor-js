@@ -1,11 +1,11 @@
 /**
- * The snapshot adapter: an external adapter for a host that owns the document and
+ * The snapshot adapter: an external adapter for a backend that owns the document and
  * re-sends all of it after every change.
  *
- * Local edits show at once and wait in the pending layer for the host's answer (see
+ * Local edits show at once and wait in the pending layer for the backend's answer (see
  * `submit-flow.ts` and the settle table in `snapshot-settle.ts`); synced snapshots become
  * the confirmed state and are shown with the pending edits rebased on top
- * (`snapshot-push.ts`). Reads never wait for the host.
+ * (`snapshot-push.ts`). Reads never wait for the backend.
  */
 import {
   EMPTY_ID_COUNTERS,
@@ -24,12 +24,12 @@ import type { CommitNotice, Submission } from "../../edit/adapter/types.js";
 import { createEventHub } from "../../edit/events/event-hub.js";
 import { globalTimers } from "../../edit/policy/verdict-env.js";
 import { checkOptions, numericOrder } from "./adapter-options.js";
-import { createHostSyncHistory } from "./backend-history.js";
+import { createBackendSyncHistory } from "./backend-history.js";
 import { placeholdersOf } from "./creation-flow.js";
 import { delegateTo } from "./creation-handover.js";
 import { createLocalSyncHistory } from "./local-history.js";
 import { pushOrQueue } from "./snapshot-push.js";
-import { settleAllSilently, settleFromHost } from "./snapshot-settle.js";
+import { settleAllSilently, settleFromBackend } from "./snapshot-settle.js";
 import { submitTo } from "./submit-flow.js";
 import type { SyncHistory } from "./sync-history.js";
 import {
@@ -64,7 +64,7 @@ export function createSnapshotAdapter(
     syncLimits: options.syncLimits,
     timeoutMs: options.timeoutMs,
     compareRevisions: options.compareRevisions ?? numericOrder,
-    lastHostRevision: undefined,
+    lastBackendRevision: undefined,
     timers: options.timers ?? globalTimers,
     log: options.onLog ?? (() => {}),
     notifyCommit: (notice) => {
@@ -78,7 +78,7 @@ export function createSnapshotAdapter(
   const deps = { validators, onSubmit: options.onSubmit };
   const history: SyncHistory =
     options.history === "backend"
-      ? createHostSyncHistory(state, options)
+      ? createBackendSyncHistory(state, options)
       : createLocalSyncHistory(state, deps, options.historyLimit);
   state.history = history;
   // Counters past the queued submissions; dropped when none is left.
@@ -151,15 +151,15 @@ export function createSnapshotAdapter(
         state,
         rejectionOf(
           "document-replaced",
-          "The document was replaced before the host answered this edit",
+          "The document was replaced before the backend answered this edit",
         ),
       );
       replaceStructureContents(state.displayed.structure, checked);
       state.confirmed = createStoreView(state.freeze);
       replaceStructureContents(state.confirmed.structure, checked);
       state.counters = replacement.idCounters;
-      // Another document: its host revisions start afresh.
-      state.lastHostRevision = undefined;
+      // Another document: its backend revisions start afresh.
+      state.lastBackendRevision = undefined;
       history.clear();
       state.notifyCommit({ kind: "reset" });
       const now = state.displayed.reader.revision();
@@ -223,7 +223,7 @@ export function createSnapshotAdapter(
       })),
     settle(id, answer) {
       live();
-      return settleFromHost(state, id, answer);
+      return settleFromBackend(state, id, answer);
     },
     dispose() {
       if (state.disposed) return;
@@ -237,7 +237,7 @@ export function createSnapshotAdapter(
       state.creations.length = 0;
       const rejection = rejectionOf(
         "disposed",
-        "The model was disposed before the host answered",
+        "The model was disposed before the backend answered",
       );
       for (const [resolve, id] of [...state.unsettled])
         resolve({ ok: false, status: "rejected", operationId: id, rejection });

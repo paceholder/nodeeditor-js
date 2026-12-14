@@ -51,7 +51,7 @@ export interface CommandContext {
   readonly selection: SelectionModel;
   readonly view: ViewCommands;
   /**
-   * Open the title editor of a group (or raise the event a host editor answers); returns
+   * Open the title editor of a group (or raise the event an app editor answers); returns
    * whether it opened. Absent when the view takes no input.
    */
   readonly editGroupTitle?: (group: GroupId) => boolean;

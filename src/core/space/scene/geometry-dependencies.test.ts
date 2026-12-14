@@ -6,7 +6,7 @@ import { rect } from "../geometry/spaces.js";
 import { createGeometryScene } from "./geometry-scene.js";
 import { buildModel } from "./scene-fixtures.js";
 
-/** A host geometry that sizes the node from its title: 10 units per character. */
+/** An app geometry that sizes the node from its title: 10 units per character. */
 function titled(dependsOn?: NodeGeometry["dependsOn"]): NodeGeometry {
   const box = (view: NodeView) => {
     const w = 10 * (view.node.title ?? "").length;

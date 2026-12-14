@@ -1,5 +1,5 @@
 /**
- * Default report for errors from host code the view calls (painters, event handlers):
+ * Default report for errors from app code the view calls (painters, event handlers):
  * rethrow outside the current call stack, so the view's own work finishes first and the
  * error still reaches the console and error monitoring.
  */

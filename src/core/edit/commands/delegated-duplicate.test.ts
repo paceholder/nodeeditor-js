@@ -11,8 +11,8 @@ function connections(model: ReturnType<typeof delegatingModel>["model"]) {
   return { ab, bc };
 }
 
-describe("duplicate of a host-named document is one host operation", () => {
-  it("hands the host the node IDs in paint order, the connection between them and the offset", () => {
+describe("duplicate of a backend-named document is one backend operation", () => {
+  it("hands the backend the node IDs in paint order, the connection between them and the offset", () => {
     const { model, intents, asked, pair } = delegatingModel();
     const { ab } = connections(model);
     const state = model.reader.state();
@@ -128,7 +128,7 @@ describe("groups in a duplicate intent are the ones a local duplicate would copy
     expect("groups" in intent).toBe(false);
   });
 
-  it("a missing group is refused and the host is not called", () => {
+  it("a missing group is refused and the backend is not called", () => {
     const { model, intents } = delegatingModel();
     const result = model.execute({
       kind: "duplicate",
@@ -144,7 +144,7 @@ describe("groups in a duplicate intent are the ones a local duplicate would copy
 });
 
 describe("a duplicate is checked before it is handed over", () => {
-  it("a missing node, an empty list and a non-creatable type are refused and the host is not called", () => {
+  it("a missing node, an empty list and a non-creatable type are refused and the backend is not called", () => {
     const { model, intents } = delegatingModel();
     const missing = model.execute({
       kind: "duplicate",

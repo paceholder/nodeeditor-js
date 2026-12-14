@@ -114,7 +114,7 @@ describe("accessible root", () => {
     view.dispose();
   });
 
-  it("the host can replace the name, and a remount starts from the default", () => {
+  it("the app can replace the name, and a remount starts from the default", () => {
     const el = host();
     const view = mountView(el);
     view.element.setAttribute("aria-label", "Circuit diagram");

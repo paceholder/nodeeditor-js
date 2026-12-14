@@ -183,8 +183,10 @@ they were made, each `pending`, `conflicted` (it no longer applies after a sync)
 
 ### Host
 
-"Host" names neither the backend nor the app. The word appears only in a few
-interface names, such as `CommandHost`, `EffectHost`, `AutoPanHost` and
-`ConnectionChoiceHost`, where it means an object that a command or a tool talks to.
+An ordinary word, used where it fits: the element a view mounts into, or an object that a
+command or a tool talks to (`CommandHost`, `EffectHost`, `AutoPanHost`,
+`ConnectionChoiceHost`). It is not a name for the [backend](#backend) or for the
+[app](#app-app-code); where a sentence is about one of those, it says which, so the reader
+never has to guess.
 
 Previous: [Reading order](index.md) | Next: [Where the code runs](concepts/architecture.md#where-the-code-runs)

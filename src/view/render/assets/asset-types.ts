@@ -1,6 +1,6 @@
 /**
  * Asset contracts. Painters reference assets by ID and never load images
- * themselves; the host resolver supplies the bytes. URLs are deliberately not a source
+ * themselves; the app's resolver supplies the bytes. URLs are deliberately not a source
  * kind, so the library never fetches anything on its own.
  */
 import type { Rect } from "../../../core/index.js";
@@ -9,7 +9,7 @@ export type AssetSource =
   | { readonly kind: "svg"; readonly text: string }
   | { readonly kind: "blob"; readonly blob: Blob };
 
-/** Host-supplied loader. A rejection marks the asset failed. */
+/** App-supplied loader. A rejection marks the asset failed. */
 export interface AssetResolver {
   resolve(ref: string): Promise<AssetSource>;
 }
@@ -98,7 +98,7 @@ export interface AssetService {
   retry(ref: string): void;
   /**
    * Forget one asset with all its tints, or every asset without a reference: cached bitmaps, decoded sources
-   * and failures are released, and the next draw asks the resolver again. For a host whose
+   * and failures are released, and the next draw asks the resolver again. For an app whose
    * resolver now returns something else for a reference (a swapped symbol library).
    */
   invalidate(ref?: string): void;

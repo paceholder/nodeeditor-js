@@ -1,7 +1,7 @@
 /**
  * SVG screening. Imported markup is untrusted: before an SVG is decoded
  * it is parsed and rejected when it holds anything active or anything that would fetch.
- * A host that needs more can resolve assets through its own sanitizer; this is the
+ * An app that needs more can resolve assets through its own sanitizer; this is the
  * built-in policy. Needs `DOMParser`, so it runs in the browser only.
  *
  * The real isolation is how SVG is decoded: only through an image element (`decode.ts`),

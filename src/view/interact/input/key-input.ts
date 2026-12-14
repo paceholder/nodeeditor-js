@@ -1,8 +1,8 @@
 /**
  * Keyboard part of the DOM input adapter: `keydown`/`keyup` on the view
- * root go to the active tool first (Escape, Space-to-pan), then to the host keymap. No
+ * root go to the active tool first (Escape, Space-to-pan), then to the keymap. No
  * shortcut runs in the middle of a gesture, so one gesture stays one history entry. Keys
- * from host content in the overlay (a menu button) never reach the graph.
+ * from app content in the overlay (a menu button) never reach the graph.
  */
 import type { RouteResult, ToolRouter } from "../tools/tool-router.js";
 import type { CursorKind, Modifiers, ToolInput } from "../tools/tool-types.js";

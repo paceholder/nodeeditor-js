@@ -2,7 +2,7 @@
  * Group frame painting, shared by the scene layer and the move preview.
  *
  * Frames are painted in document order, beneath connections and nodes, in world space.
- * The painter is host code: every call is isolated, its saved state is always restored
+ * The painter is app code: every call is isolated, its saved state is always restored
  * and an error goes to `fault` while the other frames still paint.
  */
 import {

@@ -275,14 +275,14 @@ describe("select/move tool: move", () => {
   });
 });
 
-describe("select/move tool: changes to involved entities from a host-owned document", () => {
-  const hosted = () =>
+describe("select/move tool: changes to involved entities from a backend-owned document", () => {
+  const synced = () =>
     createSnapshotToolHarness({
       nodes: [cornerNode("a", 0, 0), cornerNode("b", 200, 0)],
     });
 
   it("a push removing the dragged node cancels with entity-removed and submits nothing", () => {
-    const h = hosted();
+    const h = synced();
     h.down({ x: 20, y: 10 });
     h.move({ x: 80, y: 10 });
     h.push((s) => {
@@ -290,11 +290,11 @@ describe("select/move tool: changes to involved entities from a host-owned docum
     });
     expect(h.cancellations).toEqual([{ reason: "entity-removed", ids: ["a"] }]);
     h.up({ x: 80, y: 10 });
-    expect(h.host.calls).toEqual([]);
+    expect(h.backend.calls).toEqual([]);
   });
 
   it("a push changing the dragged node cancels with external-change", () => {
-    const h = hosted();
+    const h = synced();
     h.down({ x: 20, y: 10 });
     h.move({ x: 80, y: 10 });
     h.push((s) => {
@@ -304,11 +304,11 @@ describe("select/move tool: changes to involved entities from a host-owned docum
       { reason: "external-change", ids: ["a"] },
     ]);
     h.up({ x: 80, y: 10 });
-    expect(h.host.calls).toEqual([]);
+    expect(h.backend.calls).toEqual([]);
   });
 
-  it("a rollback after the host rejects an edit of the dragged node cancels with external-change", async () => {
-    const h = hosted();
+  it("a rollback after the backend rejects an edit of the dragged node cancels with external-change", async () => {
+    const h = synced();
     h.down({ x: 20, y: 10 });
     h.move({ x: 20, y: 50 });
     h.up({ x: 20, y: 50 });
@@ -321,11 +321,11 @@ describe("select/move tool: changes to involved entities from a host-owned docum
       { reason: "external-change", ids: ["a"] },
     ]);
     h.up({ x: 80, y: 50 });
-    expect(h.host.calls).toHaveLength(1);
+    expect(h.backend.calls).toHaveLength(1);
   });
 
   it("an unrelated push does not cancel; the release submits one move", () => {
-    const h = hosted();
+    const h = synced();
     h.down({ x: 20, y: 10 });
     h.move({ x: 80, y: 10 });
     h.push((s) => {
@@ -334,7 +334,7 @@ describe("select/move tool: changes to involved entities from a host-owned docum
     expect(h.router.activeTool).toBe("select-move");
     h.up({ x: 80, y: 10 });
     expect(h.cancellations).toEqual([]);
-    expect(h.host.calls).toHaveLength(1);
+    expect(h.backend.calls).toHaveLength(1);
     expect(pos(h, "a")).toEqual({ x: 60, y: 0 });
   });
 });

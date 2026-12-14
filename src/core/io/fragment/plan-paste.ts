@@ -7,7 +7,7 @@
  * through the capability and connection-policy validators like any other command, so a
  * refusal there rejects the whole paste and changes nothing. Duplicate extracts a fragment
  * from the current graph and runs the very same steps, so the two cannot diverge. When the
- * host names nodes, the same validation runs and then one create-fragment intent is built
+ * backend names nodes, the same validation runs and then one create-fragment intent is built
  * instead of a patch (`plan-delegated.ts`); a duplicate is then handed over by ID
  * (`plan-delegated-duplicate.ts`) without any fragment.
  */
@@ -125,7 +125,7 @@ export function createFragmentPlanners(
   const paste: PlannerFor<"paste"> = (command, ctx) =>
     planFragment(command, ctx, options, "Paste");
   const duplicate: PlannerFor<"duplicate"> = (command, ctx) => {
-    // The host copies by ID: no fragment is built, encoded or validated.
+    // The backend copies by ID: no fragment is built, encoded or validated.
     if (ctx.delegation)
       return planDelegatedDuplicate(command, ctx, ctx.delegation.operationId);
     const extracted = extractFragment(

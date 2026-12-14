@@ -1,5 +1,5 @@
 // Building blocks of the browser view: frame scheduling, DOM input, tool
-// routing, layer painters and fallbacks, for hosts that assemble a view from parts.
+// routing, layer painters and fallbacks, for app code that assembles a view from parts.
 // Mounting and customizing an editor needs only `@paceholder/nodeeditor-js/view`.
 // Importing this module has no side effects.
 
@@ -44,7 +44,7 @@ export type { ViewEvents } from "./interact/input/view-events.js";
 export { createViewEvents } from "./interact/input/view-events.js";
 export { createSelectionModel } from "./interact/selection/selection-model.js";
 export type { ViewSize } from "./interact/tools/auto-pan.js";
-// The tool contract and the built-in tools: for hosts that write or reorder tools. The
+// The tool contract and the built-in tools: for app code that writes or reorders tools. The
 // contract may change before 1.0.
 export { connectTool } from "./interact/tools/connect-tool.js";
 export { emptyPanTool } from "./interact/tools/empty-pan-tool.js";

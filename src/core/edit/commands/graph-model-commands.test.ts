@@ -100,7 +100,7 @@ describe("availability with reasons", () => {
   });
 });
 
-describe("host capability policy", () => {
+describe("app capability policy", () => {
   it("applies to commands and raw patches alike", () => {
     const model = makeModel({
       capabilityPolicy: {

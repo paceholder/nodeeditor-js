@@ -37,14 +37,14 @@ export interface NodePaintInput {
   readonly detail: DetailPolicy;
   /** Local units per CSS pixel when line widths are screen-space, else 1. */
   readonly unit: number;
-  /** Draws host-resolved images; painters never load images themselves. */
+  /** Draws app-resolved images; painters never load images themselves. */
   readonly assets: AssetDrawer;
   readonly state: {
     readonly selected: boolean;
     readonly hovered: boolean;
     /**
      * An edit of the node still awaits an external authority's answer. The built-in
-     * painters ignore it; the look is the host's.
+     * painters ignore it; the look is the app's.
      */
     readonly unconfirmed: boolean;
     /**

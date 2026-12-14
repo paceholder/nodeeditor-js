@@ -1,5 +1,5 @@
 /**
- * The selection as a host sees it: entities named by their kind and ID,
+ * The selection as app code sees it: entities named by their kind and ID,
  * never by the view's internal keys. `createViewSelection` wraps a view's selection
  * model; tools keep using the model and its keys.
  */

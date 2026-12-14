@@ -1,7 +1,7 @@
 /**
  * Capability resolution.
  *
- * The first layer with an opinion wins: read-only mode, host policy, record override,
+ * The first layer with an opinion wins: read-only mode, app policy, record override,
  * type default, model default (`capabilityDefaults`), library default. The library default denies only `resize`, so resizing
  * is opt-in per node type; every other action is allowed when nobody has an
  * opinion. View-local restrictions may narrow this later but never relax it.

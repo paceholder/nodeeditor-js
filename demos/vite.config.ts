@@ -24,7 +24,7 @@ export default defineConfig({
     // The site root; `npm run demo:site` builds the other demos into folders below it.
     outDir: here("../demo-dist"),
     emptyOutDir: true,
-    // Pictures ship as real static files, as a host would serve them.
+    // Pictures ship as real static files, as a real site would serve them.
     assetsInlineLimit: 0,
     rollupOptions: { input: pages },
   },

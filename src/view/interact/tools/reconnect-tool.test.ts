@@ -471,7 +471,7 @@ function slowValidator() {
   return { validator, calls };
 }
 
-describe("reconnect tool waits for a host verdict", () => {
+describe("reconnect tool waits for a validator verdict", () => {
   /** The first connection is accepted at once; a later one waits for the test's answer. */
   const validated = async () => {
     const { validator, calls } = slowValidator();
@@ -527,7 +527,10 @@ describe("reconnect tool waits for a host verdict", () => {
     h.up({ x: 200, y: 100 });
     await calls[0]?.answer({
       valid: false,
-      rejection: rejectionOf("type-mismatch", "Not on this host", ["aR", "cL"]),
+      rejection: rejectionOf("type-mismatch", "Not on this backend", [
+        "aR",
+        "cL",
+      ]),
     });
     expect(h.router.activeTool).toBeUndefined();
     expect(h.log.commits).toEqual([]);

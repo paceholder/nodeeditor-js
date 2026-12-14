@@ -157,7 +157,7 @@ describe("React hooks", () => {
     expect(text()).toBe("connection:c1/1+1");
   });
 
-  it("a host follows any view state through the generic hook", async () => {
+  it("the app follows any view state through the generic hook", async () => {
     const { view, text } = await mount(
       model(),
       createElement(LockedAndSelected),

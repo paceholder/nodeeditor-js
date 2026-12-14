@@ -2,7 +2,7 @@
  * Size-limit resolution.
  *
  * Layers, each replacing only the bounds it gives: the library default (`min` 1 x 1,
- * `max` unbounded), the node type's `sizeLimits`, then the host hook, which sees the
+ * `max` unbounded), the node type's `sizeLimits`, then the app hook, which sees the
  * record and may refine the limits per instance (for example from the payload). Limits
  * are checked by resize commands only; raw patches, undo and load keep any size.
  */
@@ -21,8 +21,8 @@ export interface ResolvedSizeLimits {
 }
 
 /**
- * Host hook: refine the limits of one node. Return `undefined` to keep the type's. A
- * result whose `min` exceeds its `max` is a host bug; `max` is widened to `min`.
+ * App hook: refine the limits of one node. Return `undefined` to keep the type's. A
+ * result whose `min` exceeds its `max` is a bug in the app; `max` is widened to `min`.
  */
 export type SizeLimitPolicy = (
   node: NodeRecord,

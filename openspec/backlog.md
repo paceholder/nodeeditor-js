@@ -26,10 +26,10 @@ Roughly in order; each needs a proposal first.
    style key per node or connection that the theme maps to colors, so no fonts or pens are saved
 3. Port-aligned snapping
 4. Optional WebGL bulk layer for wires, port dots and overview shapes; Canvas2D keeps text and
-   host painters (mid-zoom frame drop; no Canvas2D port batching meanwhile)
+   app painters (mid-zoom frame drop; no Canvas2D port batching meanwhile)
 5. Easier editing of orthogonal wires (needs discussion)
 6. Connection kind from the port's `typeKey` (needs discussion)
-7. A read-only list of history entries, and host labels for gesture history entries
+7. A read-only list of history entries, and app labels for gesture history entries
 8. Dropping content from outside the editor (a palette item drag with a ghost and guides)
 9. Leaving a group by touch (owner's idea, needs a decision)
 10. HTML node content for small graphs (needs a scope decision)
@@ -43,8 +43,8 @@ Roughly in order; each needs a proposal first.
 18. Animation hook, including animated flow along wires (honouring reduced motion)
 19. Minimap
 20. Firefox and Safari verification
-21. Test gaps left from the spec audit: Escape while a submitted edit waits for the host, a
-    route made unroutable by pins, a host refusing a group creation, menus at overview, a press
+21. Test gaps left from the spec audit: Escape while a submitted edit waits for the backend, a
+    route made unroutable by pins, a backend refusing a group creation, menus at overview, a press
     on overlay padding giving focus, a hidden container, focus kept in an overlay field; a
     painter that always throws is retried every frame and its node gets no error state (a
     bug); a check that lists requirements no test names; spec wording that contradicts itself

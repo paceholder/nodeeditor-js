@@ -1,6 +1,6 @@
 // Demo 4: ports and rules. A port has a direction (input, output or undirected), a type key
-// and a limit; the connection policy decides what may connect and says why not; a host
-// validator can answer later; and a node's ports can change at run time.
+// and a limit; the connection policy decides what may connect and says why not; a
+// validator can ask a backend and answer later; and a node's ports can change at run time.
 import {
   type Command,
   createCardGeometry,
@@ -44,9 +44,9 @@ import {
 } from "./logger-entries.js";
 import { addSlider, badge, createLog, rulesTable } from "./panel.js";
 import {
-  createHostValidator,
+  type BackendService,
+  createBackendValidator,
   createRulesPolicy,
-  type HostService,
 } from "./rules.js";
 
 const NUMBER_COLOUR = "#d8dde6";
@@ -61,7 +61,7 @@ export function mount(root: HTMLElement): () => void {
     dir: "04-ports-and-rules",
     description:
       "A port has a direction, a type and a limit. Rules decide what may connect and " +
-      "say why not; a host can also answer later, like a server.",
+      "say why not; a backend can also answer later.",
     tryThis: [
       "Drag Sensor B's alarm to Controller B's value: a cross and the reason.",
       "Drag Sensor B's value to Controller B's value and pick a kind.",
@@ -72,13 +72,13 @@ export function mount(root: HTMLElement): () => void {
     ],
   });
 
-  // 1. The host's service and the model. The validator reaches the graph through a closure
+  // 1. The backend's service and the model. The validator reaches the graph through a closure
   // over `model`, which is assigned after `createGraphModel` returns.
-  const service: HostService = { delayMs: 0, refuseLogger: false };
+  const service: BackendService = { delayMs: 0, refuseLogger: false };
   let model: GraphModel | undefined;
   model = createGraphModel({
     connectionPolicy: createRulesPolicy(),
-    connectionValidator: createHostValidator(() => model?.reader, service),
+    connectionValidator: createBackendValidator(() => model?.reader, service),
     // Without a timeout a service that never answers keeps the target pending.
     timeoutMs: 5000,
   });
@@ -128,7 +128,7 @@ export function mount(root: HTMLElement): () => void {
     });
   }
 
-  // 3. Starting content, applied with `history: "skip"`. Each connection needs the host's
+  // 3. Starting content, applied with `history: "skip"`. Each connection needs the backend's
   // verdict first: plan, obtain the missing verdicts, plan again, submit.
   let disposed = false;
   const seed = (command: Command) => {
@@ -217,7 +217,7 @@ export function mount(root: HTMLElement): () => void {
     },
   });
 
-  // 5. The view, with a host picker for the policy's choice of kind.
+  // 5. The view, with the app's own picker for the policy's choice of kind.
   const view = mountView(page.editor, {
     model: graph,
     geometry,
@@ -237,7 +237,7 @@ export function mount(root: HTMLElement): () => void {
   addSlider(
     settings,
     "Validator delay",
-    "How long the host takes to answer; an hourglass shows meanwhile.",
+    "How long the backend takes to answer; an hourglass shows meanwhile.",
     { min: 0, max: 2000, step: 100 },
     START_DELAY_MS,
     (ms) => `${ms} ms`,
@@ -248,7 +248,7 @@ export function mount(root: HTMLElement): () => void {
   addCheckbox(
     settings,
     "Refuse links into the Logger",
-    "The host's rule, checked after the library's own.",
+    "The backend's rule, checked after the library's own.",
     false,
     (on) => {
       service.refuseLogger = on;
@@ -294,9 +294,9 @@ export function mount(root: HTMLElement): () => void {
   ]);
   addLegend(legend, "Targets while dragging", [
     [badge("compatible", ""), "may connect"],
-    [badge("incompatible", ""), "refused, by a rule or the host"],
+    [badge("incompatible", ""), "refused, by a rule or the backend"],
     [badge("occupied", ""), "limit reached"],
-    [badge("pending", ""), "waiting for the host"],
+    [badge("pending", ""), "waiting for the backend"],
     [badge("choice", ""), "pick a kind"],
   ]);
   addLegend(legend, "Links", [
@@ -304,7 +304,7 @@ export function mount(root: HTMLElement): () => void {
     ["dashed", "averaged"],
   ]);
 
-  // 8. State: the rules as a table, and a log of refusals and host answers.
+  // 8. State: the rules as a table, and a log of refusals and backend answers.
   const state = page.section("state");
   const rulesHeading = document.createElement("h3");
   rulesHeading.textContent = "What may connect";
@@ -320,10 +320,10 @@ export function mount(root: HTMLElement): () => void {
   limits.className = "g-help";
   limits.textContent = "Rows: where a link starts. Columns: where it ends.";
   const logHeading = document.createElement("h3");
-  logHeading.textContent = "Refusals and host answers";
+  logHeading.textContent = "Refusals and backend answers";
   state.append(rulesHeading, rules, limits, logHeading);
   const log = createLog(state);
-  // A refusal reaches the host as an event, whichever rule said no.
+  // A refusal reaches the app as an event, whichever rule said no.
   const offRejected = view.on("connection-rejected", ({ rejection }) =>
     log.add("refused", `${rejection.message} (${rejection.code})`),
   );

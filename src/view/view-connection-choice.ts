@@ -1,6 +1,6 @@
 /**
  * DOM wiring of the pending connection choice (D4): the controller plus the
- * root listeners that end it. Escape cancels, from the editor or the host's picker in
+ * root listeners that end it. Escape cancels, from the editor or the app's picker in
  * the overlay; a press outside overlay content cancels and is consumed, so it starts no
  * gesture. While a choice is pending, other keys aimed at the editor run nothing, the
  * same rule as during a drag. Both listeners run in the capture phase, before the DOM
@@ -33,7 +33,7 @@ export interface ViewConnectionChoiceDeps {
   readonly commit: (command: Command) => void;
   readonly clearPreview: () => void;
   readonly chooser: ConnectionChooser | undefined;
-  /** Judges a picked alternative with the host validator; omitted without one. */
+  /** Judges a picked alternative with the connection validator; omitted without one. */
   readonly verification?: ChoiceVerification;
   /** A waiting pick was cancelled by a model change. */
   readonly cancelled?: (cancellation: GestureCancellation) => void;
@@ -74,7 +74,7 @@ export function attachViewConnectionChoice(
   const onKeyDown = (e: KeyboardEvent): void => {
     if (!choice.pending()) return;
     if (e.key === "Escape") choice.cancel();
-    // Keys inside the host's picker are the picker's (it closes on the aborted signal).
+    // Keys inside the app's picker are the picker's (it closes on the aborted signal).
     else if (isOverlayContent(e.target, deps.overlay)) return;
     e.preventDefault();
     e.stopImmediatePropagation();

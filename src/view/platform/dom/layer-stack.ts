@@ -18,7 +18,7 @@ export interface LayerStack {
 const FILL =
   "position:absolute;left:0;top:0;width:100%;height:100%;display:block;";
 
-/** The root's accessible name when the host gives none. */
+/** The root's accessible name when the app gives none. */
 export const DEFAULT_VIEW_LABEL = "Node editor";
 
 function makeCanvas(doc: Document, name: LayerName): HTMLCanvasElement {

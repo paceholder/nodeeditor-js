@@ -21,7 +21,7 @@ const reporting = (placeholders: readonly CreationPlaceholder[]) => ({
 });
 
 describe("unconfirmed flag: what the view state tells painters", () => {
-  it("a plain local model and a host view state without them leave the unconfirmed flag and the placeholders unset", () => {
+  it("a plain local model and an app view state without them leave the unconfirmed flag and the placeholders unset", () => {
     const merged = mergePendingState(pendingStateOf(createGraphModel()), {});
     expect(merged.isUnconfirmed).toBeUndefined();
     expect(merged.placeholders).toBeUndefined();
@@ -35,13 +35,13 @@ describe("unconfirmed flag: what the view state tells painters", () => {
     expect(merged.isUnconfirmed?.("B")).toBe(false);
   });
 
-  it("the model's and the host's placeholders and flags are combined, model first", () => {
-    const hosted = { ...ghost, operationId: operationId("op2") };
+  it("the model's and the app's placeholders and flags are combined, model first", () => {
+    const fromApp = { ...ghost, operationId: operationId("op2") };
     const merged = mergePendingState(pendingStateOf(reporting([ghost])), {
       isUnconfirmed: (id) => id === "B",
-      placeholders: () => [hosted],
+      placeholders: () => [fromApp],
     });
-    expect(merged.placeholders?.()).toEqual([ghost, hosted]);
+    expect(merged.placeholders?.()).toEqual([ghost, fromApp]);
     expect(["A", "B", "C"].map((id) => merged.isUnconfirmed?.(id))).toEqual([
       true,
       true,

@@ -128,7 +128,7 @@ export function NodeEditor(props: NodeEditorProps): ReactNode {
       carried.current = { model: current.model };
     }
     const keep = carried.current;
-    // A host that owns the selection (`viewState`) keeps it itself.
+    // An app that owns the selection (`viewState`) keeps it itself.
     const keepSelection = current.viewState ? undefined : keep.selection;
     const view = mountView(el, {
       ...options,
@@ -158,15 +158,15 @@ export function NodeEditor(props: NodeEditorProps): ReactNode {
     const offLock = view.on("lock", (e) => {
       const { locked, onLockedChange } = latest.current;
       if (locked === undefined) {
-        // Uncontrolled: the view owns the flag and the host is told about every change.
+        // Uncontrolled: the view owns the flag and the app is told about every change.
         carriedLock.current = e.locked;
         onLockedChange?.(e.locked);
         return;
       }
       // Controlled: the prop is the truth. A change that matches it is the prop's own.
       if (e.locked === locked) return;
-      // Anything else is an attempt (the lock button, a `setLocked` call): tell the host
-      // and hold the view at the prop until the host passes a new value.
+      // Anything else is an attempt (the lock button, a `setLocked` call): tell the app
+      // and hold the view at the prop until the app passes a new value.
       onLockedChange?.(e.locked);
       view.setLocked(locked);
     });

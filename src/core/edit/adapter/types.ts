@@ -51,7 +51,7 @@ export interface Accepted {
   readonly changed: ChangedIds;
   /**
    * The node a creation made: present only on the outcome of a node creation, local
-   * (the ID the generator issued) or delegated (the ID the host named).
+   * (the ID the generator issued) or delegated (the ID the backend named).
    */
   readonly nodeId?: NodeId;
 }
@@ -111,7 +111,7 @@ export interface ModelAdapter {
   readonly history: "local" | "backend";
   /**
    * Who names new nodes and their ports: `local` plans them with IDs from the ID
-   * generator; `delegated` hands a creation intent to the host through `delegate`.
+   * generator; `delegated` hands a creation intent to the backend through `delegate`.
    */
   readonly nodeCreation: "local" | "delegated";
   /** The displayed read model; always synchronous. */
@@ -149,7 +149,7 @@ export interface ModelAdapter {
   reportRejection(operationId: OperationId, rejection: Rejection): void;
   submit(submission: Submission): SubmitResult;
   /**
-   * Hand a creation to the host. Only an adapter whose `nodeCreation` is `delegated`
+   * Hand a creation to the backend. Only an adapter whose `nodeCreation` is `delegated`
    * accepts it; any other throws `MisuseError`.
    */
   delegate(intent: DelegatedIntent): SubmitResult;

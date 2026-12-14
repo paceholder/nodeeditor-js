@@ -1,8 +1,8 @@
 /**
- * Host validator contract.
+ * Connection validator contract.
  *
  * A validator answers, asynchronously, whether one connection plan is acceptable. It is a
- * plain function, like the connection chooser, so a host can call any service. The policy
+ * plain function, like the connection chooser, so the app can call any service. The policy
  * itself stays synchronous: verdicts are kept in a cache (`verdict-cache.ts`) that the
  * wrapper policy only reads.
  */
@@ -22,7 +22,7 @@ export interface AbortSignalLike {
 }
 
 /**
- * The signal a validator receives. Where the host's compilation knows a global
+ * The signal a validator receives. Where the app's compilation knows a global
  * `AbortSignal` (DOM or Node types) this resolves to it, so it can be handed straight to
  * `fetch`; otherwise it is the structural subset above. At run time it is always the
  * platform's `AbortSignal`.
@@ -33,7 +33,7 @@ export type VerdictSignal = typeof globalThis extends {
   ? S
   : AbortSignalLike;
 
-/** What the host is asked about: the connection plan the base policy produced. */
+/** What the validator is asked about: the connection plan the base policy produced. */
 export interface VerdictProposal {
   readonly from: Endpoint;
   readonly to: Endpoint;
@@ -42,7 +42,7 @@ export interface VerdictProposal {
 
 export interface VerdictRequest {
   readonly proposal: VerdictProposal;
-  /** Model revision at request time, for the host's own bookkeeping. */
+  /** Model revision at request time, for the validator's own bookkeeping. */
   readonly revision: Revision;
   /** Aborted when nothing wants the answer any more. */
   readonly signal: VerdictSignal;

@@ -1,11 +1,11 @@
 // Install check (consumable build, one import path per public name, one React copy): proves the built package installs and builds in
-// fresh projects the way a host would use it. Not part of `npm test`; run it with
+// fresh projects the way an app would use it. Not part of `npm test`; run it with
 //   node scripts/install-check.mjs
 // Scenarios, each in a throwaway project under the system temp folder:
 //   1. packed tarball with React: imports all four entry points, vite build, tsc --noEmit,
 //      a core-only bundle without view or react code, one React runtime in a bundle
 //   2. packed tarball without React: core and view install, import and build
-//   3. linked folder with the host's dedupe setting: one React runtime; without the setting
+//   3. linked folder with the app's dedupe setting: one React runtime; without the setting
 //      two copies appear (a control that shows the check can fail)
 //   4. git URL pinned to a commit into an empty project: the install-time build produces
 //      dist/ and every entry point imports with types

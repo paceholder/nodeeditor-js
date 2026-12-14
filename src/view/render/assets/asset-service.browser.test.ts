@@ -47,7 +47,7 @@ describe("asset service", () => {
     expect(s.status("pump-symbol")).toBe("failed");
   });
 
-  it("painter draws an asset obtained through the host resolver", async () => {
+  it("painter draws an asset obtained through the app's resolver", async () => {
     const resolve = vi.fn(async () => red);
     const s = service({ resolve });
     const { ctx } = canvas();

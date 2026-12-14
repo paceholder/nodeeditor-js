@@ -4,7 +4,7 @@
  * A press on a port that has room arms the gesture; past the drag threshold a provisional path follows
  * the pointer and snaps to the nearest compatible port. Releasing on a compatible port
  * commits exactly one `connect` command. Releasing on a port for which the policy offers
- * several alternatives asks the host chooser (a `choose` effect, preview kept) or, with
+ * several alternatives asks the app's chooser (a `choose` effect, preview kept) or, with
  * none installed, commits nothing. Releasing anywhere else, Escape, a
  * removed source, or any other cancellation submits nothing.
  * A press-release below the threshold selects the port's node instead.
@@ -116,7 +116,7 @@ function follow(
   };
 }
 
-/** The refusal a release over a rejected candidate reports to the host. */
+/** The refusal a release over a rejected candidate reports to the app. */
 export function refusal(
   source: Endpoint,
   target: Endpoint,
@@ -152,7 +152,7 @@ function settle(
       alternatives: evaluation.alternatives ?? [],
       at,
     };
-    // The preview stays frozen while the host chooses.
+    // The preview stays frozen while the app chooses.
     return {
       state: IDLE,
       effects: [

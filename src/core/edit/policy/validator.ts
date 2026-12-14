@@ -5,7 +5,7 @@
  * patch adds, re-points, or leaves attached to a port whose type or direction changed.
  * Commands, raw patches and undo all pass through here, so no route bypasses the policy.
  * External-origin patches are skipped: their authority has already decided. A connection
- * whose host verdict is missing or pending is refused (`pending-validation`), except for
+ * whose validator verdict is missing or pending is refused (`pending-validation`), except for
  * undo and redo, which restore a state that was accepted before; a cached rejection still
  * applies to them.
  */
@@ -80,10 +80,10 @@ function connectionsToCheck(
 }
 
 /**
- * The connections among the patch's that still lack a host verdict, as the plans the host
- * would be asked about. Paste and duplicate use it to tell the caller what to verify before
- * repeating the command; their connections do not exist yet, so only the staged graph can
- * name them.
+ * The connections among the patch's that still lack a validator verdict, as the plans the
+ * validator would be asked about. Paste and duplicate use it to tell the caller what to
+ * verify before repeating the command; their connections do not exist yet, so only the
+ * staged graph can name them.
  */
 export function proposalsAwaitingVerdict(
   policy: ConnectionPolicy,

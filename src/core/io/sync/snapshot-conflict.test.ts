@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
+  backendSnapshot,
   flush,
-  hostSnapshot,
   moveOf,
   retitle,
   seeded,
@@ -10,7 +10,7 @@ import {
 } from "./test-kit.js";
 
 const withoutA = () =>
-  hostSnapshot((s) => {
+  backendSnapshot((s) => {
     s.nodes.splice(0, 1);
     s.connections.length = 0;
   });
@@ -47,7 +47,7 @@ describe("conflict reporting, and pending edits rebase on a push", () => {
     adapter.submit(submission(adapter, moveOf(adapter, "B", { x: 7, y: 7 })));
     const seen = watch(adapter);
     adapter.syncGraph(
-      hostSnapshot((s) => {
+      backendSnapshot((s) => {
         (s.nodes[0] as { title: string }).title = "Changed elsewhere";
       }),
     );
@@ -62,13 +62,13 @@ describe("conflict reporting, and pending edits rebase on a push", () => {
   });
 
   it("an edit that no longer applies after an earlier rejection is reported once as a conflict", async () => {
-    const { adapter, host } = seeded();
+    const { adapter, backend } = seeded();
     const first = submission(adapter, moveOf(adapter, "A", { x: 1, y: 1 }));
     adapter.submit(first);
     const second = submission(adapter, moveOf(adapter, "A", { x: 2, y: 2 }));
     adapter.submit(second);
     const seen = watch(adapter);
-    host.answer(first.operationId, {
+    backend.answer(first.operationId, {
       status: "rejected",
       rejection: { code: "conflict", message: "Locked", entities: [] },
     });
@@ -81,29 +81,29 @@ describe("conflict reporting, and pending edits rebase on a push", () => {
 });
 
 describe("unconfirmed flag per entity", () => {
-  it("a pending move reports its node unconfirmed and the others confirmed, until the host accepts", async () => {
-    const { adapter, host } = seeded();
+  it("a pending move reports its node unconfirmed and the others confirmed, until the backend accepts", async () => {
+    const { adapter, backend } = seeded();
     const sub = submission(adapter, moveOf(adapter, "A", { x: 50, y: 5 }));
     adapter.submit(sub);
     const flags = adapter.unconfirmed();
     expect([...flags.nodes]).toEqual(["A"]);
     expect(flags.nodes.has("B" as never)).toBe(false);
     expect(flags.ports.size + flags.connections.size).toBe(0);
-    host.answer(sub.operationId, { status: "accepted" });
+    backend.answer(sub.operationId, { status: "accepted" });
     await flush();
     expect(adapter.unconfirmed().nodes.size).toBe(0);
   });
 
   it("an unknown edit keeps its entities unconfirmed, and a conflicted one shows confirmed state", async () => {
-    const { adapter, host } = seeded();
+    const { adapter, backend } = seeded();
     const move = submission(adapter, moveOf(adapter, "B", { x: 9, y: 9 }));
     adapter.submit(move);
-    host.answer(move.operationId, { status: "unknown", reason: "lost" });
+    backend.answer(move.operationId, { status: "unknown", reason: "lost" });
     await flush();
     adapter.submit(submission(adapter, moveOf(adapter, "A", { x: 1, y: 1 })));
     expect([...adapter.unconfirmed().nodes].sort()).toEqual(["A", "B"]);
     adapter.syncGraph(
-      hostSnapshot((s) => {
+      backendSnapshot((s) => {
         s.nodes.splice(0, 1);
         s.connections.length = 0;
       }),
@@ -111,7 +111,7 @@ describe("unconfirmed flag per entity", () => {
     expect([...adapter.unconfirmed().nodes]).toEqual(["B"]);
   });
 
-  it("a connection an edit removes is unconfirmed while the host has not answered", () => {
+  it("a connection an edit removes is unconfirmed while the backend has not answered", () => {
     const { adapter } = seeded();
     const connection = adapter.reader.connections()[0];
     if (!connection) throw new Error("no connection");

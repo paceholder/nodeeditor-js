@@ -56,7 +56,7 @@ export interface DomInput {
    * involves was removed or changed, whatever the change's origin.
    */
   modelChanged(change: GestureChange): void;
-  /** A host verdict settled: a gesture showing or waiting on a pending target re-reads it. */
+  /** A validator verdict settled: a gesture showing or waiting on a pending target re-reads it. */
   verdictSettled(): void;
   /** Tell the active tool the document was replaced: any gesture in flight cancels. */
   modelReset(): void;

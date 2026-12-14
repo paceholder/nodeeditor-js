@@ -207,7 +207,7 @@ function readEnvelope(
   });
 }
 
-/** Validate an envelope that is already an object (a host's own value, a parsed text). */
+/** Validate an envelope that is already an object (the app's own value, a parsed text). */
 export function parseFragmentValue(
   value: unknown,
   options: FragmentParseOptions = {},

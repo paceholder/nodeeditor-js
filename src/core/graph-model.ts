@@ -74,13 +74,13 @@ export interface GraphModelSettings {
   /** Replaces the default connection policy. */
   readonly connectionPolicy?: ConnectionPolicy;
   /**
-   * Asks the host whether a connection plan is acceptable. The model keeps the
+   * Asks the app whether a connection plan is acceptable. The model keeps the
    * answers in a cache that its policy reads; `model.verdicts` is how they are requested.
    */
   readonly connectionValidator?: ConnectionValidator;
   /** How long to wait for the validator; there is no default. */
   readonly timeoutMs?: number;
-  /** Host layer of capability resolution. */
+  /** App layer of capability resolution. */
   readonly capabilityPolicy?: CapabilityPolicy;
   /**
    * Defaults for every node, below the type's and the record's, and `create: false` to
@@ -89,7 +89,7 @@ export interface GraphModelSettings {
   readonly capabilityDefaults?: CapabilityDefaults;
   /** Denies every edit while reads keep working. */
   readonly readOnly?: boolean;
-  /** Host refinement of node types' size limits, per node. */
+  /** App refinement of node types' size limits, per node. */
   readonly sizeLimits?: SizeLimitPolicy;
   /** Codecs for non-JSON payloads in pasted and duplicated fragments. */
   readonly payloadCodecs?: PayloadCodecRegistry;
@@ -136,7 +136,7 @@ export interface GraphModelCore {
   /**
    * Low-level whole-document replacement used by `loadSnapshot`. It checks its records
    * before changing anything and throws `MisuseError` for bad input or when called from
-   * inside an event handler; hosts should call `loadSnapshot`, which reports problems in
+   * inside an event handler; app code should call `loadSnapshot`, which reports problems in
    * untrusted input as results instead.
    */
   replaceDocument(replacement: DocumentReplacement): Revision;
@@ -150,12 +150,12 @@ export interface GraphModel
     ConvenienceMethods {
   readonly registry: NodeTypeRegistry;
   /**
-   * The verdicts of the host validator, present when the model was created with a
+   * The verdicts of the connection validator, present when the model was created with a
    * `connectionValidator`. Every view on this model shares them.
    */
   readonly verdicts?: VerdictService;
   /**
-   * Obtain the missing host verdicts, normally the `missing` list of an `unverified`
+   * Obtain the missing validator verdicts, normally the `missing` list of an `unverified`
    * result, and resolve once every one has settled, so the same command can be repeated.
    * Resolves at once for a model without a validator.
    */
@@ -169,7 +169,7 @@ export interface GraphModel
   readonly fragmentLimits?: Partial<SnapshotLimits>;
   /**
    * The size limits resize commands check for a node: the library default,
-   * the type's `sizeLimits`, then the host hook. `undefined` for an unknown node.
+   * the type's `sizeLimits`, then the app hook. `undefined` for an unknown node.
    */
   sizeLimits(id: NodeId): ResolvedSizeLimits | undefined;
 }
