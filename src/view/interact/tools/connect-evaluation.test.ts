@@ -16,12 +16,12 @@ const refused = (code: Parameters<typeof rejectionOf>[0]) =>
     reader,
   );
 
-describe("host refusal code", () => {
+describe("backend refusal code", () => {
   it("a host's own refusal is an incompatible target with the host's message, not a padlock", () => {
-    expect(refused("host-refused")).toMatchObject({
+    expect(refused("backend-rejected")).toMatchObject({
       state: "incompatible",
       reason: "Because",
-      code: "host-refused",
+      code: "backend-rejected",
     });
     // A capability denial keeps the padlock.
     expect(refused("capability-denied").state).toBe("unavailable");

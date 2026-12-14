@@ -202,9 +202,9 @@ The default policy's rejection messages SHALL name a port by its label and the n
 - **WHEN** an input labelled `a` of `Mixer` is dragged to an input labelled `in` of `Output`
 - **THEN** the message names both ports and both nodes in words
 
-### Requirement: Host refusal code
-The rejection codes SHALL include `host-refused` for a host validator that refuses a connection for a reason of its own. The connect preview SHALL show a `host-refused` target as incompatible, with the validator's message, not as unavailable.
+### Requirement: Backend refusal code
+The rejection codes SHALL include `backend-rejected` for a connection validator that refuses a connection for a reason of its own (usually the backend's answer). The connect preview SHALL show a `backend-rejected` target as incompatible, with the validator's message, not as unavailable.
 
 #### Scenario: Validator refuses
-- **WHEN** a validator answers a proposal with a `host-refused` rejection and the message "The plant refuses this link"
+- **WHEN** a validator answers a proposal with a `backend-rejected` rejection and the message "The plant refuses this link"
 - **THEN** the target is shown as incompatible with that message, and releasing there emits one `connection-rejected` event carrying the code and message

@@ -2,7 +2,10 @@ import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
-/** Names the synced model had before the rename; built from pieces so this file has none. */
+/**
+ * Names the synced model had before the rename, and the rejection code that named the backend
+ * a host; built from pieces so this file has none.
+ */
 const RETIRED = [
   ["create", "Snapshot", "Model"],
   ["Snapshot", "Model"],
@@ -13,6 +16,8 @@ const RETIRED = [
   ["push", "Limits"],
   ["Host", "Answer"],
   ["Host", "History", "Request"],
+  ["host", "-", "refused"],
+  ["backend", "-", "refused"],
 ].map((parts) => new RegExp(`\\b${parts.join("")}\\b`));
 
 /** History keeps the names it used: the changelog, archived changes and the archived baseline. */
@@ -20,7 +25,7 @@ const HISTORY =
   /^(CHANGELOG\.md|docs\/archive\/|openspec\/changes\/(archive|rename-host-model)\/)/;
 
 describe("retired names", () => {
-  it("no tracked file outside the history uses a name the synced model had before its rename", () => {
+  it("no tracked file outside the history uses a retired name of the synced model or of the backend refusal code", () => {
     const tracked = execFileSync("git", ["ls-files", "-z"], {
       encoding: "utf8",
     })
