@@ -29,12 +29,6 @@ import {
 } from "@paceholder/nodeeditor-js/view";
 import { addCheckbox, addLegend } from "../shared/controls.js";
 import { createDemoPage } from "../shared/page.js";
-import {
-  currentScheme,
-  LIGHT_EDITOR_THEME,
-  type Scheme,
-  watchScheme,
-} from "../shared/scheme.js";
 import { describeWireChange, routeText, wireName } from "./describe-wire.js";
 import { addRadios, lineSample } from "./panel-parts.js";
 
@@ -173,15 +167,13 @@ export function mount(root: HTMLElement): () => void {
     // A curved path has no segments, so the editor shows grips only while orthogonal.
     routeEditors.register(kind, createOrthogonalSegmentEditor());
   }
-  // `setTheme(..., { replace: true })` starts from the default theme, so the per-kind
-  // overrides go into every theme the demo sets.
-  const themeFor = (scheme: Scheme): ThemeInput => ({
-    ...(scheme === "light" ? LIGHT_EDITOR_THEME : {}),
+  // Per-kind overrides: a colour for control wires, a wider bus.
+  const theme: ThemeInput = {
     typeOverrides: {
       control: { connectionColor: CONTROL_COLOUR },
       bus: { connectionWidth: BUS_WIDTH },
     },
-  });
+  };
 
   // 4. The view. Reconnecting is a tool option, off by default; the demo starts with it on.
   let emptyDrop: EmptyDrop = "cancel";
@@ -191,16 +183,13 @@ export function mount(root: HTMLElement): () => void {
     painters,
     routes,
     routeEditors,
-    theme: themeFor(currentScheme()),
+    theme,
     initialFit: true,
     input: {
       toolOptions: { reconnect: { onEmptyDrop: emptyDrop } },
       keymap: [...DEFAULT_KEYMAP, { chord: "F", command: COMMAND_IDS.fitAll }],
     },
   });
-  const offScheme = watchScheme((scheme) =>
-    view.setTheme(themeFor(scheme), { replace: true }),
-  );
 
   // 5. Settings. Each one is a call on the running view; none remounts it.
   const settings = page.section("settings");
@@ -313,7 +302,6 @@ export function mount(root: HTMLElement): () => void {
     offRejected();
     offChange();
     offSelection();
-    offScheme();
     view.dispose();
     model.dispose();
     root.replaceChildren();

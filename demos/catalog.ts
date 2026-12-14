@@ -64,10 +64,10 @@ export const DEMOS: readonly DemoInfo[] = [
   },
   {
     dir: "07-themes-and-views",
-    title: "Themes and two views",
+    title: "Design tokens and themes",
     summary:
-      "Two views of one model side by side, each with its own theme, viewport and " +
-      "selection; an edit in one shows in the other at once.",
+      "A theme as CSS custom properties on a view's container: a class, light-dark(), or " +
+      "the page's own design tokens, with a tinted SVG icon, on two views of one model.",
     load: () => import("./07-themes-and-views/example.js"),
   },
   {

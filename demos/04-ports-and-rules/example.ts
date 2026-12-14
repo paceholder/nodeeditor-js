@@ -27,12 +27,6 @@ import {
   swatch,
 } from "../shared/controls.js";
 import { createDemoPage } from "../shared/page.js";
-import {
-  currentScheme,
-  LIGHT_EDITOR_THEME,
-  type Scheme,
-  watchScheme,
-} from "../shared/scheme.js";
 import { choicePicker } from "./choice-picker.js";
 import {
   changeEntries,
@@ -209,28 +203,24 @@ export function mount(root: HTMLElement): () => void {
     "averaged",
     createConnectionPainter({ dash: [5, 4] }),
   );
-  const themeFor = (scheme: Scheme): ThemeInput => ({
-    ...(scheme === "light" ? LIGHT_EDITOR_THEME : {}),
+  const theme: ThemeInput = {
     typeOverrides: {
       event: { portShape: "square", portFill: EVENT_COLOUR },
       bus: { portFill: BUS_COLOUR },
     },
-  });
+  };
 
   // 5. The view, with the app's own picker for the policy's choice of kind.
   const view = mountView(page.editor, {
     model: graph,
     geometry,
     painters,
-    theme: themeFor(currentScheme()),
+    theme,
     initialFit: true,
     // Drag a wire near one of its ends to move that end to another port.
     input: { toolOptions: { reconnect: {} } },
   });
   view.setConnectionChooser(choicePicker(view));
-  const offScheme = watchScheme((scheme) =>
-    view.setTheme(themeFor(scheme), { replace: true }),
-  );
 
   // 6. Settings.
   const settings = page.section("settings");
@@ -337,7 +327,6 @@ export function mount(root: HTMLElement): () => void {
     disposed = true;
     offRejected();
     offPorts();
-    offScheme();
     view.dispose();
     graph.dispose();
     model = undefined;

@@ -25,12 +25,6 @@ import {
 } from "../01-first-graph/undo-stack.js";
 import { addCheckbox, addLegend } from "../shared/controls.js";
 import { createDemoPage } from "../shared/page.js";
-import {
-  currentScheme,
-  LIGHT_EDITOR_THEME,
-  type Scheme,
-  watchScheme,
-} from "../shared/scheme.js";
 import { padlockIcon, pinIcon } from "./icons.js";
 import { describeMembership, renderMembership } from "./membership.js";
 
@@ -122,8 +116,6 @@ export function mount(root: HTMLElement): () => void {
     "data",
     createPortGlyphPainter({ labelFont: "11px system-ui, sans-serif" }),
   );
-  const themeFor = (scheme: Scheme) =>
-    scheme === "light" ? LIGHT_EDITOR_THEME : {};
 
   // 4. The view. Group gestures are part of the built-in select-and-move tool, and
   // `Mod+G` and `Mod+Shift+G` are in the default keymap.
@@ -131,7 +123,6 @@ export function mount(root: HTMLElement): () => void {
     model,
     geometry,
     painters,
-    theme: themeFor(currentScheme()),
     initialFit: true,
     input: {
       keymap: [...DEFAULT_KEYMAP, { chord: "F", command: COMMAND_IDS.fitAll }],
@@ -139,9 +130,6 @@ export function mount(root: HTMLElement): () => void {
       toolOptions: { reconnect: {} },
     },
   });
-  const offScheme = watchScheme((scheme) =>
-    view.setTheme(themeFor(scheme), { replace: true }),
-  );
 
   // 5. Settings. Joining and leaving by drag is a tool option; the lock and the pin are
   // fields of the group record, set with model commands, so they are undo steps too.
@@ -231,7 +219,6 @@ export function mount(root: HTMLElement): () => void {
   return () => {
     offStack();
     offChange();
-    offScheme();
     view.dispose();
     model.dispose();
     root.replaceChildren();

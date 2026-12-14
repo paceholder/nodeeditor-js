@@ -27,12 +27,6 @@ import {
   swatch,
 } from "../shared/controls.js";
 import { createDemoPage } from "../shared/page.js";
-import {
-  currentScheme,
-  LIGHT_EDITOR_THEME,
-  type Scheme,
-  watchScheme,
-} from "../shared/scheme.js";
 import gaugeUrl from "./pictures/gauge.png?url";
 import pumpUrl from "./pictures/pump.svg?url";
 import tankUrl from "./pictures/tank.svg?url";
@@ -57,12 +51,6 @@ async function resolvePicture(ref: string) {
     : ({ kind: "svg", text: await res.text() } as const);
 }
 
-// The tint when the swatch says "theme default": the page's own choice per scheme. The
-// library's default theme sets no tint, and `currentColor` without one comes out black.
-const DEFAULT_TINT: Readonly<Record<Scheme, string>> = {
-  dark: "#c8ccd4",
-  light: "#45454f",
-};
 const TINTS = [
   ["Blue", "#4a90d9"],
   ["Green", "#4caf72"],
@@ -199,18 +187,14 @@ export function mount(root: HTMLElement): () => void {
   }
   painters.portGlyphs.replace("flow", createPortGlyphPainter());
 
-  // The tint is a theme token. Two valves carry their own through `entityOverrides`, which
-  // win over the theme's value. `setTheme(..., { replace: true })` starts from the default
-  // theme, so every theme the demo sets repeats them.
-  let tint: string | undefined; // undefined: the scheme's default tint
-  const themeFor = (scheme: Scheme): ThemeInput => ({
-    ...(scheme === "light" ? LIGHT_EDITOR_THEME : {}),
-    iconTint: tint ?? DEFAULT_TINT[scheme],
+  // The tint is a theme token; the page's CSS gives the default one. Two valves carry their
+  // own through `entityOverrides`, which win over the theme's value.
+  const theme: ThemeInput = {
     entityOverrides: {
       [amber]: { iconTint: AMBER },
       [teal]: { iconTint: TEAL },
     },
-  });
+  };
 
   // 4. The view, with the app's resolver. R, Shift+R, M and Shift+M are in the default
   // keymap.
@@ -219,15 +203,21 @@ export function mount(root: HTMLElement): () => void {
     geometry,
     painters,
     assets: { resolve: resolvePicture },
-    theme: themeFor(currentScheme()),
+    theme,
     initialFit: true,
     // Drag a wire near one of its ends to move that end to another port.
     input: { toolOptions: { reconnect: {} } },
   });
-  let scheme = currentScheme();
-  const offScheme = watchScheme((next) => {
-    scheme = next;
-    view.setTheme(themeFor(scheme), { replace: true });
+  // The tint the theme has when no code value is set: from the page's CSS.
+  const defaultTint = () => view.theme().iconTint ?? view.theme().textColor;
+  const defaultMarks: HTMLElement[] = [];
+  const defaultSwatch = (text: string) => {
+    const item = swatch("square", defaultTint(), text);
+    defaultMarks.push(item.firstElementChild as HTMLElement);
+    return item;
+  };
+  const offTheme = view.on("theme", () => {
+    for (const mark of defaultMarks) mark.style.background = defaultTint();
     renderState();
   });
 
@@ -250,14 +240,15 @@ export function mount(root: HTMLElement): () => void {
     radio.name = "icon-tint";
     radio.checked = value === undefined;
     radio.addEventListener("change", () => {
-      tint = value;
-      view.setTheme({ iconTint: tint ?? DEFAULT_TINT[scheme] });
-      renderState();
+      // `undefined` removes the code value, so the page's CSS tint applies again.
+      view.setTheme({ iconTint: value });
     });
     line.append(
       radio,
       " ",
-      swatch("square", value ?? DEFAULT_TINT[scheme], label),
+      value === undefined
+        ? defaultSwatch(label)
+        : swatch("square", value, label),
     );
     radios.append(line);
   }
@@ -305,7 +296,7 @@ export function mount(root: HTMLElement): () => void {
   // 6. Legend, in the strip under the editor.
   const legend = page.legend();
   addLegend(legend, "Pictures", [
-    [swatch("square", DEFAULT_TINT.dark, "SVG"), "drawn in the theme tint"],
+    [defaultSwatch("SVG"), "drawn in the theme tint"],
     [
       swatch("square", "#e0a030", "own"),
       "own tint: set on one node, wins over the theme",
@@ -382,7 +373,7 @@ export function mount(root: HTMLElement): () => void {
   return () => {
     offChange();
     offSelection();
-    offScheme();
+    offTheme();
     view.dispose();
     model.dispose();
     root.replaceChildren();

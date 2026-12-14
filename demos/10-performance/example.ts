@@ -32,11 +32,6 @@ import {
 import { STRESS_ACTIONS } from "../../bench/perf-page/stress.js";
 import { addLegend } from "../shared/controls.js";
 import { createDemoPage } from "../shared/page.js";
-import {
-  currentScheme,
-  LIGHT_EDITOR_THEME,
-  watchScheme,
-} from "../shared/scheme.js";
 import { addSettings } from "./settings.js";
 import { addStatsTables } from "./stats-markup.js";
 
@@ -86,16 +81,9 @@ export function mount(root: HTMLElement): () => void {
   results.className = "g-stack";
   state.append(resultsHeading, results);
 
-  const themeFor = () =>
-    currentScheme() === "light" ? LIGHT_EDITOR_THEME : {};
-  const offScheme = watchScheme(() =>
-    loaded?.view.setTheme(themeFor(), { replace: true }),
-  );
-
   /** Mount a view of `model` with the current options, with its sampler and stats. */
   function attach(model: GraphModel, name: string): ViewHandle {
     const view = mountFixtureView(page.editor, model, {
-      theme: themeFor(),
       ...(bitmap ? { gestureBitmap: {} } : {}),
       input: {
         keymap: [
@@ -204,7 +192,6 @@ export function mount(root: HTMLElement): () => void {
   return () => {
     disposed = true;
     running?.abort();
-    offScheme();
     detach()?.dispose();
     root.replaceChildren();
   };

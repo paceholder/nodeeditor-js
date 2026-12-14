@@ -2,16 +2,10 @@
 // outside it (the panel parts, rendered into the page's sections through portals) use the
 // same hooks. Each part says in its heading which hook or component it uses.
 import { EditorProvider, NodeEditor } from "@paceholder/nodeeditor-js/react";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { createPortal } from "react-dom";
 import { addLegend } from "../shared/controls.js";
 import type { DemoPage } from "../shared/page.js";
-import {
-  currentScheme,
-  LIGHT_EDITOR_THEME,
-  type Scheme,
-  watchScheme,
-} from "../shared/scheme.js";
 import { ColourReadouts } from "./colour-readout.js";
 import { DragValuesProvider } from "./drag-values.js";
 import { Inspector } from "./inspector.js";
@@ -21,15 +15,19 @@ import { ValueSliders } from "./value-slider.js";
 
 type ThemeChoice = "page" | "dark" | "light";
 
+/** The class that fixes the colour scheme of the editor; the tokens' `light-dark()` follows it. */
+const SCHEME_CLASS: Readonly<Record<ThemeChoice, string | undefined>> = {
+  page: undefined,
+  dark: "g-scheme-dark",
+  light: "g-scheme-light",
+};
+
+// The node text follows the colour scheme of the editor, like the tokens.
+const TEXT = "light-dark(#1f1f24, #e8e9ec)";
+
 // Drag a wire near one of its ends to move that end to another port. Kept outside the
 // component, so a render passes the same object and the view is not updated for nothing.
 const INPUT = { toolOptions: { reconnect: {} } } as const;
-
-function useScheme(): Scheme {
-  const [scheme, setScheme] = useState(currentScheme);
-  useEffect(() => watchScheme(setScheme), []);
-  return scheme;
-}
 
 function Settings(props: {
   readonly theme: ThemeChoice;
@@ -57,7 +55,9 @@ function Settings(props: {
         ))}
       </div>
       <p className="g-help">
-        The <code>theme</code> prop; no remount.
+        A class on the component: the colours are CSS custom properties, so no
+        remount and no
+        <code>theme</code> prop.
       </p>
     </div>
   );
@@ -69,9 +69,7 @@ export function App(props: {
   readonly state: HTMLElement;
 }) {
   const { model, geometry, painters } = props.demo;
-  const scheme = useScheme();
   const [choice, setChoice] = useState<ThemeChoice>("page");
-  const light = choice === "light" || (choice === "page" && scheme === "light");
   return (
     <EditorProvider>
       <DragValuesProvider>
@@ -79,12 +77,12 @@ export function App(props: {
           model={model}
           geometry={geometry}
           painters={painters}
-          theme={light ? LIGHT_EDITOR_THEME : {}}
+          {...(SCHEME_CLASS[choice] ? { className: SCHEME_CLASS[choice] } : {})}
           initialFit
           input={INPUT}
         >
-          <ValueSliders model={model} color={light ? "#1f1f24" : "#e8e9ec"} />
-          <ColourReadouts model={model} color={light ? "#1f1f24" : "#e8e9ec"} />
+          <ValueSliders model={model} color={TEXT} />
+          <ColourReadouts model={model} color={TEXT} />
         </NodeEditor>
         {createPortal(
           <Settings theme={choice} onTheme={setChoice} />,
