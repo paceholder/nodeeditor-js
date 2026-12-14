@@ -6,6 +6,7 @@ contain breaking changes.
 
 ## Unreleased
 
+- Changed (breaking): the rejection code `host-refused` is `backend-rejected`.
 - Changed (breaking for TypeScript code that names it): the exported type `StoreOptions` is
   `GraphStructureOptions`. The graph container inside a model is now called the graph structure
   (`GraphStructure`), not the store; this has no other public effect.

@@ -538,7 +538,7 @@ Limits:
   the backend decides.
 - The connection policy stays synchronous and local. A connection validator
   (`connectionValidator`) can ask the backend before a connection is made (it refuses
-  for the backend's own reason with the code `host-refused`), and the backend still has
+  for the backend's own reason with the code `backend-rejected`), and the backend still has
   the last word when the edit arrives.
 - There is no built-in look for unconfirmed entities or placeholders.
 

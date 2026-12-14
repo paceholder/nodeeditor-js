@@ -1331,7 +1331,7 @@ answer arrives, without the pointer moving.
   a new connect gesture at once. Blur and a hidden tab do not end it. The tool's states are
   in [interaction](../reference/interaction.md).
 - **`"connection-rejected"`** carries `{ rejection, source }`: the code (for example
-  `"host-refused"` when the validator refused for a reason of its own), the message and the
+  `"backend-rejected"` when the validator refused for a reason of its own), the message and the
   affected IDs, and `source: "gesture"` (a pointer gesture) or `"command"` (a view command
   such as paste, or an undo or redo the policy refuses). It fires for a verdict, for a
   policy refusal on release over a refused port, and for a commit the model refuses. Show

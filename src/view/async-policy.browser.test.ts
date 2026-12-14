@@ -181,16 +181,18 @@ describe("pending target resolution in a mounted view", () => {
     dragTo(pointer, false);
     await calls[0]?.answer({
       valid: false,
-      rejection: rejectionOf("host-refused", "The plant refuses this link", [
-        "bL",
-      ]),
+      rejection: rejectionOf(
+        "backend-rejected",
+        "The plant refuses this link",
+        ["bL"],
+      ),
     });
     await frames();
     pointer.up(...TO);
     await frames();
     expect(model.reader.connections()).toHaveLength(0);
     expect(rejected[0]?.rejection).toMatchObject({
-      code: "host-refused",
+      code: "backend-rejected",
       message: "The plant refuses this link",
     });
   });

@@ -22,7 +22,7 @@ const CONNECTING: ReadonlySet<Command["kind"]> = new Set([
   "duplicate",
 ]);
 
-/** Codes the connection policy and the host validator produce. */
+/** Codes the connection policy and the connection validator produce. */
 const POLICY_CODES: ReadonlySet<RejectionCode> = new Set([
   "same-port",
   "direction-mismatch",
@@ -31,7 +31,7 @@ const POLICY_CODES: ReadonlySet<RejectionCode> = new Set([
   "duplicate-connection",
   "capacity-exhausted",
   "pending-validation",
-  "host-refused",
+  "backend-rejected",
   "validator-failed",
   "validator-timeout",
   "validator-stale",

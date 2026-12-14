@@ -121,7 +121,7 @@ glyph, so the state never depends on color alone:
 | State | Glyph | Meaning |
 | ----- | ----- | ------- |
 | compatible | check | The policy accepts. A small dot on the badge marks a port that already has connections its limit still allows. |
-| incompatible | cross | The policy rejects (type, direction, self-loop, duplicate...), or the connection validator refused (for example with `host-refused`, a backend's own reason). The reason is printed beside the hovered port. |
+| incompatible | cross | The policy rejects (type, direction, self-loop, duplicate...), or the connection validator refused (for example with `backend-rejected`, a backend's own reason). The reason is printed beside the hovered port. |
 | occupied | ring | The port's attachment limit is used up. |
 | unavailable | padlock | A capability denies connecting. |
 | pending | hourglass | The policy has not decided yet: the connection validator has not answered (section 4c). |
@@ -303,7 +303,7 @@ answer decides:
 | Answer | Result |
 | ------ | ------ |
 | accepted | one `connect` command, validated again at commit, one history entry |
-| refused or failed | nothing committed, preview cleared, `connection-rejected` event with the validator's rejection (for example `host-refused`, the backend's own reason) |
+| refused or failed | nothing committed, preview cleared, `connection-rejected` event with the validator's rejection (for example `backend-rejected`, the backend's own reason) |
 | still unknown | the wait continues |
 
 Escape, a press (which cancels the wait and then starts normally), a lock, a reset,

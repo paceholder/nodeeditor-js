@@ -51,9 +51,12 @@ export type RejectionCode =
   | "capacity-exhausted"
   | "choice-required"
   | "pending-validation"
-  // Host validator
-  /** A host validator refused a connection for a reason of its own (shown as incompatible). */
-  | "host-refused"
+  // Connection validator
+  /**
+   * A connection validator refused a connection for a reason of its own, usually the backend's
+   * (shown as incompatible).
+   */
+  | "backend-rejected"
   | "validator-failed"
   | "validator-timeout"
   | "validator-stale"
