@@ -14,6 +14,7 @@ import type {
 } from "../../../core/index.js";
 import type { LayerName } from "../../platform/frame-scheduler.js";
 import type { ViewRect } from "../../platform/view-rect.js";
+import type { ThemeTokens } from "../../render/theme/tokens.js";
 import type { DropEvent } from "../drop-target/drop-types.js";
 import type { HoverEvent } from "../hover/hover-types.js";
 import type { SelectionState } from "../selection/view-selection.js";
@@ -82,6 +83,12 @@ export interface ViewEventMap {
    * position. The app answers with the ordinary create command.
    */
   readonly drop: DropEvent;
+  /**
+   * The theme the view paints with changed: the app called `setTheme`, or the page's custom
+   * properties changed. An app that keeps per-type colours in code follows a light/dark
+   * switch with this.
+   */
+  readonly theme: ThemeTokens;
   /** A gesture ended because of a change to what it involves, or a lock. */
   readonly "gesture-cancelled": GestureCancelledEvent;
   /**

@@ -170,7 +170,7 @@ describe("initial and live options", () => {
     const m = model();
     const seen: Seen = { view: null };
     const r = await renderReact(
-      tree({ model: m, theme: { background: "#112233" } }, seen),
+      tree({ model: m, theme: { backgroundColor: "#112233" } }, seen),
     );
     rendered.push(r);
     await frames();
@@ -178,14 +178,14 @@ describe("initial and live options", () => {
     const setTheme = vi.spyOn(view, "setTheme");
     // A new object with the same contents on every render.
     await r.rerender(
-      tree({ model: m, theme: { background: "#112233" } }, seen),
+      tree({ model: m, theme: { backgroundColor: "#112233" } }, seen),
     );
     await r.rerender(
-      tree({ model: m, theme: { background: "#112233" } }, seen),
+      tree({ model: m, theme: { backgroundColor: "#112233" } }, seen),
     );
     expect(setTheme).not.toHaveBeenCalled();
     await r.rerender(
-      tree({ model: m, theme: { background: "#445566" } }, seen),
+      tree({ model: m, theme: { backgroundColor: "#445566" } }, seen),
     );
     expect(setTheme).toHaveBeenCalledTimes(1);
   });
@@ -256,18 +256,21 @@ describe("theme and tool option props replace", () => {
     const base = view?.theme();
     await r.rerender(
       tree(
-        { model: m, theme: { background: "#123456", nodeFill: "#abcdef" } },
+        {
+          model: m,
+          theme: { backgroundColor: "#123456", nodeFill: "#abcdef" },
+        },
         seen,
       ),
     );
     expect(view?.theme().nodeFill).toBe("#abcdef");
     await r.rerender(
-      tree({ model: m, theme: { background: "#654321" } }, seen),
+      tree({ model: m, theme: { backgroundColor: "#654321" } }, seen),
     );
-    expect(view?.theme().background).toBe("#654321");
+    expect(view?.theme().backgroundColor).toBe("#654321");
     expect(view?.theme().nodeFill).toBe(base?.nodeFill);
     await r.rerender(tree({ model: m }, seen));
-    expect(view?.theme().background).toBe(base?.background);
+    expect(view?.theme().backgroundColor).toBe(base?.backgroundColor);
     expect(seen.view).toBe(view);
   });
 
@@ -329,5 +332,30 @@ describe("remount warning", () => {
     await r.rerender(tree({ model: m, geometry }, seen));
     expect(warn).not.toHaveBeenCalled();
     warn.mockRestore();
+  });
+});
+
+describe("the page's design tokens in React", () => {
+  const style = {
+    "--nodeeditor-background-color": "#202020",
+  } as React.CSSProperties;
+
+  it("the view takes the custom properties of the component's container, and the handle can read them again", async () => {
+    const seen: Seen = { view: null };
+    const r = await renderReact(tree({ model: model(), style }, seen));
+    rendered.push(r);
+    await frames();
+    expect(seen.view?.theme().backgroundColor).toBe("#202020");
+    expect(typeof seen.view?.refreshTheme).toBe("function");
+  });
+
+  it("cssTheme={false} turns the page's properties off at mount", async () => {
+    const seen: Seen = { view: null };
+    const r = await renderReact(
+      tree({ model: model(), style, cssTheme: false }, seen),
+    );
+    rendered.push(r);
+    await frames();
+    expect(seen.view?.theme().backgroundColor).toBe("#1e2024");
   });
 });

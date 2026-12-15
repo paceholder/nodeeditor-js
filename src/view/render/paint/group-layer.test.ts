@@ -237,7 +237,7 @@ describe("default group frame painter: states differ by more than color", () => 
     const idle = paint({});
     const joining = paint({ joinTarget: true });
     expect(count(joining, "roundRect")).toBe(count(idle, "roundRect") + 1);
-    expect(joining).toContain(`strokeStyle=${DEFAULT_THEME.groupJoin}`);
+    expect(joining).toContain(`strokeStyle=${DEFAULT_THEME.groupJoinColor}`);
   });
 
   it("a locked group draws a closed, filled padlock and an unlocked one an open shackle", () => {

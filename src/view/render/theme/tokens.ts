@@ -49,17 +49,17 @@ export interface GroupStyleTokens {
 }
 
 export interface ThemeTokens extends StyleTokens, GroupStyleTokens {
-  readonly background: string;
-  readonly gridMinor: string;
-  readonly gridMajor: string;
+  readonly backgroundColor: string;
+  readonly gridMinorColor: string;
+  readonly gridMajorColor: string;
   /** World units between minor grid lines. */
   readonly gridSpacing: number;
   /** Every n-th grid line is a major line. */
   readonly gridMajorEvery: number;
-  readonly selection: string;
+  readonly selectionColor: string;
   readonly selectionWidth: number;
-  readonly error: string;
-  readonly warning: string;
+  readonly errorColor: string;
+  readonly warningColor: string;
   /** Keep line widths constant on screen regardless of zoom. */
   readonly screenSpaceLines: boolean;
   /** Zoom below which the level is `reduced`. */
@@ -76,7 +76,7 @@ export interface ThemeTokens extends StyleTokens, GroupStyleTokens {
   /** Corner radius of a group frame, world units. */
   readonly groupRadius: number;
   /** Border of a group that a dragged node is about to join. */
-  readonly groupJoin: string;
+  readonly groupJoinColor: string;
   /** Named group styles: a group's `style` key selects one; unknown keys use the default. */
   readonly groupStyles: Readonly<Record<string, Partial<GroupStyleTokens>>>;
   /** Overrides by node type, port type key, or connection kind. */
@@ -85,6 +85,12 @@ export interface ThemeTokens extends StyleTokens, GroupStyleTokens {
   readonly entityOverrides: Readonly<Record<string, Partial<StyleTokens>>>;
 }
 
+/** The tokens that are values, not tables. A patch may set one to `undefined` to take it away. */
+type ScalarTokens = Omit<
+  ThemeTokens,
+  "typeOverrides" | "entityOverrides" | "groupStyles"
+>;
+
 type OverridePatch = Readonly<Record<string, Partial<StyleTokens> | undefined>>;
 
 /**
@@ -92,9 +98,9 @@ type OverridePatch = Readonly<Record<string, Partial<StyleTokens> | undefined>>;
  * `undefined` removes that override.
  */
 export interface ThemeInput
-  extends Partial<
-    Omit<ThemeTokens, "typeOverrides" | "entityOverrides" | "groupStyles">
-  > {
+  extends Readonly<{
+    [K in keyof ScalarTokens]?: ScalarTokens[K] | undefined;
+  }> {
   readonly typeOverrides?: OverridePatch;
   readonly entityOverrides?: OverridePatch;
   /** Merged per key like the override tables; `undefined` removes a style. */
@@ -116,15 +122,15 @@ export const DEFAULT_THEME: ThemeTokens = deepFreeze({
   portRadius: 4,
   connectionColor: "#7fb0e0",
   connectionWidth: 2,
-  background: "#1e2024",
-  gridMinor: "#272b32",
-  gridMajor: "#323843",
+  backgroundColor: "#1e2024",
+  gridMinorColor: "#272b32",
+  gridMajorColor: "#323843",
   gridSpacing: 20,
   gridMajorEvery: 5,
-  selection: "#ffb454",
+  selectionColor: "#ffb454",
   selectionWidth: 2,
-  error: "#ef5350",
-  warning: "#f2b84b",
+  errorColor: "#ef5350",
+  warningColor: "#f2b84b",
   screenSpaceLines: true,
   lodReducedBelow: 0.6,
   lodMinimalBelow: 0.25,
@@ -134,7 +140,7 @@ export const DEFAULT_THEME: ThemeTokens = deepFreeze({
   groupStroke: "#8a94a6",
   groupTitleColor: "#c3c9d4",
   groupRadius: 8,
-  groupJoin: "#7fd08a",
+  groupJoinColor: "#7fd08a",
   groupStyles: {},
   typeOverrides: {},
   entityOverrides: {},
@@ -159,11 +165,94 @@ function mergeOverrides<T>(
  */
 export function mergeTheme(base: ThemeTokens, patch: ThemeInput): ThemeTokens {
   const { typeOverrides, entityOverrides, groupStyles, ...scalars } = patch;
+  const merged: Record<string, unknown> = { ...base };
+  for (const [key, value] of Object.entries(scalars)) {
+    // A scalar given as `undefined` is not set: the token keeps the value below it.
+    if (value !== undefined) merged[key] = value;
+  }
   return {
-    ...base,
-    ...scalars,
+    ...(merged as unknown as ThemeTokens),
     typeOverrides: mergeOverrides(base.typeOverrides, typeOverrides),
     entityOverrides: mergeOverrides(base.entityOverrides, entityOverrides),
     groupStyles: mergeOverrides(base.groupStyles, groupStyles),
   };
+}
+
+function omitTables(patch: ThemeInput): Record<string, unknown> {
+  const { typeOverrides, entityOverrides, groupStyles, ...scalars } = patch;
+  return scalars;
+}
+
+/**
+ * Add `patch` to the patches before it, as `setTheme` does: scalars replace, override tables
+ * merge per key (a key set to `undefined` removes that entry), and a scalar set to
+ * `undefined` removes the code value for that token, so the layers below apply again.
+ */
+export function mergePatches(base: ThemeInput, patch: ThemeInput): ThemeInput {
+  const { typeOverrides, entityOverrides, groupStyles, ...scalars } = patch;
+  const table = <T>(
+    before: Readonly<Record<string, T | undefined>> | undefined,
+    after: Readonly<Record<string, T | undefined>> | undefined,
+  ): Readonly<Record<string, T>> | undefined => {
+    if (before === undefined && after === undefined) return undefined;
+    return mergeOverrides<T>(
+      mergeOverrides<T>({}, before),
+      after as Readonly<Record<string, T | undefined>>,
+    );
+  };
+  const merged: Record<string, unknown> = { ...omitTables(base) };
+  for (const [key, value] of Object.entries(scalars)) {
+    if (value === undefined) delete merged[key];
+    else merged[key] = value;
+  }
+  for (const [name, value] of [
+    ["typeOverrides", table(base.typeOverrides, typeOverrides)],
+    ["entityOverrides", table(base.entityOverrides, entityOverrides)],
+    ["groupStyles", table(base.groupStyles, groupStyles)],
+  ] as const) {
+    if (value !== undefined) merged[name] = value;
+  }
+  return merged as ThemeInput;
+}
+
+/**
+ * The theme a view paints with: the defaults, then the values that CSS custom properties
+ * give, then what the app sets in code, which always wins.
+ */
+export function composeTheme(css: ThemeInput, code: ThemeInput): ThemeTokens {
+  return mergeTheme(mergeTheme(DEFAULT_THEME, css), code);
+}
+
+/** JSON with the keys of every object sorted, so two equal tables compare equal in any key order. */
+function stable(value: unknown): string {
+  return JSON.stringify(value, (_key, v) =>
+    v && typeof v === "object" && !Array.isArray(v)
+      ? Object.fromEntries(
+          Object.entries(v).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)),
+        )
+      : v,
+  );
+}
+
+/** Whether two themes paint the same: scalars by value, the dash pattern and the tables by content. */
+export function sameTheme(a: ThemeTokens, b: ThemeTokens): boolean {
+  if (a === b) return true;
+  const x = a as unknown as Record<string, unknown>;
+  const y = b as unknown as Record<string, unknown>;
+  const keys = new Set([...Object.keys(x), ...Object.keys(y)]);
+  for (const key of keys) {
+    const u = x[key];
+    const v = y[key];
+    if (u === v) continue;
+    if (
+      typeof u === "object" &&
+      typeof v === "object" &&
+      u !== null &&
+      v !== null
+    ) {
+      if (stable(u) === stable(v)) continue;
+    }
+    return false;
+  }
+  return true;
 }

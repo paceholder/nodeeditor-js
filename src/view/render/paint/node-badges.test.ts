@@ -129,7 +129,7 @@ describe("badges differ by shape, not only colour", () => {
       scaleAt(1),
     );
     expect(drawPadlock).toHaveBeenCalledTimes(1);
-    expect(blocked.fills()[0]).toBe(DEFAULT_THEME.warning);
+    expect(blocked.fills()[0]).toBe(DEFAULT_THEME.warningColor);
 
     const warning = recordingContext();
     vi.mocked(drawPadlock).mockClear();
@@ -141,19 +141,19 @@ describe("badges differ by shape, not only colour", () => {
       scaleAt(1),
     );
     expect(drawPadlock).not.toHaveBeenCalled();
-    expect(warning.fills()).toEqual([DEFAULT_THEME.warning]);
+    expect(warning.fills()).toEqual([DEFAULT_THEME.warningColor]);
   });
 
   it("draws the padlock in whichever theme colour contrasts more with the badge", () => {
     // Dark theme: the dark background on amber; light theme: the dark text on amber.
     expect(
-      badgeInk("#f2b84b", { background: "#1e2024", textColor: "#e6e9ef" }),
+      badgeInk("#f2b84b", { backgroundColor: "#1e2024", textColor: "#e6e9ef" }),
     ).toBe("#1e2024");
     expect(
-      badgeInk("#f2b84b", { background: "#f7f7f8", textColor: "#1f1f24" }),
+      badgeInk("#f2b84b", { backgroundColor: "#f7f7f8", textColor: "#1f1f24" }),
     ).toBe("#1f1f24");
     expect(
-      badgeInk("rgb(1, 2, 3)", { background: "#fff", textColor: "#000" }),
+      badgeInk("rgb(1, 2, 3)", { backgroundColor: "#fff", textColor: "#000" }),
     ).toBe("#fff");
   });
 });

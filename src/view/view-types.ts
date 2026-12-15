@@ -115,6 +115,13 @@ export interface ViewOptions {
    */
   readonly verdicts?: VerdictService;
   /**
+   * Read the theme from the CSS custom properties `--nodeeditor-*` of the view's element and its
+   * ancestors (default `true`; `false` turns the CSS layer off). Read at mount, like the other
+   * initial options. The built-in default comes first, then these properties, then the `theme`
+   * option and `setTheme`, which win.
+   */
+  readonly cssTheme?: boolean;
+  /**
    * Start with the view locked. While locked, editing gestures and commands are
    * unavailable with a "view locked" reason; pan, zoom, fit, selection, inspection and
    * hover keep working. The lock is view state: it never reaches the model, history or a
@@ -235,6 +242,12 @@ export interface ViewHandle {
    * view draws a ghost and raises one `"drop"` event; the app creates the node.
    */
   readonly dropTarget: DropTarget;
+  /**
+   * Read the CSS custom properties again. The view does this by itself when the colour scheme,
+   * a class or a theme attribute changes; call it after anything it cannot notice, such as
+   * swapping a stylesheet.
+   */
+  refreshTheme(): void;
   /** Install, replace or remove (`undefined`) the connection chooser; cancels a pending choice. */
   setConnectionChooser(chooser: ConnectionChooser | undefined): void;
   /** The tool options in effect (defaults merged with the mount and runtime overrides). */

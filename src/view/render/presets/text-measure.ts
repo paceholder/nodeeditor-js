@@ -7,7 +7,13 @@
  * limited without tracking recency.
  */
 
+import { fontEpoch } from "../primitives/font-epoch.js";
+
 const MAX_ENTRIES = 2000;
+
+/** The font, and which fonts of the document were ready when it was measured. */
+const fontKey = (ctx: CanvasRenderingContext2D): string =>
+  `${ctx.font}\u0000${fontEpoch(ctx.canvas?.ownerDocument)}`;
 
 export interface TextMeasurer {
   width(ctx: CanvasRenderingContext2D, text: string): number;
@@ -23,7 +29,7 @@ export function createTextMeasurer(): TextMeasurer {
   let calls = 0;
   const measurer: TextMeasurer = {
     width(ctx, text) {
-      const key = `${ctx.font}\u0000${text}`;
+      const key = `${fontKey(ctx)}\u0000${text}`;
       const hit = cache.get(key);
       if (hit !== undefined) return hit;
       if (cache.size >= MAX_ENTRIES) cache = new Map();
@@ -33,7 +39,7 @@ export function createTextMeasurer(): TextMeasurer {
       return w;
     },
     fit(ctx, text, maxWidth) {
-      const key = `${ctx.font}\u0000${maxWidth}\u0000${text}`;
+      const key = `${fontKey(ctx)}\u0000${maxWidth}\u0000${text}`;
       const hit = fits.get(key);
       if (hit !== undefined) return hit;
       if (fits.size >= MAX_ENTRIES) fits = new Map();

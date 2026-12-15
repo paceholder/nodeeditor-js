@@ -101,13 +101,13 @@ describe("mount component", () => {
     const first = seen.view;
     const before = first?.theme();
     await r.rerender(
-      tree({ model: m, theme: { background: "#123456" } }, seen),
+      tree({ model: m, theme: { backgroundColor: "#123456" } }, seen),
     );
     await frames();
     expect(seen.view).toBe(first);
     expect(first?.disposed).toBe(false);
     expect(first?.theme()).not.toEqual(before);
-    expect(first?.theme().background).toBe("#123456");
+    expect(first?.theme().backgroundColor).toBe("#123456");
   });
 
   it("a changed geometry registry disposes the old view and mounts a new one without leaks", async () => {

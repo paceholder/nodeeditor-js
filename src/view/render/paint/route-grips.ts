@@ -23,7 +23,7 @@ export function drawRouteGrips(
   const size = GRIP_SIZE_PX * unit;
   ctx.save();
   ctx.lineWidth = GRIP_LINE_PX * unit;
-  ctx.strokeStyle = theme.selection;
+  ctx.strokeStyle = theme.selectionColor;
   const r = size / 2;
   for (const handle of editor.handles(entry, { zoom })) {
     const { x, y } = handle.at;
@@ -39,7 +39,9 @@ export function drawRouteGrips(
     } else {
       ctx.rect(x - r, y - r, size, size);
     }
-    ctx.fillStyle = handle.pinned ? theme.selection : theme.background;
+    ctx.fillStyle = handle.pinned
+      ? theme.selectionColor
+      : theme.backgroundColor;
     ctx.fill();
     ctx.stroke();
   }

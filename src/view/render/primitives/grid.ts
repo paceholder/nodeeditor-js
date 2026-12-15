@@ -56,7 +56,7 @@ function onDevicePixel(css: number, dpr: number): number {
 export const paintGrid: BackgroundPainter = (ctx, frame) => {
   const { theme, viewport, width, height, dpr } = frame;
   setMatrix(ctx, frame.viewportToDevice);
-  ctx.fillStyle = theme.background;
+  ctx.fillStyle = theme.backgroundColor;
   ctx.fillRect(0, 0, width, height);
 
   const level = gridLevel(
@@ -79,7 +79,7 @@ export const paintGrid: BackgroundPainter = (ctx, frame) => {
   for (const major of [false, true]) {
     if (!major && minorAlpha <= 0) continue;
     ctx.globalAlpha = major ? 1 : minorAlpha;
-    ctx.strokeStyle = major ? theme.gridMajor : theme.gridMinor;
+    ctx.strokeStyle = major ? theme.gridMajorColor : theme.gridMinorColor;
     ctx.beginPath();
     for (let i = first; i <= last; i++) {
       if ((i % every === 0) !== major) continue;

@@ -47,9 +47,9 @@ describe("resize without a blank frame", () => {
     const view = mountView(host, {
       frameClock: m.clock,
       theme: {
-        background: "#ff0000",
-        gridMinor: "#ff0000",
-        gridMajor: "#ff0000",
+        backgroundColor: "#ff0000",
+        gridMinorColor: "#ff0000",
+        gridMajorColor: "#ff0000",
       },
     });
     cleanup(() => view.dispose());

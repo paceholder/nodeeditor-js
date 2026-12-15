@@ -33,14 +33,14 @@ export function createGroupFramePainter(): GroupFramePainter {
 
       if (state.joinTarget) {
         ctx.setLineDash([]);
-        ctx.strokeStyle = theme.groupJoin;
+        ctx.strokeStyle = theme.groupJoinColor;
         ctx.lineWidth = 2 * unit;
         ctx.stroke();
         outline(4 * unit);
         ctx.stroke();
       } else if (state.selected) {
         ctx.setLineDash([]);
-        ctx.strokeStyle = theme.selection;
+        ctx.strokeStyle = theme.selectionColor;
         ctx.lineWidth = theme.selectionWidth * unit;
         ctx.stroke();
       } else {

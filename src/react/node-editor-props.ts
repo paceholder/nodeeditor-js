@@ -31,6 +31,7 @@ export const OPTION_KIND: { readonly [K in keyof ViewOptions]-?: OptionKind } =
     frameClock: "remount",
     initialViewport: "initial",
     initialFit: "initial",
+    cssTheme: "initial",
     zoomLimits: "live",
     theme: "live",
     locked: "live",

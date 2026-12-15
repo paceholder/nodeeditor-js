@@ -65,11 +65,15 @@ describe("overview level", () => {
     const scene = view.canvases.scene;
 
     // Selected node: outline 3 px outside its right edge (x 150 + 10).
-    expect(distance(pixelAt(scene, 163, 100), DEFAULT_THEME.selection)).toBe(0);
+    expect(
+      distance(pixelAt(scene, 163, 100), DEFAULT_THEME.selectionColor),
+    ).toBe(0);
     // Selected connection, halfway between a and b.
-    expect(distance(pixelAt(scene, 300, 300), DEFAULT_THEME.selection)).toBe(0);
+    expect(
+      distance(pixelAt(scene, 300, 300), DEFAULT_THEME.selectionColor),
+    ).toBe(0);
     // Error badge on the top-right corner of "err" (450 + 10, 100 - 5).
-    expect(distance(pixelAt(scene, 460, 95), DEFAULT_THEME.error)).toBe(0);
+    expect(distance(pixelAt(scene, 460, 95), DEFAULT_THEME.errorColor)).toBe(0);
     // No port glyph on the right anchor of "plain" (310, 200).
     expect(
       distance(pixelAt(scene, 310, 200), DEFAULT_THEME.portFill),

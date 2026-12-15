@@ -20,11 +20,11 @@ export function paintMarquee(
   ctx.beginPath();
   ctx.rect(rect.x, rect.y, rect.w, rect.h);
   ctx.globalAlpha = 0.12;
-  ctx.fillStyle = frame.theme.selection;
+  ctx.fillStyle = frame.theme.selectionColor;
   ctx.fill();
   ctx.globalAlpha = 1;
   ctx.lineWidth = frame.theme.selectionWidth * unit;
-  ctx.strokeStyle = frame.theme.selection;
+  ctx.strokeStyle = frame.theme.selectionColor;
   ctx.setLineDash(mode === "intersect" ? DASH_PX.map((d) => d * unit) : []);
   ctx.stroke();
   ctx.setLineDash([]);

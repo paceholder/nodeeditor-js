@@ -66,6 +66,6 @@ describe("the drop ghost", () => {
 
   it("a refused drop is outlined in the theme's error colour", () => {
     const seen = record({ rect, title: "Pump", refused: true });
-    expect(seen.strokes).toEqual([DEFAULT_THEME.error]);
+    expect(seen.strokes).toEqual([DEFAULT_THEME.errorColor]);
   });
 });

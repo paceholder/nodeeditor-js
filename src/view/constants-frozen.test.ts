@@ -31,11 +31,11 @@ describe("immutable exported constants", () => {
   });
 
   it("assigning to the default theme fails and leaves it unchanged", () => {
-    const theme = view.DEFAULT_THEME as { background: string };
-    const before = theme.background;
+    const theme = view.DEFAULT_THEME as { backgroundColor: string };
+    const before = theme.backgroundColor;
     expect(() => {
-      theme.background = "#ffffff";
+      theme.backgroundColor = "#ffffff";
     }).toThrow(TypeError);
-    expect(view.DEFAULT_THEME.background).toBe(before);
+    expect(view.DEFAULT_THEME.backgroundColor).toBe(before);
   });
 });

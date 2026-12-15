@@ -75,7 +75,7 @@ function drawReason(
   const width = ctx.measureText(text).width + 2 * padding;
   const side = normal.x < 0 ? -1 : 1;
   const x0 = side > 0 ? GLYPH_RADIUS_PX + 4 : -GLYPH_RADIUS_PX - 4 - width;
-  ctx.fillStyle = frame.theme.background;
+  ctx.fillStyle = frame.theme.backgroundColor;
   ctx.globalAlpha = 0.92;
   ctx.fillRect(x0, -9, width, 18);
   ctx.globalAlpha = 1;
@@ -138,7 +138,7 @@ export function paintConnectPreview(
     const off =
       (a.captureRadiusPx || DEFAULT_CAPTURE_RADIUS_PX) + GLYPH_RADIUS_PX - 2;
     ctx.translate(a.normal.x * off, a.normal.y * off);
-    drawGlyph(ctx, state, color, theme.background, occupiedMark);
+    drawGlyph(ctx, state, color, theme.backgroundColor, occupiedMark);
     if (i === 0 && reason) drawReason(ctx, reason, color, frame, a.normal);
     ctx.restore();
   });

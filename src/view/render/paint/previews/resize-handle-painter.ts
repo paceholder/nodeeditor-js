@@ -49,10 +49,10 @@ export function createResizeHandlePainter(
       if (!entry) return;
       const { rect } = resizeHandleOf(entry, frame.viewport.zoom);
       const unit = 1 / frame.viewport.zoom;
-      ctx.fillStyle = frame.theme.background;
+      ctx.fillStyle = frame.theme.backgroundColor;
       ctx.fillRect(rect.x, rect.y, rect.w, rect.h);
       ctx.lineWidth = unit;
-      ctx.strokeStyle = frame.theme.selection;
+      ctx.strokeStyle = frame.theme.selectionColor;
       ctx.strokeRect(
         rect.x + unit / 2,
         rect.y + unit / 2,

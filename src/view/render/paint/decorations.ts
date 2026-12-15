@@ -33,7 +33,7 @@ export function drawNodeSelection(
     theme.nodeRadius + g,
   );
   ctx.lineWidth = theme.selectionWidth * unit;
-  ctx.strokeStyle = theme.selection;
+  ctx.strokeStyle = theme.selectionColor;
   ctx.stroke();
 }
 
@@ -48,7 +48,7 @@ export function drawConnectionSelection(
   tracePath(ctx, path);
   ctx.lineWidth = (theme.connectionWidth + 2 * theme.selectionWidth) * unit;
   ctx.lineCap = "round";
-  ctx.strokeStyle = theme.selection;
+  ctx.strokeStyle = theme.selectionColor;
   ctx.stroke();
 }
 
@@ -66,7 +66,7 @@ export function drawNodeFault(
   ctx.roundRect(bounds.x, bounds.y, bounds.w, bounds.h, theme.nodeRadius);
   ctx.setLineDash([4 * unit, 3 * unit]);
   ctx.lineWidth = 2 * unit;
-  ctx.strokeStyle = theme.error;
+  ctx.strokeStyle = theme.errorColor;
   ctx.stroke();
 }
 
@@ -84,6 +84,6 @@ export function drawConnectionFault(
   tracePath(ctx, path);
   ctx.setLineDash([6 * unit, 4 * unit]);
   ctx.lineWidth = theme.connectionWidth * unit;
-  ctx.strokeStyle = theme.error;
+  ctx.strokeStyle = theme.errorColor;
   ctx.stroke();
 }

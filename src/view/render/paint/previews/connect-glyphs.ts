@@ -65,8 +65,8 @@ export function colorOf(
   state: CandidateState,
   theme: {
     readonly connectionColor: string;
-    readonly error: string;
-    readonly warning: string;
+    readonly errorColor: string;
+    readonly warningColor: string;
     readonly textColor: string;
   },
 ): string {
@@ -75,10 +75,10 @@ export function colorOf(
     case "choice":
       return theme.connectionColor;
     case "incompatible":
-      return theme.error;
+      return theme.errorColor;
     case "occupied":
     case "unavailable":
-      return theme.warning;
+      return theme.warningColor;
     case "pending":
       return theme.textColor;
   }

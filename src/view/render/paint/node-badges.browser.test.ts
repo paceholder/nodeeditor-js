@@ -49,9 +49,9 @@ async function setup(rotate: boolean) {
     model,
     input: { platform: "other" },
     theme: {
-      warning: "#00ff00",
-      selection: "#0000ff",
-      background: "#000000",
+      warningColor: "#00ff00",
+      selectionColor: "#0000ff",
+      backgroundColor: "#000000",
       textColor: "#ffffff",
       nodeFill: "#808080",
     },

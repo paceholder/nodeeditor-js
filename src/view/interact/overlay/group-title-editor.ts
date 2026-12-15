@@ -100,9 +100,9 @@ export function createGroupTitleEditor(
       field.style.cssText =
         `box-sizing:border-box;width:${Math.max(40, lock.x - strip.x - inset - 4)}px;` +
         `height:${strip.h - inset}px;margin:0;padding:0 ${TITLE_PAD}px 0 ${TITLE_PAD - inset}px;font:${theme.font};` +
-        `color:${style.groupTitleColor};caret-color:${theme.selection};` +
+        `color:${style.groupTitleColor};caret-color:${theme.selectionColor};` +
         `background:linear-gradient(${style.groupFill},${style.groupFill}),` +
-        `${theme.background};border:0;border-radius:${Math.max(0, theme.groupRadius - inset)}px 0 0 0;outline:none;`;
+        `${theme.backgroundColor};border:0;border-radius:${Math.max(0, theme.groupRadius - inset)}px 0 0 0;outline:none;`;
       field.addEventListener("keydown", (event) => {
         if (event.key === "Enter") {
           event.preventDefault();
