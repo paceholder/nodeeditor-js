@@ -6,38 +6,51 @@ contain breaking changes.
 
 ## Unreleased
 
+## 0.6.0
+
+Design tokens: the editor takes its theme from CSS custom properties, with a theming guide; a drop
+target for content that an app drags in from outside the view; a dash for connections; fit on
+first content. Minor version: breaking for code that sets the seven renamed theme keys, for code
+that names the rejection code `host-refused`, and for TypeScript code that names `StoreOptions`
+(the first three entries).
+
 - Changed (breaking): seven theme keys have a `Color` suffix, so the CSS names are even:
   `background` is `backgroundColor`, `gridMinor` is `gridMinorColor`, `gridMajor` is
   `gridMajorColor`, `selection` is `selectionColor`, `error` is `errorColor`, `warning` is
   `warningColor` and `groupJoin` is `groupJoinColor`. Code that sets them in `theme` or
-  `setTheme`, or reads them from `view.theme()`, must use the new names.
-- New: design tokens. Every scalar theme token has a CSS custom property, `--nodeeditor-` and the key in
-  kebab-case (`nodeFill` is `--nodeeditor-node-fill`), read from the view's own element or any ancestor.
-  A colour may use `var()`, `color-mix()`, `light-dark()` or any colour space; the view converts it
-  to sRGB. The theme is the built-in default, then these properties, then the `theme` option and
-  `setTheme`, which win. The view follows a change of the colour scheme, of the contrast
-  preference, of a class, the inline style or a theme attribute on its element or an ancestor,
-  and of the fonts; `view.refreshTheme()` covers the rest. New option `cssTheme` (`false` turns
-  the layer off), new view event `"theme"`, and a token reference in the view guide.
-- New: the font is a theme token and the view loads it, and repaints when it is ready. Text
-  measurements are cached per font and per set of loaded fonts, so a web font that arrives
-  late is measured again.
-- Changed: `setTheme(patch, { replace: true })` returns to the default plus the page's
-  properties (the same as before when no `--nodeeditor-*` property is defined), and a scalar set to
-  `undefined` in a patch takes that code value away instead of setting the token to `undefined`.
-- New: `view.dropTarget` for content that an app drags in from outside the view: `update`, `release`
-  and `cancel`. The view draws a ghost (icon and title, snapped like a node move), reports early
-  whether a drop would be refused, and raises one `"drop"` event with the app's payload and the
-  node's centre and top-left corner. New types `DropTarget`, `DropItem`, `DropResult`, `DropEvent`.
-- Changed: `initialFit` on a view whose model is empty at the first layout now waits and fits once
-  when the first nodes arrive (a document synced after mount), unless the user panned or zoomed
-  first. It did nothing useful before.
-- New: the theme token `connectionDash`, a dash pattern for connections in world units, for all
-  connections, one connection kind or one connection.
+  `setTheme`, or reads them from `view.theme()`, must use the new names. No old names are kept.
 - Changed (breaking): the rejection code `host-refused` is `backend-rejected`.
 - Changed (breaking for TypeScript code that names it): the exported type `StoreOptions` is
   `GraphStructureOptions`. The graph container inside a model is now called the graph structure
   (`GraphStructure`), not the store; this has no other public effect.
+- New: design tokens. Every scalar theme token has a CSS custom property, `--nodeeditor-` and the
+  key in kebab-case (`nodeFill` is `--nodeeditor-node-fill`), read from the view's own element or
+  any ancestor. A colour may use `var()`, `color-mix()`, `light-dark()` or any colour space; the
+  view converts it to sRGB. The theme is the built-in default, then these properties, then the
+  `theme` option and `setTheme`, which win. The view follows a change of the colour scheme, of the
+  contrast preference, of a class, the inline style or a theme attribute on an ancestor of its
+  element, and of the fonts; `view.refreshTheme()` covers the rest. New option `cssTheme` (`false`
+  turns the layer off) and new view event `"theme"`. The new theming guide explains it, lists
+  every property and shows how to use your own design system.
+- New: the font is a theme token. The view loads it, repaints when it is ready, and measures text
+  again, so a web font that arrives late is handled.
+- New: `view.dropTarget` for content that an app drags in from outside the view: `update`,
+  `release` and `cancel`. The view draws a ghost (icon and title, snapped like a node move),
+  reports early whether a drop would be refused, and raises one `"drop"` event with the app's
+  payload and the node's centre and top-left corner. New types `DropTarget`, `DropItem`,
+  `DropResult` and `DropEvent`.
+- New: the theme token `connectionDash`, a dash pattern for connections in world units, for all
+  connections, one connection kind or one connection (`--nodeeditor-connection-dash: 6 3`).
+- Changed: `initialFit` on a view whose model is empty at the first layout now waits and fits once
+  when the first nodes arrive (a document synced after mount), unless the user panned or zoomed
+  first. It did nothing useful before.
+- Changed: `setTheme(patch, { replace: true })` returns to the default plus the page's custom
+  properties (the same as before when no `--nodeeditor-*` property is defined), and a scalar set
+  to `undefined` in a patch takes that code value away instead of setting the token to
+  `undefined`.
+- Changed: documentation, messages and comments say backend and app code where they said host.
+- Fixed: a monochrome SVG icon blinked when its tint changed. It keeps its previous tint on
+  screen until the new one is ready.
 
 ## 0.5.0
 
