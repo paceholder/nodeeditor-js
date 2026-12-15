@@ -116,8 +116,7 @@ view.setTheme(blueprint);                                        // or later
 view.setTheme({ connectionWidth: 3 });                           // change one token
 ```
 
-The CSS class and the object above are the same theme, and they paint the same pixels. The
-gallery's demo 7 shows both side by side.
+The CSS class and the object above are the same theme, and they paint the same pixels.
 
 ## 3. Light and dark
 
@@ -187,6 +186,37 @@ otherwise, so it scales with the zoom only in the second case.
 units, so the pattern zooms with the graph; `none` draws a solid line.
 `--nodeeditor-port-shape` is `circle` or `square`.
 
+### The grid pattern
+
+`--nodeeditor-grid-pattern` picks how the background grid is drawn:
+
+| Value | What you see |
+| ----- | ------------ |
+| `lines` (default) | Thin lines, with every n-th line stronger. |
+| `dots` | A small square dot at each grid point, a larger one where two strong lines would cross. |
+| `crosses` | The same small dots, with a small cross where two strong lines would cross. |
+| `none` | Only the background colour. |
+
+The grid has levels. `--nodeeditor-grid-spacing` is the gap at zoom 1, and
+`--nodeeditor-grid-major-every` (n) says which lines or points are strong and is also the step from
+one level to the next. The view draws the finest level whose lines or points are at least 8 CSS
+pixels apart. When you zoom out, every n-th line or point stays and the rest fade away; when you
+zoom in, a finer level fades in between them. So the grid looks about as dense at every zoom.
+
+Dots and crosses have their own colour, `--nodeeditor-grid-mark-color`, for every size. A mark
+covers much less of the screen than a line, so it needs more contrast than the line colours. The
+default is made for the dark background, so a light theme should set it:
+
+```css
+.editor {
+  --nodeeditor-grid-pattern: crosses;
+  --nodeeditor-background-color: #f7f7f8;
+  --nodeeditor-grid-mark-color: #b8b8c0;
+}
+```
+
+The same in code: `view.setTheme({ gridPattern: "crosses", gridMarkColor: "#b8b8c0" })`.
+
 ### The font
 
 `--nodeeditor-font` is a font shorthand with the size first: `13px system-ui, sans-serif`. The size
@@ -217,6 +247,7 @@ does no colour arithmetic of its own. A block you can copy:
   --nodeeditor-group-title-color: var(--nodeeditor-text-color);
   --nodeeditor-grid-minor-color: color-mix(in srgb, var(--nodeeditor-background-color), var(--nodeeditor-text-color) 6%);
   --nodeeditor-grid-major-color: color-mix(in srgb, var(--nodeeditor-background-color), var(--nodeeditor-text-color) 12%);
+  --nodeeditor-grid-mark-color: color-mix(in srgb, var(--nodeeditor-background-color), var(--nodeeditor-text-color) 22%);
 }
 ```
 

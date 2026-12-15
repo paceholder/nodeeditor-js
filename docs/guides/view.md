@@ -216,8 +216,9 @@ another monitor, or browser zoom, resizes the backing stores and repaints.
 
 Resizing a canvas clears it. The view repaints all three layers inside the resize
 observation, which runs after layout and before the browser paints, so a resize never
-shows a blank frame. Grid lines are placed on device-pixel centres, so they stay one device
-pixel wide at fractional ratios.
+shows a blank frame. Grid lines, and the centres of grid dots and crosses, are placed on
+device-pixel centres, so lines stay one device pixel wide at fractional ratios. Grid dots and
+crosses are whole device pixels, so they have sharp edges.
 
 ## 3. Giving node types a look: geometry and painters
 
@@ -261,10 +262,16 @@ const view = mountView(container, { model, geometry, painters });
   the single `group` slot for group frames (see [groups](groups.md)), and the single
   `background` slot (default: the grid, `paintGrid` from
   `@paceholder/nodeeditor-js/view/advanced`).
-- The default grid keeps a steady density on screen. When zooming out brings its lines
-  closer than 8 CSS pixels, it steps up by `gridMajorEvery` (with the defaults: 20, then
-  100, then 500 world units, and so on), and the finer lines of each level fade in as they
-  open up. So the grid stays readable at any zoom.
+- The default grid is drawn as lines, dots, crosses or not at all, as the theme's
+  `gridPattern` says. `dots` puts a small square at each grid point and a larger one where
+  two major lines would cross; `crosses` puts the same small squares at the grid points and
+  a small cross where two major lines would cross. Both use the theme's `gridMarkColor`.
+- The grid keeps a steady density on screen, in every pattern, at any zoom. Its levels are
+  the spacing times `gridMajorEvery` to any whole power (with the defaults: … 0.8, 4, 20,
+  100, 500 … world units), and it draws the finest level whose lines or marks are at least 8
+  CSS pixels apart. Zooming out, every fifth line or mark stays and becomes the next level;
+  zooming in, a finer level appears between them. The finer lines or marks of each level
+  fade in as they open up, so the grid stays readable at any zoom.
 - Lookups never fail. An unregistered node type gets the placeholder painter, an
   unregistered port type a round dot, an unregistered connection kind a plain stroked path.
 - `register(key, painter)` returns a `Result` and rejects `duplicate-type`; `replace`
