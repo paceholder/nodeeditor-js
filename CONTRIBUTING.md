@@ -11,9 +11,15 @@ npm run lint        # Biome
 npm run typecheck   # whole project, core without DOM types, demos, bench
 npm test            # headless tests (Vitest, Node 20 or later)
 npm run test:browser # browser tests; needs Google Chrome installed
+npm run test:browser:firefox # the same tests in Firefox
 npm run build       # dist/{core,view,react}
 npm run demo        # the demos, with live reload (demo:site: static build)
 ```
+
+The Firefox tests use Playwright's own Firefox build. Install it once with
+`npx playwright install firefox`; it is stored in Playwright's cache folder, and
+`PLAYWRIGHT_BROWSERS_PATH` moves that folder. Tests that cannot run in Firefox carry a tag (`chromium` or
+`synthetic-clipboard`, declared in `vitest.config.ts`), and the Firefox script leaves them out.
 
 ## How work is planned
 

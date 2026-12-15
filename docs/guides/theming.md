@@ -297,8 +297,8 @@ answers agree, which drops a missing or invalid property and `currentColor`. The
 converted to sRGB by arithmetic. Reading is cheap: the raw property texts and the colour-scheme
 state are compared with the last read first, and nothing else happens when they are equal.
 
-The CSS layer has been tested in Chrome. Firefox and Safari are not tested yet; the functions it
-relies on are standard, but treat them as unverified. The design of the layers is in
+The browser tests, the CSS layer's included, run in Chrome and in Firefox on every change. Safari
+is not tested yet, so treat the CSS layer there as unverified. The design of the layers is in
 [the architecture page](../concepts/architecture.md#2-design-principles).
 
 ## 9. Upgrading

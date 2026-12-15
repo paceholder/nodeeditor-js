@@ -87,7 +87,9 @@ describe("pointer coordinates", () => {
     expectConnectsTo(model, view, "bL");
   });
 
-  it("drag-to-connect hits the intended port at device pixel ratio 2", async () => {
+  it("drag-to-connect hits the intended port at device pixel ratio 2", {
+    tags: ["chromium"],
+  }, async () => {
     await setDpr(2);
     const host = box(500, 300);
     document.body.append(host);

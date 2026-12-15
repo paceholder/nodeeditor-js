@@ -99,7 +99,9 @@ describe("pointer position in the command context", () => {
 });
 
 describe("host handled clipboard commands", () => {
-  it("paste handed to the host: the native event runs it once with the text and the library stays silent", () => {
+  it("paste handed to the host: the native event runs it once with the text and the library stays silent", {
+    tags: ["synthetic-clipboard"],
+  }, () => {
     const { model, view } = setup();
     const reports: unknown[] = [];
     view.clipboard.on("paste", (o) => reports.push(o));

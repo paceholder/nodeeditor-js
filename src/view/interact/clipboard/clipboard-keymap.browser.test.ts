@@ -66,7 +66,9 @@ describe("clipboard events follow the keymap", () => {
     expect(model.historyState().canUndo).toBe(false);
   });
 
-  it("the other clipboard commands stay when only cut is unbound", () => {
+  it("the other clipboard commands stay when only cut is unbound", {
+    tags: ["synthetic-clipboard"],
+  }, () => {
     const { model, view } = setup(without(COMMAND_IDS.cut));
     view.selection.replace([selNode("a"), selNode("b")]);
     const text = clip(view.element, "copy").data.getData("text/plain");
@@ -76,7 +78,9 @@ describe("clipboard events follow the keymap", () => {
     expect(model.historyState().undoLabel).toBe("Paste");
   });
 
-  it("with the default keymap a cut event removes the node as one entry and writes its fragment", () => {
+  it("with the default keymap a cut event removes the node as one entry and writes its fragment", {
+    tags: ["synthetic-clipboard"],
+  }, () => {
     const { model, view } = setup();
     view.selection.replace([selNode("a")]);
     const cut = clip(view.element, "cut");

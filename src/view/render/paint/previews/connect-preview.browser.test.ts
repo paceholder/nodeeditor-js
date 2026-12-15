@@ -170,7 +170,9 @@ describe("connect preview: capture radius", () => {
     [1, 2].map((dpr) => ({ zoom, dpr })),
   );
   for (const { zoom, dpr } of cases) {
-    it(`the capture radius stays the anchor's capture radius in CSS px at zoom ${zoom} and DPR ${dpr}`, async () => {
+    it(`the capture radius stays the anchor's capture radius in CSS px at zoom ${zoom} and DPR ${dpr}`, {
+      tags: ["chromium"],
+    }, async () => {
       await setDpr(dpr);
       const model = buildModel([
         twoPortNode("a", 80, 100),

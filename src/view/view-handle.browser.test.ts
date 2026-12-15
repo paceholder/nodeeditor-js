@@ -56,7 +56,9 @@ describe("view handle", () => {
     expect(view.pick(r.left + 5, r.top + 190)).toEqual([]);
   });
 
-  it("tolerance in CSS pixels at DPR 2, whatever the zoom", async () => {
+  it("tolerance in CSS pixels at DPR 2, whatever the zoom", {
+    tags: ["chromium"],
+  }, async () => {
     await setDpr(2);
     expect(window.devicePixelRatio).toBe(2);
     const { view, scene, host } = setup();

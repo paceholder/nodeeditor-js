@@ -91,7 +91,9 @@ describe("reading the theme from CSS custom properties", () => {
     expect(background(view)).toEqual([0x1e, 0x20, 0x24]);
   });
 
-  it("light-dark() under color-scheme: light dark follows the system's colour scheme", async () => {
+  it("light-dark() under color-scheme: light dark follows the system's colour scheme", {
+    tags: ["chromium"],
+  }, async () => {
     const emulate = (value: "light" | "dark") =>
       cdp().send("Emulation.setEmulatedMedia", {
         features: [{ name: "prefers-color-scheme", value }],
@@ -416,7 +418,9 @@ describe("what triggers a re-read", () => {
     expect(view.theme().selectionColor).toBe("#00ff00");
   });
 
-  it("a change of the contrast preference is noticed", async () => {
+  it("a change of the contrast preference is noticed", {
+    tags: ["chromium"],
+  }, async () => {
     sheet(
       "@media (prefers-contrast: more) { .contrast-a { --nodeeditor-background-color:#000000 } }",
     );

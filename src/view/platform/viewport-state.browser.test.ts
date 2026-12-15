@@ -51,7 +51,9 @@ describe("viewport state", () => {
     }
   });
 
-  it("pixel ratio change resizes backing stores", async () => {
+  it("pixel ratio change resizes backing stores", {
+    tags: ["chromium"],
+  }, async () => {
     const { view } = mount("width:200px;height:100px;");
     await settle();
     const before = view.metrics().dpr;

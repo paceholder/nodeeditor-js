@@ -98,7 +98,9 @@ async function mountSymbol(
 
 describe("image-symbol preset", () => {
   for (const dpr of [1, 2]) {
-    it(`rotated symbol with ports: picture, glyphs and anchors coincide in all 8 states at DPR ${dpr}`, async () => {
+    it(`rotated symbol with ports: picture, glyphs and anchors coincide in all 8 states at DPR ${dpr}`, {
+      tags: ["chromium"],
+    }, async () => {
       await setDpr(dpr);
       const signatures = new Set<string>();
       for (const { rotation, mirrored } of STATES) {
@@ -131,7 +133,9 @@ describe("image-symbol preset", () => {
     });
   }
 
-  it("connection endpoints are drawn exactly at the anchors", async () => {
+  it("connection endpoints are drawn exactly at the anchors", {
+    tags: ["chromium"],
+  }, async () => {
     for (const dpr of [1, 2]) {
       await setDpr(dpr);
       const model = buildModel(

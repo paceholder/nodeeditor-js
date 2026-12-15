@@ -67,3 +67,30 @@ jobs:
 
       - run: npm ci
       - run: npm run test:browser
+
+  browser-firefox:
+    # The same browser tests in Firefox. Playwright's own Firefox build is the one a test runner
+    # can drive, so it is installed here; the folder is cached between runs, which makes the
+    # download a one-off until the lock file changes. Tests that need the Chrome DevTools
+    # protocol skip themselves.
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+
+      - name: Use Node.js 22
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22.x
+          cache: npm
+
+      - run: npm ci
+
+      - name: Cache Playwright's browsers
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-firefox-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+
+      - run: npx playwright install --with-deps firefox
+      - run: npm run test:browser:firefox
