@@ -101,7 +101,7 @@ This answers which props can change on a live view and which replace it.
 
 | Kind | Props | What a change does |
 | --- | --- | --- |
-| Live | `theme`, `locked`, `label`, `zoomLimits`, `input.toolOptions`, `input.chooseConnection` | Applied to the live view. Selection, viewport and any gesture stay; `chooseConnection` can be an inline function (the view always calls the latest one, and a pending choice is kept). |
+| Live | `theme`, `themeKey`, `locked`, `label`, `zoomLimits`, `input.toolOptions`, `input.chooseConnection` | Applied to the live view. Selection, viewport and any gesture stay; `chooseConnection` can be an inline function (the view always calls the latest one, and a pending choice is kept). |
 | Initial | `initialViewport`, `initialFit`, `cssTheme` | Read once at mount and ignored afterwards, like a `defaultValue`. An inline object costs nothing. To move the view later, use `view.viewport.set` or the fit command. |
 | Remount | `model`, `geometry`, `routes`, `routeEditors`, `zOrder`, `painters`, `assets`, `viewState`, `verdicts`, `gestureBitmap`, `frameClock`, `input` (on or off), `input.tools`, `input.keymap`, `input.platform`, `input.clipboard` | A fresh view replaces the old one, which is disposed first. |
 
@@ -130,7 +130,8 @@ is back at its default (or at the value of the page's `--nodeeditor-*` custom pr
 The imperative `view.setTheme(patch)` and `view.setToolOptions(patch)` still merge. The design
 tokens of the page need no prop: the component's `className` or `style` can set the `--nodeeditor-*`
 properties ([design tokens](theming.md)); `cssTheme={false}`
-turns them off at mount, and the view handle has `refreshTheme()` and the `"theme"` event. The
+turns them off at mount, and the view handle has `refreshTheme()` and the `"theme"` event.
+When the page's theme changes in a way the view cannot see, such as a stylesheet that loads later, pass a `themeKey` (the theme's name, say) and change it when the new values are in place: the view reads the properties again after that commit and its effects. The first value does nothing, and an unchanged one does nothing. The
 component compares these props by value (plain data, entry by entry; functions by
 identity), so an inline object costs nothing while its contents are unchanged.
 

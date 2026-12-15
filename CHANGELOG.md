@@ -6,6 +6,8 @@ contain breaking changes.
 
 ## Unreleased
 
+- Added: a `themeKey` prop on the React `NodeEditor`; when it changes, the view reads the page's `--nodeeditor-*` custom properties again after the commit, so an app needs no component that calls `refreshTheme()`.
+
 ## 0.6.0
 
 Design tokens: the editor takes its theme from CSS custom properties, with a theming guide; a drop

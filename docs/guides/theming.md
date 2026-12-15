@@ -284,7 +284,7 @@ thresholds) are set in code only. A custom property cannot say "for pump nodes".
 | A property has no effect. | The value is not a colour, is a number out of range, or uses an unsupported unit. | Check it in the browser's developer tools: a valid value shows resolved. Use a plain number or `px`. |
 | A property has no effect on one editor. | It is set on an element that is not above the view's element. | Put it on the container you mount into, or on an ancestor. |
 | It works but ignores your dark mode. | The page's `color-scheme` is not `light dark`, or your switch is not a class or attribute that the view watches. | Add `color-scheme: light dark`, or call `view.refreshTheme()` after your switch. |
-| You swapped a stylesheet and nothing changed. | A stylesheet swap cannot be noticed. | Call `view.refreshTheme()`. |
+| You swapped a stylesheet and nothing changed. | A stylesheet swap cannot be noticed. | Call `view.refreshTheme()`, or in React change the `themeKey` prop of `NodeEditor`. |
 | The code value wins over your CSS. | Code is the top layer. | Remove the value from code, or set it to `undefined`. |
 | A custom font looks wrong for a moment. | The font was still loading. | Nothing: the view repaints when it is ready. |
 | You see no change after `setTheme({})`. | An empty patch changes nothing. | Pass the tokens you want, or `{ replace: true }` to start again. |
