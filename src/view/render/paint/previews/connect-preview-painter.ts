@@ -98,8 +98,9 @@ function lineColor(
   preview: ConnectPreview,
   moved: MovedConnection | undefined,
 ): string {
-  const planned = preview.candidates.find((c) => c.endpoint === preview.target)
-    ?.evaluation.connectionKind;
+  const planned = preview.candidates.find(
+    (c) => c.endpoint.port === preview.target?.port,
+  )?.evaluation.connectionKind;
   const type = planned ?? moved?.kind;
   if (type === undefined) return theme.connectionColor;
   return resolveStyle(theme, { type, id: moved?.id ?? "" }).connectionColor;
