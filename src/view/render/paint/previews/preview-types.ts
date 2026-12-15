@@ -37,6 +37,11 @@ export interface ConnectionEvaluation {
   readonly code: RejectionCode | undefined;
   /** The policy's alternatives, in policy order, for the `choice` state only. */
   readonly alternatives?: readonly ChoiceAlternative[];
+  /**
+   * The kind the connection would have, when the policy has made a plan (compatible, or
+   * waiting for a verdict). The line being drawn takes its colour from it.
+   */
+  readonly connectionKind?: string;
 }
 
 export interface ConnectCandidate {
@@ -105,6 +110,8 @@ export type ToolPreview =
       readonly pointer: Point<"world">;
       readonly target: Endpoint | undefined;
       readonly candidates: readonly ConnectCandidate[];
+      /** The kind of the connection that is moved: the colour of the line from the first frame. */
+      readonly connectionKind?: string | undefined;
     }
   | {
       readonly kind: "connect";

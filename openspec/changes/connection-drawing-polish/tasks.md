@@ -8,7 +8,7 @@
 
 ## 2. The colour of the connection being drawn (view/render)
 
-- [ ] 2.1 Take the kind from a reconnect and from the accepted plan of the candidate (D1) and stroke the preview with `resolveStyle`; verify `connect-preview-painter.test.ts` named for the connection being drawn takes the colour of its kind rule: a reconnect has its kind's colour from the first frame, a new connection takes the colour on a candidate and the general colour on empty space, a kind without a value gives the general colour, and the line is still dashed
+- [x] 2.1 Take the kind from a reconnect and from the accepted plan of the candidate (D1) and stroke the preview with `resolveStyle`; verify `connect-preview-painter.test.ts` named for the connection being drawn takes the colour of its kind rule: a reconnect has its kind's colour from the first frame, a new connection takes the colour on a candidate and the general colour on empty space, a kind without a value gives the general colour, and the line is still dashed
 - [ ] 2.2 Check the finished connection has the same colour at release; verify a browser test in Chrome and Firefox that compares the pixel of the provisional line and of the committed line
 
 ## 3. The ring of the grab cue (view/render)

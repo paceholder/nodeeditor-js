@@ -16,6 +16,7 @@ import {
 import type { PaintFrame } from "../../primitives/frame.js";
 import { setMatrix } from "../../primitives/frame.js";
 import { tracePath } from "../../primitives/trace-path.js";
+import { resolveStyle } from "../../theme/resolve-style.js";
 import { colorOf, drawGlyph, GLYPH_RADIUS_PX } from "./connect-glyphs.js";
 import type { ToolPreview } from "./preview-types.js";
 
@@ -87,12 +88,36 @@ function drawReason(
   ctx.fillText(text, x0 + padding, 0.5);
 }
 
+/**
+ * The colour of the line: that of the connection's kind, as a finished connection has it,
+ * as soon as the kind is known. It is known for a reconnect from the first frame, and for a
+ * new connection once the target port gives a plan. Until then, the general colour.
+ */
+function lineColor(
+  theme: PaintFrame["theme"],
+  preview: ConnectPreview,
+  moved: MovedConnection | undefined,
+): string {
+  const planned = preview.candidates.find((c) => c.endpoint === preview.target)
+    ?.evaluation.connectionKind;
+  const type = planned ?? moved?.kind;
+  if (type === undefined) return theme.connectionColor;
+  return resolveStyle(theme, { type, id: moved?.id ?? "" }).connectionColor;
+}
+
+/** The connection a reconnect moves: its ID picks its own overrides, its kind the kind's. */
+export interface MovedConnection {
+  readonly id: string;
+  readonly kind: string | undefined;
+}
+
 export function paintConnectPreview(
   ctx: CanvasRenderingContext2D,
   scene: Pick<GeometryScene, "node">,
   router: ConnectionRouter,
   frame: PaintFrame,
   preview: ConnectPreview,
+  moved?: MovedConnection,
 ): void {
   const { theme, viewport } = frame;
   const unit = 1 / viewport.zoom;
@@ -103,7 +128,7 @@ export function paintConnectPreview(
   const path = pathTo(router, scene, preview, source, end);
   ctx.lineCap = "round";
   ctx.lineWidth = theme.connectionWidth * unit;
-  ctx.strokeStyle = theme.connectionColor;
+  ctx.strokeStyle = lineColor(theme, preview, moved);
   // A dashed provisional wire reads as "not committed" without relying on color.
   ctx.setLineDash([6 * unit, 4 * unit]);
   ctx.beginPath();
