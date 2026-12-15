@@ -72,20 +72,3 @@ export function addRadios<T extends string>(
   }
   setting(parent, explanation, title, row);
 }
-
-/** A colour input with one line under it that says what it does. */
-export function addColor(
-  parent: HTMLElement,
-  label: string,
-  explanation: string,
-  initial: string,
-  onInput: (value: string) => void,
-): void {
-  const title = document.createElement("span");
-  title.textContent = label;
-  const input = document.createElement("input");
-  input.type = "color";
-  input.value = initial;
-  input.addEventListener("input", () => onInput(input.value));
-  setting(parent, explanation, title, input);
-}

@@ -21,25 +21,18 @@ import {
 import { addButton, addButtonRow, addLegend } from "../shared/controls.js";
 import { createDemoPage } from "../shared/page.js";
 import { createDemoModel, NODE_TYPES, PUMP_TYPE } from "./graph.js";
-import { addColor, addRadios, type Pane, splitEditor } from "./panel.js";
+import { addRadios, type Pane, splitEditor } from "./panel.js";
 import pumpUrl from "./pump.svg?url";
-import { BLUEPRINT, THEME_NAMES, type ThemeName } from "./themes.js";
+import { THEME_NAMES, type ThemeName } from "./themes.js";
 
 const themeClass = (name: ThemeName) => `t-theme-${name}`;
 
-/** Put a theme on a view: a class for the CSS themes, `setTheme` for the object. */
-function applyTheme(pane: Pane, view: ViewHandle, name: ThemeName): void {
+/** Put a theme on a view: swap the class on its container. The view notices the class. */
+function applyTheme(pane: Pane, name: ThemeName): void {
   for (const [other] of THEME_NAMES) {
     pane.host.classList.remove(themeClass(other));
   }
-  if (name === "code") {
-    // The look as data, with no class: the CSS layer has nothing to say.
-    view.setTheme(BLUEPRINT, { replace: true });
-  } else {
-    // Drop the code layer, then let the class do the work. The view notices the class.
-    view.setTheme({}, { replace: true });
-    pane.host.classList.add(themeClass(name));
-  }
+  pane.host.classList.add(themeClass(name));
 }
 
 /** Mount one view of `model` into `pane`, with its own registries and a theme class. */
@@ -91,21 +84,16 @@ export function mount(root: HTMLElement): () => void {
     title: "Design tokens and themes",
     dir: "07-themes-and-views",
     description:
-      "A theme is a block of CSS custom properties on a view's container: set them in a " +
-      "class, with `light-dark()`, or from your own design system. The view reads them, " +
-      "follows the page when they change, and the code can still override any of them.",
+      "A theme is a block of CSS custom properties on a view's container, here one class " +
+      "per theme. The view reads them and follows when they change.",
     tryThis: [
       "Pick another theme for each view below; the class on the container is all that changes.",
-      'Choose "The page\'s design system" and move the accent colour: the editor follows.',
-      'Choose "Follows the system" and change your system\'s light or dark setting.',
-      'Compare "Blueprint" with "Blueprint as a theme object": the same pixels.',
+      "Switch the background to dots or crosses and zoom in or out: the grid keeps its density.",
       `Drag a node in one view and press \`${mod}+Z\` in the other: one model, one history.`,
     ],
   });
   // This demo has its own themes, so the editor area does not take the gallery's shared one.
   page.editor.classList.add("g-own-theme");
-  // The page's own design tokens (themes.css) are defined on the page's root.
-  root.classList.add("t-app");
 
   // 1. One model (graph.ts).
   const model = createDemoModel();
@@ -115,7 +103,7 @@ export function mount(root: HTMLElement): () => void {
   const panes = splitEditor(page.editor);
   const views = [
     { name: "Left", pane: panes[0], theme: "light" as ThemeName },
-    { name: "Right", pane: panes[1], theme: "app" as ThemeName },
+    { name: "Right", pane: panes[1], theme: "dark" as ThemeName },
   ].map((v) => ({
     ...v,
     view: mountOne(model, v.pane, `${v.name} view`, v.theme),
@@ -132,30 +120,36 @@ export function mount(root: HTMLElement): () => void {
     v.pane.caption.style.borderColor = theme.nodeStroke;
   };
 
-  // 3. Settings: a theme per view, and the page's accent colour.
+  // 3. Settings: a theme per view, and the grid pattern.
   const settings = page.section("settings");
   for (const v of views) {
     addRadios(
       settings,
       `${v.name} view theme`,
-      `Changes the class on the ${v.name.toLowerCase()} view's container, or calls \`setTheme\` for the object.`,
+      `Changes the class on the ${v.name.toLowerCase()} view's container.`,
       THEME_NAMES,
       v.theme,
       (name) => {
         v.theme = name;
-        applyTheme(v.pane, v.view, name);
+        applyTheme(v.pane, name);
         showCaption(v);
         // A focused radio button keeps the keys; hand them back to this view.
         v.view.element.focus();
       },
     );
   }
-  addColor(
+  addRadios(
     settings,
-    "The page's accent colour",
-    "Sets `--app-accent` on the page. Views that point their tokens at it follow without any call.",
-    "#4fc3a1",
-    (value) => root.style.setProperty("--app-accent", value),
+    "Background",
+    "Sets `--nodeeditor-grid-pattern` on the page; both views follow.",
+    [
+      ["lines", "Lines"],
+      ["dots", "Dots"],
+      ["crosses", "Crosses"],
+      ["none", "None"],
+    ],
+    "lines",
+    (pattern) => root.style.setProperty("--nodeeditor-grid-pattern", pattern),
   );
 
   // 4. Legend, in the strip under the editor.
