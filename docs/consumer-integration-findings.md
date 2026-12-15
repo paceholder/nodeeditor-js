@@ -1,0 +1,102 @@
+# Findings from the first consumer integration
+
+A consumer is an application that embeds the library: it owns the document in a backend and
+uses the library as its canvas. This file records what the first consumer found while it
+moved from another canvas library to this one. It replaces the earlier exchange branch
+`research`, in a shorter form.
+
+The consumer targets version 0.5.0 and moves to 0.6.0 when it is on npm. Each item is written
+so that it also fits any other consumer.
+
+## What worked
+
+- One gesture is one submission, and the consumer turns it into one backend request.
+- Consumer history (`history: "host"`) and pushed snapshots restore deleted nodes and
+  connections under their stored IDs.
+- A connection ID named by the client and kept by the backend needs no ID map.
+- A failed or refused edit is rolled back, and the failure event carries the message.
+- Capabilities per node type remove the resize handles.
+
+## Decisions
+
+| Item | Outcome | Notes |
+| ---- | ------- | ----- |
+| Default capabilities (P1) | Done | `capabilityDefaults`, for example `{ resize: false, create: false }`. Lowest layer; the node type, the node record and `readOnly` win. `create: false` refuses create, paste and duplicate up front. |
+| Icon tint (P2) | Done | `drawAsset(ref, rect, tint?)`; `currentColor` in an SVG takes the tint. Token `iconTint`, per theme, node type or node. |
+| Corner coordinates (P3) | Docs only | The model stays centre-based. A corner of the unrotated box is stable under rotation, so a consumer may store either. No helper until a second consumer asks. |
+| Snap the node box (P3b) | Done | A move snaps the top-left of the displayed bounds. Centre snapping is removed. |
+| Submission label (P4) | Not added | `decodeIntents` already gives the counts. The consumer writes its own text from `intent.kind` and the array lengths. `submission.origin` tells undo and redo. |
+| Consumers without revision tokens (P5) | Guide text | The library re-applies pending edits over a push. For accepted edits, keep a counter, remember it when a read starts, and push only if it is unchanged when the read ends. |
+| Recovery after an unknown answer (P6) | Accepted | A guide recipe with a test in the reference host. |
+| Clipboard (P7) | Done | Native `copy`, `cut`, `paste` run only commands that still have a key binding. A consumer takes over a command by registering its own under the built-in ID. `CommandContext.pointer` gives the paste point. |
+| Drop from outside (P8, G3) | Built, merged | See below. |
+| Dash and fit on first content | Built, merged | See below. |
+| Proximity connect and docking (G1) | Declined, postponed | See below. |
+| Local connection policy | Stays minimal | The consumer's validator is the only judge. The library has no `accept` filter. |
+
+## Drop target
+
+The consumer owns the drag source (pointer events; native drag and drop is unreliable in
+embedded web views). The library owns the ghost, the grid snap, the early refusal and the
+creation intent.
+
+- Calls: `view.dropTarget.update(clientX, clientY, item)`, `release()`, `cancel()`.
+- `item` is `{ payload, size, title?, icon?, nodeType? }`. `size` is in world units and is required.
+  The library passes `payload` through untouched. `nodeType` only skips the type check when absent.
+- `update` returns `{ inside, position, topLeft, rejection }`.
+- The `"drop"` event carries `{ payload, position, topLeft }`. `position` is the node centre.
+  `topLeft` is the corner of the snapped, unrotated box, which is the box the ghost shows.
+- The consumer hides its own floating preview while the pointer is over the view.
+- The consumer calls `cancel()` on Escape and on a release outside the view.
+- The consumer creates the node by answering the event with its normal create command, so
+  there is one way to create.
+
+## Connection dash and fit
+
+- One theme dash for all connections, in world units, so it scales with the zoom.
+  Code: `connectionDash: [6, 3]`, and `[]` for solid. CSS: `--nodeeditor-connection-dash: 6 3`,
+  and `none` for solid. A user setting can be two classes on the container. A value in code
+  hides the CSS value, so a consumer that wants the classes removes it from code.
+- `initialFit` on a view that starts empty fits once when the first nodes arrive, unless the
+  user moved the view first. The consumer removes its own fit code.
+
+## Theming
+
+- Seven keys got a `Color` suffix in 0.6.0, with no aliases: `backgroundColor`,
+  `gridMinorColor`, `gridMajorColor`, `selectionColor`, `errorColor`, `warningColor`,
+  `groupJoinColor`.
+- Every token has a CSS property `--nodeeditor-<key in kebab-case>`. The view reads it from the
+  container or an ancestor, accepts `var()`, `color-mix()` and `light-dark()`, and follows the
+  page's light and dark switch. Code wins over CSS.
+- Colours per connection kind stay in code (`typeOverrides[kind].connectionColor`). A custom
+  property cannot say "for this kind". A style key in the document that a theme maps to
+  colours is on the library backlog.
+- The consumer plan: appearance in CSS (background, grid, text, selection, width, dash), data-driven
+  values in code. This removes the consumer's canvas workaround that turned CSS colours into `rgba()`.
+- Open question for the library: does the dark mode follow a class switch on an ancestor, and
+  does `selectionColor` also colour the selected connection? The consumer assumes yes.
+
+## Declined, postponed: connect on node drop (G1)
+
+The consumer declines it for now. It covers both forms: nodes that touch port to port with a
+wire, and nodes stacked port to port with no visible wire (docking). The library keeps docking
+in its queue. Nothing is built.
+
+- **Why.** The consumer owner judges it not useful: a wire drag is explicit and already works.
+  A drop that connects could join ports by accident. It also needs move and connect in one
+  request and one undo step, which the consumer's backend does not offer yet. The port form is
+  unreliable when a side has many ports.
+- **Revisit when** a user asks for it, or when the normal way to build a model is to stack
+  components that have one port side.
+
+## Consumer work that needs no library change
+
+- Select nodes from an outside tree: `view.selection.replace(keys)` and the `"selection"`
+  event. `replace` returns false and raises no event when nothing changes, so no loop guard is needed.
+- Name and last-value popover on hover: node `title`, the `"hover"` event and
+  `view.overlay.attach` with a node anchor.
+- Type the pushed snapshot as `GraphSnapshot`.
+
+## Open
+
+Nothing is open for the library. New requests go on a new branch.
