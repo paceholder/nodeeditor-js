@@ -154,7 +154,7 @@ Found while running the first consumer editor. None blocks the consumer.
 | Styles per connection | Not now. A style key in the document, mapped to tokens by the theme, is on the list. Ask when the need is real. |
 | Icon tint per node | Not now. The fix would be a tint per node type or style key, so the theme holds a few entries. It is on the list with the style key above. |
 | Validator and reconnect | Agreed. `replacing` will be passed in the validator's proposal, as the policy already receives it. Planned for the next patch release. |
-| Colour of the wire being drawn | Agreed. The wire being drawn will take the colour of its start port's kind, through `typeOverrides`, when the kind is known. Planned for the next patch release. |
+| Colour of the wire being drawn | Agreed. Correction to an earlier wording: a port has no connection kind, so the colour does not come from the start port. The wire being drawn will take the colour of its kind, through `typeOverrides`, whenever the kind is known: always when a connection is moved, and for a new connection once the pointer is on a port that gives a plan. Before that it keeps the general colour. Planned for the next patch release. |
 | Theme switch with a loading stylesheet | Will be looked at: rereading when a stylesheet finishes loading. It needs a cost check first, so it is a queued idea, not a promise. Keep calling `refreshTheme()` until then. |
 | Colours per kind in CSS | No change. Keep it in code. |
 
