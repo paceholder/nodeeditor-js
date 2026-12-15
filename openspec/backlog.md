@@ -8,7 +8,7 @@ change is proposed, reprioritized, finished or archived.
 
 | # | Change | Open tasks | Next step |
 | - | ------ | ---------- | --------- |
-| 1 | `connection-drawing-polish` | not yet proposed | Next: the wire being drawn takes the colour of its kind; `replacing` in the validator's proposal; the detach cue gets its own look and a small circle at the end of the solid part (a patch release) |
+| 1 | [`connection-drawing-polish`](changes/connection-drawing-polish/proposal.md) | 10 of 10 | Ready to start: the connection being drawn takes the colour of its kind, the validator sees the replaced connection, a ring marks the end of the solid part of a wire that can be pulled off (a patch release) |
 | 2 | [`add-docking`](changes/add-docking/proposal.md) | 10 of 10 | Ready to start; the first app that uses the editor declined it for now |
 | 3 | [`add-host-integration-checks`](changes/add-host-integration-checks/proposal.md) | 25 of 25 | Ready to start; rename it first |
 | 4 | [`cache-picking-polylines`](changes/cache-picking-polylines/proposal.md) | 9 of 9 | Owner decides the thresholds |
