@@ -4,7 +4,8 @@
  * sits on the path under the pointer. Fading keeps whatever the wire looks like, dashes
  * included, and the faded part does not change as the pointer moves within the zone. The
  * painter, the reconnect tool and the hover cursor take their facts from the same
- * `wireGrabAt`, so the cue, the cursor and the press agree.
+ * `wireGrabAt`, so the cue, the cursor and the press agree. A small ring on the wire where
+ * the faded zone ends marks the end of the solid part.
  */
 import {
   type PathGeometry,
@@ -42,6 +43,47 @@ const FADE = 0.65;
 /** Samples along the whole path, to trace a part of it. */
 const GRID = 96;
 
+/** The ring's gap to the wire, in CSS pixels. */
+const RING_GAP_PX = 1.5;
+
+/**
+ * A small ring on the wire where the faded zone ends, the end of the solid part, so the
+ * wire reads as a port hanging in the air. Its size follows the line width, so it grows
+ * and shrinks with the zoom; the grab point's size is the least it gets, so it shows on a
+ * thin wire. It is always solid, whatever the wire's line style. A solid part shorter than
+ * three ring radii has no ring.
+ */
+function paintRing(
+  ctx: CanvasRenderingContext2D,
+  cue: WireGrabCue,
+  lineWidth: number,
+  color: string,
+  background: string,
+  unit: number,
+): void {
+  const radius = Math.max(GRAB_POINT_RADIUS_PX * unit, 2 * lineWidth);
+  const strokeWidth = Math.max(1.25 * unit, 0.75 * lineWidth);
+  const at = pathPointAt(cue.path, cue.until);
+  const far = pathPointAt(cue.path, cue.end === "from" ? 1 : 0);
+  if (Math.hypot(far.x - at.x, far.y - at.y) < 3 * radius) return;
+  ctx.setLineDash([]);
+  ctx.fillStyle = background;
+  ctx.beginPath();
+  ctx.arc(
+    at.x,
+    at.y,
+    radius + strokeWidth / 2 + RING_GAP_PX * unit,
+    0,
+    Math.PI * 2,
+  );
+  ctx.fill();
+  ctx.lineWidth = strokeWidth;
+  ctx.strokeStyle = color;
+  ctx.beginPath();
+  ctx.arc(at.x, at.y, radius, 0, Math.PI * 2);
+  ctx.stroke();
+}
+
 export interface WireGrabSource {
   /** The cue to draw now; undefined: none (tool off, pointer not over a pullable wire). */
   readonly cue: () => WireGrabCue | undefined;
@@ -59,10 +101,11 @@ export function createWireGrabPainter(
       const cue = source.cue();
       if (!cue) return;
       const unit = 1 / frame.viewport.zoom;
-      const color = resolveStyle(frame.theme, {
+      const style = resolveStyle(frame.theme, {
         type: cue.kind,
         id: cue.connection,
-      }).connectionColor;
+      });
+      const color = style.connectionColor;
       const fromPort = cue.end === "from";
       const port = pathPointAt(cue.path, fromPort ? 0 : 1);
       const clear = PORT_CLEARANCE_PX * unit;
@@ -103,6 +146,14 @@ export function createWireGrabPainter(
       ctx.beginPath();
       ctx.arc(cue.at.x, cue.at.y, GRAB_POINT_RADIUS_PX * unit, 0, Math.PI * 2);
       ctx.fill();
+      paintRing(
+        ctx,
+        cue,
+        style.connectionWidth,
+        color,
+        frame.theme.backgroundColor,
+        unit,
+      );
       ctx.restore();
     },
   };
