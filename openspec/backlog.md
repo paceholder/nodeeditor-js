@@ -6,14 +6,14 @@ change is proposed, reprioritized, finished or archived.
 
 ## Open changes
 
-| # | Change | Open tasks | Next step |
-| - | ------ | ---------- | --------- |
-| 1 | [`add-docking`](changes/add-docking/proposal.md) | 10 of 10 | Ready to start; the first app that uses the editor declined it for now |
-| 2 | [`add-host-integration-checks`](changes/add-host-integration-checks/proposal.md) | 25 of 25 | Ready to start; rename it first |
-| 3 | [`cache-picking-polylines`](changes/cache-picking-polylines/proposal.md) | 9 of 9 | Owner decides the thresholds |
-| 4 | [`fix-safari-clipboard`](changes/fix-safari-clipboard/proposal.md) | 16 of 16 | Owner decides the scope; needs a real Safari (see the Safari item under Drawing and theming) |
-| 5 | [`close-archive-gaps`](changes/close-archive-gaps/proposal.md) | 19 of 19 | Needs a reference machine and memory ceiling |
-| 6 | [`add-keyboard-navigation`](changes/add-keyboard-navigation/proposal.md) | 15 of 15 | Owner approval (widens the accessibility decision, which is postponed) |
+| Change | Open tasks | Next step |
+| ------ | ---------- | --------- |
+| [`add-docking`](changes/add-docking/proposal.md) | 10 of 10 | Ready to start; the first app that uses the editor declined it for now |
+| [`add-host-integration-checks`](changes/add-host-integration-checks/proposal.md) | 25 of 25 | Ready to start; rename it first |
+| [`cache-picking-polylines`](changes/cache-picking-polylines/proposal.md) | 9 of 9 | Owner decides the thresholds |
+| [`fix-safari-clipboard`](changes/fix-safari-clipboard/proposal.md) | 16 of 16 | Owner decides the scope; needs a real Safari (see the Safari item under Drawing and theming) |
+| [`close-archive-gaps`](changes/close-archive-gaps/proposal.md) | 19 of 19 | Needs a reference machine and memory ceiling |
+| [`add-keyboard-navigation`](changes/add-keyboard-navigation/proposal.md) | 15 of 15 | Owner approval (widens the accessibility decision, which is postponed) |
 
 ## Ideas
 
