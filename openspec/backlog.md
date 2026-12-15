@@ -8,6 +8,7 @@ change is proposed, reprioritized, finished or archived.
 
 | Change | Open tasks | Next step |
 | ------ | ---------- | --------- |
+| [`add-background-patterns`](changes/add-background-patterns/proposal.md) | none | Implemented on its branch; archive after review |
 | [`add-docking`](changes/add-docking/proposal.md) | 10 of 10 | Ready to start; the first app that uses the editor declined it for now |
 | [`add-host-integration-checks`](changes/add-host-integration-checks/proposal.md) | 25 of 25 | Ready to start; rename it first |
 | [`cache-picking-polylines`](changes/cache-picking-polylines/proposal.md) | 9 of 9 | Owner decides the thresholds |
@@ -48,7 +49,6 @@ Ranked in groups; within a group roughly in order, as plain bullets so a move ne
     - a review of the uneven CSS names (`--nodeeditor-selection-color`, `--nodeeditor-error-color` next to `--nodeeditor-text-color`) before 1.0
 - Browsers: Safari (WebKit) verification the way Firefox runs in CI now (Playwright's WebKit and a job); real copy and paste in Firefox, because the tests that build synthetic clipboard events skip there
 - Decorations: connection end markers (arrows) as a decoration of the path painter, at either end and per kind (kinds can share one router), never part of the connection policy
-- Background patterns: dots and small, barely visible, semi-transparent crosses as switchable alternatives to the lines of the grid. At every zoom they follow the way the lines do now (thin and bold lines): when zoomed far out, the dense points or crosses fade out and every tenth one becomes the next level, and zoomed in, the finer level appears, so the pattern stays readable in both directions. Pattern, colour, spacing and the step between levels are theme values (CSS tokens as well)
 - Animation and effects, honouring reduced motion: an animation hook for nodes and connections; moving dashes ("running ants") along a connection that is active, in the direction data moves; effects on nodes, such as a frame that shows how much data a node holds. Later it can sit on a separate, additional layer for data flow that the app feeds (which connections are active, which nodes are loaded), apart from the document and never stored in it; it needs the the port roles from Schematic editing to know the direction
 - Minimap
 
