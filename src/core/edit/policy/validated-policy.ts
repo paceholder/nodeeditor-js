@@ -18,10 +18,15 @@ export function createValidatedPolicy(
     evaluate(proposal, graph) {
       const outcome = base.evaluate(proposal, graph);
       if (outcome.kind !== "accept") return outcome;
-      const found = cache.lookup(outcome.plan);
+      // The reconnect is part of what the validator is asked, so the plan carries it.
+      const plan =
+        proposal.replacing === undefined
+          ? outcome.plan
+          : { ...outcome.plan, replacing: proposal.replacing };
+      const found = cache.lookup(plan);
       switch (found.kind) {
         case "valid":
-          return outcome;
+          return { kind: "accept", plan };
         case "invalid":
           return { kind: "reject", rejection: found.rejection };
         case "pending":
@@ -29,7 +34,7 @@ export function createValidatedPolicy(
           return {
             kind: "pending",
             reason: "Waiting for the connection to be validated",
-            plan: outcome.plan,
+            plan,
           };
       }
     },

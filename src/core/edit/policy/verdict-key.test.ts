@@ -69,23 +69,20 @@ describe("verdict key", () => {
     expect(verdictKey(otherPorts)).not.toBe(verdictKey(base));
   });
 
-  it("ignores the replaced connection that led to the plan", () => {
+  it("tells a reconnect of a connection from a new connection on the same ports", () => {
     const model = makeModel();
     const base = createDefaultConnectionPolicy();
     const src = make(model, "source");
     const dst = make(model, "sink");
     const plain = planOf(base, { from: end(src), to: end(dst) }, model);
-    const first = model.connect(end(src), end(dst));
-    expect(first.status).toBe("accepted");
+    expect(model.connect(end(src), end(dst)).status).toBe("accepted");
     const existing = model.reader.connections()[0];
     if (!existing) throw new Error("no connection");
-    // Re-pointing onto the same ports: the stored connection is ignored for occupancy.
-    const replacing = planOf(
-      base,
-      { from: end(src), to: end(dst), replacing: existing.id },
-      model,
+    const replacing = { ...plain, replacing: existing.id };
+    expect(verdictKey(replacing)).not.toBe(verdictKey(plain));
+    expect(verdictKey({ ...plain, replacing: existing.id })).toBe(
+      verdictKey(replacing),
     );
-    expect(verdictKey(replacing)).toBe(verdictKey(plain));
   });
 
   it("ignores the named choice that led to the plan", () => {

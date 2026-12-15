@@ -6,6 +6,7 @@
  * itself stays synchronous: verdicts are kept in a cache (`verdict-cache.ts`) that the
  * wrapper policy only reads.
  */
+import type { ConnectionId } from "../../base/ids/ids.js";
 import type { Rejection } from "../../base/result.js";
 import type { Revision } from "../../base/revision.js";
 import type { Endpoint } from "../../data/model/records.js";
@@ -38,6 +39,11 @@ export interface VerdictProposal {
   readonly from: Endpoint;
   readonly to: Endpoint;
   readonly kind: string;
+  /**
+   * The connection this proposal would replace, set only for a reconnect. A backend that
+   * still holds that connection can ignore it, as the connection policy does.
+   */
+  readonly replacing?: ConnectionId;
 }
 
 export interface VerdictRequest {

@@ -264,6 +264,7 @@ export function buildGraphModel(
               from: p.from,
               to: p.to,
               connectionKind: p.kind,
+              ...(p.replacing === undefined ? {} : { replacing: p.replacing }),
               auxiliary: [],
             },
             requestOptions,

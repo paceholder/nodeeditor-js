@@ -58,6 +58,9 @@ export function createVerdictDriver(deps: VerdictDriverDeps): VerdictDriver {
         from: proposal.from,
         to: proposal.to,
         connectionKind: proposal.kind,
+        ...(proposal.replacing === undefined
+          ? {}
+          : { replacing: proposal.replacing }),
         auxiliary: [],
       };
       const key = verdictKey(plan);
