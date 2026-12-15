@@ -24,6 +24,8 @@ that names the rule).
 
 `openspec/backlog.md` is the ranked list of open changes and queued ideas. Update it whenever a
 change is proposed, reprioritized, finished or archived.
+Queued ideas there are plain bullets, never numbered: the position ranks them, and numbers
+make every reorder a large diff. Refer to an idea by its words, not by a number.
 
 Delivery slices A–E proceed in order (Slice A: headless model, patches/history, commands
 and policy, graph snapshot, geometry and spatial index, minimal Canvas2D view and basic
