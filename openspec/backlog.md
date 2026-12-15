@@ -28,6 +28,9 @@ Ranked in groups; within a group roughly in order, as plain bullets so a move ne
 
 ### Schematic editing
 
+- Collapse and expand a group: the members hide, the frame becomes one node-like box, and connections from outside move to its edge
+- A cut tool for trimming connections: drag a line across one or several connections, the cut parts show in red with a cut mark, and on release the cut connections are removed in one history entry
+- Add a node where a connection is released on empty space (needs discussion): the app's chooser offers the creatable node types and the new node is connected in one history entry (today an empty drop keeps or deletes the connection)
 - Ports with a role and a side that the app chooses, with the connection rules in one optional entry point (the design is on the branch `design-separate-dataflow`; the owner decides five points first)
 - Collapsed connections: two ports of chained components that touch directly are joined without a drawn wire, so a chain of physical components reads as one run (needs the ports with a role first)
 - Port-aligned snapping; alignment guides while moving
@@ -38,6 +41,8 @@ Ranked in groups; within a group roughly in order, as plain bullets so a move ne
 
 ### Drawing and theming
 
+- Export the view or a selection as a PNG or an SVG image, for documentation and reports
+- Connection labels (needs discussion): text along a connection, drawn by the path painter and kept out of the model's graph data, with an optional HTML label for app content
 - Theming extras (nobody has asked yet):
     - a style key in the document, per connection and per node type, that a theme maps to tokens (groups already work this way); it also gives an icon tint per node type and per connection kind without one theme entry per node
     - reread the theme when a stylesheet finishes loading (cost check first; until then the app calls `refreshTheme`)
@@ -49,7 +54,8 @@ Ranked in groups; within a group roughly in order, as plain bullets so a move ne
 - Browsers: Safari (WebKit) verification the way Firefox runs in CI now (Playwright's WebKit and a job); real copy and paste in Firefox, because the tests that build synthetic clipboard events skip there
 - Decorations: connection end markers (arrows) as a decoration of the path painter, at either end and per kind (kinds can share one router), never part of the connection policy
 - Animation and effects, honouring reduced motion: an animation hook for nodes and connections; moving dashes ("running ants") along a connection that is active, in the direction data moves; effects on nodes, such as a frame that shows how much data a node holds. Later it can sit on a separate, additional layer for data flow that the app feeds (which connections are active, which nodes are loaded), apart from the document and never stored in it; it needs the the port roles from Schematic editing to know the direction
-- Minimap
+- Minimap as a second view of the same model: locked zoom range, no editing input, drawn at the overview level (no details), fitted to the graph; the main view's visible area is an overlay rectangle anchored in world coordinates, and a press or drag on it moves the main view. First check the cost of a second scene and index for a large graph and whether the two views can share one
+- Free-form (lasso) selection as an alternative to the marquee; not a priority
 
 ### Drop target, app drawing and model
 
@@ -79,7 +85,8 @@ Ranked in groups; within a group roughly in order, as plain bullets so a move ne
     subscribed values stay valid; a backend's changes are announced, never applied silently;
     undirected ports need an opt-in policy; equal labels never imply matching keys; arbitrary
     HTML content is not rasterized or moved to the GPU; Canvas2D as a validated decision
-- One GitHub Pages site for the docs and the demo gallery (VitePress over `docs/`, TypeDoc API reference, the gallery under `/demos/`); the docs rework is done
+- One GitHub Pages site for the docs and the demo gallery (VitePress over `docs/`, TypeDoc API reference, the gallery under `/demos/`), with the four kinds of documentation kept apart: examples and a getting-started tutorial (learning), how-to guides (one task each, such as saving, validating on a server, a palette, auto layout, a node toolbar), reference (tokens, events, commands, options, formats, API) and explanation (architecture, decisions, glossary). First regroup the navigation over the existing pages, then split the long guides (the view guide is 1,600 lines) by kind, then write what is missing; the docs rework is done
+- Recipes in the guides, built on the public API and not shipped as features: an automatic layout (layered and tree layouts through a layout library the app chooses, fed from the synced model and applied as one history entry), and a toolbar next to the selected node or connection built on the overlay
 
 ### Speed and memory
 
