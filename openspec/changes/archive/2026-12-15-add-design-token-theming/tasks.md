@@ -30,4 +30,4 @@
 
 ## 5. Close
 
-- [ ] 5.1 Update `openspec/backlog.md` and archive the change
+- [x] 5.1 Update `openspec/backlog.md` and archive the change
