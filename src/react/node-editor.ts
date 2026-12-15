@@ -234,6 +234,23 @@ export function NodeEditor(props: NodeEditorProps): ReactNode {
     view.setLabel(label);
   }, [store, label]);
 
+  // A new theme key means the page's custom properties changed. The reread waits for a
+  // microtask, so it runs after the effects of components above this one, which are the
+  // ones that usually set the attribute or class.
+  const { themeKey } = props;
+  const mountedThemeKey = useRef(themeKey);
+  useEffect(() => {
+    if (mountedThemeKey.current === themeKey) return;
+    mountedThemeKey.current = themeKey;
+    let current = true;
+    queueMicrotask(() => {
+      if (current) store.get().view?.refreshTheme();
+    });
+    return () => {
+      current = false;
+    };
+  }, [store, themeKey]);
+
   const { locked } = props;
   useEffect(() => {
     const view = store.get().view;
