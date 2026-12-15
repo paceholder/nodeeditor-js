@@ -168,3 +168,16 @@ Nothing is open for the library. New requests go on a new branch.
 ### Consumer reply on assets
 
 The resolver did read from snapshot data: the consumer replaced its map on every snapshot build, so an icon registered for the drop ghost was lost at the next build. The consumer fixed it on its side. It now keeps one store, keyed by icon content, that only grows. The snapshot builder, the resolver and the drop ghost all use it. The resolver function is stable, and a key always means the same markup, so `view.assets.invalidate(ref)` is not needed. The registry request is withdrawn.
+
+### Shipped in 0.7.0
+
+The items marked "planned for the next patch release" above are in version 0.7.0:
+
+| Topic | What changed |
+| ----- | ------------ |
+| Detach cue and dashed wires | The cue is a solid ring around the end that will detach, so a dashed or transparent wire does not hide it. |
+| Validator and reconnect | `replacing` is passed in the validator's proposal and plan, so a validator can ignore the wire that is being replaced. |
+| Colour of the wire being drawn | The wire being drawn takes the colour of its kind through `typeOverrides`, as described in the answer above. |
+| `themeKey` prop | The React `NodeEditor` takes `themeKey`. When its value changes, the view reads its CSS properties again after the commit, so `refreshTheme()` from an effect is no longer needed. |
+
+The release also adds dots and crosses as background patterns, as theme values and CSS tokens.
