@@ -17,6 +17,10 @@ describe("README for the registry page", () => {
       "(https://raw.githubusercontent.com/paceholder/nodeeditor-js/main/docs/images/editor.png)](https://paceholder.github.io/nodeeditor-js/)",
     );
     expect(existsSync("docs/images/editor.png")).toBe(true);
+    expect(readme).toContain(
+      "(https://raw.githubusercontent.com/paceholder/nodeeditor-js/main/docs/images/editor-dark.png)](https://paceholder.github.io/nodeeditor-js/)",
+    );
+    expect(existsSync("docs/images/editor-dark.png")).toBe(true);
     expect(readme).toMatch(/built from `main`/);
   });
 

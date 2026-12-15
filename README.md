@@ -10,6 +10,8 @@ React bindings.
 
 [![The editor: SVG and PNG symbols, canvas-painted content and HTML controls in one graph](https://raw.githubusercontent.com/paceholder/nodeeditor-js/main/docs/images/editor.png)](https://paceholder.github.io/nodeeditor-js/)
 
+[![The dark theme: groups, typed ports, orthogonal wires and a dotted background](https://raw.githubusercontent.com/paceholder/nodeeditor-js/main/docs/images/editor-dark.png)](https://paceholder.github.io/nodeeditor-js/)
+
 Try it in the browser in the [demo gallery](https://paceholder.github.io/nodeeditor-js/),
 which is built from `main`.
 
