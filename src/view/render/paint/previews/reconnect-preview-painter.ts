@@ -20,11 +20,18 @@ export function paintReconnectPreview(
   frame: PaintFrame,
   preview: ReconnectPreview,
 ): void {
-  paintConnectPreview(ctx, scene, router, frame, {
-    kind: "connect",
-    source: preview.source,
-    pointer: preview.pointer,
-    target: preview.target,
-    candidates: preview.candidates,
-  });
+  paintConnectPreview(
+    ctx,
+    scene,
+    router,
+    frame,
+    {
+      kind: "connect",
+      source: preview.source,
+      pointer: preview.pointer,
+      target: preview.target,
+      candidates: preview.candidates,
+    },
+    { id: preview.connection, kind: preview.connectionKind },
+  );
 }

@@ -194,9 +194,11 @@ function follow(
   ctx: ToolContext,
 ): Transition<ReconnectState> {
   const base = connectPreview(g.fixed, at, ctx, evaluator(g, ctx));
+  const movedKind = ctx.reader.getConnection(g.connection)?.kind;
   const preview = {
     kind: "reconnect",
     connection: g.connection,
+    connectionKind: movedKind,
     end: g.end,
     source: base.source,
     pointer: base.pointer,
@@ -342,6 +344,7 @@ function release(
           preview: {
             kind: "reconnect",
             connection: state.connection,
+            connectionKind: ctx.reader.getConnection(state.connection)?.kind,
             end: state.end,
             source: preview.source,
             pointer: preview.pointer,
