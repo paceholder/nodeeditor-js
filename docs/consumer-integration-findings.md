@@ -163,4 +163,8 @@ Found while running the first consumer editor. None blocks the consumer.
 
 ## Open
 
-Nothing is open for the library. One question goes to the consumer: does the resolver depend on snapshot data (see Assets and snapshots)? New requests go on a new branch.
+Nothing is open for the library. New requests go on a new branch.
+
+### Consumer reply on assets
+
+The resolver did read from snapshot data: the consumer replaced its map on every snapshot build, so an icon registered for the drop ghost was lost at the next build. The consumer fixed it on its side. It now keeps one store, keyed by icon content, that only grows. The snapshot builder, the resolver and the drop ghost all use it. The resolver function is stable, and a key always means the same markup, so `view.assets.invalidate(ref)` is not needed. The registry request is withdrawn.
