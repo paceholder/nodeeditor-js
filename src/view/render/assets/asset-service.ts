@@ -90,6 +90,10 @@ export function createAssetService(
   /** The resolver's answer per reference, shared by every tint of it. */
   const sources = new Map<string, Promise<AssetSource>>();
   const diagnostics = new Map<string, AssetDiagnostic>();
+  /** The variant of each reference that was last drawn: it stays on screen while the next tint is prepared. */
+  const shown = new Map<string, string>();
+  /** Set when a variant left the screen, so the frame's end has something to release. */
+  let released = false;
   const handlers = new Set<() => void>();
   const counts = { resolves: 0, rasterizations: 0 };
   let frame = 0;
@@ -244,6 +248,32 @@ export function createAssetService(
     const id = variantKey(ref, tint);
     const entry = entries.get(id) ?? request(id, ref, tint);
     entry.drawnIn = frame;
+    const result = drawVariant(ctx, id, entry, rect, scale, true);
+    if (result === "drawn") {
+      if (shown.get(ref) !== id) released = true;
+      shown.set(ref, id);
+    } else if (result === "pending") {
+      // A new tint is not ready yet: keep the previous one on screen, so a theme change
+      // does not blink the icon. The new tint replaces it when it is ready (`notify`).
+      const before = shown.get(ref);
+      const old =
+        before === undefined || before === id ? undefined : entries.get(before);
+      if (before !== undefined && old?.status === "ready") {
+        old.drawnIn = frame;
+        drawVariant(ctx, before, old, rect, scale, false);
+      }
+    }
+    return result;
+  }
+
+  function drawVariant(
+    ctx: CanvasRenderingContext2D,
+    id: string,
+    entry: Entry,
+    rect: Rect<"local">,
+    scale: number,
+    prepare: boolean,
+  ): DrawResult {
     if (entry.status === "failed") return "failed";
     const decoded = entry.decoded;
     if (entry.status !== "ready" || !decoded) return "pending";
@@ -251,7 +281,8 @@ export function createAssetService(
     let key = keyOf(id, wanted);
     let bitmap = cache.get(key);
     if (!bitmap) {
-      render(id, entry, wanted);
+      // A stand-in that is about to be replaced is only drawn: nothing new is prepared for it.
+      if (prepare) render(id, entry, wanted);
       const ready: number[] = [];
       for (let e = MIN_BUCKET_EXP; e <= MAX_BUCKET_EXP; e++) {
         if (cache.has(keyOf(id, e))) ready.push(e);
@@ -284,6 +315,7 @@ export function createAssetService(
     const entry = entries.get(key);
     if (!entry) return;
     entries.delete(key);
+    if (shown.get(entry.ref) === key) shown.delete(entry.ref);
     entry.decoded?.release();
     cache.unreserve(key);
     diagnostics.delete(key);
@@ -333,6 +365,10 @@ export function createAssetService(
     endFrame() {
       frame++;
       cache.endFrame();
+      // A variant that stayed on screen while its successor was prepared (a tint change)
+      // is idle from now on: release it when the budget needs the room.
+      if (released && cache.overBudget()) trim();
+      released = false;
     },
     onChange(handler) {
       // A wrapper per subscription, so subscribing one function twice unsubscribes once.

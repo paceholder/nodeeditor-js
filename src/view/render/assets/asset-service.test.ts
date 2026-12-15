@@ -266,6 +266,48 @@ describe("tinted monochrome icons", () => {
     s.dispose();
   });
 
+  it("while a new tint is prepared the previous tint stays on screen, so an icon does not blink", async () => {
+    const f = fakes({ side: 100 });
+    const drawn: number[] = [];
+    const recorder = {
+      drawImage: (bitmap: { width: number }) => drawn.push(bitmap.width),
+      imageSmoothingEnabled: false,
+      imageSmoothingQuality: "low",
+    } as unknown as CanvasRenderingContext2D;
+    const s = service({ resolve: async () => SVG }, { decode: f.decode });
+    const d = s.drawer(recorder, 1);
+    await drawUntilDrawn(d, "sym", box, "#ffffff");
+    drawn.length = 0;
+    // A second tint: nothing of it is ready yet, but the white one is still drawn.
+    expect(d.drawAsset("sym", box, "#000000")).toBe("pending");
+    expect(drawn).toHaveLength(1);
+    // Once the new tint is ready, only it is drawn.
+    await drawUntilDrawn(d, "sym", box, "#000000");
+    drawn.length = 0;
+    expect(d.drawAsset("sym", box, "#000000")).toBe("drawn");
+    expect(drawn).toHaveLength(1);
+    s.dispose();
+  });
+
+  it("a tint that failed is not covered by the previous one", async () => {
+    const f = fakes({ side: 100 });
+    let calls = 0;
+    const decode: AssetServiceSeams["decode"] = async (source, max, tint) => {
+      calls++;
+      if (tint === "#ff0000")
+        return { ok: false, code: "decode-failed", message: "x" };
+      return f.decode(source, max, tint);
+    };
+    const s = service({ resolve: async () => SVG }, { decode });
+    const d = s.drawer(ctx, 1);
+    await drawUntilDrawn(d, "sym", box, "#ffffff");
+    d.drawAsset("sym", box, "#ff0000");
+    await settle();
+    expect(d.drawAsset("sym", box, "#ff0000")).toBe("failed");
+    expect(calls).toBeGreaterThan(1);
+    s.dispose();
+  });
+
   it("an unsafe tint is the untinted asset", async () => {
     const { f, resolve } = counting();
     const s = service({ resolve }, { decode: f.decode });
