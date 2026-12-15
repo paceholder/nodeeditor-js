@@ -39,6 +39,8 @@ Ranked in groups; within a group roughly in order, as plain bullets so a move ne
 
 ### Drawing and theming
 
+- A `themeKey` prop on the React `NodeEditor` (live, like `locked`): when it changes, the view reads its CSS properties again after the commit; replaces the app's bridge component that calls `refreshTheme()`; goes into the next patch with the connection drawing polish
+- A view-level asset registry (`register` by content key, idempotent, independent of the document), only if the app's resolver cannot meet the need: icons are not part of the document today, the view asks the resolver of its `assets` option; open question for the app: does its resolver read snapshot data; settle how registered sources count against the budget and whether they can be evicted
 - Theming extras (nobody has asked yet):
     - a style key in the document, per connection and per node type, that a theme maps to tokens (groups already work this way); it also gives an icon tint per node type and per connection kind without one theme entry per node
     - reread the theme when a stylesheet finishes loading (cost check first; until then the app calls `refreshTheme`)
