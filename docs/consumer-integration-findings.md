@@ -130,6 +130,18 @@ the new theming guide (`docs/guides/theming.md`). The changelog lists the three 
 first: the seven theme keys with a `Color` suffix, the rejection code `backend-rejected`, and the
 type `GraphStructureOptions`.
 
+## Consumer suggestions (2026-12-15, no commitment)
+
+Found while running the first consumer editor. None blocks the consumer.
+
+| Topic | Observation | Suggestion |
+| ----- | ----------- | ---------- |
+| Detach cue and dashed wires | The cue draws the end that will detach dashed or semi-transparent. A consumer that draws all wires dashed loses the contrast. The consumer now defaults to solid. | Check the cue with a dashed theme. If it reuses `connectionDash`, give it its own treatment, for example lower alpha, so it stays visible. |
+| Selected connection | The halo keeps the core line style and colour. The consumer prefers it to a recoloured line. | Keep it. Document it as the intended look. |
+| Styles per connection | A consumer may later have connection types of different colour, width and dash. `typeOverrides` (by kind) and `entityOverrides` (by id) cover it in code. | A style key in the document, mapped to tokens by the theme, avoids one override entry per connection. The consumer asks for it when the need is real. |
+| Icon tint per node | The consumer tints each node icon by the node's domain with `entityOverrides[id].iconTint`. That is one theme entry per node, rebuilt on every data change. | Allow `iconTint` per node type or per style key, so the theme holds a few entries and not one per node. |
+| Colours per kind in CSS | Not possible with custom properties. | None. The answer stands: keep it in code. |
+
 ## Open
 
 Nothing is open for the library. New requests go on a new branch.
