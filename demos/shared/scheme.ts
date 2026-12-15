@@ -6,16 +6,16 @@ import type { ThemeInput } from "@paceholder/nodeeditor-js/view";
 export type Scheme = "light" | "dark";
 
 export const LIGHT_EDITOR_THEME: ThemeInput = {
-  background: "#f7f7f8",
-  gridMinor: "#ececef",
-  gridMajor: "#dcdce1",
+  backgroundColor: "#f7f7f8",
+  gridMinorColor: "#ececef",
+  gridMajorColor: "#dcdce1",
   nodeFill: "#ffffff",
   nodeStroke: "#8e8e99",
   textColor: "#1f1f24",
   portFill: "#ffffff",
   portStroke: "#5c5c66",
   connectionColor: "#2f6fbd",
-  selection: "#d9822b",
+  selectionColor: "#d9822b",
   groupFill: "rgba(90, 90, 110, 0.07)",
   groupStroke: "#8e8e99",
   groupTitleColor: "#45454f",

@@ -101,16 +101,18 @@ function luminance(color: string): number | undefined {
  */
 export function badgeInk(
   fill: string,
-  theme: Pick<ThemeTokens, "background" | "textColor">,
+  theme: Pick<ThemeTokens, "backgroundColor" | "textColor">,
 ): string {
   const f = luminance(fill);
-  const bg = luminance(theme.background);
+  const bg = luminance(theme.backgroundColor);
   const text = luminance(theme.textColor);
   if (f === undefined || bg === undefined || text === undefined)
-    return theme.background;
+    return theme.backgroundColor;
   const contrast = (a: number): number =>
     (Math.max(a, f) + 0.05) / (Math.min(a, f) + 0.05);
-  return contrast(text) > contrast(bg) ? theme.textColor : theme.background;
+  return contrast(text) > contrast(bg)
+    ? theme.textColor
+    : theme.backgroundColor;
 }
 
 /** Context transform: node-local space. */
@@ -132,14 +134,14 @@ export function drawNodeBadges(
     if (!c || r === undefined) return;
     const fill =
       badge.kind === "diagnostic" && badge.severity === "error"
-        ? theme.error
-        : theme.warning;
+        ? theme.errorColor
+        : theme.warningColor;
     ctx.beginPath();
     ctx.arc(c.x, c.y, r, 0, Math.PI * 2);
     ctx.fillStyle = fill;
     ctx.fill();
     ctx.lineWidth = HALO_PX * scale.line;
-    ctx.strokeStyle = theme.background;
+    ctx.strokeStyle = theme.backgroundColor;
     ctx.stroke();
     if (badge.kind !== "blocked") return;
     // The group frame's padlock: same box side and line width.

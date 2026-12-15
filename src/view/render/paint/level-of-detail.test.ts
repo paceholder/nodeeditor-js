@@ -149,8 +149,8 @@ describe("level of detail", () => {
       expect(i.detail.secondaryLabels).toBe(false);
     }
     // Selection outline for "a" (selection colour stroke) and a badge arc for "b".
-    expect(calls).toContain(`strokeStyle=${DEFAULT_THEME.selection}`);
-    expect(calls).toContain(`fillStyle=${DEFAULT_THEME.error}`);
+    expect(calls).toContain(`strokeStyle=${DEFAULT_THEME.selectionColor}`);
+    expect(calls).toContain(`fillStyle=${DEFAULT_THEME.errorColor}`);
     expect(detailPolicy(0.01, DEFAULT_THEME).selection).toBe(true);
     expect(detailPolicy(0.01, DEFAULT_THEME).diagnostics).toBe(true);
   });

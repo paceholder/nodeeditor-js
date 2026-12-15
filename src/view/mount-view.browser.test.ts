@@ -23,9 +23,11 @@ describe("mountView", () => {
   it("creates three stacked canvases and an overlay", async () => {
     const el = host();
     const view = mountView(el);
-    const layers = [...view.element.children].map(
-      (c) => (c as HTMLElement).dataset.layer,
-    );
+    // The layers are the children that carry `data-layer`; the hidden element that the theme
+    // reader resolves colours on is not one of them.
+    const layers = [
+      ...view.element.querySelectorAll(":scope > [data-layer]"),
+    ].map((c) => (c as HTMLElement).dataset.layer);
     expect(layers).toEqual(["background", "scene", "interaction", "overlay"]);
     await nextFrame();
     await nextFrame();

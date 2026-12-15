@@ -85,11 +85,11 @@ export function createWireGrabPainter(
       place(pathPointAt(cue.path, cue.until));
       ctx.globalAlpha = FADE;
       ctx.lineWidth = 6 * unit;
-      ctx.strokeStyle = frame.theme.background;
+      ctx.strokeStyle = frame.theme.backgroundColor;
       ctx.stroke();
       ctx.globalAlpha = 1;
       // The grab point, ringed in the background colour so it stands out on the wire.
-      ctx.fillStyle = frame.theme.background;
+      ctx.fillStyle = frame.theme.backgroundColor;
       ctx.beginPath();
       ctx.arc(
         cue.at.x,

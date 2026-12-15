@@ -57,7 +57,7 @@ import {
 } from "./render/paint/scene-layer.js";
 import { createPainterRegistries } from "./render/registries/painters.js";
 import { createRouteEditorRegistry } from "./render/registries/route-editor-registry.js";
-import { DEFAULT_THEME, mergeTheme } from "./render/theme/tokens.js";
+import { createThemeController } from "./render/theme/theme-controller.js";
 import { attachEditing, type Editing } from "./view-editing.js";
 import type { ViewHandle, ViewOptions } from "./view-types.js";
 
@@ -85,7 +85,19 @@ export function mountView(
   const routeEditors = options.routeEditors ?? createRouteEditorRegistry();
   const assets = createAssetService(options.assets);
   const stats = createStatsRecorder();
-  let theme = mergeTheme(DEFAULT_THEME, options.theme ?? {});
+  // The theme is three layers: the built-in default, the page's CSS custom properties, and
+  // the app's code, which wins (theme-controller.ts). `markDirty` and `editing` are defined
+  // below; the controller calls back only after the view is built.
+  const themeCtl = createThemeController({
+    root: stack.root,
+    initial: options.theme,
+    cssTheme: options.cssTheme !== false,
+    changed: (next) => {
+      markDirty("background", "scene", "interaction");
+      editing.emit("theme", next);
+    },
+    repaint: () => markDirty("background", "scene", "interaction"),
+  });
   // Opt-in gesture bitmap. Every scene mark except a viewport change forces
   // an exact repaint, so `markDirty` below is the path for all other sources.
   const bitmap = options.gestureBitmap
@@ -123,7 +135,7 @@ export function mountView(
     layer: stack.overlay,
     viewport: () => viewport.get(),
     scene: () => scene,
-    detail: () => detailLevel(viewport.get().zoom, theme),
+    detail: () => detailLevel(viewport.get().zoom, themeCtl.current()),
     // A node dragged by a move preview is drawn at the offset; the scene still has it at rest.
     nodeOffset: (node) => {
       const shown = previews.current();
@@ -159,7 +171,7 @@ export function mountView(
     canvases: stack.canvases,
     backing: () => backing,
     viewport: () => viewport.get(),
-    theme: () => theme,
+    theme: themeCtl.current,
     painters,
     interaction,
     assets,
@@ -239,6 +251,7 @@ export function mountView(
   // An initial fit that found the model empty, waiting for the first nodes. A pan or a
   // zoom before they arrive cancels it.
   let contentFit: typeof options.initialFit;
+  let themeReadAtSize = false;
   // Runs on the first measurable layout, once, unless the app chose the viewport.
   let pendingInitialFit = options.initialViewport
     ? undefined
@@ -262,6 +275,11 @@ export function mountView(
     ) {
       backing = { width, height, dpr };
       stack.resize(store.pixelWidth, store.pixelHeight);
+    }
+    // A detached or unsized element has no custom properties to read yet.
+    if (!themeReadAtSize) {
+      themeReadAtSize = true;
+      themeCtl.refresh();
     }
     if (pendingInitialFit) {
       const fit = pendingInitialFit;
@@ -324,7 +342,7 @@ export function mountView(
         ? clientRectOf(bounds, viewport.get(), metrics.clientRect())
         : undefined,
     attachOverlay: overlay.attach,
-    theme: () => theme,
+    theme: themeCtl.current,
     setHovered(id) {
       if (id === hovered) return;
       const left = hovered;
@@ -335,7 +353,7 @@ export function mountView(
     input: options.input ?? {},
     routeEditors,
     routes,
-    hidePortsBelow: () => theme.lodHidePortsBelow,
+    hidePortsBelow: () => themeCtl.current().lodHidePortsBelow,
     zoomLimits,
     locked: options.locked === true,
     ...(options.verdicts ? { verdicts: options.verdicts } : {}),
@@ -467,11 +485,9 @@ export function mountView(
       // Zoom in and out are unavailable at a limit, whether or not the zoom moved.
       editing.emit("availability", { cause: "zoom-limits" });
     },
-    theme: () => theme,
-    setTheme(patch, opts) {
-      theme = mergeTheme(opts?.replace ? DEFAULT_THEME : theme, patch);
-      markDirty("background", "scene");
-    },
+    theme: themeCtl.current,
+    setTheme: (patch, opts) => themeCtl.setCode(patch, opts?.replace),
+    refreshTheme: themeCtl.refresh,
     setLabel(label) {
       stack.root.setAttribute("aria-label", label ?? DEFAULT_VIEW_LABEL);
     },
@@ -493,7 +509,7 @@ export function mountView(
       if (!at.ok || !scene) return [];
       const zoom = viewport.get().zoom;
       // Hidden ports are not pickable unless the caller asks.
-      const ports = portsVisible(zoom, theme);
+      const ports = portsVisible(zoom, themeCtl.current());
       return scene.pick(at.value, { ports, ...opts, zoom });
     },
     invalidate: (...layers) => markDirty(...layers),
@@ -513,6 +529,7 @@ export function mountView(
       for (const off of offPainters) off();
       for (const off of offContentFit) off();
       offDropLock();
+      themeCtl.dispose();
       dropTarget.dispose();
       for (const off of offViewportHover) off();
       // First: a gesture in flight is cancelled while everything it touches still exists.

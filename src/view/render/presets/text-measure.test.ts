@@ -56,3 +56,28 @@ describe("cached text fitting", () => {
     );
   });
 });
+
+describe("text measurer and web fonts", () => {
+  it("measures again after a font finishes loading in the document, though the font string is the same", () => {
+    const fonts = new EventTarget();
+    const doc = { fonts } as unknown as Document;
+    let calls = 0;
+    const ctx = {
+      font: "13px web",
+      canvas: { ownerDocument: doc },
+      measureText: (t: string) => {
+        calls++;
+        return { width: t.length * 10 };
+      },
+    } as unknown as CanvasRenderingContext2D;
+    const m = createTextMeasurer();
+    m.width(ctx, "hello");
+    m.width(ctx, "hello");
+    expect(calls).toBe(1);
+    fonts.dispatchEvent(new Event("loadingdone"));
+    m.width(ctx, "hello");
+    expect(calls).toBe(2);
+    m.width(ctx, "hello");
+    expect(calls).toBe(2);
+  });
+});

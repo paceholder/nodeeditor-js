@@ -28,10 +28,10 @@ describe("themes", () => {
       return view;
     };
     const a = mount({
-      theme: { background: "#102030", nodeFill: "#ff0000" },
+      theme: { backgroundColor: "#102030", nodeFill: "#ff0000" },
     });
     const b = mount({
-      theme: { background: "#302010", nodeFill: "#00ff00" },
+      theme: { backgroundColor: "#302010", nodeFill: "#00ff00" },
     });
     await frames();
     // (3,3) is between grid lines; (100,75) is the node centre.
@@ -59,14 +59,14 @@ describe("themes", () => {
   it("setTheme with replace starts from the default theme, not from earlier patches", async () => {
     const view = mountView(makeHost(200, 150), {
       model: buildModel([twoPortNode("a", 100, 75)]),
-      theme: { background: "#102030" },
+      theme: { backgroundColor: "#102030" },
     });
     cleanup(() => view.dispose());
     view.setTheme({ nodeFill: "#0000ff" });
-    expect(view.theme().background).toBe("#102030");
+    expect(view.theme().backgroundColor).toBe("#102030");
     expect(view.theme().nodeFill).toBe("#0000ff");
-    view.setTheme({ background: "#445566" }, { replace: true });
-    expect(view.theme().background).toBe("#445566");
+    view.setTheme({ backgroundColor: "#445566" }, { replace: true });
+    expect(view.theme().backgroundColor).toBe("#445566");
     expect(view.theme().nodeFill).toBe(DEFAULT_THEME.nodeFill);
   });
 

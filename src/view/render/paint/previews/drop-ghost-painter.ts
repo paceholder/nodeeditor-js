@@ -29,7 +29,7 @@ export function paintDropGhost(
   ctx.save();
   ctx.globalAlpha = 0.7;
   ctx.fillStyle = theme.nodeFill;
-  ctx.strokeStyle = ghost.refused ? theme.error : theme.nodeStroke;
+  ctx.strokeStyle = ghost.refused ? theme.errorColor : theme.nodeStroke;
   ctx.lineWidth = theme.nodeLineWidth * unit;
   ctx.setLineDash([6 * unit, 4 * unit]);
   ctx.beginPath();
@@ -46,7 +46,7 @@ export function paintDropGhost(
   }
   if (ghost.title) {
     ctx.globalAlpha = 1;
-    ctx.fillStyle = ghost.refused ? theme.error : theme.textColor;
+    ctx.fillStyle = ghost.refused ? theme.errorColor : theme.textColor;
     ctx.font = theme.font;
     ctx.textAlign = "center";
     ctx.textBaseline = "top";
