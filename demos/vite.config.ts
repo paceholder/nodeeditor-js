@@ -14,6 +14,7 @@ for (const entry of readdirSync(here("."), { withFileTypes: true })) {
 }
 // The README picture's page: not a demo, so not in the gallery list.
 pages.showcase = here("showcase/index.html");
+pages["showcase-flow"] = here("showcase-flow/index.html");
 
 // Gallery only: resolves the package entry points to source so edits reload at once.
 export default defineConfig({
