@@ -156,9 +156,11 @@ Found while running the first consumer editor. None blocks the consumer.
 | Icon tint per node | Not now. The fix would be a tint per node type or style key, so the theme holds a few entries. It is on the list with the style key above. |
 | Validator and reconnect | Agreed. `replacing` will be passed in the validator's proposal, as the policy already receives it. Planned for the next patch release. |
 | Colour of the wire being drawn | Agreed. Correction to an earlier wording: a port has no connection kind, so the colour does not come from the start port. The wire being drawn will take the colour of its kind, through `typeOverrides`, whenever the kind is known: always when a connection is moved, and for a new connection once the pointer is on a port that gives a plan. Before that it keeps the general colour. Planned for the next patch release. |
-| Theme switch with a loading stylesheet | Will be looked at: rereading when a stylesheet finishes loading. It needs a cost check first, so it is a queued idea, not a promise. Keep calling `refreshTheme()` until then. |
+| Theme switch with a loading stylesheet | Settled: no watching of stylesheet loads. Keep `refreshTheme()` and add the prop below. |
+| `themeKey` prop | Agreed. The React `NodeEditor` takes a `themeKey` prop, a live one like `locked`: when its value changes, the view reads its CSS properties again, after the commit, so the new stylesheet or attribute is already in place. Planned for the next patch release. Until then call `refreshTheme()` from an effect. |
+| Assets and snapshots | In the library, icons are not part of the snapshot: the view asks the resolver of its `assets` option for each reference, and the drop ghost uses the same service as the nodes. So a snapshot swap should not make an icon disappear. What works today: one resolver over a map the app owns, independent of any snapshot, with the function kept stable (in React `assets` is an option that remounts the view when its identity changes), and `view.assets.invalidate(ref)` when an icon's content changes. Please check whether your resolver reads from snapshot data. If a stable resolver does not fit, say why. A view-level registry (`register` by content key) is a sound pattern and is on the list, but we want to build it only for a need that the resolver cannot meet. |
 | Colours per kind in CSS | No change. Keep it in code. |
 
 ## Open
 
-Two requests are new and not yet answered: the `themeKey` prop and the view-level asset registry. Other requests go on a new branch.
+Nothing is open for the library. One question goes to the consumer: does the resolver depend on snapshot data (see Assets and snapshots)? New requests go on a new branch.
