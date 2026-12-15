@@ -83,9 +83,15 @@ Ranked in groups; within a group roughly in order. Each needs a proposal first.
     HTML content is not rasterized or moved to the GPU; Canvas2D as a validated decision
 29. One GitHub Pages site for the docs and the demo gallery (VitePress over `docs/`, TypeDoc API reference, the gallery under `/demos/`); the docs rework is done
 
+### Speed and memory
+
+30. Mid-zoom frame drop with many nodes and many port circles visible together (seen by the owner's team): profile first (culling, routing, text, strokes, port fills), then fix what shows up, for example fewer details at mid zoom, one fill per colour for port dots, one stroke per style for wires, reusing the last frame while panning, pre-drawn node bodies; add a repeatable table of ms per frame and memory (heap, DOM nodes, mount time) for 1k, 5k and 20k nodes, close and fit-all, with and without HTML content, that the README can show
+31. Compact storage study: keep node, port and connection data in contiguous arrays addressed by index behind the stable IDs (as game engines store entities), to cut memory per node and garbage; measure the heap per node first, and keep the public model API unchanged
+32. Study the source of litegraph.js for ideas, even though it is much slower: interesting solutions, features worth having, ways it keeps drawing cheap; write the findings down as a list of candidate ideas for the backlog, nothing is copied
+
 ### Later
 
-30. Optional WebGL bulk layer for wires, port dots and overview shapes; Canvas2D keeps text and app painters (mid-zoom frame drop; no Canvas2D port batching meanwhile)
+33. Optional WebGL bulk layer for wires, port dots and overview shapes; Canvas2D keeps text and app painters (only if idea 30 shows that the canvas calls are the limit)
 
 ## Housekeeping
 
