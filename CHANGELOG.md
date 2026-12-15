@@ -10,6 +10,17 @@ contain breaking changes.
 - Added: a ring in the wire's colour at the end of the solid part of the grab cue of a connection, so the cue shows with a dashed theme too.
 - Added: `replacing`, the ID of the connection a reconnect replaces, in the proposal a connection validator receives (and in the `missing` list of an `unverified` result); a reconnect and a new connection have separate verdicts.
 - Added: a `themeKey` prop on the React `NodeEditor`; when it changes, the view reads the page's `--nodeeditor-*` custom properties again after the commit, so an app needs no component that calls `refreshTheme()`.
+- New: background patterns. The theme token `gridPattern` (CSS `--nodeeditor-grid-pattern`) draws
+  the grid as `lines` (the default), `dots` (a small square at each grid point, a larger one at
+  each major point), `crosses` (the same small squares, with a small cross at each major point)
+  or `none`. Dots and crosses take the new colour `gridMarkColor`
+  (`--nodeeditor-grid-mark-color`) and are drawn in whole device pixels. The type `GridPattern`
+  is exported from `view`. The themes demo has a background setting.
+- Changed: the grid has levels in both directions, for every pattern. It draws the finest level,
+  `gridSpacing` times `gridMajorEvery` to any whole power, whose lines or points are at least 8 CSS
+  pixels apart; zooming out, the finer level fades out, and zooming in, a finer level fades in.
+  Before, the grid never got finer than `gridSpacing`, so far in it became sparse. With the
+  defaults the lines look the same up to a zoom of about 2; beyond it finer lines appear.
 
 ## 0.6.0
 
