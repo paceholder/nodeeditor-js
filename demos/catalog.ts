@@ -66,8 +66,8 @@ export const DEMOS: readonly DemoInfo[] = [
     dir: "07-themes-and-views",
     title: "Design tokens and themes",
     summary:
-      "A theme as CSS custom properties on a view's container: a class, light-dark(), or " +
-      "the page's own design tokens, with a tinted SVG icon, on two views of one model.",
+      "A theme as CSS custom properties on a view's container, a background pattern, and " +
+      "a tinted SVG icon, on two views of one model.",
     load: () => import("./07-themes-and-views/example.js"),
   },
   {

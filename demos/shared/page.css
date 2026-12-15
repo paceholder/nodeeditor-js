@@ -488,6 +488,7 @@ kbd {
   --nodeeditor-background-color: light-dark(#f7f7f8, #1e2024);
   --nodeeditor-grid-minor-color: light-dark(#ececef, #272b32);
   --nodeeditor-grid-major-color: light-dark(#dcdce1, #323843);
+  --nodeeditor-grid-mark-color: light-dark(#b8b8c0, #454c59);
   --nodeeditor-node-fill: light-dark(#ffffff, #2f3540);
   --nodeeditor-node-stroke: light-dark(#8e8e99, #8a94a6);
   --nodeeditor-text-color: light-dark(#1f1f24, #e6e9ef);
