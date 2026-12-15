@@ -8,7 +8,6 @@ change is proposed, reprioritized, finished or archived.
 
 | Change | Open tasks | Next step |
 | ------ | ---------- | --------- |
-| [`add-background-patterns`](changes/add-background-patterns/proposal.md) | none | Implemented on its branch; archive after review |
 | [`add-docking`](changes/add-docking/proposal.md) | 10 of 10 | Ready to start; the first app that uses the editor declined it for now |
 | [`add-host-integration-checks`](changes/add-host-integration-checks/proposal.md) | 25 of 25 | Ready to start; rename it first |
 | [`cache-picking-polylines`](changes/cache-picking-polylines/proposal.md) | 9 of 9 | Owner decides the thresholds |
