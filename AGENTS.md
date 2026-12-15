@@ -27,6 +27,10 @@ change is proposed, reprioritized, finished or archived.
 Queued ideas there are plain bullets, never numbered: the position ranks them, and numbers
 make every reorder a large diff. Refer to an idea by its words, not by a number.
 
+When a pull request is reported merged, clean up that feature at once: remove its worktree,
+delete its local branch and its remote branch, and drop it from the backlog's open changes.
+Check the pull request's state first and never say one is waiting without checking.
+
 Delivery slices A–E proceed in order (Slice A: headless model, patches/history, commands
 and policy, graph snapshot, geometry and spatial index, minimal Canvas2D view and basic
 tools, performance baseline). Use `/opsx:apply <change>` to implement a change and
