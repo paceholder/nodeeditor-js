@@ -24,8 +24,9 @@ that names the rule).
 
 `openspec/backlog.md` is the ranked list of open changes and queued ideas. Update it whenever a
 change is proposed, reprioritized, finished or archived.
-Queued ideas there are plain bullets, never numbered: the position ranks them, and numbers
-make every reorder a large diff. Refer to an idea by its words, not by a number.
+Nothing in the backlog is numbered, neither the queued ideas (plain bullets) nor the rows of the
+open-changes table (no number column): the position ranks them, and numbers make every reorder
+a large diff. Refer to an item by its words, not by a number.
 
 When a pull request is reported merged, clean up that feature at once: remove its worktree,
 delete its local branch and its remote branch, and drop it from the backlog's open changes.
