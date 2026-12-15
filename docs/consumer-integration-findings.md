@@ -142,7 +142,8 @@ Found while running the first consumer editor. None blocks the consumer.
 | Icon tint per node | The consumer tints each node icon by the node's domain with `entityOverrides[id].iconTint`. That is one theme entry per node, rebuilt on every data change. | Allow `iconTint` per node type or per style key, so the theme holds a few entries and not one per node. |
 | Validator and reconnect | `ConnectionValidator` gets the plan (`from`, `to`, `kind`) but not `replacing`. A backend that still holds the old wire calls the same pair a duplicate when a wire end is dropped back on its own port. The consumer works around it: it accepts a pair that the model already joins. | Pass `replacing` in `VerdictProposal`, so a validator can ignore the replaced wire as the policy does. |
 | Colour of the wire being drawn | The provisional wire uses the global `connectionColor`, not the colour of its kind. It shows the default colour while the finished wire shows the kind colour. The consumer sets a neutral global colour. | Take the colour from the start port's kind, through `typeOverrides`, when the kind is known. |
-| Theme switch with a loading stylesheet | A consumer that switches theme by setting an attribute and loading a stylesheet gets the attribute change first. The view rereads its properties before the new values apply, and keeps the old look. The consumer calls `refreshTheme()` when the stylesheet loads. | Optional: also reread when a `<link>` or `<style>` in the document finishes loading or changes, so no consumer code is needed. |
+| Theme switch with a loading stylesheet | A consumer that switches theme by setting an attribute and loading a stylesheet gets the attribute change first. The view rereads its properties before the new values apply, and keeps the old look. The consumer calls `refreshTheme()` when the stylesheet loads. | Keep the explicit `refreshTheme()`: it is the usual pattern (Monaco `setTheme`, Chart.js `update()`). Do not watch stylesheet loads. Instead let the React `NodeEditor` take a `themeKey` prop: when it changes, the view rereads its properties, so a host needs no bridge component. |
+| Assets and snapshots | Icon assets belong to the snapshot. A new snapshot replaces them, so an icon shown outside the document, such as the drop ghost, loses its asset on each snapshot swap. The consumer registers it again on every pointer move. | A view-level asset registry, for example `view.assets.register(key, svg)`. It is idempotent and independent of snapshots, and keys are content hashes. The consumer registers each icon once. Texture caches in PixiJS and Konva work this way. |
 | Colours per kind in CSS | Not possible with custom properties. | None. The answer stands: keep it in code. |
 
 ### Answers to the suggestions
@@ -160,4 +161,4 @@ Found while running the first consumer editor. None blocks the consumer.
 
 ## Open
 
-Nothing is open for the library. New requests go on a new branch.
+Two requests are new and not yet answered: the `themeKey` prop and the view-level asset registry. Other requests go on a new branch.
