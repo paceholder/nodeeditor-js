@@ -49,42 +49,43 @@ Ranked in groups; within a group roughly in order. Each needs a proposal first.
     - a review of the uneven CSS names (`--nodeeditor-selection-color`, `--nodeeditor-error-color` next to `--nodeeditor-text-color`) before 1.0
 13. Browsers: Safari (WebKit) verification the way Firefox runs in CI now (Playwright's WebKit and a job); real copy and paste in Firefox, because the tests that build synthetic clipboard events skip there
 14. Decorations: connection end markers (arrows) as a decoration of the path painter, at either end and per kind (kinds can share one router), never part of the connection policy
-15. Animation and effects, honouring reduced motion: an animation hook for nodes and connections; moving dashes ("running ants") along a connection that is active, in the direction data moves; effects on nodes, such as a frame that shows how much data a node holds. Later it can sit on a separate, additional layer for data flow that the app feeds (which connections are active, which nodes are loaded), apart from the document and never stored in it; it needs the port roles of idea 5 to know the direction
-16. Minimap
+15. Background patterns: dots and small, barely visible, semi-transparent crosses as switchable alternatives to the lines of the grid. At every zoom they follow the way the lines do now (thin and bold lines): when zoomed far out, the dense points or crosses fade out and every tenth one becomes the next level, and zoomed in, the finer level appears, so the pattern stays readable in both directions. Pattern, colour, spacing and the step between levels are theme values (CSS tokens as well)
+16. Animation and effects, honouring reduced motion: an animation hook for nodes and connections; moving dashes ("running ants") along a connection that is active, in the direction data moves; effects on nodes, such as a frame that shows how much data a node holds. Later it can sit on a separate, additional layer for data flow that the app feeds (which connections are active, which nodes are loaded), apart from the document and never stored in it; it needs the port roles of idea 5 to know the direction
+17. Minimap
 
 ### Drop target, app drawing and model
 
-17. Drop target extras (nobody has asked yet): take the ghost's size and title from the node type registry when the item names a registered type; an optional adapter that turns native HTML5 drag and drop, and dropped files, into the drop target's calls; a guide recipe for a palette built from the registry's creatable types
-18. Transient wires and markers drawn by the app that are not in the model (presence of other users, previews)
-19. Fine-grained subscriptions for React: read a slice of the model and re-render only when that slice changes
-20. A read-only list of history entries, and app labels for gesture history entries
-21. Leaving a group by touch (owner's idea, needs a decision)
-22. HTML node content for small graphs (needs a scope decision)
-23. More library fixes from the gallery (see [the gallery notes](changes/archive/2026-12-11-add-demo-gallery/notes.md)): history labels with names, a body rectangle for painters
+18. Drop target extras (nobody has asked yet): take the ghost's size and title from the node type registry when the item names a registered type; an optional adapter that turns native HTML5 drag and drop, and dropped files, into the drop target's calls; a guide recipe for a palette built from the registry's creatable types
+19. Transient wires and markers drawn by the app that are not in the model (presence of other users, previews)
+20. Fine-grained subscriptions for React: read a slice of the model and re-render only when that slice changes
+21. A read-only list of history entries, and app labels for gesture history entries
+22. Leaving a group by touch (owner's idea, needs a decision)
+23. HTML node content for small graphs (needs a scope decision)
+24. More library fixes from the gallery (see [the gallery notes](changes/archive/2026-12-11-add-demo-gallery/notes.md)): history labels with names, a body rectangle for painters
 
 ### Quality and documentation
 
-24. Test gaps left from the spec audit: Escape while a submitted edit waits for the backend, a
+25. Test gaps left from the spec audit: Escape while a submitted edit waits for the backend, a
     route made unroutable by pins, a backend refusing a group creation, menus at overview, a press
     on overlay padding giving focus, a hidden container, focus kept in an overlay field; a check
     that lists requirements no test names; spec wording that contradicts itself (routing
     obstacles, port states, targeted repaint, diagnostics fields); an interrupt matrix (every
     cancel source for every editing tool); a permission change in the middle of a gesture or a
     pending edit
-25. Replacing the document while a view is mounted: check what survives (HTML content on nodes, selection, viewport, open menus, a running gesture), test it and write it down
-26. Two views of one model with HTML content on the same node: each view has its own layer; test it and document it
-27. Contract statements missing from the specs (from the old baseline, one proposal): what the
+26. Replacing the document while a view is mounted: check what survives (HTML content on nodes, selection, viewport, open menus, a running gesture), test it and write it down
+27. Two views of one model with HTML content on the same node: each view has its own layer; test it and document it
+28. Contract statements missing from the specs (from the old baseline, one proposal): what the
     library does not do (workflow execution, value propagation, scheduling, units, nested
     graphs); typed contracts instead of property lookups; hiding a wire never deletes the
     connection; drawing and picking never change model data; how long read snapshots and
     subscribed values stay valid; a backend's changes are announced, never applied silently;
     undirected ports need an opt-in policy; equal labels never imply matching keys; arbitrary
     HTML content is not rasterized or moved to the GPU; Canvas2D as a validated decision
-28. One GitHub Pages site for the docs and the demo gallery (VitePress over `docs/`, TypeDoc API reference, the gallery under `/demos/`); the docs rework is done
+29. One GitHub Pages site for the docs and the demo gallery (VitePress over `docs/`, TypeDoc API reference, the gallery under `/demos/`); the docs rework is done
 
 ### Later
 
-29. Optional WebGL bulk layer for wires, port dots and overview shapes; Canvas2D keeps text and app painters (mid-zoom frame drop; no Canvas2D port batching meanwhile)
+30. Optional WebGL bulk layer for wires, port dots and overview shapes; Canvas2D keeps text and app painters (mid-zoom frame drop; no Canvas2D port batching meanwhile)
 
 ## Housekeeping
 
