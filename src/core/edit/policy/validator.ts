@@ -24,9 +24,15 @@ export function revalidate(
   policy: ConnectionPolicy,
   graph: GraphReader,
   connection: ConnectionRecord,
+  reconnected = false,
 ): Rejection | undefined {
   const outcome = policy.evaluate(
-    { from: connection.from, to: connection.to, kind: connection.kind },
+    {
+      from: connection.from,
+      to: connection.to,
+      kind: connection.kind,
+      ...(reconnected && { replacing: connection.id }),
+    },
     hideConnection(graph, connection.id),
   );
   switch (outcome.kind) {
@@ -55,19 +61,25 @@ export function revalidate(
   }
 }
 
+/** A connection to check, and whether the patch moves an end of an existing one. */
+interface Checked {
+  readonly connection: ConnectionRecord;
+  readonly reconnected: boolean;
+}
+
 function connectionsToCheck(
   staged: GraphReader,
   ops: readonly PatchOp[],
-): readonly ConnectionRecord[] {
-  const found = new Map<ConnectionId, ConnectionRecord>();
-  const take = (c: ConnectionRecord | undefined) => {
-    if (c && !found.has(c.id)) found.set(c.id, c);
+): readonly Checked[] {
+  const found = new Map<ConnectionId, Checked>();
+  const take = (c: ConnectionRecord | undefined, reconnected = false) => {
+    if (c && !found.has(c.id)) found.set(c.id, { connection: c, reconnected });
   };
   for (const op of ops) {
     if (op.entity === "connection") {
       if (op.op === "add") take(staged.getConnection(op.record.id));
       else if (op.op === "update" && (op.fields.from || op.fields.to))
-        take(staged.getConnection(op.id));
+        take(staged.getConnection(op.id), true);
     } else if (
       op.entity === "port" &&
       op.op === "update" &&
@@ -91,17 +103,31 @@ export function proposalsAwaitingVerdict(
   ops: readonly PatchOp[],
 ): readonly VerdictProposal[] {
   const waiting: VerdictProposal[] = [];
-  for (const c of connectionsToCheck(staged, ops)) {
+  for (const { connection: c, reconnected } of connectionsToCheck(
+    staged,
+    ops,
+  )) {
     const outcome = policy.evaluate(
-      { from: c.from, to: c.to, kind: c.kind },
+      {
+        from: c.from,
+        to: c.to,
+        kind: c.kind,
+        ...(reconnected && { replacing: c.id }),
+      },
       hideConnection(staged, c.id),
     );
     if (outcome.kind !== "pending") continue;
     const plan = outcome.plan;
+    const replacing = reconnected ? { replacing: c.id } : {};
     waiting.push(
       plan
-        ? { from: plan.from, to: plan.to, kind: plan.connectionKind }
-        : { from: c.from, to: c.to, kind: c.kind },
+        ? {
+            from: plan.from,
+            to: plan.to,
+            kind: plan.connectionKind,
+            ...replacing,
+          }
+        : { from: c.from, to: c.to, kind: c.kind, ...replacing },
     );
   }
   return waiting;
@@ -113,8 +139,11 @@ export function createPolicyValidator(
   return {
     validate(staged, patch, context) {
       if (context.origin === "external") return undefined;
-      for (const c of connectionsToCheck(staged, patch.ops)) {
-        const refused = revalidate(policy, staged, c);
+      for (const { connection: c, reconnected } of connectionsToCheck(
+        staged,
+        patch.ops,
+      )) {
+        const refused = revalidate(policy, staged, c, reconnected);
         if (!refused) continue;
         const restoring =
           context.origin === "undo" || context.origin === "redo";

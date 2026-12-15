@@ -33,8 +33,13 @@ function setup(base: ConnectionPolicy = createDefaultConnectionPolicy()) {
   async function obtain(proposal: ConnectionProposal) {
     const outcome = base.evaluate(proposal, model.reader);
     if (outcome.kind !== "accept") throw new Error(outcome.kind);
-    await cache.request(outcome.plan);
-    return outcome.plan;
+    // The planner's `missing` entry carries the replaced connection; a tool passes it on.
+    const plan =
+      proposal.replacing === undefined
+        ? outcome.plan
+        : { ...outcome.plan, replacing: proposal.replacing };
+    await cache.request(plan);
+    return plan;
   }
   return { model, cache, answers, obtain };
 }

@@ -24,7 +24,10 @@ function nonAccept(
   switch (outcome.kind) {
     case "reject":
       return rejectedWith(outcome.rejection);
-    case "pending":
+    case "pending": {
+      // What the validator is asked includes the connection a reconnect replaces.
+      const replacing = outcome.plan?.replacing ?? proposal.replacing;
+      const named = replacing === undefined ? {} : { replacing };
       return {
         kind: "pending",
         reason: outcome.reason,
@@ -34,14 +37,17 @@ function nonAccept(
                 from: outcome.plan.from,
                 to: outcome.plan.to,
                 kind: outcome.plan.connectionKind,
+                ...named,
               }
             : {
                 from: proposal.from,
                 to: proposal.to,
                 kind: proposal.kind ?? "default",
+                ...named,
               },
         ],
       };
+    }
     case "choice":
       return {
         kind: "choice",

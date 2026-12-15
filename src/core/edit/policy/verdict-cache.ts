@@ -309,6 +309,9 @@ export function createVerdictCache(options: VerdictCacheOptions): VerdictCache {
             from: plan.from,
             to: plan.to,
             kind: plan.connectionKind,
+            ...(plan.replacing === undefined
+              ? {}
+              : { replacing: plan.replacing }),
           },
           scope: scopeOf(plan),
           stale: false,

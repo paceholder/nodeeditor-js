@@ -260,7 +260,7 @@ policy says `pending`, and nothing is created:
 ```ts
 const r = model.connect(from, to);       // no answer yet
 r.status;                                // "unverified"
-r.missing;                               // [{ from, to, kind }]: what the validator would be asked
+r.missing;                               // [{ from, to, kind }], plus `replacing` for a reconnect: what the validator would be asked
 model.can({ kind: "connect", from, to });
 // { available: false, rejection: { code: "pending-validation", message, entities } }
 
@@ -268,6 +268,11 @@ await model.verifyConnections(r.missing);   // asks for the missing answers, res
 model.connect(from, to);                    // now accepted, or rejected with the validator's rejection
 ```
 
+- **A reconnect names the wire it replaces.** When a wire end is moved, the proposal has
+  `replacing`, the ID of that connection. A backend that still holds the old wire can then
+  ignore it, as the connection policy does, instead of calling the same pair a duplicate when
+  the end is dropped back on its own port. A new connection has no `replacing`, and the two
+  cases have separate answers in the cache.
 - **Who asks.** A request starts only from `verifyConnections` or from a connect gesture in a
   view ([the view guide](view.md)). Paste and duplicate of nodes with connections need an answer for each
   connection of the fragment too: they return `unverified` and list `missing`, and create

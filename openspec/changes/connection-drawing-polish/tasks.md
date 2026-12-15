@@ -2,9 +2,9 @@
 
 ## 1. The validator sees the replaced connection (core/edit)
 
-- [ ] 1.1 Find out how the commit-time check can tell a reconnect (D2) and write the finding in a note in this file; verify by a failing test `verdict-replacing.test.ts` named for the validator sees the replaced connection rule: a reconnect gets a verdict, its commit finds it and the validator is called once
-- [ ] 1.2 Add the optional `replacing` to `VerdictProposal`, set it from a reconnect, and include it in the verdict key; verify `verdict-replacing.test.ts`: dropping a wire end back on its own port reaches the validator with the connection's ID, a new connection carries none, a stored verdict of one kind of request is never used for the other, and the commit finds the gesture's verdict
-- [ ] 1.3 Document the field in `docs/guides/synced-model.md` or the page that describes the validator; verify by reading the page and `npm test` (the docs scripts)
+- [x] 1.1 Find out how the commit-time check can tell a reconnect (D2) and write the finding in a note in this file; verify by a failing test `verdict-replacing.test.ts` named for the validator sees the replaced connection rule: a reconnect gets a verdict, its commit finds it and the validator is called once
+- [x] 1.2 Add the optional `replacing` to `VerdictProposal`, set it from a reconnect, and include it in the verdict key; verify `verdict-replacing.test.ts`: dropping a wire end back on its own port reaches the validator with the connection's ID, a new connection carries none, a stored verdict of one kind of request is never used for the other, and the commit finds the gesture's verdict
+- [x] 1.3 Document the field in `docs/guides/synced-model.md` or the page that describes the validator; verify by reading the page and `npm test` (the docs scripts)
 
 ## 2. The colour of the connection being drawn (view/render)
 
@@ -21,3 +21,12 @@
 - [ ] 4.1 Say in `docs/guides/view.md` and `docs/guides/theming.md` that a selected connection is a plain outline in the selection colour; verify by reading both pages
 - [ ] 4.2 Add the entries to `CHANGELOG.md`, update `openspec/backlog.md`, run `openspec validate --specs --strict`, lint, typecheck and both browser suites; verify each exits with 0
 - [ ] 4.3 Archive the change with `/opsx:archive` and sync the delta specs; verify `openspec/specs/` holds the new requirements
+
+## Notes
+
+- **1.1 How the commit check tells a reconnect.** The reconnect command makes an update of the
+  connection's `from` or `to`, and nothing but a reconnect does. So the check passes `replacing`
+  for such an update and nothing for an added connection. The proposal that reaches the
+  validator travels in the `missing` list of an `unverified` result, so that list carries
+  `replacing` too, and the view's verdict driver and `verifyConnections` pass it on. The
+  design stands.

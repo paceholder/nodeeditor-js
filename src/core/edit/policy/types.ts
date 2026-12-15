@@ -33,6 +33,11 @@ export interface ConnectionPlan {
   readonly from: Endpoint;
   readonly to: Endpoint;
   readonly connectionKind: string;
+  /**
+   * The connection this plan replaces, when it comes from a reconnect. The validated policy
+   * sets it from the proposal, so a policy written by the app need not.
+   */
+  readonly replacing?: ConnectionId;
   /** Explicit extra effects such as converter nodes. Usually empty. */
   readonly auxiliary: readonly PatchOp[];
 }
