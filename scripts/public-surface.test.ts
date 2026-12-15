@@ -73,10 +73,12 @@ type Entry = keyof typeof ENTRIES;
  * painter that draws icons uses the same rule as the image-symbol preset.
  * The drop target added four type names to view (`DropTarget`, `DropItem`, `DropResult`,
  * `DropEvent`), the shapes of `view.dropTarget` and of the `"drop"` event.
+ * Background patterns added one type name to view (`GridPattern`), the type of the theme's
+ * `gridPattern` token, like `PortShape` for `portShape`.
  */
 const MAX_NAMES: Record<Entry, number> = {
   core: 325,
-  view: 149,
+  view: 150,
   advanced: 100,
   react: 26,
 };

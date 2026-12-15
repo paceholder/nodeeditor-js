@@ -10,6 +10,9 @@ import { deepFreeze } from "../../platform/deep-freeze.js";
 
 export type PortShape = "circle" | "square";
 
+/** How the background draws the grid: lines, a dot or a small cross at each grid point, or nothing. */
+export type GridPattern = "lines" | "dots" | "crosses" | "none";
+
 /** Everything a painter needs for one entity. */
 export interface StyleTokens {
   readonly nodeFill: string;
@@ -50,11 +53,18 @@ export interface GroupStyleTokens {
 
 export interface ThemeTokens extends StyleTokens, GroupStyleTokens {
   readonly backgroundColor: string;
+  /** How the grid is drawn; `none` paints only the background colour. */
+  readonly gridPattern: GridPattern;
   readonly gridMinorColor: string;
   readonly gridMajorColor: string;
-  /** World units between minor grid lines. */
+  /**
+   * Colour of grid dots and crosses at every level. A mark is much smaller than a line, so it
+   * needs more contrast than the line colours to be seen.
+   */
+  readonly gridMarkColor: string;
+  /** World units between minor grid lines or marks. */
   readonly gridSpacing: number;
-  /** Every n-th grid line is a major line. */
+  /** Every n-th grid line is a major line; it is also the step from one grid level to the next. */
   readonly gridMajorEvery: number;
   readonly selectionColor: string;
   readonly selectionWidth: number;
@@ -123,8 +133,10 @@ export const DEFAULT_THEME: ThemeTokens = deepFreeze({
   connectionColor: "#7fb0e0",
   connectionWidth: 2,
   backgroundColor: "#1e2024",
+  gridPattern: "lines",
   gridMinorColor: "#272b32",
   gridMajorColor: "#323843",
+  gridMarkColor: "#454c59",
   gridSpacing: 20,
   gridMajorEvery: 5,
   selectionColor: "#ffb454",

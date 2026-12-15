@@ -5,6 +5,7 @@ import {
   inRange,
   parseCssDash,
   parseCssNumber,
+  parseGridPattern,
   parsePortShape,
 } from "./token-registry.js";
 import {
@@ -58,6 +59,18 @@ describe("the token registry", () => {
     expect(parseCssDash("6 x")).toBeUndefined();
     expect(parsePortShape(" square ")).toBe("square");
     expect(parsePortShape("hexagon")).toBeUndefined();
+  });
+
+  it("the grid pattern is lines, dots, crosses or none, and any other text is not a value", () => {
+    for (const p of ["lines", "dots", "crosses", "none"] as const) {
+      expect(parseGridPattern(` ${p} `)).toBe(p);
+    }
+    for (const bad of ["", "dot", "grid", "Lines"]) {
+      expect(parseGridPattern(bad), bad).toBeUndefined();
+    }
+    expect(CSS_TOKENS.find((t) => t.key === "gridPattern")?.css).toBe(
+      "--nodeeditor-grid-pattern",
+    );
   });
 
   it("numeric ranges: sizes are not negative, the grid spacing is above zero, major-every is a whole number of one or more", () => {

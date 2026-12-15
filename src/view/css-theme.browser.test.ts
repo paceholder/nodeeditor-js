@@ -143,6 +143,19 @@ describe("reading the theme from CSS custom properties", () => {
     expect(t.errorColor).toBe("#ef5350");
   });
 
+  it("the grid pattern and the mark colour come from their custom properties, and an unknown pattern is ignored", () => {
+    const t = mount(
+      hostWith(
+        "--nodeeditor-grid-pattern:dots;--nodeeditor-grid-mark-color:#b8b8c0",
+      ),
+    ).theme();
+    expect(t.gridPattern).toBe("dots");
+    expect(t.gridMarkColor).toBe("#b8b8c0");
+    expect(
+      mount(hostWith("--nodeeditor-grid-pattern:stripes")).theme().gridPattern,
+    ).toBe("lines");
+  });
+
   it("two views on one page take their own element's values", async () => {
     const a = mount(hostWith("--nodeeditor-background-color:#101010"));
     const b = mount(hostWith("--nodeeditor-background-color:#e0e0e0"));

@@ -190,6 +190,7 @@ export type {
 export { createRouteEditorRegistry } from "./render/registries/route-editor-registry.js";
 export type { ResolvedStyle, StyleKey } from "./render/theme/resolve-style.js";
 export type {
+  GridPattern,
   GroupStyleTokens,
   PortShape,
   StyleTokens,

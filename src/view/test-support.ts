@@ -10,17 +10,21 @@ export interface FakeContext {
   readonly ctx: CanvasRenderingContext2D;
   /** Method names called, in order; property writes appear as `name=value`. */
   readonly calls: string[];
+  /** Method calls with their arguments, in order. */
+  readonly methods: { readonly name: string; readonly args: unknown[] }[];
 }
 
 /** A context that records calls and accepts any property; it draws nothing. */
 export function fakeContext(): FakeContext {
   const calls: string[] = [];
+  const methods: FakeContext["methods"] = [];
   const target: Record<string, unknown> = {};
   const ctx = new Proxy(target, {
     get(t, name: string) {
       if (name in t) return t[name];
-      return (..._args: unknown[]) => {
+      return (...args: unknown[]) => {
         calls.push(name);
+        methods.push({ name, args });
       };
     },
     set(t, name: string, value: unknown) {
@@ -29,7 +33,7 @@ export function fakeContext(): FakeContext {
       return true;
     },
   }) as unknown as CanvasRenderingContext2D;
-  return { ctx, calls };
+  return { ctx, calls, methods };
 }
 
 export function testFrame(
