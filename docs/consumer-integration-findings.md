@@ -11,7 +11,7 @@ so that it also fits any other consumer.
 ## What worked
 
 - One gesture is one submission, and the consumer turns it into one backend request.
-- Consumer history (`history: "host"`) and pushed snapshots restore deleted nodes and
+- Consumer history (`history: "backend"`) and pushed snapshots restore deleted nodes and
   connections under their stored IDs.
 - A connection ID named by the client and kept by the backend needs no ID map.
 - A failed or refused edit is rolled back, and the failure event carries the message.
