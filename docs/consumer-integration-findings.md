@@ -122,6 +122,14 @@ in its queue. Nothing is built.
 
 The complete list is in the changelog under 0.6.0 once it is published.
 
+## Release (2026-12-15)
+
+**0.6.0 is published on npm** (`npm install @paceholder/nodeeditor-js@0.6.0`). It has everything
+above: the drop target, the connection dash, fit on first content, and the CSS design tokens with
+the new theming guide (`docs/guides/theming.md`). The changelog lists the three breaking changes
+first: the seven theme keys with a `Color` suffix, the rejection code `backend-rejected`, and the
+type `GraphStructureOptions`.
+
 ## Open
 
 Nothing is open for the library. New requests go on a new branch.
