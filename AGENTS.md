@@ -48,6 +48,7 @@ npm run build        # tsup → dist/{core,view,react}/index.js + .d.ts (ESM onl
 npm run typecheck    # whole project + core-only pass with no DOM lib + demos + bench
 npm test             # vitest, Node project (headless tests)
 npm run test:browser # vitest browser mode in the installed Google Chrome (*.browser.test.ts)
+npm run test:browser:firefox # the same tests in Playwright's Firefox (`npx playwright install firefox` once)
 npm run demo         # Vite dev server for the demos in demos/ (demo:site: static build)
 npm run demo:perf    # the performance stress page, bench/perf-page
 npx vitest run src/core/index.test.ts   # single file

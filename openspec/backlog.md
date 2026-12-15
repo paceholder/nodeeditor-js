@@ -40,7 +40,7 @@ Roughly in order; each needs a proposal first.
 17. Alignment guides while moving
 18. Animation hook, including animated flow along wires (honouring reduced motion)
 19. Minimap
-20. Firefox and Safari verification
+20. Safari (WebKit) verification, the same way as Firefox now runs in CI (an install of Playwright's WebKit and a job); and real copy and paste in Firefox, because the tests that build synthetic clipboard events skip there
 21. Test gaps left from the spec audit: Escape while a submitted edit waits for the backend, a
     route made unroutable by pins, a backend refusing a group creation, menus at overview, a press
     on overlay padding giving focus, a hidden container, focus kept in an overlay field; a

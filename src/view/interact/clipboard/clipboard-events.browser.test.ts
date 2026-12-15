@@ -52,7 +52,9 @@ function chord(root: HTMLElement, key: string) {
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 describe("native clipboard events", () => {
-  it("a copy event writes the fragment; a paste event pastes it", () => {
+  it("a copy event writes the fragment; a paste event pastes it", {
+    tags: ["synthetic-clipboard"],
+  }, () => {
     const { model, view } = setup();
     view.selection.replace([selNode("a"), selNode("b")]);
     const copy = clip(view.element, "copy");
@@ -79,7 +81,9 @@ describe("native clipboard events", () => {
     expect(reasons).toEqual(["not-a-fragment"]);
   });
 
-  it("a cut event removes the selection in one entry", () => {
+  it("a cut event removes the selection in one entry", {
+    tags: ["synthetic-clipboard"],
+  }, () => {
     const { model, view } = setup();
     view.selection.replace([selNode("a"), selNode("b")]);
     const cut = clip(view.element, "cut");
@@ -118,7 +122,9 @@ describe("native clipboard events", () => {
     expect(model.reader.nodes()).toHaveLength(2);
   });
 
-  it("a paste chord alone pastes nothing; its event pastes once", async () => {
+  it("a paste chord alone pastes nothing; its event pastes once", {
+    tags: ["synthetic-clipboard"],
+  }, async () => {
     const { model, view } = setup();
     view.selection.replace([selNode("a")]);
     const text = clip(view.element, "copy").data.getData("text/plain");

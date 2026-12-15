@@ -141,7 +141,9 @@ describe("DOM input adapter: cancellation", () => {
 });
 
 describe("DOM input adapter: real pointer capture", () => {
-  it("captures the pointer for the gesture and releases it on commit", async () => {
+  it("captures the pointer for the gesture and releases it on commit", {
+    tags: ["chromium"],
+  }, async () => {
     const s = setup();
     await frames(2);
     // Real input from the browser, so the pointer is active and capture can succeed.

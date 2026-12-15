@@ -63,6 +63,7 @@
     "lint": "biome check .",
     "format": "biome check --write .",
     "test:browser": "vitest run --project browser",
+    "test:browser:firefox": "vitest run --project browser-firefox --tags-filter '!chromium && !synthetic-clipboard'",
     "demo": "vite --config demos/vite.config.ts",
     "demo:site": "vite build --config demos/vite.config.ts",
     "demo:site:preview": "npm run demo:site && vite preview --outDir demo-dist --port 4173 --strictPort",
