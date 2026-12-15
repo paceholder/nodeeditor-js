@@ -20,7 +20,7 @@
 
 - [x] 4.1 Say in `docs/guides/view.md` and `docs/guides/theming.md` that a selected connection is a plain outline in the selection colour; verify by reading both pages
 - [x] 4.2 Add the entries to `CHANGELOG.md`, update `openspec/backlog.md`, run `openspec validate --specs --strict`, lint, typecheck and both browser suites; verify each exits with 0
-- [ ] 4.3 Archive the change with `/opsx:archive` and sync the delta specs; verify `openspec/specs/` holds the new requirements
+- [x] 4.3 Archive the change with `/opsx:archive` and sync the delta specs; verify `openspec/specs/` holds the new requirements
 
 ## Notes
 
