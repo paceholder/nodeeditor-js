@@ -72,8 +72,8 @@ async function checkBatching(routes: FixtureRoutes): Promise<void> {
       }),
     ).size;
     // Node batches fill and stroke, connection batches stroke; two selection outlines
-    // and one error badge are drawn individually.
-    const bound = 2 * nodeStyles + connectionStyles + 2 + 1;
+    // and one error badge (a fill and a stroke) are drawn individually.
+    const bound = 2 * nodeStyles + connectionStyles + 2 + 2;
     const stats = view.renderStats();
     expect(stats.nodes.painted).toBe(nodes.length);
     expect(stats.paths.painted).toBe(connections.length);
