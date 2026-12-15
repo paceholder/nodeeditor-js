@@ -997,7 +997,10 @@ const view = mountView(container, { model, geometry, painters, routes });
   kind's shape on every frame. The provisional wire of a connection drag uses
   `routes.defaultRouter`, because the kind is decided only when the connection is
   committed (sometimes by a chooser); set the default to orthogonal if all your wires
-  are.
+  are. The wire being drawn takes the colour of its kind (through `typeOverrides`, as a
+  finished wire does) as soon as the kind is known: from the first frame when a wire end
+  is moved, and for a new wire once the pointer is on a port that gives a plan. Before
+  that it has the general connection colour, and it stays dashed.
 - An orthogonal wire keeps clear of its own two nodes (around them, or between them when
   they are far enough apart), but not of other nodes. Each path carries an outcome,
   passed to connection painters as `route` in `ConnectionPaintInput`:
@@ -1101,6 +1104,11 @@ mountView(container, {
 - Hovering a grab zone (away from ports and nodes) fades that whole zone, the part that
   comes loose, and shows a small grab point on the path under the pointer. The faded part
   stays the same as the pointer moves within the zone, and a dashed wire keeps its dashes.
+  A small ring in the wire's colour sits on the wire where the faded zone stops, the end of
+  the solid part, so the wire reads as a port hanging in the air. It is always solid, its
+  size follows the line width, and a wire whose solid part is shorter than the ring has none.
+  A selected connection is a plain outline: a wider line in the selection colour under the
+  wire, with no glow or shadow.
   On a wire so short that the zones meet, the exact middle takes the `to` end. The cursor
   is `grab`. A connection that the capabilities or the view lock forbid detaching shows
   nothing.
@@ -1108,7 +1116,8 @@ mountView(container, {
   lasts, and a provisional wire runs from the end that stays to the pointer. Candidate
   ports show the same states as in the connect gesture; the policy judges each one with the
   wire being moved passed as replaced, so a port the wire already occupies is compatible
-  and a duplicate check does not count it.
+  and a duplicate check does not count it. A connection validator gets the same
+  `replacing` in its proposal.
 - Release on a compatible port: one `reconnect` command, one history entry, one undo.
   Releasing on the port the end came from commits nothing. Releasing on a refused port
   keeps the wire and raises `connection-rejected` with the reason.

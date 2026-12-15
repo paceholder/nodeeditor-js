@@ -6,6 +6,9 @@ contain breaking changes.
 
 ## Unreleased
 
+- Changed: the connection being drawn takes the colour of its kind (through `typeOverrides`) as soon as the kind is known: from the first frame when a wire end is moved, and for a new connection once the pointer is on a port that gives a plan.
+- Added: a ring in the wire's colour at the end of the solid part of the grab cue of a connection, so the cue shows with a dashed theme too.
+- Added: `replacing`, the ID of the connection a reconnect replaces, in the proposal a connection validator receives (and in the `missing` list of an `unverified` result); a reconnect and a new connection have separate verdicts.
 - Added: a `themeKey` prop on the React `NodeEditor`; when it changes, the view reads the page's `--nodeeditor-*` custom properties again after the commit, so an app needs no component that calls `refreshTheme()`.
 
 ## 0.6.0

@@ -267,7 +267,7 @@ thresholds) are set in code only. A custom property cannot say "for pump nodes".
 | `--nodeeditor-connection-color` | `connectionColor` | color | `#7fb0e0` | Connections. |
 | `--nodeeditor-connection-width` | `connectionWidth` | number | `2` | 0 or more; pixels or world units like the line width. |
 | `--nodeeditor-connection-dash` | `connectionDash` | dash pattern | solid | Numbers in world units, for example `6 3`; `none` is solid. |
-| `--nodeeditor-selection-color` | `selectionColor` | color | `#ffb454` | The outline of what is selected. |
+| `--nodeeditor-selection-color` | `selectionColor` | color | `#ffb454` | The outline of what is selected. A selected connection is a plain outline in this colour, drawn under the wire, with no glow or shadow. |
 | `--nodeeditor-selection-width` | `selectionWidth` | number | `2` | 0 or more; pixels or world units like the line width. |
 | `--nodeeditor-error-color` | `errorColor` | color | `#ef5350` | Error states and badges. |
 | `--nodeeditor-warning-color` | `warningColor` | color | `#f2b84b` | Warning states and badges. |
