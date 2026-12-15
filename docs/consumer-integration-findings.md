@@ -145,6 +145,19 @@ Found while running the first consumer editor. None blocks the consumer.
 | Theme switch with a loading stylesheet | A consumer that switches theme by setting an attribute and loading a stylesheet gets the attribute change first. The view rereads its properties before the new values apply, and keeps the old look. The consumer calls `refreshTheme()` when the stylesheet loads. | Optional: also reread when a `<link>` or `<style>` in the document finishes loading or changes, so no consumer code is needed. |
 | Colours per kind in CSS | Not possible with custom properties. | None. The answer stands: keep it in code. |
 
+### Answers to the suggestions
+
+| Topic | Answer |
+| ----- | ------ |
+| Detach cue and dashed wires | Agreed. The cue will get its own treatment, so a dashed theme cannot hide it. Planned for the next patch release. |
+| Selected connection | Kept. It is a plain outline in the selection colour, drawn under the normal line, with no glow. It stays the intended look and will be described that way. |
+| Styles per connection | Not now. A style key in the document, mapped to tokens by the theme, is on the list. Ask when the need is real. |
+| Icon tint per node | Not now. The fix would be a tint per node type or style key, so the theme holds a few entries. It is on the list with the style key above. |
+| Validator and reconnect | Agreed. `replacing` will be passed in the validator's proposal, as the policy already receives it. Planned for the next patch release. |
+| Colour of the wire being drawn | Agreed. The wire being drawn will take the colour of its start port's kind, through `typeOverrides`, when the kind is known. Planned for the next patch release. |
+| Theme switch with a loading stylesheet | Will be looked at: rereading when a stylesheet finishes loading. It needs a cost check first, so it is a queued idea, not a promise. Keep calling `refreshTheme()` until then. |
+| Colours per kind in CSS | No change. Keep it in code. |
+
 ## Open
 
 Nothing is open for the library. New requests go on a new branch.
