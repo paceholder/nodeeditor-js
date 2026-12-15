@@ -55,6 +55,13 @@ export interface NodeEditorProps extends ViewOptions {
    */
   readonly onLockedChange?: (locked: boolean) => void;
   /**
+   * Any value that changes whenever the page's theme changes (the name of the theme, say).
+   * When it changes, the view reads the `--nodeeditor-*` custom properties again, once the
+   * commit and every effect of it have run, so the new attribute, class or stylesheet is in
+   * place. The first value is ignored. It is not a theme: the tokens come from the page.
+   */
+  readonly themeKey?: string | number;
+  /**
    * Called with the view each time one is mounted (again after a remount). For code that
    * needs the handle but sits outside a provider; elsewhere `useEditor()` is simpler.
    */

@@ -349,6 +349,30 @@ describe("the page's design tokens in React", () => {
     expect(typeof seen.view?.refreshTheme).toBe("function");
   });
 
+  it("a changed themeKey reads the properties again, and an unchanged one does not", async () => {
+    const seen: Seen = { view: null };
+    const m = model();
+    const r = await renderReact(
+      tree({ model: m, style, themeKey: "dark" }, seen),
+    );
+    rendered.push(r);
+    await frames();
+    const view = seen.view;
+    if (!view) throw new Error("no view");
+    const reread = vi.spyOn(view, "refreshTheme");
+    expect(reread).not.toHaveBeenCalled();
+    const next = {
+      "--nodeeditor-background-color": "#f0f0f0",
+    } as React.CSSProperties;
+    await r.rerender(tree({ model: m, style: next, themeKey: "dark" }, seen));
+    await frames();
+    expect(reread).not.toHaveBeenCalled();
+    await r.rerender(tree({ model: m, style: next, themeKey: "light" }, seen));
+    await frames();
+    expect(reread).toHaveBeenCalledTimes(1);
+    expect(view.theme().backgroundColor).toBe("#f0f0f0");
+  });
+
   it("cssTheme={false} turns the page's properties off at mount", async () => {
     const seen: Seen = { view: null };
     const r = await renderReact(
