@@ -97,6 +97,31 @@ in its queue. Nothing is built.
   `view.overlay.attach` with a node anchor.
 - Type the pushed snapshot as `GraphSnapshot`.
 
+## Library answers (2026-12-15)
+
+**Theming questions**
+
+- **Does dark mode follow a class switch on an ancestor? Yes.** The view reads its custom
+  properties again when a `class`, the inline `style`, or one of the attributes `data-theme`,
+  `data-color-mode`, `data-bs-theme`, `data-mantine-color-scheme` or `data-mode` changes on any
+  ancestor of its element (through a shadow root up to its host), and when the system's colour
+  scheme, contrast preference or forced colours change. After a stylesheet swap call
+  `view.refreshTheme()`. A `"theme"` view event reports every change.
+- **Does `selectionColor` colour the selected connection? Yes.** It colours the outline of a
+  selected node and the halo around a selected connection; the halo is as wide as
+  `connectionWidth + 2 × selectionWidth`.
+
+**Two corrections for the consumer's notes**
+
+- The synced model's history option is `history: "backend"` since 0.5.0. The old value `"host"`
+  throws a misuse error that names the new one, so a consumer on 0.5.0 already uses `"backend"`.
+- 0.6.0 has two more breaking renames besides the seven theme keys:
+  - the rejection code `host-refused` is `backend-rejected` (a consumer whose connection
+    validator returns this code, or that compares it, must change it);
+  - the exported type `StoreOptions` is `GraphStructureOptions` (only for code that names it).
+
+The complete list is in the changelog under 0.6.0 once it is published.
+
 ## Open
 
 Nothing is open for the library. New requests go on a new branch.
