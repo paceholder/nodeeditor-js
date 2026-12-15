@@ -3,15 +3,15 @@
 //   npm run screenshots                 build the site, then shoot every demo
 //   npm run screenshots -- --no-build   reuse demo-dist
 //   npm run screenshots -- 01 09        only demos whose folder starts with these
-//   npm run screenshots -- --readme     the README picture instead: docs/images/editor.png
+//   npm run screenshots -- --readme     the README pictures instead: docs/images/editor.png and editor-dark.png
 //
 // It serves demo-dist from a throwaway static server on a free port and drives the
 // installed Google Chrome with Playwright (the dependency and channel the browser tests
 // use). Each demo is opened at a fixed viewport, in the light and the dark colour scheme;
 // the editor area only (not the side panel) is captured, cropped to the thumbnail's aspect
 // ratio around its centre, scaled to 480 by 300 and encoded as WebP by the same Chrome.
-// The README picture is the showcase page (demos/showcase) in the light scheme, shot the same way at twice
-// the pixel density and kept as a PNG, 1200 by 750.
+// The README pictures are the showcase pages (demos/showcase in the light scheme, demos/showcase-flow in the dark one), shot the same way at twice
+// the pixel density and kept as a PNG at its own pixel size.
 // The demos start from seeded content and nothing is clicked, so a rerun writes the same
 // images.
 import { spawnSync } from "node:child_process";
@@ -36,11 +36,18 @@ const VIEWPORT = { width: 1280, height: 800 };
 const THUMB = { width: 480, height: 300 };
 const QUALITY = 0.6;
 const SCHEMES = /** @type {const} */ (["light", "dark"]);
-const README = {
-  dir: "showcase",
-  file: "docs/images/editor.png",
-  size: { width: 1200, height: 750 },
-};
+const README = [
+  {
+    dir: "showcase",
+    scheme: /** @type {const} */ ("light"),
+    file: "docs/images/editor.png",
+  },
+  {
+    dir: "showcase-flow",
+    scheme: /** @type {const} */ ("dark"),
+    file: "docs/images/editor-dark.png",
+  },
+];
 
 /**
  * Steps for a demo before the picture, through real keyboard input.
@@ -156,9 +163,9 @@ async function encode(page, png, size = THUMB, type = "image/webp") {
  * @param {string} origin
  * @param {string} dir
  * @param {"light" | "dark"} scheme
- * @param {boolean} [readme] the README picture instead of a thumbnail
+ * @param {(typeof README)[number]} [readme] the README picture instead of a thumbnail
  */
-async function shoot(browser, origin, dir, scheme, readme = false) {
+async function shoot(browser, origin, dir, scheme, readme) {
   const context = await browser.newContext({
     viewport: VIEWPORT,
     deviceScaleFactor: readme ? 2 : 1,
@@ -207,16 +214,15 @@ async function shoot(browser, origin, dir, scheme, readme = false) {
       height: Math.round(height),
     },
   });
-  const image = readme
-    ? await encode(page, png, README.size, "image/png")
-    : await encode(page, png);
+  // The README picture keeps the screenshot's own pixels: scaling it down blurs thin lines.
+  const image = readme ? png : await encode(page, png);
   await context.close();
   if (problems.length > 0) throw new Error(`${dir}: ${problems.join("; ")}`);
   if (readme) {
     mkdirSync(join(ROOT, "docs/images"), { recursive: true });
-    writeFileSync(join(ROOT, README.file), image);
+    writeFileSync(join(ROOT, readme.file), image);
     return console.log(
-      `wrote ${README.file} (${(image.length / 1024).toFixed(1)} KB)`,
+      `wrote ${readme.file} (${(image.length / 1024).toFixed(1)} KB)`,
     );
   }
   const webp = image;
@@ -241,8 +247,11 @@ async function main() {
   const { server, origin } = await serve();
   const browser = await chromium.launch({ channel: "chrome" });
   try {
-    if (args.includes("--readme"))
-      return await shoot(browser, origin, README.dir, "light", true);
+    if (args.includes("--readme")) {
+      for (const pic of README)
+        await shoot(browser, origin, pic.dir, pic.scheme, pic);
+      return;
+    }
     for (const dir of demoDirs()) {
       if (only.length > 0 && !only.some((o) => dir.startsWith(o))) continue;
       for (const scheme of SCHEMES) await shoot(browser, origin, dir, scheme);
