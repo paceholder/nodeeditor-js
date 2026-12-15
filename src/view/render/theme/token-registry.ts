@@ -4,11 +4,17 @@
  * the property's text becomes a value. Tokens that tune behaviour rather than looks (the
  * detail-level thresholds, `screenSpaceLines`) and the override tables stay in code.
  */
-import type { ThemeInput } from "./tokens.js";
+import type { GridPattern, PortShape, ThemeInput } from "./tokens.js";
 
 export const CSS_PREFIX = "--nodeeditor-";
 
-export type TokenKind = "color" | "number" | "font" | "dash" | "portShape";
+export type TokenKind =
+  | "color"
+  | "number"
+  | "font"
+  | "dash"
+  | "portShape"
+  | "gridPattern";
 
 type ScalarKey = Exclude<
   keyof ThemeInput,
@@ -44,8 +50,10 @@ const size = { min: 0 } as const;
 
 export const CSS_TOKENS: readonly TokenSpec[] = [
   spec("backgroundColor", "color"),
+  spec("gridPattern", "gridPattern"),
   spec("gridMinorColor", "color"),
   spec("gridMajorColor", "color"),
+  spec("gridMarkColor", "color"),
   spec("gridSpacing", "number", { min: 0, exclusiveMin: true }),
   spec("gridMajorEvery", "number", { min: 1, whole: true }),
   spec("nodeFill", "color"),
@@ -109,7 +117,14 @@ export function parseCssDash(text: string): readonly number[] | undefined {
   return parts.every((n): n is number => n !== undefined) ? parts : undefined;
 }
 
-export function parsePortShape(text: string): "circle" | "square" | undefined {
+export function parsePortShape(text: string): PortShape | undefined {
   const t = text.trim();
   return t === "circle" || t === "square" ? t : undefined;
+}
+
+export function parseGridPattern(text: string): GridPattern | undefined {
+  const t = text.trim();
+  return t === "lines" || t === "dots" || t === "crosses" || t === "none"
+    ? t
+    : undefined;
 }

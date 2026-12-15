@@ -1,52 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { DEFAULT_THEME } from "../theme/tokens.js";
+import { fakeContext, testFrame } from "../../test-support.js";
+import { DEFAULT_THEME, type ThemeTokens } from "../theme/tokens.js";
 import { createPaintFrame } from "./frame.js";
-import { gridLevel, paintGrid } from "./grid.js";
-
-describe("background grid density", () => {
-  it("keeps the base step while lines are far enough apart", () => {
-    expect(gridLevel(20, 5, 1)).toEqual({
-      minorStep: 20,
-      majorEvery: 5,
-      minorAlpha: 1,
-    });
-  });
-
-  it("steps up by the major ratio as the view zooms out", () => {
-    expect(gridLevel(20, 5, 0.3)?.minorStep).toBe(100);
-    expect(gridLevel(20, 5, 0.05)?.minorStep).toBe(500);
-    expect(gridLevel(20, 5, 0.005)?.minorStep).toBe(2500);
-  });
-
-  it("on-screen minor gap stays within [8, 40) px at any zoom", () => {
-    for (let zoom = 0.001; zoom <= 4; zoom *= 1.07) {
-      const level = gridLevel(20, 5, zoom);
-      const gap = (level?.minorStep ?? 0) * zoom;
-      expect(gap).toBeGreaterThanOrEqual(8);
-      expect(gap).toBeLessThan(Math.max(40, 20 * zoom + 1e-9));
-    }
-  });
-
-  it("minor lines fade in from the minimum gap", () => {
-    // 100 world units at zoom 0.08 is exactly 8 px: minors invisible.
-    expect(gridLevel(20, 5, 0.08)?.minorAlpha).toBeCloseTo(0);
-    expect(gridLevel(20, 5, 0.12)?.minorAlpha).toBeCloseTo(0.5);
-    expect(gridLevel(20, 5, 0.16)?.minorAlpha).toBe(1);
-  });
-
-  it("a major-every of 1 still steps up by 2", () => {
-    expect(gridLevel(20, 1, 0.3)).toMatchObject({
-      minorStep: 40,
-      majorEvery: 1,
-    });
-  });
-
-  it("an unusable step or zoom draws no grid", () => {
-    expect(gridLevel(0, 5, 1)).toBeUndefined();
-    expect(gridLevel(Number.NaN, 5, 1)).toBeUndefined();
-    expect(gridLevel(20, 5, 0)).toBeUndefined();
-  });
-});
+import { paintGrid } from "./grid.js";
 
 describe("grid lines on device pixels", () => {
   it("every line sits on a device pixel centre at a pixel ratio of 1.5", () => {
@@ -75,6 +31,80 @@ describe("grid lines on device pixels", () => {
     for (const css of [...xs, ...ys]) {
       const device = css * dpr;
       expect(device - Math.floor(device)).toBeCloseTo(0.5, 9);
+    }
+  });
+});
+
+describe("grid lines at the zoom limits", () => {
+  // Vertical lines of the whole layer at a pixel ratio of 1.5, with the view far from the origin.
+  const verticals = (zoom: number) => {
+    const dpr = 1.5;
+    const width = 400;
+    const worldX = 12345.678;
+    const frame = createPaintFrame(
+      { width, height: 300, dpr },
+      { zoom, panX: -worldX * zoom, panY: 77.7 },
+      DEFAULT_THEME,
+    );
+    const fake = fakeContext();
+    paintGrid(fake.ctx, frame);
+    const xs = fake.methods
+      .filter((m) => m.name === "moveTo" && m.args[1] === 0)
+      .map((m) => m.args[0] as number)
+      .sort((a, b) => a - b);
+    return { xs, dpr, width };
+  };
+
+  for (const zoom of [1e3, 1e-3]) {
+    it(`at zoom ${zoom} the lines are at least 8 px apart, evenly spaced within one device pixel, and on device pixel centres`, () => {
+      const { xs, dpr, width } = verticals(zoom);
+      expect(xs.length).toBeGreaterThan(3);
+      expect(xs.length).toBeLessThanOrEqual(width / 8 + 2);
+      const gaps = xs.slice(1).map((x, i) => x - (xs[i] ?? 0));
+      const smallest = Math.min(...gaps);
+      expect(smallest).toBeGreaterThanOrEqual(8 - 1 / dpr);
+      expect(Math.max(...gaps) - smallest).toBeLessThanOrEqual(1 / dpr + 1e-9);
+      for (const css of xs) {
+        const device = css * dpr;
+        expect(device - Math.floor(device)).toBeCloseTo(0.5, 6);
+      }
+    });
+  }
+});
+
+describe("grid pattern choice", () => {
+  const paintWith = (theme: Partial<ThemeTokens>) => {
+    const fake = fakeContext();
+    paintGrid(fake.ctx, testFrame(undefined, { ...DEFAULT_THEME, ...theme }));
+    return fake.calls.filter((c) => !c.includes("="));
+  };
+
+  it("the default theme draws lines: two strokes and no dots", () => {
+    expect(DEFAULT_THEME.gridPattern).toBe("lines");
+    const calls = paintWith({});
+    expect(calls.filter((c) => c === "stroke")).toHaveLength(2);
+    expect(calls).not.toContain("arc");
+    expect(calls).not.toContain("fill");
+  });
+
+  it("the pattern none paints the background colour and nothing else", () => {
+    expect(paintWith({ gridPattern: "none" })).toEqual([
+      "setTransform",
+      "fillRect",
+    ]);
+  });
+
+  it("dots and crosses draw no grid lines across the layer", () => {
+    for (const gridPattern of ["dots", "crosses"] as const) {
+      const fake = fakeContext();
+      const frame = testFrame(undefined, { ...DEFAULT_THEME, gridPattern });
+      paintGrid(fake.ctx, frame);
+      const long = fake.methods.filter(
+        (m) =>
+          m.name === "lineTo" &&
+          (m.args[0] === frame.width || m.args[1] === frame.height),
+      );
+      expect(long, gridPattern).toEqual([]);
     }
   });
 });

@@ -249,10 +249,12 @@ thresholds) are set in code only. A custom property cannot say "for pump nodes".
 | CSS property | Token | Kind | Default | What it paints, and limits |
 | ------------ | ----- | ---- | ------- | -------------------------- |
 | `--nodeeditor-background-color` | `backgroundColor` | color | `#1e2024` | The canvas behind everything. |
+| `--nodeeditor-grid-pattern` | `gridPattern` | grid pattern | `lines` | `lines`, `dots`, `crosses` or `none`. |
 | `--nodeeditor-grid-minor-color` | `gridMinorColor` | color | `#272b32` | The thin grid lines. |
 | `--nodeeditor-grid-major-color` | `gridMajorColor` | color | `#323843` | The stronger grid lines. |
-| `--nodeeditor-grid-spacing` | `gridSpacing` | number | `20` | World units between minor lines; above 0. |
-| `--nodeeditor-grid-major-every` | `gridMajorEvery` | number | `5` | Every n-th line is a major one; a whole number, 1 or more. |
+| `--nodeeditor-grid-mark-color` | `gridMarkColor` | color | `#454c59` | Grid dots and crosses. |
+| `--nodeeditor-grid-spacing` | `gridSpacing` | number | `20` | World units between lines or points of the base level; the other levels are this times n, n², … or divided by n, n², … Above 0. |
+| `--nodeeditor-grid-major-every` | `gridMajorEvery` | number | `5` | Every n-th line is a major one, and the step from one grid level to the next; a whole number, 1 or more. |
 | `--nodeeditor-node-fill` | `nodeFill` | color | `#2f3540` | The body of a node. |
 | `--nodeeditor-node-stroke` | `nodeStroke` | color | `#8a94a6` | The outline of a node. |
 | `--nodeeditor-node-line-width` | `nodeLineWidth` | number | `1.5` | Outline width; 0 or more; pixels while `screenSpaceLines` is on, world units otherwise. |

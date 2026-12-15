@@ -23,6 +23,7 @@ import {
   inRange,
   parseCssDash,
   parseCssNumber,
+  parseGridPattern,
   parsePortShape,
 } from "./token-registry.js";
 import type { ThemeInput } from "./tokens.js";
@@ -127,6 +128,11 @@ export function createCssThemeReader(root: HTMLElement): CssThemeReader {
           case "portShape": {
             const shape = parsePortShape(text);
             if (shape !== undefined) out[spec.key] = shape;
+            return;
+          }
+          case "gridPattern": {
+            const pattern = parseGridPattern(text);
+            if (pattern !== undefined) out[spec.key] = pattern;
             return;
           }
         }
