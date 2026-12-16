@@ -11,6 +11,9 @@ import {
   F_SMALL,
   F_TYPICAL,
   type FixtureSpec,
+  fixtureNodeId,
+  gridColumns,
+  worldSize,
 } from "./fixture-specs.js";
 import { generateFixture } from "./generate-fixture.js";
 
@@ -29,6 +32,21 @@ describe("seeded fixtures", () => {
       expect(snap.connections).toHaveLength(spec.connections);
     },
   );
+
+  it("node ids follow fixtureNodeId in generation order, and every node sits in the grid worldSize reports", () => {
+    const snap = generateFixture(F_TYPICAL, DEFAULT_SEED);
+    expect(snap.nodes.map((n) => n.id)).toEqual(
+      snap.nodes.map((_, i) => fixtureNodeId(i)),
+    );
+    const { w, h } = worldSize(F_TYPICAL);
+    expect(w).toBe(gridColumns(F_TYPICAL) * F_TYPICAL.pitch);
+    for (const n of snap.nodes) {
+      expect(n.position.x).toBeGreaterThan(0);
+      expect(n.position.x).toBeLessThan(w);
+      expect(n.position.y).toBeGreaterThan(0);
+      expect(n.position.y).toBeLessThan(h);
+    }
+  });
 
   it("F-TYPICAL averages about four ports per node", () => {
     const snap = generateFixture(F_TYPICAL, DEFAULT_SEED);

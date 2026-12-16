@@ -72,8 +72,18 @@ export function customSpec(nodes: number, connectionsPerNode = 2): FixtureSpec {
 /** Fixed seed used by every committed benchmark run. */
 export const DEFAULT_SEED = 20261029;
 
+/** Number of grid columns the generator lays a fixture out in (about 1.6 times wider than tall). */
+export function gridColumns(spec: FixtureSpec): number {
+  return Math.max(1, Math.ceil(Math.sqrt(spec.nodes * 1.6)));
+}
+
+/** The snapshot id of the node at `index` in generation order (row by row). */
+export function fixtureNodeId(index: number): string {
+  return `n${index + 1}`;
+}
+
 /** World extent of a fixture laid out by the generator. */
 export function worldSize(spec: FixtureSpec): { w: number; h: number } {
-  const cols = Math.ceil(Math.sqrt(spec.nodes * 1.6));
+  const cols = gridColumns(spec);
   return { w: cols * spec.pitch, h: Math.ceil(spec.nodes / cols) * spec.pitch };
 }

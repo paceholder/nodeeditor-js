@@ -4,6 +4,7 @@
  * frames at all even with the stats panel open.
  */
 import type { ViewHandle } from "@paceholder/nodeeditor-js/view";
+import { summarize } from "../report/stats.js";
 
 export interface IntervalStats {
   readonly frames: number;
@@ -35,17 +36,15 @@ const SLOW_MS = 16.7;
 export function summarizeIntervals(values: readonly number[]): IntervalStats {
   if (values.length === 0)
     return { frames: 0, fps: 0, p50: 0, p95: 0, p99: 0, max: 0, slow: 0 };
-  const sorted = [...values].sort((a, b) => a - b);
-  const at = (p: number): number =>
-    sorted[Math.max(0, Math.ceil((p / 100) * sorted.length) - 1)] ?? 0;
+  const { p50, p95, p99 } = summarize(values);
   const mean = values.reduce((a, b) => a + b, 0) / values.length;
   return {
     frames: values.length,
     fps: 1000 / mean,
-    p50: at(50),
-    p95: at(95),
-    p99: at(99),
-    max: sorted[sorted.length - 1] ?? 0,
+    p50,
+    p95,
+    p99,
+    max: values.reduce((m, v) => Math.max(m, v), 0),
     slow: values.filter((v) => v > SLOW_MS).length,
   };
 }

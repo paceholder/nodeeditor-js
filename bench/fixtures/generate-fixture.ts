@@ -15,7 +15,11 @@ import type {
   PortSnapshot,
   QuarterTurns,
 } from "@paceholder/nodeeditor-js";
-import type { FixtureSpec } from "./fixture-specs.js";
+import {
+  type FixtureSpec,
+  fixtureNodeId,
+  gridColumns,
+} from "./fixture-specs.js";
 import { createPrng, type Prng } from "./prng.js";
 
 export const SYMBOL_TYPE_KEY = "bench-symbol";
@@ -67,7 +71,7 @@ function buildNode(
       typeKey: info.typeKey,
     });
   }
-  const id = `n${index + 1}`;
+  const id = fixtureNodeId(index);
   if (isSymbol) {
     const rotation = prng.int(4) as QuarterTurns;
     const mirrored = prng.chance(0.5);
@@ -117,7 +121,7 @@ export function generateFixture(
   seed: number,
 ): GraphSnapshot {
   const prng = createPrng(seed);
-  const cols = Math.max(1, Math.ceil(Math.sqrt(spec.nodes * 1.6)));
+  const cols = gridColumns(spec);
   let portCounter = 0;
   const nextPort = (): number => ++portCounter;
   const nodes: NodeSnapshot[] = [];
@@ -170,8 +174,8 @@ export function generateFixture(
     const toNode = from === pa ? b : a;
     connections.push({
       id: `c${connections.length + 1}`,
-      from: { node: `n${fromNode + 1}`, port: from.id },
-      to: { node: `n${toNode + 1}`, port: to.id },
+      from: { node: fixtureNodeId(fromNode), port: from.id },
+      to: { node: fixtureNodeId(toNode), port: to.id },
     });
   }
 
