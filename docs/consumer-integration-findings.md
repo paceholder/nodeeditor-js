@@ -146,6 +146,32 @@ Found while running the first consumer editor. None blocks the consumer.
 | Assets and snapshots | Icon assets belong to the snapshot. A new snapshot replaces them, so an icon shown outside the document, such as the drop ghost, loses its asset on each snapshot swap. The consumer registers it again on every pointer move. | A view-level asset registry, for example `view.assets.register(key, svg)`. It is idempotent and independent of snapshots, and keys are content hashes. The consumer registers each icon once. Texture caches in PixiJS and Konva work this way. Why: a document changes often (every edit builds a new snapshot), while an icon image changes rarely. Tying one to the other forces a host to re-add images that did not change. It also makes anything drawn outside the document, such as a drag preview from a palette, depend on the timing of snapshot swaps. A separate registry removes that coupling, and a content-hash key makes repeated registration free. |
 | Colours per kind in CSS | Not possible with custom properties. | None. The answer stands: keep it in code. |
 
+### Kind of a new connection (2026-12-16, open)
+
+The kind of a connection decides its colour and its width and dash overrides (`typeOverrides`). A connection that the user draws gets its kind from `proposal.kind ?? "default"`. Nothing in the library derives the kind from the ports.
+
+**Problem.** The default policy refuses ports with different `typeKey`. So in a typed graph the two ports of a connection share one type, and that type is the natural kind of the wire (an electrical port gives an electrical wire; a signal port, a signal wire). The host knows this, but the library does not use it:
+- While the user draws a new wire, no plan exists, so the wire has the general colour. The finished wire changes colour.
+- A connection that the gesture creates has kind `default` until the host sets a different one. A host with a backend that decides the kind only shows the right colour after the backend answers.
+- The host sets a neutral general colour, which is a visible compromise in every theme.
+
+**Options.**
+
+| Option | Fit | Cost | Risk | Verdict |
+| ------ | --- | ---- | ---- | ------- |
+| A. The default kind is the shared `typeKey`, not `"default"` | Matches the equal-type rule of the default policy. No new API. | One line in the default policy. Docs and tests. | Changes the kind of existing graphs that rely on `"default"`. A minor version in 0.x allows it. A custom policy is not affected. | Good default, not enough alone. |
+| B. A policy option `kindOf(from, to)`, used when the proposal has no kind | Covers custom rules, for example converters, where the two types differ. | A small option, opt-in. | None for existing code. The host must write it. | Needed for non-trivial hosts. |
+| C. A port-level hint, for example `kindOfPort(port)`, used by the view while the wire has no target | Colours the wire from the first pixel. | A second function, or a rule that B is called with the start port for both arguments. | Two ways to give one fact. Hosts with pair-dependent kinds can only answer approximately. | Only if B alone is not enough. |
+| D. No change. The host sets a neutral colour and fixes the kind after the backend answers | Library stays as it is. | None. | Every typed host repeats the same compromise. | Acceptable, but the weakest. |
+
+**Reasoning.**
+- The need is general. Any editor with typed ports (shader graphs, audio graphs, flow tools) colours a wire by its type.
+- A and B are cheap and independent. A makes the common case work with no host code. B is the escape hatch.
+- C adds the most surface for the least gain. Ask for it only if the colour of the wire being drawn matters before the pointer is on a target port.
+- The view should keep one rule for "what kind does this wire have": the proposal's kind, else `kindOf`, else the shared `typeKey`. Then the drawn wire, the created wire and the reconnected wire agree.
+
+**Suggested request.** Do A and B. Leave C until a host shows that it needs it.
+
 ### Answers to the suggestions
 
 | Topic | Answer |
@@ -163,7 +189,7 @@ Found while running the first consumer editor. None blocks the consumer.
 
 ## Open
 
-Nothing is open for the library. New requests go on a new branch.
+One request is open: the kind of a new connection (see above). Other requests go on a new branch.
 
 ### Consumer reply on assets
 
