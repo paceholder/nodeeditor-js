@@ -36,6 +36,8 @@ export interface BindOptions {
   readonly geometry: GeometryRegistry;
   readonly routes: RouteRegistry;
   readonly zOrder: readonly SceneLayer[];
+  /** Nodes drawn and picked above the others: the selected ones. */
+  readonly raised?: (id: string) => boolean;
   readonly markDirty: (...layers: readonly LayerName[]) => void;
 }
 
@@ -48,6 +50,7 @@ export function bindModel(
     registry: options.geometry,
     routes: options.routes,
     layerOrder: options.zOrder,
+    ...(options.raised ? { raised: options.raised } : {}),
   });
   const dirty = (): void => options.markDirty("scene");
   const offs = [

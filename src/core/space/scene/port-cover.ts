@@ -4,6 +4,7 @@
  * both take that rule from here.
  */
 
+import type { NodeId } from "../../base/ids/ids.js";
 import { applyPoint } from "../geometry/affine.js";
 import { shapeContains } from "../geometry/shapes.js";
 import type { Point } from "../geometry/spaces.js";
@@ -18,6 +19,16 @@ export function portsFollowNodes(layers: readonly string[]): boolean {
 /** Whether `point` lies on the body of `node`, edge included. */
 export function nodeContains(node: NodeEntry, point: Point<"world">): boolean {
   return shapeContains(node.hitShape, applyPoint(node.toLocal, point));
+}
+
+/** Whether a node is drawn above all the nodes that are not, whatever their `z`. */
+export type Raised = (node: NodeId) => boolean;
+
+/** Whether `a` is painted after `b`. */
+export function isAbove(a: NodeEntry, b: NodeEntry, raised?: Raised): boolean {
+  if (raised && raised(a.id) !== raised(b.id)) return raised(a.id);
+  if (a.record.z !== b.record.z) return a.record.z > b.record.z;
+  return a.seq > b.seq;
 }
 
 /** World units; far below anything drawn. */

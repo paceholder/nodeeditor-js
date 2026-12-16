@@ -25,7 +25,12 @@ import {
   compareKeys,
   type SpatialIndex,
 } from "../spatial-index/spatial-index.js";
-import { nodeContains, nodeCovers } from "./port-cover.js";
+import {
+  isAbove,
+  nodeContains,
+  nodeCovers,
+  type Raised,
+} from "./port-cover.js";
 import type { ConnectionEntry, NodeEntry } from "./scene-entries.js";
 import type { IndexedRef } from "./scene-index.js";
 
@@ -72,6 +77,8 @@ export interface PickSource {
   readonly defaultOrder: readonly HitKind[];
   /** Nodes hide the ports of the nodes painted beneath them. */
   readonly nodesCoverPorts: boolean;
+  /** Nodes drawn above the rest. */
+  readonly raised?: Raised | undefined;
 }
 
 export const DEFAULT_TOLERANCE_PX = 4;
@@ -79,6 +86,8 @@ export const DEFAULT_TOLERANCE_PX = 4;
 interface Scored {
   readonly hit: HitCandidate;
   readonly layer: number;
+  /** 1 for a raised node and its ports. */
+  readonly up: number;
   readonly z: number;
   readonly seq: number;
   readonly dist: number;
@@ -88,6 +97,7 @@ interface Scored {
 function compareScored(a: Scored, b: Scored): number {
   return (
     a.layer - b.layer ||
+    b.up - a.up ||
     b.z - a.z ||
     b.seq - a.seq ||
     a.dist - b.dist ||
@@ -128,7 +138,7 @@ export function pickAt(
     if (!ref) continue;
     if (ref.kind === "node") {
       nodes.push(ref.entry);
-      scoreBody(ref.entry, point, rank, found);
+      scoreBody(ref.entry, point, rank, found, source.raised);
       continue;
     }
     const entry = ref.entry;
@@ -142,7 +152,7 @@ export function pickAt(
   if (ports) {
     const covering = source.nodesCoverPorts ? nodes : [];
     for (const node of nodes)
-      scorePorts(node, covering, point, zoom.value, rank, found);
+      scorePorts(node, covering, point, zoom.value, rank, found, source.raised);
   }
   return found.sort(compareScored).map((s) => s.hit);
 }
@@ -154,6 +164,7 @@ function connectionHit(
   return {
     hit: { kind: "connection", connectionId: entry.id },
     layer: rank("connection"),
+    up: 0,
     z: 0,
     seq: entry.seq,
     dist: 0,
@@ -168,16 +179,20 @@ function scorePorts(
   zoom: number,
   rank: (kind: HitKind) => number,
   out: Scored[],
+  raised: Raised | undefined,
 ): void {
   for (const a of entry.anchors) {
     const dist = Math.hypot(point.x - a.position.x, point.y - a.position.y);
     if (
       dist <= a.captureRadiusPx / zoom &&
-      !covering.some((n) => isAbove(n, entry) && nodeCovers(n, a.position))
+      !covering.some(
+        (n) => isAbove(n, entry, raised) && nodeCovers(n, a.position),
+      )
     ) {
       out.push({
         hit: { kind: "port", nodeId: entry.id, portId: a.portId },
         layer: rank("port"),
+        up: raised?.(entry.id) ? 1 : 0,
         z: entry.record.z,
         seq: entry.seq,
         dist,
@@ -187,23 +202,18 @@ function scorePorts(
   }
 }
 
-/** Whether `a` is painted after `b`. */
-function isAbove(a: NodeEntry, b: NodeEntry): boolean {
-  return (
-    a.record.z - b.record.z > 0 || (a.record.z === b.record.z && a.seq > b.seq)
-  );
-}
-
 function scoreBody(
   entry: NodeEntry,
   point: Point<"world">,
   rank: (kind: HitKind) => number,
   out: Scored[],
+  raised: Raised | undefined,
 ): void {
   if (nodeContains(entry, point)) {
     out.push({
       hit: { kind: "node", nodeId: entry.id },
       layer: rank("node"),
+      up: raised?.(entry.id) ? 1 : 0,
       z: entry.record.z,
       seq: entry.seq,
       dist: 0,
