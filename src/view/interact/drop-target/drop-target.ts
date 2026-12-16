@@ -33,6 +33,7 @@ export interface DropTargetDeps {
     clientX: number,
     clientY: number,
   ) => Point<"world"> | undefined;
+  /** The grid step that applies to the ghost (see `activeGridStep`); `undefined` snaps nothing. */
   readonly gridStep: () => number | undefined;
   readonly locked: () => boolean;
   /**

@@ -83,6 +83,14 @@ describe("drop target for content dragged in from outside", () => {
     ]);
   });
 
+  it("with the off snapping mode the ghost follows the pointer even with a grid step", async () => {
+    const { view, at } = mounted({
+      input: { toolOptions: { gridStep: 20, snapMode: "off" } },
+    });
+    const result = view.dropTarget.update(...at(203, 157), item());
+    expect(result.position).toEqual({ x: 203, y: 157 });
+  });
+
   it("release raises exactly one event and clears the ghost", async () => {
     const { view, drops, at } = mounted();
     view.dropTarget.update(...at(200, 150), item());

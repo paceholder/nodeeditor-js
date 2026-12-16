@@ -21,12 +21,9 @@ import {
   type SelectionChange,
   type SelectionKey,
 } from "../selection/selection-model.js";
+import { snapMove } from "../snapping/snap-move.js";
 import { type GroupDrop, groupDrop } from "./group-drop.js";
-import {
-  dragOffset,
-  type MoveOrigin,
-  partitionMovable,
-} from "./move-offset.js";
+import { type MoveOrigin, partitionMovable } from "./move-offset.js";
 import {
   keyOf,
   pan,
@@ -151,13 +148,13 @@ function drag(
   input: PointerMoveInput,
   ctx: ToolContext,
 ): Transition<SelectMoveState> {
-  const offset = dragOffset(
-    state.startWorld,
-    input.world,
-    state.anchor,
-    ctx.options.gridStep,
-    input.modifiers.alt,
-  );
+  const { offset } = snapMove({
+    start: state.startWorld,
+    current: input.world,
+    anchor: state.anchor,
+    options: ctx.options,
+    suppress: input.modifiers.alt,
+  });
   return preview(
     { ...state, offset, pointer: input.world, mod: input.modifiers.mod },
     ctx,

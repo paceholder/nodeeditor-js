@@ -3,6 +3,7 @@
  * pixels of viewport space and does not change with zoom or device pixel ratio.
  */
 import { deepFreeze } from "../../platform/deep-freeze.js";
+import type { SnapMode } from "../snapping/snap-mode.js";
 import { type AutoPanOptions, DEFAULT_AUTO_PAN } from "./auto-pan.js";
 
 /** How group frames respond to the pointer. */
@@ -39,7 +40,15 @@ export interface ToolOptions {
   readonly dragThresholdPx: { readonly mouse: number; readonly touch: number };
   /** Connection pick tolerance. */
   readonly pickTolerancePx: number;
-  /** Move snapping grid step in world units; `undefined` disables snapping. */
+  /**
+   * Which snapping the pointer gestures use, one at a time. `grid` snaps node moves, resizes and
+   * the placement of a dragged-in item to `gridStep`; `off` snaps nothing.
+   */
+  readonly snapMode: SnapMode;
+  /**
+   * Grid step in world units; `undefined` means no grid. It is also the step of keyboard
+   * nudging, whatever the snapping mode.
+   */
   readonly gridStep: number | undefined;
   /**
    * Primary-button drag on empty canvas: `pan` scrolls the view and the marquee needs
@@ -95,6 +104,7 @@ export interface ToolOptions {
 export const DEFAULT_TOOL_OPTIONS: ToolOptions = deepFreeze({
   dragThresholdPx: { mouse: 3, touch: 6 },
   pickTolerancePx: 4,
+  snapMode: "grid",
   gridStep: undefined,
   emptyDrag: "pan",
   marquee: "direction",

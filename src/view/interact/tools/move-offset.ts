@@ -1,5 +1,5 @@
-/** Move math for the select/move tool: drag offset, grid snapping, capability split. */
-import type { NodeId, Point, Vec2 } from "../../../core/index.js";
+/** Move math for the select/move tool: the capability split of the selected nodes. */
+import type { NodeId, Vec2 } from "../../../core/index.js";
 import type { ToolContext } from "./tool-types.js";
 
 export interface MoveOrigin {
@@ -10,33 +10,6 @@ export interface MoveOrigin {
    * rotation and mirroring), read at the press. Zero when the scene has no entry.
    */
   readonly corner: Vec2;
-}
-
-/**
- * Offset to apply to every moved node. With snapping on and Alt not held, the top-left of
- * the anchor node's displayed bounds lands on the grid and the others follow by the same
- * offset, which preserves their relative positions (D6).
- */
-export function dragOffset(
-  start: Point<"world">,
-  current: Point<"world">,
-  anchor: MoveOrigin | undefined,
-  gridStep: number | undefined,
-  suppressSnap: boolean,
-): Vec2 {
-  const raw = { x: current.x - start.x, y: current.y - start.y };
-  if (!anchor || gridStep === undefined || gridStep <= 0 || suppressSnap) {
-    return raw;
-  }
-  const snap = (v: number): number => Math.round(v / gridStep) * gridStep;
-  const at = {
-    x: anchor.position.x + anchor.corner.x,
-    y: anchor.position.y + anchor.corner.y,
-  };
-  return {
-    x: snap(at.x + raw.x) - at.x,
-    y: snap(at.y + raw.y) - at.y,
-  };
 }
 
 export interface MovePartition {

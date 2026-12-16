@@ -135,6 +135,17 @@ describe("select/move tool: move", () => {
     expect(pos(h, "a")).toEqual({ x: 46, y: 0 });
   });
 
+  it("in off mode a drag follows the pointer exactly even with a grid step (snapping mode)", () => {
+    const h = createToolHarness({
+      nodes: [cornerNode("a", 0, 0)],
+      options: { gridStep: 10, snapMode: "off" },
+    });
+    h.down({ x: 20, y: 10 });
+    h.move({ x: 63, y: 10 });
+    h.up({ x: 63, y: 10 });
+    expect(pos(h, "a")).toEqual({ x: 43, y: 0 });
+  });
+
   it("snapping the node's corner puts the displayed top-left on the grid", () => {
     // 60 by 40 node whose top-left is (3, 7): its centre is (33, 27).
     const h = createToolHarness({

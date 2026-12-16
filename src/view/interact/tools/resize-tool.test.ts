@@ -46,6 +46,30 @@ const sizeOf = (
   id: string,
 ) => h.model.reader.getNode(N(id))?.size;
 
+describe("resize tool snapping mode", () => {
+  /** Drag the bottom-right handle of a 40 x 20 node by (+13, +7). */
+  function resizeWith(options: NonNullable<HarnessOptions["options"]>) {
+    const h = fixture(true, { options });
+    h.selection.replace([nodeKey(N("a"))]);
+    h.down({ x: 38, y: 18 });
+    h.move({ x: 51, y: 25 });
+    h.up({ x: 51, y: 25 });
+    return sizeOf(h, "a");
+  }
+
+  it("in grid mode the moving corner snaps to the grid step", () => {
+    // The corner starts at (40, 20); 13 and 7 more put it near (53, 27) and snapping lands on (50, 30).
+    expect(resizeWith({ gridStep: 10 })).toEqual({ width: 50, height: 30 });
+  });
+
+  it("in off mode the size follows the pointer exactly even with a grid step", () => {
+    expect(resizeWith({ gridStep: 10, snapMode: "off" })).toEqual({
+      width: 53,
+      height: 27,
+    });
+  });
+});
+
 describe("resize tool", () => {
   it("idle, pressed, dragging, idle: one commit over 100 moves", () => {
     const h = fixture();
