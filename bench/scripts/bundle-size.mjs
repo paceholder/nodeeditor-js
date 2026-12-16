@@ -1,6 +1,6 @@
 // Bundle-size report: bundles each entry point the way a consumer would
 // (minified ESM, React external) and reports gzip size against the budgets.
-// Usage: node scripts/bundle-size.mjs [--enforce]
+// Usage: node bench/scripts/bundle-size.mjs [--enforce]
 // Env overrides (KiB): BUNDLE_BUDGET_CORE_KIB, BUNDLE_BUDGET_VIEW_KIB.
 import { mkdirSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -8,7 +8,7 @@ import { gzipSync } from "node:zlib";
 import { build } from "esbuild";
 import { defaultBudgets, evaluate, KIB, shouldFail } from "./bundle-budget.mjs";
 
-const root = fileURLToPath(new URL("..", import.meta.url));
+const root = fileURLToPath(new URL("../..", import.meta.url));
 const ENTRIES = [
   { entry: "core", path: "src/core/index.ts" },
   { entry: "view", path: "src/view/index.ts" },
@@ -50,7 +50,7 @@ for (const r of results) {
   );
 }
 
-const dir = new URL("../bench/.results/", import.meta.url);
+const dir = new URL("../.results/", import.meta.url);
 mkdirSync(dir, { recursive: true });
 writeFileSync(
   new URL("bundle.json", dir),

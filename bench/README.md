@@ -4,6 +4,7 @@ Seeded fixtures, headless and browser benchmarks, and a bundle-size report for t
 performance requirements. Nothing here
 ships in the package (`files: ["dist"]`). The measurement code imports the public entry
 points only (`@paceholder/nodeeditor-js`, `@paceholder/nodeeditor-js/view`, `@paceholder/nodeeditor-js/view/advanced`).
+The scripts that run them (baseline, bundle size, keep-awake) are in `bench/scripts/`.
 
 ## Running
 
@@ -11,7 +12,7 @@ points only (`@paceholder/nodeeditor-js`, `@paceholder/nodeeditor-js/view`, `@pa
 | --- | --- |
 | `npm run bench` | Builds, then runs the headless benches (Node) on F-LARGE: validate, load, export, diff, scene and index build, culling query, picking, one-node patch; and a one-node snapshot push into 500 and 5000 node snapshot models. |
 | `npm run bench:browser` | Builds, then runs the browser workloads and the idle probe in the installed Google Chrome (headless, both device pixel ratios). Quick by default; `BENCH_QUICK=0` runs full length. |
-| `npm run bench:size` | Bundles `core`, `view`, `advanced` (`@paceholder/nodeeditor-js/view/advanced`) and `react` like a consumer would and prints gzip sizes against the budgets (`advanced` and `react` have none). `view` bundles only the core code it uses, since it does not re-export core. `node scripts/bundle-size.mjs --enforce` exits non-zero on overrun. |
+| `npm run bench:size` | Bundles `core`, `view`, `advanced` (`@paceholder/nodeeditor-js/view/advanced`) and `react` like a consumer would and prints gzip sizes against the budgets (`advanced` and `react` have none). `view` bundles only the core code it uses, since it does not re-export core. `node bench/scripts/bundle-size.mjs --enforce` exits non-zero on overrun. |
 | `npm run bench:baseline` | The full run: all of the above at full duration, then writes `bench/baseline/<date>-<browser>.json` and `SUMMARY.md`. |
 | `npm run test:bench` | Unit tests of the fixtures, statistics, baseline writer and budget logic. `npm test` does not include them. |
 
@@ -21,7 +22,7 @@ workload, about 5 min per ratio; `npm run bench:baseline` always runs full lengt
 results are marked as such and the baseline writer refuses them.
 
 On macOS, `bench:browser` and `bench:baseline` hold a `caffeinate -d -i` assertion for
-the length of the run (`scripts/keep-awake.mjs`) and warn when the machine is on battery.
+the length of the run (`bench/scripts/keep-awake.mjs`) and warn when the machine is on battery.
 If the display turns off mid-run, Chrome drops the test runner's connection ("Browser
 connection was closed while running tests"), headed or headless, and idle system sleep
 follows; on battery the CPU is throttled and the numbers are not comparable.

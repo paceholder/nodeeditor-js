@@ -3,7 +3,7 @@
 // headless), and the idle system sleep that follows stops the run. On battery, macOS also
 // lowers CPU performance, so the numbers would not be comparable; that only warns.
 // Elsewhere this does nothing. As a CLI it runs the given command:
-//   node scripts/keep-awake.mjs npx vitest run ...
+//   node bench/scripts/keep-awake.mjs npx vitest run ...
 import { spawn, spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
@@ -30,7 +30,9 @@ export function keepAwake() {
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const [cmd, ...args] = process.argv.slice(2);
   if (!cmd) {
-    console.error("usage: node scripts/keep-awake.mjs <command> [args...]");
+    console.error(
+      "usage: node bench/scripts/keep-awake.mjs <command> [args...]",
+    );
     process.exit(2);
   }
   keepAwake();
