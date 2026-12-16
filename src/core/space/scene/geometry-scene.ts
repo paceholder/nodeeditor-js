@@ -35,6 +35,7 @@ import {
   type PickOptions,
   pickAt,
 } from "./picking.js";
+import { portsFollowNodes } from "./port-cover.js";
 import {
   buildConnectionEntry,
   buildNodeEntry,
@@ -82,6 +83,11 @@ export interface GeometryScene {
   group(id: GroupId): GroupEntry | undefined;
   /** Group entries in document order; with `rect`, only frames intersecting it. */
   groups(rect?: Rect<"world">): readonly GroupEntry[];
+  /**
+   * Whether each node hides the ports of the nodes beneath it: true when ports directly
+   * follow nodes in the layer order, as by default. A painter follows it.
+   */
+  readonly nodesCoverPorts: boolean;
   /** Padding, title strip and lock target sizes the frames are built with. */
   readonly groupMetrics: GroupFrameMetrics;
   /**
@@ -246,6 +252,7 @@ export function createGeometryScene(
   );
 
   const pickOrder: readonly HitKind[] = [...layers].reverse();
+  const nodesCoverPorts = portsFollowNodes(layers);
 
   return {
     node: (id) => nodes.get(id),
@@ -253,6 +260,7 @@ export function createGeometryScene(
     group: (id) => groups.get(id),
     groups: (rect) => (rect ? groups.inRect(rect) : groups.list()),
     groupMetrics,
+    nodesCoverPorts,
     project(id, change) {
       const record = reader.getNode(id);
       if (!record) return undefined;
@@ -270,6 +278,7 @@ export function createGeometryScene(
           lookup: index.lookup,
           maxCaptureRadiusPx: () => maxCapture,
           defaultOrder: pickOrder,
+          nodesCoverPorts,
         },
         point,
         o,

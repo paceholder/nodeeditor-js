@@ -115,3 +115,33 @@ describe("direct port lookup while painting", () => {
     scene.dispose();
   });
 });
+
+describe("a node covers the ports of the nodes beneath it", () => {
+  it("each node is painted with its own ports before the node above it", () => {
+    const model = buildModel([
+      { id: "low", x: 0, y: 0, ports: [{ id: "lowPort" }] },
+      { id: "high", x: 20, y: 0, z: 1, ports: [{ id: "highPort" }] },
+    ]);
+    const painted: string[] = [];
+    const painters = createPainterRegistries();
+    painters.nodes.register("t", {
+      paint: (_c, input) => void painted.push(input.node.id),
+    });
+    painters.portGlyphs.replace("k", {
+      paint: (_c, input) => void painted.push(input.port.id),
+    });
+    paintScene(
+      nullContext(),
+      {
+        reader: model.reader,
+        scene: createGeometryScene(model),
+        painters,
+        zOrder: DEFAULT_Z_ORDER,
+        state: EMPTY_VIEW_STATE,
+        assets: createAssetService(),
+      },
+      setup(0).frame,
+    );
+    expect(painted).toEqual(["low", "lowPort", "high", "highPort"]);
+  });
+});

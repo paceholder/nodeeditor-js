@@ -367,3 +367,40 @@ describe("hidden ports are not pickable", () => {
     expect(scene.pick(outside, { zoom: 0.1, ports: false })).toEqual([]);
   });
 });
+
+describe("a node covers the ports of the nodes beneath it", () => {
+  // Positions are node centers: `low` has its port at (20, 0); `high` is painted above it.
+  const stacked = (x: number) =>
+    buildModel([
+      {
+        id: "low",
+        x: 0,
+        y: 0,
+        ports: [{ id: "p", placement: { x: 1, y: 0.5 } }],
+      },
+      { id: "high", x, y: 0, z: 1 },
+    ]);
+  const kinds = (model: ReturnType<typeof stacked>, order?: "portsLast") =>
+    createGeometryScene(model, {
+      ...(order ? { layerOrder: ["node", "connection", "port"] } : {}),
+    })
+      .pick(
+        { x: 20, y: 0 } as Parameters<
+          ReturnType<typeof createGeometryScene>["pick"]
+        >[0],
+        { zoom: 1 },
+      )
+      .map((h) => h.kind);
+
+  it("a port under a higher node is not picked, the node above it is", () => {
+    expect(kinds(stacked(20))).toEqual(["node", "node"]);
+  });
+
+  it("a port on the edge of a higher node is still picked", () => {
+    expect(kinds(stacked(40))[0]).toBe("port");
+  });
+
+  it("ports drawn as their own layer above everything are covered by no node", () => {
+    expect(kinds(stacked(20), "portsLast")[0]).toBe("port");
+  });
+});
