@@ -44,7 +44,7 @@ first, then fixes only what fails, and records known limits.
   unbindable and rebindable shortcuts, host bare keys, text fields never trigger commands;
   pointer capture and pen/touch drags (with the existing lost-release, context-menu and
   touch-pinch cancellation); 50 to 500 node benchmark, plus a 2000
-  node stress case, on the harness from the React Flow comparison rule; rounded bends and port offset on the
+  node stress case, on the existing benchmark harness; rounded bends and port offset on the
   orthogonal router; accessibility limits recorded (the root already has the role
   `application`, a role description and a `label` mount option; keyboard navigation is
   proposed separately in `add-keyboard-navigation`).
@@ -69,8 +69,34 @@ None.
   `add-consumable-package`).
 - `performance`: typical host sizes and a stress size.
 
-Requirements implemented or refined: the theme tokens and overrides rule, the per-connection style at runtime rule, the rule that glyph, target, label and anchor are separate, the image-symbol port normals and capture radius rule, the image-symbol node preset rule and the screen-space tolerances rule,
-the hover repaint on request rule, the initial fit and zoom limits rule, the fit on first content rule, the level of detail rule, the label hiding by zoom rule, the selection rule, the group movement and snapping rule, the resize handle rule, the input scoping rule, the one committed edit per gesture rule, the selection change origin rule, the shortcut unbinding and focus scope rule, the one step per held key rule, the shortcuts on non-Latin layouts rule, the asset service with host resolver rule, the host-supplied symbol images rule, the built-in route modes rule, the examples rule, the external drop example rule, the React Flow comparison rule and the typical host sizes rule.
+Requirements implemented or refined, each named by its rule:
+
+- Theme tokens and overrides
+- Per-connection style at runtime
+- Glyph, target, label and anchor are separate
+- Image-symbol port normals and capture radius
+- Image-symbol node preset
+- Screen-space tolerances
+- Hover repaint on request
+- Initial fit and zoom limits
+- Fit on first content
+- Level of detail
+- Label hiding by zoom
+- Selection
+- Group movement and snapping
+- Resize handle
+- Input scoping
+- One committed edit per gesture
+- Selection change origin
+- Shortcut unbinding and focus scope
+- One step per held key
+- Shortcuts on non-Latin layouts
+- Asset service with host resolver
+- Host-supplied symbol images
+- Built-in route modes
+- Examples
+- External drop example
+- Typical host sizes
 
 ## Impact
 

@@ -54,7 +54,7 @@ rule in words; known limits written down.
   A host binding states `repeat` like the defaults; a host that rebinds nudge keeps one step
   per held key only if it sets `repeat: false`, and the guide says so.
 - D6 Performance: record numbers for 50, 200 and 500 node fixtures, plus a 2000-node stress
-  fixture, with the existing harness from the React Flow comparison rule; no new budgets unless the result is far outside
+  fixture, with the existing benchmark harness; no new budgets unless the result is far outside
   the existing ones. The sizes are planning values to confirm against real documents.
 - D8 Symbols: hosts hand over SVG data URIs of different sizes, already tinted. Each tint has
   its own asset key; the resolver returns the picture. Placement fractions use the picture's
@@ -94,7 +94,7 @@ rule in words; known limits written down.
 ## Settled Questions
 
 - Origin field: `origin: "user" | "api" | "model"` (D3).
-- The benchmark reuses the harness from the React Flow comparison rule; no separate comparison setup.
+- The benchmark reuses the existing benchmark harness; no separate setup.
 
 ## Open Questions
 

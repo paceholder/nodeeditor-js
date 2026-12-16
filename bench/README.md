@@ -171,9 +171,7 @@ To add a fixture:
    the visible count where you want it).
 
 Fixture snapshots hold node positions, sizes, ports and connection endpoints only, so a
-converter to React Flow nodes, edges and handles can be added without touching the
-generator. That converter, and the side-by-side comparison, are planned for
-Slice E.
+converter to another editor's data format can be added without touching the generator.
 
 ## Interactive demo
 

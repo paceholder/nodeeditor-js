@@ -9,3 +9,4 @@ bench/.results/
 demo-perf-dist/
 .claude/
 *.tgz
+docs/scratch/
