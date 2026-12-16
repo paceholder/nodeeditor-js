@@ -50,7 +50,7 @@ sequenceDiagram
   A->>B: one atomic batch per submission
   B-->>A: stored or refused
   A-->>M: { status: "accepted" } or { status: "rejected", rejection }
-  M-->>U: settled (accepted: nothing to redraw; rejected: rolled back)
+  M-->>U: settled (accepted: nothing to redraw. rejected: rolled back)
   B-->>A: change notification
   A->>B: read the whole graph
   A->>M: syncGraph(toSnapshot(doc), doc.version)
