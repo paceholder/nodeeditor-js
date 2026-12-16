@@ -58,6 +58,21 @@ missed target.
   events arrive. The result lies between one and two display periods plus the work done,
   so on a 60 Hz display the 33 ms target means "no dropped frame". It is not photon
   latency.
+- `mainThreadMsPerFrame`: the page's main-thread task time over a whole workload run,
+  warm-up included, divided by the frames drawn, from Chrome's own counters (CDP
+  `Performance.getMetrics`). The frame interval cannot go below the display period, so a
+  frame that takes 2 ms and one that takes 12 ms both show 16.7; this metric tells them
+  apart. It includes the harness's own event dispatch. One value per repeat.
+- Scale sweep (`scale.browser.test.ts`): F-TYPICAL (1k), F-LARGE (10k) and F-HUGE (20k
+  nodes) in three views: `close` (zoom 1, about 120 nodes in view), `mid` (zoom 0.4,
+  several hundred nodes with their ports) and `fit` (every node). Workloads are named
+  `scale-<view>-<gesture>`: pan and zoom in every view, drag in close and mid; the zoom
+  sweep covers 0.8 to 1.25 times the view's zoom. Close and mid are also panned with an
+  HTML input field over every node in view (fixture name plus `html`; `fields.ts`, attached
+  and removed as the view moves, none below zoom 0.4). `scale-memory` has one reading per
+  fixture after a garbage collection: `heapMB`, `domNodes` and `mountMs` (snapshot load to
+  first painted frame). The README tables are copied from these rows. A full-length run of
+  the sweep takes about 20 minutes per device pixel ratio.
 - `pickMs`: one `ViewHandle.pick` call per frame at the pointer position, timed with
   `performance.now()` (100 microsecond resolution; values of 0.1 are the floor).
 - The headless rows (`runtime: node`) are evidence only; the budgets from the query and update budgets rule are judged on
@@ -126,7 +141,7 @@ not yet profiled.
 ## Fixtures
 
 `bench/fixtures/` holds a mulberry32 PRNG, the specs (`F-SMALL` 100 nodes and 200
-connections, `F-TYPICAL` 1k and 2k, `F-LARGE` 10k and 20k, `F-LIVE` declared only), and
+connections, `F-TYPICAL` 1k and 2k, `F-LARGE` 10k and 20k, `F-HUGE` 20k and 40k, `F-LIVE` declared only), and
 `generateFixture(spec, seed)`, which returns a plain `GraphSnapshot`. The same seed gives
 an identical snapshot, so the fixture is the spec plus the seed (`DEFAULT_SEED`), never a
 committed JSON file. The generator imports types only; `fixture-types.ts` and

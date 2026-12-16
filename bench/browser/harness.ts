@@ -50,6 +50,8 @@ export interface Samples {
   readonly frameIntervalMs: number[];
   readonly latencyMs: number[];
   readonly pickMs: number[];
+  /** One value per run: main-thread busy time per drawn frame, warm-up included. */
+  readonly mainThreadMsPerFrame: number[];
   nodes: number;
   paths: number;
 }
@@ -57,6 +59,8 @@ export interface Samples {
 export interface Mounted {
   readonly view: ViewHandle;
   readonly model: GraphModel;
+  /** Time from loading the snapshot into a model to the first painted frame, ms. */
+  readonly mountMs: number;
   readonly dispose: () => void;
 }
 
@@ -78,6 +82,12 @@ export function centred(spec: FixtureSpec, zoom: number) {
     panX: VIEW_SIZE.width / 2 - (w / 2) * zoom,
     panY: VIEW_SIZE.height / 2 - (h / 2) * zoom,
   };
+}
+
+/** The zoom at which the whole fixture is visible, with a 5% margin. */
+export function fitZoom(spec: FixtureSpec): number {
+  const { w, h } = worldSize(spec);
+  return Math.min(VIEW_SIZE.width / w, VIEW_SIZE.height / h) * 0.95;
 }
 
 /** Headed runs emulate viewport and ratio here (see vitest.bench.config.ts). */
@@ -109,15 +119,20 @@ export async function mountFixture(
   const host = document.createElement("div");
   host.style.cssText = `position:fixed;left:0;top:0;width:${VIEW_SIZE.width}px;height:${VIEW_SIZE.height}px;`;
   document.body.append(host);
-  const model = createFixtureModel(generateFixture(spec, seed));
+  const snapshot = generateFixture(spec, seed);
+  const started = performance.now();
+  const model = createFixtureModel(snapshot);
   const view = mountFixtureView(host, model, {
     initialViewport: centred(spec, zoom),
     routes: createFixtureRoutes(routes),
   });
-  await settle(1_500); // first paint plus asynchronous symbol decoding
+  while (view.renderStats().framesPainted === 0) await settle(0);
+  const mountMs = performance.now() - started;
+  await settle(1_500); // asynchronous symbol decoding
   return {
     view,
     model,
+    mountMs,
     dispose() {
       view.dispose();
       host.remove();
@@ -125,12 +140,56 @@ export async function mountFixture(
   };
 }
 
-/** Run one script for warm-up plus `durationMs`, recording after the warm-up. */
-export function runWorkload(
+/** What a mounted fixture holds in memory, read after a garbage collection. */
+export async function footprint(): Promise<{
+  heapMB: number;
+  domNodes: number;
+}> {
+  const client = cdp();
+  await client.send("HeapProfiler.collectGarbage");
+  await client.send("Performance.enable");
+  const { metrics } = await client.send("Performance.getMetrics");
+  const value = (name: string): number =>
+    metrics.find((m) => m.name === name)?.value ?? 0;
+  return {
+    heapMB: value("JSHeapUsedSize") / 1_048_576,
+    domNodes: value("Nodes"),
+  };
+}
+
+/** Main-thread task time of the page so far, in ms, from the browser's own counters. */
+export async function mainThreadBusyMs(): Promise<number> {
+  const client = cdp();
+  await client.send("Performance.enable");
+  const { metrics } = await client.send("Performance.getMetrics");
+  return (metrics.find((m) => m.name === "TaskDuration")?.value ?? 0) * 1000;
+}
+
+/**
+ * Run one script for warm-up plus `durationMs`, recording after the warm-up. Also reports
+ * the main-thread busy time per drawn frame over the whole run: unlike the frame interval,
+ * which cannot go below the display period, it shows how much headroom a frame has.
+ */
+export async function runWorkload(
   view: ViewHandle,
   name: WorkloadName,
   cfg: WorkloadConfig,
   durationMs: number,
+): Promise<Samples> {
+  const busyBefore = await mainThreadBusyMs();
+  const drawn = { frames: 0 };
+  const samples = await runScript(view, name, cfg, durationMs, drawn);
+  const busy = (await mainThreadBusyMs()) - busyBefore;
+  samples.mainThreadMsPerFrame.push(busy / Math.max(1, drawn.frames));
+  return samples;
+}
+
+function runScript(
+  view: ViewHandle,
+  name: WorkloadName,
+  cfg: WorkloadConfig,
+  durationMs: number,
+  drawn: { frames: number },
 ): Promise<Samples> {
   return new Promise((resolve) => {
     const script = createScript(name, view, cfg);
@@ -138,6 +197,7 @@ export function runWorkload(
       frameIntervalMs: [],
       latencyMs: [],
       pickMs: [],
+      mainThreadMsPerFrame: [],
       nodes: 0,
       paths: 0,
     };
@@ -173,6 +233,7 @@ export function runWorkload(
     const frame = (stamp: number): void => {
       const now = performance.now();
       const recording = now - start >= WARMUP_MS;
+      drawn.frames++;
       if (lastFrame !== undefined && recording)
         samples.frameIntervalMs.push(stamp - lastFrame);
       if (lastFrame !== undefined) frameMs = Math.min(stamp - lastFrame, 50);
@@ -206,6 +267,7 @@ export function mergeSamples(parts: readonly Samples[]): Samples {
     frameIntervalMs: parts.flatMap((p) => p.frameIntervalMs),
     latencyMs: parts.flatMap((p) => p.latencyMs),
     pickMs: parts.flatMap((p) => p.pickMs),
+    mainThreadMsPerFrame: parts.flatMap((p) => p.mainThreadMsPerFrame),
     nodes: Math.max(0, ...parts.map((p) => p.nodes)),
     paths: Math.max(0, ...parts.map((p) => p.paths)),
   };
@@ -228,6 +290,7 @@ export function toInputs(
     ["frameIntervalMs", s.frameIntervalMs],
     ["latencyMs", s.latencyMs],
     ["pickMs", s.pickMs],
+    ["mainThreadMsPerFrame", s.mainThreadMsPerFrame],
   ];
   return metrics
     .filter(([, values]) => values.length > 0)

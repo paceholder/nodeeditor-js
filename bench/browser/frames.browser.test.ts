@@ -12,11 +12,11 @@ import {
   F_LARGE,
   F_TYPICAL,
   type FixtureSpec,
-  worldSize,
 } from "../fixtures/fixture-specs.js";
 import {
   browserInfo,
   DURATION_MS,
+  fitZoom,
   fixtureLabel,
   mergeSamples,
   mountFixture,
@@ -26,7 +26,6 @@ import {
   saveBrowserResult,
   settle,
   toInputs,
-  VIEW_SIZE,
 } from "./harness.js";
 import {
   OVERVIEW_WORKLOADS,
@@ -68,8 +67,7 @@ function overviewCase(spec: FixtureSpec): {
   zoom: number;
   cfg: WorkloadConfig;
 } {
-  const { w, h } = worldSize(spec);
-  const zoom = Math.min(VIEW_SIZE.width / w, VIEW_SIZE.height / h) * 0.95;
+  const zoom = fitZoom(spec);
   return { zoom, cfg: { zoomRange: [zoom * 0.8, zoom * 1.25] } };
 }
 

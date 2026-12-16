@@ -37,6 +37,13 @@ export const F_LARGE: FixtureSpec = {
   connections: 20_000,
   ...COMMON,
 };
+/** The largest size the scale benchmark sweeps; the README numbers come from it. */
+export const F_HUGE: FixtureSpec = {
+  name: "F-HUGE",
+  nodes: 20_000,
+  connections: 40_000,
+  ...COMMON,
+};
 /** Declared only: F-TYPICAL plus decorations updating through the adapter. */
 export const F_LIVE: FixtureSpec = {
   ...F_TYPICAL,
@@ -48,6 +55,7 @@ export const FIXTURE_SPECS: readonly FixtureSpec[] = [
   F_SMALL,
   F_TYPICAL,
   F_LARGE,
+  F_HUGE,
   F_LIVE,
 ];
 
