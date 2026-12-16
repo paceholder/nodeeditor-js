@@ -172,6 +172,12 @@ The kind of a connection decides its colour and its width and dash overrides (`t
 
 **Suggested request.** Do A and B. Leave C until a host shows that it needs it.
 
+**Answer (2026-12-16).** Agreed on the need, with two changes to the proposal.
+- The default stays as it is. A wire without a kind keeps the kind `default`, so existing graphs, saved files and themes do not change, and every wire looks the same until the theme has an entry for a kind. Deriving the kind from the port types by default would change stored data and the look of themes that already use port type names as keys.
+- Option B comes as an option of the default policy, `kindOf(from, to)`, used when the proposal has no kind. A policy of your own already sets the kind in its plan. Option A comes as a ready-made function, `kindFromSharedType`, that returns the shared port type, or `default` when the two types differ. So the whole change on your side is `kindOf: kindFromSharedType`, and one `typeOverrides` entry per kind. Colours stay in the theme, one entry per kind, never per pair of types.
+- Option C is not planned. The wire being drawn already takes the colour of its kind once a plan exists (see "Shipped in 0.7.0"). Before the pointer is on a port that gives a plan, it keeps the general colour, because a port has no kind of its own. If that is not enough, say so with the case, and a one-port hook can be considered.
+- Connections between ports of different types are not covered yet. They need a policy that allows them, and that is a separate question.
+
 ### Answers to the suggestions
 
 | Topic | Answer |
@@ -189,7 +195,7 @@ The kind of a connection decides its colour and its width and dash overrides (`t
 
 ## Open
 
-One request is open: the kind of a new connection (see above). Other requests go on a new branch.
+One request is answered and planned: the kind of a new connection (see above). Other requests go on a new branch.
 
 ### Consumer reply on assets
 
