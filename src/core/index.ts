@@ -148,6 +148,8 @@ export type { DefaultPolicyOptions } from "./edit/policy/default-policy.js";
  * are allowed.
  */
 export { createDefaultConnectionPolicy } from "./edit/policy/default-policy.js";
+/** A ready-made `kindOf`: the shared port type, or `default` when the types differ. */
+export { kindFromSharedType } from "./edit/policy/kind-from-shared-type.js";
 export type {
   ConnectionAlternative,
   ConnectionPlan,

@@ -75,15 +75,17 @@ type Entry = keyof typeof ENTRIES;
  * `DropEvent`), the shapes of `view.dropTarget` and of the `"drop"` event.
  * Background patterns added one type name to view (`GridPattern`), the type of the theme's
  * `gridPattern` token, like `PortShape` for `portShape`.
+ * The connection kind from the ports added one name and one value to core
+ * (`kindFromSharedType`), the ready-made function for the default policy's `kindOf` option.
  */
 const MAX_NAMES: Record<Entry, number> = {
-  core: 325,
+  core: 326,
   view: 150,
   advanced: 100,
   react: 26,
 };
 const MAX_VALUES: Record<Entry, number> = {
-  core: 116,
+  core: 117,
   view: 20,
   advanced: 52,
   react: 16,

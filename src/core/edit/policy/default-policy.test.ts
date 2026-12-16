@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { end, make, makeModel } from "../commands/test-kit.js";
 import { createDefaultConnectionPolicy } from "./default-policy.js";
+import { kindFromSharedType } from "./kind-from-shared-type.js";
 import type { PolicyOutcome } from "./types.js";
 
 function code(outcome: PolicyOutcome): string {
@@ -278,5 +279,75 @@ describe("refusal reasons in words", () => {
     expect(message(outcome)).toBe(
       `Input port ${end(dst).port} of sink is full`,
     );
+  });
+});
+
+describe("connection kind from the ports", () => {
+  const kindOfPlan = (outcome: PolicyOutcome): string | undefined =>
+    outcome.kind === "accept" ? outcome.plan.connectionKind : undefined;
+
+  it("keeps the kind default when the app gives no kindOf", () => {
+    const model = makeModel();
+    const src = make(model, "source");
+    const dst = make(model, "sink");
+    const outcome = createDefaultConnectionPolicy().evaluate(
+      { from: end(src), to: end(dst) },
+      model.reader,
+    );
+    expect(kindOfPlan(outcome)).toBe("default");
+  });
+
+  it("takes the kind from kindOf when the proposal names none", () => {
+    const model = makeModel();
+    const src = make(model, "source");
+    const dst = make(model, "sink");
+    const outcome = createDefaultConnectionPolicy({
+      kindOf: kindFromSharedType,
+    }).evaluate({ from: end(src), to: end(dst) }, model.reader);
+    expect(kindOfPlan(outcome)).toBe("signal");
+  });
+
+  it("prefers the kind that the proposal names and does not ask kindOf", () => {
+    const model = makeModel();
+    const src = make(model, "source");
+    const dst = make(model, "sink");
+    let asked = 0;
+    const outcome = createDefaultConnectionPolicy({
+      kindOf: () => {
+        asked += 1;
+        return "other";
+      },
+    }).evaluate({ from: end(src), to: end(dst), kind: "power" }, model.reader);
+    expect(kindOfPlan(outcome)).toBe("power");
+    expect(asked).toBe(0);
+  });
+
+  it("hands kindOf the output port first even when the input was dragged first", () => {
+    const model = makeModel();
+    const src = make(model, "source");
+    const dst = make(model, "sink");
+    const seen: string[] = [];
+    createDefaultConnectionPolicy({
+      kindOf: (from, to) => {
+        seen.push(from.direction, to.direction);
+        return "x";
+      },
+    }).evaluate({ from: end(dst), to: end(src) }, model.reader);
+    expect(seen).toEqual(["output", "input"]);
+  });
+
+  it("does not ask kindOf for a connection it rejects", () => {
+    const model = makeModel();
+    const a = make(model, "source");
+    const b = make(model, "source");
+    let asked = 0;
+    const outcome = createDefaultConnectionPolicy({
+      kindOf: () => {
+        asked += 1;
+        return "x";
+      },
+    }).evaluate({ from: end(a), to: end(b) }, model.reader);
+    expect(outcome.kind).toBe("reject");
+    expect(asked).toBe(0);
   });
 });

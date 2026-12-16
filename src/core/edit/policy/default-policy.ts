@@ -11,6 +11,9 @@
  *    `parallel` is enabled.
  * 6. Attachment limit at each port, ignoring the connection being replaced.
  *
+ * The kind of the plan is the proposal's kind, else `kindOf(from, to)` when the app gives one,
+ * else `default`.
+ *
  * Cycles through different nodes are never checked, so they are allowed. Apps replace
  * the policy object, or wrap this one and delegate to it.
  *
@@ -32,6 +35,12 @@ export interface DefaultPolicyOptions {
   readonly selfLoops?: boolean;
   /** Allow several connections between the same two ports. Default false. */
   readonly parallel?: boolean;
+  /**
+   * The kind of an accepted connection, from its two ports in the plan's orientation. Asked
+   * only when the proposal names no kind. Unset: the kind is `default`. See
+   * `kindFromSharedType`.
+   */
+  readonly kindOf?: (from: PortRecord, to: PortRecord) => string;
 }
 
 const refuse = (
@@ -98,6 +107,7 @@ export function createDefaultConnectionPolicy(
 ): ConnectionPolicy {
   const selfLoops = options.selfLoops ?? false;
   const parallel = options.parallel ?? false;
+  const { kindOf } = options;
   return {
     evaluate(proposal, graph) {
       const a = graph.getPort(proposal.from.port);
@@ -170,7 +180,7 @@ export function createDefaultConnectionPolicy(
         plan: {
           from: swap ? proposal.to : proposal.from,
           to: swap ? proposal.from : proposal.to,
-          connectionKind: proposal.kind ?? "default",
+          connectionKind: proposal.kind ?? kindOf?.(src, dst) ?? "default",
           auxiliary: [],
         },
       };

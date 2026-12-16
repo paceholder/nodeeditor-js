@@ -1,4 +1,6 @@
 import { describe, expect, it } from "vitest";
+import { createDefaultConnectionPolicy } from "../policy/default-policy.js";
+import { kindFromSharedType } from "../policy/kind-from-shared-type.js";
 import { end, firstConnection, make, makeModel } from "./test-kit.js";
 
 describe("failed reconnect keeps the original", () => {
@@ -89,6 +91,18 @@ describe("connect and disconnect plans", () => {
     const b = make(model, "sink");
     model.connect(end(a), end(b));
     expect(model.reader.connections()[0]?.kind).toBe("special");
+  });
+
+  it("stores the kind that the default policy names from the ports", () => {
+    const model = makeModel({
+      connectionPolicy: createDefaultConnectionPolicy({
+        kindOf: kindFromSharedType,
+      }),
+    });
+    const a = make(model, "source");
+    const b = make(model, "sink");
+    model.connect(end(a), end(b));
+    expect(model.reader.connections()[0]?.kind).toBe("signal");
   });
 
   it("disconnect removes and undo restores the connection", () => {
