@@ -209,6 +209,40 @@ describe("basic editing", () => {
     expect(pos()).toEqual({ x: 226, y: 165 });
   });
 
+  it("the off snapping mode stops pointer snapping and keeps the grid step (snapping mode)", async () => {
+    const { model, view, byTitle, pointer } = await setup();
+    const pos = () => model.reader.getNode(byTitle("Pump").id)?.position;
+    view.setToolOptions({ gridStep: 20, snapMode: "off" });
+    expect(view.toolOptions()).toMatchObject({ gridStep: 20, snapMode: "off" });
+    pointer.drag([200, 150], [213, 157], {}, 6);
+    expect(pos()).toEqual({ x: 213, y: 157 });
+  });
+
+  it("changing the snapping mode during a drag applies from the next move and does not cancel it (snapping mode changes)", async () => {
+    const { model, view, byTitle, pointer } = await setup();
+    const pos = () => model.reader.getNode(byTitle("Pump").id)?.position;
+    view.setToolOptions({ gridStep: 20 });
+    pointer.down(200, 150);
+    pointer.move(213, 157, {});
+    view.setToolOptions({ snapMode: "off" });
+    pointer.move(217, 158, {});
+    pointer.up(217, 158);
+    expect(pos()).toEqual({ x: 217, y: 158 });
+    expect(model.historyState().undoLabel).toBe("Move");
+  });
+
+  it("an arrow key nudges by the grid step whatever the snapping mode (snapping mode changes)", async () => {
+    const { model, view, byTitle, pointer } = await setup();
+    const pos = () => model.reader.getNode(byTitle("Pump").id)?.position;
+    view.setToolOptions({ gridStep: 20, snapMode: "off" });
+    pointer.down(200, 150);
+    pointer.up(200, 150);
+    const before = pos();
+    view.element.focus();
+    key(view.element, "ArrowRight");
+    expect(pos()).toEqual({ x: (before?.x ?? 0) + 20, y: before?.y });
+  });
+
   it("a move snaps the top-left of a node that is not a whole number of cells wide", async () => {
     const { model, view, byTitle, pointer } = await setup();
     const pos = () => model.reader.getNode(byTitle("Controller").id)?.position;

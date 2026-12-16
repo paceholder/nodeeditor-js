@@ -23,6 +23,7 @@ import {
   resizeHandleOf,
 } from "../../render/paint/previews/resize-handle.js";
 import type { ReadonlySelection } from "../selection/selection-model.js";
+import { activeGridStep } from "../snapping/snap-mode.js";
 import { fixedFor, type ResizeStart, resizeStep } from "./resize-math.js";
 import { distancePx, dragThreshold } from "./thresholds.js";
 import type {
@@ -91,7 +92,7 @@ function drag(
     press: state.press,
     pointer: input.world,
     keepAspect: input.modifiers.shift,
-    gridStep: ctx.options.gridStep,
+    gridStep: activeGridStep(ctx.options),
     suppressSnap: input.modifiers.alt,
     limits: ctx.sizeLimits(state.node),
   });

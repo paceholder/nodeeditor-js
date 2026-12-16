@@ -22,6 +22,7 @@ import {
   type Vec2,
 } from "../../../core/index.js";
 import type { LocalCorner } from "../../render/paint/previews/resize-handle.js";
+import { roundToStep } from "../snapping/grid-snap.js";
 
 export type ResizeStart = Pick<NodeEntry, "record" | "toWorld" | "toLocal">;
 
@@ -30,6 +31,7 @@ export interface ResizeStep {
   readonly pointer: Point<"world">;
   /** Keep the start width-to-height ratio (Shift). */
   readonly keepAspect: boolean;
+  /** The grid step that applies (see `activeGridStep`); `undefined` snaps nothing. */
   readonly gridStep: number | undefined;
   /** Alt held: no snapping, as for moves. */
   readonly suppressSnap: boolean;
@@ -65,8 +67,10 @@ function snapToGrid(
     x: corner.x * size.width,
     y: corner.y * size.height,
   });
-  const snap = (v: number): number => Math.round(v / step) * step;
-  const moving = { x: snap(fixed.x + span.x), y: snap(fixed.y + span.y) };
+  const moving = {
+    x: roundToStep(fixed.x + span.x, step),
+    y: roundToStep(fixed.y + span.y, step),
+  };
   const local = applyVector(start.toLocal, {
     x: moving.x - fixed.x,
     y: moving.y - fixed.y,

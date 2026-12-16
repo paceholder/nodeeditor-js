@@ -19,6 +19,7 @@ import { createOverlayHost } from "./interact/overlay/overlay-host.js";
 import { createPresence } from "./interact/overlay/presence.js";
 import { createSelectionModel } from "./interact/selection/selection-model.js";
 import { createViewSelection } from "./interact/selection/view-selection.js";
+import { activeGridStep } from "./interact/snapping/snap-mode.js";
 import { backingSize } from "./platform/dom/backing-size.js";
 import {
   type ContainerMetrics,
@@ -387,7 +388,7 @@ export function mountView(
       const at = inside ? viewport.clientToWorld(clientX, clientY) : undefined;
       return at?.ok ? at.value : undefined;
     },
-    gridStep: () => editing.toolOptions().gridStep,
+    gridStep: () => activeGridStep(editing.toolOptions()),
     locked: () => editing.locked(),
     creationRefusal(nodeType, position) {
       const model = options.model;
