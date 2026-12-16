@@ -404,3 +404,38 @@ describe("a node covers the ports of the nodes beneath it", () => {
     expect(kinds(stacked(20), "portsLast")[0]).toBe("port");
   });
 });
+
+describe("raised nodes lie above the others", () => {
+  // `first` is painted below `second`; their bodies overlap around (10, 0).
+  const model = () =>
+    buildModel([
+      {
+        id: "first",
+        x: 0,
+        y: 0,
+        ports: [{ id: "p", placement: { x: 0.5, y: 0.5 } }],
+      },
+      { id: "second", x: 10, y: 0 },
+    ]);
+  const up = new Set<string>();
+  const scene = createGeometryScene(model(), { raised: (id) => up.has(id) });
+  const all = { x: -100, y: -100, w: 200, h: 200 } as Parameters<
+    typeof scene.queryRect
+  >[0];
+  const painted = () => scene.queryRect(all).map((i) => i.id);
+  const picked = () =>
+    scene.pick({ x: 0, y: 0 } as Parameters<typeof scene.pick>[0], { zoom: 1 });
+
+  it("a raised node is painted last and picked first, and drops back when no longer raised", () => {
+    up.clear();
+    expect(painted()).toEqual(["first", "second"]);
+    // The port under `second` is covered.
+    expect(picked().map((h) => h.kind)).toEqual(["node", "node"]);
+    up.add("first");
+    expect(painted()).toEqual(["second", "first"]);
+    expect(picked()[0]).toMatchObject({ kind: "port", portId: "p" });
+    expect(picked()[1]).toMatchObject({ kind: "node", nodeId: "first" });
+    up.clear();
+    expect(painted()).toEqual(["first", "second"]);
+  });
+});

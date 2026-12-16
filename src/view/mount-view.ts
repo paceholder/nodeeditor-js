@@ -124,6 +124,8 @@ export function mountView(
         geometry,
         routes,
         zOrder: options.zOrder ?? DEFAULT_Z_ORDER,
+        // Selected nodes stay on top, so a node just moved onto others can still be used.
+        raised: (id) => viewState.isSelected(id),
         markDirty: (...layers) => markDirty(...layers),
       })
     : undefined;

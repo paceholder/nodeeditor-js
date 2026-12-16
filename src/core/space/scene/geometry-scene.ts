@@ -35,7 +35,7 @@ import {
   type PickOptions,
   pickAt,
 } from "./picking.js";
-import { portsFollowNodes } from "./port-cover.js";
+import { portsFollowNodes, type Raised } from "./port-cover.js";
 import {
   buildConnectionEntry,
   buildNodeEntry,
@@ -43,7 +43,7 @@ import {
   type NodeEntry,
 } from "./scene-entries.js";
 import { createSceneIndex } from "./scene-index.js";
-import { createSceneQuery, type SceneItem } from "./scene-query.js";
+import { createSceneQuery, raise, type SceneItem } from "./scene-query.js";
 import {
   applyChange,
   applyRouteChange,
@@ -116,6 +116,12 @@ export interface GeometrySceneOptions {
   readonly connectionMargin?: number;
   /** Paint layers bottom to top. Default `connection, node, port`. */
   readonly layerOrder?: readonly SceneLayer[];
+  /**
+   * Nodes drawn above all others, such as selected ones, keeping their order among
+   * themselves. Asked on every query and pick, so it may change at any time; nothing is
+   * stored. Omitted: none.
+   */
+  readonly raised?: (node: NodeId) => boolean;
   /** Group frame sizes; missing fields take `DEFAULT_GROUP_FRAME_METRICS`. */
   readonly groupFrame?: Partial<GroupFrameMetrics>;
 }
@@ -135,6 +141,7 @@ export function createGeometryScene(
   const registry = options.registry ?? createGeometryRegistry();
   const index = createSceneIndex(options.index ?? createAabbTree<string>());
   const layers = options.layerOrder ?? DEFAULT_LAYERS;
+  const raised: Raised | undefined = options.raised;
   const margin = options.connectionMargin ?? 8;
   const routes = options.routes ?? createRouteRegistry();
   const nodes = new Map<NodeId, NodeEntry>();
@@ -270,7 +277,10 @@ export function createGeometryScene(
         registry.get(record.type),
       );
     },
-    queryRect: (rect, bounds = "painted") => query.queryRect(rect, bounds),
+    queryRect(rect, bounds = "painted") {
+      const items = query.queryRect(rect, bounds);
+      return raised ? raise(items, raised) : items;
+    },
     pick(point, o) {
       const hits = pickAt(
         {
@@ -279,6 +289,7 @@ export function createGeometryScene(
           maxCaptureRadiusPx: () => maxCapture,
           defaultOrder: pickOrder,
           nodesCoverPorts,
+          raised,
         },
         point,
         o,

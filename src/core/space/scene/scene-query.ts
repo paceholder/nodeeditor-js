@@ -92,6 +92,26 @@ function sortConnections(list: ConnectionEntry[]): ConnectionEntry[] {
   return out;
 }
 
+/**
+ * Moves the raised nodes to just after the last node, keeping their order. It runs on each
+ * answer, not in the cache, because what is raised changes without an index write.
+ */
+export function raise(
+  items: SceneItem[],
+  raised: (node: NodeId) => boolean,
+): SceneItem[] {
+  const up: SceneItem[] = [];
+  const rest: SceneItem[] = [];
+  let end = 0;
+  for (const item of items) {
+    if (item.kind === "node" && raised(item.id)) up.push(item);
+    else rest.push(item);
+    if (item.kind === "node") end = rest.length;
+  }
+  if (up.length === 0) return items;
+  return rest.slice(0, end).concat(up, rest.slice(end));
+}
+
 /** `nodeRank` / `connectionRank` are the layers' positions, bottom first. */
 export function createSceneQuery(
   index: SceneIndex,
