@@ -6,14 +6,18 @@
  */
 import type { NodeId } from "@paceholder/nodeeditor-js";
 import type { OverlayHandle, ViewHandle } from "@paceholder/nodeeditor-js/view";
-import type { FixtureSpec } from "../fixtures/fixture-specs.js";
+import {
+  type FixtureSpec,
+  fixtureNodeId,
+  gridColumns,
+} from "../fixtures/fixture-specs.js";
 import { VIEW_SIZE } from "./harness.js";
 
 export const FIELDS_MIN_ZOOM = 0.4;
 const FIELD_WIDTH = 120;
 
 export function attachFields(view: ViewHandle, spec: FixtureSpec): () => void {
-  const cols = Math.max(1, Math.ceil(Math.sqrt(spec.nodes * 1.6)));
+  const cols = gridColumns(spec);
   const rows = Math.ceil(spec.nodes / cols);
   const attached = new Map<number, OverlayHandle>();
   const sync = (): void => {
@@ -55,7 +59,7 @@ export function attachFields(view: ViewHandle, spec: FixtureSpec): () => void {
           index,
           view.overlay.attach(field, {
             kind: "node",
-            node: `n${index + 1}` as NodeId,
+            node: fixtureNodeId(index) as NodeId,
             placement: "center",
             scale: true,
           }),
