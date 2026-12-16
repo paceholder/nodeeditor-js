@@ -7,11 +7,7 @@
 import type { ViewHandle } from "@paceholder/nodeeditor-js/view";
 
 export const WORKLOADS = ["pan", "zoom", "drag"] as const;
-/** The overview navigation target rule: the same pan and zoom scripts with the whole fixture on screen. */
-export const OVERVIEW_WORKLOADS = ["overview-pan", "overview-zoom"] as const;
-export type WorkloadName =
-  | (typeof WORKLOADS)[number]
-  | (typeof OVERVIEW_WORKLOADS)[number];
+export type WorkloadName = (typeof WORKLOADS)[number];
 
 export interface Pointer {
   readonly x: number;
@@ -175,10 +171,8 @@ export function createScript(
 ): Script {
   switch (name) {
     case "pan":
-    case "overview-pan":
       return panScript(view);
     case "zoom":
-    case "overview-zoom":
       return zoomScript(view, cfg);
     case "drag":
       return dragScript(view);

@@ -1,10 +1,11 @@
 /// <reference types="@vitest/browser-playwright" />
 /**
- * Frame workloads: pan, zoom and single-node drag on
- * F-TYPICAL and culled F-LARGE at the instance's device pixel ratio, with real input
- * events on the production build. Results go to bench/.results/ for the baseline writer.
- * `BENCH_ROUTES=orthogonal` routes every connection orthogonally; rows then name the
- * fixture with the route (for example `F-LARGE orthogonal`).
+ * Frame workloads: pan, zoom and single-node drag on F-TYPICAL and culled F-LARGE at the
+ * instance's device pixel ratio, with real input events on the production build. The whole
+ * graph in view (the overview workloads) is measured by the scale sweep. Results go to
+ * bench/.results/ for the baseline writer. `BENCH_ROUTES=orthogonal` routes every
+ * connection orthogonally; rows then name the fixture with the route (for example
+ * `F-LARGE orthogonal`).
  */
 import { describe, expect, it } from "vitest";
 import {
@@ -13,26 +14,11 @@ import {
   F_TYPICAL,
   type FixtureSpec,
 } from "../fixtures/fixture-specs.js";
-import {
-  browserInfo,
-  DURATION_MS,
-  fitZoom,
-  fixtureLabel,
-  mergeSamples,
-  mountFixture,
-  QUICK,
-  REPEATS,
-  runWorkload,
-  saveBrowserResult,
-  settle,
-  toInputs,
-} from "./harness.js";
-import {
-  OVERVIEW_WORKLOADS,
-  WORKLOADS,
-  type WorkloadConfig,
-  type WorkloadName,
-} from "./workloads.js";
+import { fixtureLabel, QUICK } from "./config.js";
+import { mountFixture } from "./mount.js";
+import { browserInfo, saveBrowserResult } from "./results.js";
+import { runRepeats, toInputs } from "./run-workload.js";
+import { WORKLOADS, type WorkloadConfig } from "./workloads.js";
 
 /**
  * Per fixture: the starting zoom and the zoom sweep range. F-LARGE stays at or above 0.4
@@ -59,57 +45,27 @@ const CASES: ReadonlyArray<{
   },
 ];
 
-/**
- * fit-all zoom (every node visible, 5% margin) and the zoom sweep around it.
- * Gesture bitmap reuse does not exist yet, so every measured frame is a full repaint.
- */
-function overviewCase(spec: FixtureSpec): {
-  zoom: number;
-  cfg: WorkloadConfig;
-} {
-  const zoom = fitZoom(spec);
-  return { zoom, cfg: { zoomRange: [zoom * 0.8, zoom * 1.25] } };
-}
-
 describe("browser frame workloads", () => {
   for (const c of CASES) {
-    const overview = overviewCase(c.spec);
-    const runAll = c.spec === F_LARGE;
-    const names: readonly WorkloadName[] = runAll
-      ? [...WORKLOADS, ...OVERVIEW_WORKLOADS]
-      : WORKLOADS;
-    it(`${c.spec.name} pan, zoom and drag${runAll ? ", overview pan and zoom" : ""}`, {
+    it(`${c.spec.name} pan, zoom and drag`, {
       timeout: 30 * 60_000,
     }, async () => {
       const rows = [];
-      for (const workload of names) {
-        const isOverview = workload.startsWith("overview-");
-        const cfg = isOverview ? overview.cfg : c.cfg;
+      for (const workload of WORKLOADS) {
         const mounted = await mountFixture(
           c.spec,
           DEFAULT_SEED,
-          workload === "zoom" || workload === "overview-zoom"
-            ? Math.sqrt(cfg.zoomRange[0] * cfg.zoomRange[1])
-            : isOverview
-              ? overview.zoom
-              : c.zoom,
+          workload === "zoom"
+            ? Math.sqrt(c.cfg.zoomRange[0] * c.cfg.zoomRange[1])
+            : c.zoom,
         );
         try {
-          const runs = [];
-          for (let i = 0; i < REPEATS; i++) {
-            runs.push(
-              await runWorkload(mounted.view, workload, cfg, DURATION_MS),
-            );
-            await settle(500);
-          }
-          const merged = mergeSamples(runs);
+          const merged = await runRepeats(mounted.view, workload, c.cfg);
           expect(merged.frameIntervalMs.length).toBeGreaterThan(30);
           expect(merged.latencyMs.length).toBeGreaterThan(0);
           expect(merged.pickMs.length).toBeGreaterThan(0);
           expect(merged.nodes).toBeGreaterThan(0);
-          if (isOverview)
-            expect(merged.nodes).toBeGreaterThan(c.spec.nodes * 0.9);
-          else if (c.spec === F_LARGE)
+          if (c.spec === F_LARGE)
             expect(merged.nodes).toBeLessThanOrEqual(c.maxVisibleNodes);
           rows.push(...toInputs(workload, fixtureLabel(c.spec.name), merged));
         } finally {
