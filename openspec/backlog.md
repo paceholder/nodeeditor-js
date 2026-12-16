@@ -13,7 +13,6 @@ change is proposed, reprioritized, finished or archived.
 | [`cache-picking-polylines`](changes/cache-picking-polylines/proposal.md) | 9 of 9 | Owner decides the thresholds |
 | [`fix-safari-clipboard`](changes/fix-safari-clipboard/proposal.md) | 16 of 16 | Owner decides the scope; needs a real Safari (see the Safari item under Drawing and theming) |
 | [`close-archive-gaps`](changes/close-archive-gaps/proposal.md) | 19 of 19 | Needs a reference machine and memory ceiling |
-| [`connection-kind-from-ports`](changes/connection-kind-from-ports/proposal.md) | 6 of 6 | In progress: a `kindOf` option of the default policy and a ready-made `kindFromSharedType` |
 | [`add-keyboard-navigation`](changes/add-keyboard-navigation/proposal.md) | 15 of 15 | Owner approval (widens the accessibility decision, which is postponed) |
 
 ## Ideas
