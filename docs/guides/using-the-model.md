@@ -26,6 +26,7 @@ import {
   createGraphModel,
   createNodeTypeRegistry,
   createDefaultConnectionPolicy,
+  kindFromSharedType,
   exportSnapshot,
   extractFragment,
   fragmentToText,
@@ -84,6 +85,24 @@ const lenient = createGraphModel({
 The default policy connects an output to an input (or undirected to undirected), requires
 equal `typeKey`s, and respects each port's attachment limit (inputs take one connection
 by default). See the doc comment on `createDefaultConnectionPolicy` for the full rule list.
+
+Every connection has a *kind*, a string that a theme can style (colour, width, dash). It is
+`default` unless the connection is made with another kind, or the policy names one. To name
+it from the ports, give the default policy a `kindOf(from, to)`: it gets the two ports (the
+output first, for directed ports) and is asked only when the proposal names no kind.
+`kindFromSharedType` is a ready-made one: the shared `typeKey`, or `default` when the two
+types differ.
+
+```ts
+createGraphModel({
+  registry,
+  connectionPolicy: createDefaultConnectionPolicy({ kindOf: kindFromSharedType }),
+});
+// An output and an input of type "signal" now make a connection of kind "signal".
+```
+
+Without `kindOf` every connection has the kind `default` and all wires look the same. A
+policy of your own sets `connectionKind` in the plan it accepts, as shown below.
 
 The model has two sides. You **read** through `model.reader` (a
 [reader](../glossary.md#reader): synchronous, always the committed graph) and you **write**

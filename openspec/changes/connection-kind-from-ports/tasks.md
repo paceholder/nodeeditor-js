@@ -8,6 +8,6 @@
 
 ## 2. Words
 
-- [ ] 2.1 Write the option, the function and the colour per kind in `docs/guides/using-the-model.md` and `docs/guides/view.md`; verify by reading both pages
+- [x] 2.1 Write the option, the function and the colour per kind in `docs/guides/using-the-model.md` and `docs/guides/view.md`; verify by reading both pages
 - [ ] 2.2 Add the entry to `CHANGELOG.md` and update `openspec/backlog.md`; verify lint, typecheck, `npm test` and both browser suites exit with 0
 - [ ] 2.3 Archive the change and sync the delta spec; verify `openspec/specs/connection-policy/spec.md` holds the requirement

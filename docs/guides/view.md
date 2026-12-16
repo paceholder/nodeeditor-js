@@ -534,6 +534,12 @@ view.setTheme({
 view.setTheme({ typeOverrides: { pump: undefined } });
 ```
 
+A connection has the kind `default` unless the policy or the command names another one, so
+a wire gets a kind colour only when something sets its kind. The default policy can do it
+from the port types: see `kindOf` and `kindFromSharedType` in
+[the model guide](using-the-model.md#1-creating-a-model). One theme entry per kind then
+colours every wire of that kind.
+
 To state the whole theme at once, pass `{ replace: true }`: the patch is then applied to the
 default theme and the CSS layer, as at mount, and earlier patches no longer count. `setToolOptions(patch,
 { replace: true })` likewise makes the patch the whole set of tool overrides. The React
