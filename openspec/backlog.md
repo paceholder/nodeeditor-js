@@ -13,6 +13,7 @@ change is proposed, reprioritized, finished or archived.
 | [`cache-picking-polylines`](changes/cache-picking-polylines/proposal.md) | 9 of 9 | Owner decides the thresholds |
 | [`fix-safari-clipboard`](changes/fix-safari-clipboard/proposal.md) | 16 of 16 | Owner decides the scope; needs a real Safari (see the Safari item under Drawing and theming) |
 | [`close-archive-gaps`](changes/close-archive-gaps/proposal.md) | 19 of 19 | Needs a reference machine and memory ceiling |
+| [`connection-kind-from-ports`](changes/connection-kind-from-ports/proposal.md) | 6 of 6 | In progress: a `kindOf` option of the default policy and a ready-made `kindFromSharedType` |
 | [`add-keyboard-navigation`](changes/add-keyboard-navigation/proposal.md) | 15 of 15 | Owner approval (widens the accessibility decision, which is postponed) |
 
 ## Ideas
@@ -38,7 +39,6 @@ Ranked in groups; within a group roughly in order, as plain bullets so a move ne
 - Port-aligned snapping; alignment guides while moving; magnetic target: while connecting, the nearest compatible port within a radius that grows at low zoom is the target (check the current target search first, and share the candidate finder with `add-docking`)
 - Connection routes: easier editing of orthogonal wires (needs discussion), waypoints, wire jumps at crossings, obstacle avoidance; waypoint details: the insertion index is the nearest segment, waypoints in a mixed selection move in the same patch, add and remove are deliberate gestures (a plain click on a wire stays a selection)
 - Several wires between the same two ports drawn with parallel offsets (not built; check what happens today)
-- Connection kind from the port's `typeKey` (needs discussion)
 - Replace a node, keeping compatible connections
 - Ordered constraint chains: one place where grid snap, alignment, group rules and app rules adjust a proposed move, and one place where zoom range, pan bounds and app rules adjust a proposed viewport, with the source of the request (wheel, pinch, keyboard, program) visible; includes pan bounds as a rectangle or a function of the content bounds, re-applied after zoom and resize, and snapping on release (builds on `add-snapping-modes`)
 - Graph query helpers in core: upstream and downstream closure, roots, leaves, induced subgraph; iterative so a 20,000-node chain is safe (neighbours already exist)
