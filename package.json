@@ -70,9 +70,9 @@
     "screenshots": "node scripts/screenshots.mjs",
     "test:bench": "vitest run --config bench/vitest.bench.config.ts --project unit",
     "bench": "npm run build && vitest bench --config bench/vitest.bench.config.ts --project \"node (bench)\" --reporter=verbose",
-    "bench:browser": "npm run build && node scripts/keep-awake.mjs vitest run --config bench/vitest.bench.config.ts --project \"browser*\"",
-    "bench:size": "node scripts/bundle-size.mjs",
-    "bench:baseline": "node scripts/baseline.mjs",
+    "bench:browser": "npm run build && node bench/scripts/keep-awake.mjs vitest run --config bench/vitest.bench.config.ts --project \"browser*\"",
+    "bench:size": "node bench/scripts/bundle-size.mjs",
+    "bench:baseline": "node bench/scripts/baseline.mjs",
     "demo:perf": "vite --config bench/perf-page/vite.config.ts",
     "demo:perf:build": "vite build --config bench/perf-page/vite.config.ts",
     "prepublishOnly": "npm run lint && npm run typecheck && npm test"

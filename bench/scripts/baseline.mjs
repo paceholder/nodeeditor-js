@@ -7,7 +7,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { build } from "esbuild";
 import { keepAwake } from "./keep-awake.mjs";
 
-const root = fileURLToPath(new URL("..", import.meta.url));
+const root = fileURLToPath(new URL("../..", import.meta.url));
 const results = `${root}bench/.results`;
 
 /** @param {string} cmd @param {string[]} args @param {Record<string, string>} [env] */
@@ -39,7 +39,7 @@ for (const dpr of headed ? ["1", "2"] : [""]) {
     BENCH_DPR: dpr,
   });
 }
-run("node", ["scripts/bundle-size.mjs"]);
+run("node", ["bench/scripts/bundle-size.mjs"]);
 
 // The assembler is TypeScript; bundle it in memory and run it as a plain ES module.
 const out = await build({
