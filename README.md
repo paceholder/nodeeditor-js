@@ -109,6 +109,21 @@ export function App() {
 The React entry is marked `"use client"` and is safe to import and server-render; the
 canvas is created after mount in the browser.
 
+## Performance
+
+Frames per second (fps) on a 60 Hz display: the lowest of pan, zoom, drag and pan with an
+HTML field over every node in view. "60+" means the display rate is held.
+
+| Nodes | Connections | Closeup, fps | Mid zoom, fps | Full graph, fps | JS heap, MB | Start-up, s |
+| ----: | ----------: | -----------: | ------------: | --------------: | ----------: | ----------: |
+|    1k |          2k |          60+ |           60+ |             60+ |           9 |        0.05 |
+|   10k |         20k |          60+ |           60+ |             60+ |          61 |        0.34 |
+|   20k |         40k |          60+ |           60+ |           20-30 |         118 |        0.83 |
+
+Closeup shows about 120 nodes, mid zoom several hundred, full graph all of them. Indicative
+numbers, not a lab measurement: one short run in headless Chrome 159 on a MacBook Pro
+(Apple M1 Pro, 16 GB). The benchmark is the scale sweep in `npm run bench:browser`.
+
 ## Documentation
 
 - [Reading order](https://github.com/paceholder/nodeeditor-js/blob/main/docs/index.md): where to start,
