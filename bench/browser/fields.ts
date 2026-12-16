@@ -11,7 +11,7 @@ import {
   fixtureNodeId,
   gridColumns,
 } from "../fixtures/fixture-specs.js";
-import { VIEW_SIZE } from "./harness.js";
+import { VIEW_SIZE } from "./config.js";
 
 export const FIELDS_MIN_ZOOM = 0.4;
 const FIELD_WIDTH = 120;

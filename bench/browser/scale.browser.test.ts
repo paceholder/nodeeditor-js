@@ -18,21 +18,12 @@ import {
 } from "../fixtures/fixture-specs.js";
 import { summarize } from "../report/stats.js";
 import type { ResultInput } from "../report/write-baseline.js";
+import { QUICK } from "./config.js";
 import { attachFields } from "./fields.js";
-import {
-  browserInfo,
-  DURATION_MS,
-  fitZoom,
-  footprint,
-  mergeSamples,
-  mountFixture,
-  QUICK,
-  REPEATS,
-  runWorkload,
-  saveBrowserResult,
-  settle,
-  toInputs,
-} from "./harness.js";
+import { fitZoom, mountFixture, settle } from "./mount.js";
+import { footprint } from "./page-metrics.js";
+import { browserInfo, saveBrowserResult } from "./results.js";
+import { runRepeats, toInputs } from "./run-workload.js";
 import type { WorkloadName } from "./workloads.js";
 
 const SIZES: readonly FixtureSpec[] = [F_TYPICAL, F_LARGE, F_HUGE];
@@ -52,6 +43,14 @@ const RUNS: ReadonlyArray<{
   { view: "mid", html: true, gestures: ["pan"] },
   { view: "fit", html: false, gestures: ["pan", "zoom"] },
 ];
+
+/**
+ * The row's workload name. The whole graph in view keeps the names `overview-pan` and
+ * `overview-zoom`, which carry the overview navigation target and the history of earlier
+ * baselines; the other views are named after the sweep.
+ */
+const workloadName = (view: View, gesture: WorkloadName): string =>
+  view === "fit" ? `overview-${gesture}` : `scale-${view}-${gesture}`;
 
 async function measure(
   spec: FixtureSpec,
@@ -83,24 +82,16 @@ async function measure(
             summary: summarize([value]),
           });
       }
-      const runs = [];
-      for (let i = 0; i < REPEATS; i++) {
-        runs.push(
-          await runWorkload(
-            mounted.view,
-            gesture,
-            { zoomRange: [zoom * 0.8, zoom * 1.25] },
-            DURATION_MS,
-          ),
-        );
-        await settle(500);
-      }
-      const merged = mergeSamples(runs);
+      const merged = await runRepeats(mounted.view, gesture, {
+        zoomRange: [zoom * 0.8, zoom * 1.25],
+      });
       expect(merged.frameIntervalMs.length).toBeGreaterThan(30);
       expect(merged.nodes).toBeGreaterThan(0);
+      if (view === "fit")
+        expect(merged.nodes).toBeGreaterThan(spec.nodes * 0.9);
       rows.push(
         ...toInputs(
-          `scale-${view}-${gesture}`,
+          workloadName(view, gesture),
           html ? `${spec.name} html` : spec.name,
           merged,
         ),

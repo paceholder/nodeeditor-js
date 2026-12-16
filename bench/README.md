@@ -67,7 +67,8 @@ missed target.
 - Scale sweep (`scale.browser.test.ts`): F-TYPICAL (1k), F-LARGE (10k) and F-HUGE (20k
   nodes) in three views: `close` (zoom 1, about 120 nodes in view), `mid` (zoom 0.4,
   several hundred nodes with their ports) and `fit` (every node). Workloads are named
-  `scale-<view>-<gesture>`: pan and zoom in every view, drag in close and mid; the zoom
+  `scale-<view>-<gesture>` (the fit view keeps the names `overview-pan` and `overview-zoom`
+  described below): pan and zoom in every view, drag in close and mid; the zoom
   sweep covers 0.8 to 1.25 times the view's zoom. Close and mid are also panned with an
   HTML input field over every node in view (fixture name plus `html`; `fields.ts`, attached
   and removed as the view moves, none below zoom 0.4). `scale-memory` has one reading per
@@ -82,9 +83,10 @@ missed target.
   paint. The target is zero.
 - F-LARGE workloads stay at zoom 0.4 or more so that about 1k nodes or fewer are visible
   ("culled F-LARGE"); the visible column shows the maximum painted counts observed.
-- `overview-pan` and `overview-zoom` (F-LARGE only) run the same scripts at
-  fit-all zoom, with every node visible; the zoom sweep covers 0.8 to 1.25 times the fit
-  zoom. Their frame-interval target is p95 <= 33.3 ms, labeled and non-failing.
+- `overview-pan` and `overview-zoom` run the same scripts at fit-all zoom, with every
+  node visible, for each fixture of the scale sweep (below); the zoom sweep covers 0.8 to
+  1.25 times the fit zoom. Their frame-interval target is p95 <= 33.3 ms, labeled and
+  non-failing.
 - Provenance includes `+dirty` after the commit when the working tree had changes.
 - A baseline file is never overwritten. A second run on the same day gets a counter
   (`<date>-chrome-2.json`), or a name given with `BENCH_BASELINE_SUFFIX=perf`
@@ -97,7 +99,7 @@ missed target.
 ## Overview workloads
 
 The culled workloads above keep about 1k nodes on screen. Two more cover the opposite
-case, the whole F-LARGE graph on screen:
+case, the whole graph on screen (run by the scale sweep for each of its fixtures):
 
 - `overview-pan` pans and `overview-zoom` sweeps the zoom between 0.8 and 1.25 times the
   fit-all zoom (about 0.1). Every node and wire is visible, the view is at the `overview`
@@ -138,6 +140,15 @@ The zoom sweep is the one stress that crosses into the fit-all overview, so it i
 the change shows; pan, move and live updates were already at the display rate. The move
 commit is about 1.5 ms slower; segment indexing of the moved wires is the likely cause,
 not yet profiled.
+
+## Browser benchmark code
+
+`bench/browser/` is split by job: `config.ts` (run settings), `mount.ts` (mounting a
+fixture, the views), `run-workload.ts` (scripted input, sampling, the result rows),
+`page-metrics.ts` (heap, DOM and main-thread counters), `results.ts` (browser info and the
+result file), `workloads.ts` (the pan, zoom and drag scripts) and `fields.ts` (HTML fields
+over the nodes in view). The tests are `frames` (culled F-TYPICAL and F-LARGE), `scale`
+(the sweep over sizes and views), `idle` and `overview-batching`.
 
 ## Fixtures
 

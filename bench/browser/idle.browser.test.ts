@@ -2,12 +2,8 @@
 /** Idle probe: no animation frames are requested while nothing happens. */
 import { expect, it } from "vitest";
 import { DEFAULT_SEED, F_TYPICAL } from "../fixtures/fixture-specs.js";
-import {
-  browserInfo,
-  mountFixture,
-  saveBrowserResult,
-  settle,
-} from "./harness.js";
+import { mountFixture, settle } from "./mount.js";
+import { browserInfo, saveBrowserResult } from "./results.js";
 
 it("zero animation-frame requests over 5 s of inactivity", async () => {
   const mounted = await mountFixture(F_TYPICAL, DEFAULT_SEED, 1);

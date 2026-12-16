@@ -8,7 +8,7 @@ import { resolveStyle } from "@paceholder/nodeeditor-js/view/advanced";
 import { expect, it } from "vitest";
 import { DEFAULT_SEED, F_TYPICAL } from "../fixtures/fixture-specs.js";
 import type { FixtureRoutes } from "../fixtures/fixture-types.js";
-import { mountFixture, settle } from "./harness.js";
+import { mountFixture, settle } from "./mount.js";
 
 async function checkBatching(routes: FixtureRoutes): Promise<void> {
   const mounted = await mountFixture(F_TYPICAL, DEFAULT_SEED, 0.1, routes);
