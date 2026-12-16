@@ -105,13 +105,6 @@ Low-detail rendering MAY suppress nonessential text and decorations but SHALL pr
 - **WHEN** the view is zoomed out into low-detail mode and one node has an error
 - **THEN** the node's error indicator remains visible and selected nodes remain distinguishable
 
-### Requirement: Comparison with React Flow
-The benchmark suite SHALL compare the library against React Flow on equivalent fixtures and visual detail, reporting workload-dependent benefits and regressions rather than a global speed claim.
-
-#### Scenario: Comparison report
-- **WHEN** the comparison runs on F-TYPICAL and F-LARGE
-- **THEN** the report shows both libraries' results per workload under the same browser and device pixel ratio
-
 ### Requirement: Cached text fitting
 Fitting a label to a width, shortening it with an ellipsis when needed, SHALL be cached per font, text and width, so a frame that repeats the previous frame's labels SHALL make no text measurements, up to at least 1000 distinct labels.
 

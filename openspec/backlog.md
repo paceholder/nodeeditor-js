@@ -30,14 +30,19 @@ Ranked in groups; within a group roughly in order, as plain bullets so a move ne
 
 - Collapse and expand a group: the members hide, the frame becomes one node-like box, and connections from outside move to its edge
 - A cut tool for trimming connections: drag a line across one or several connections, the cut parts show in red with a cut mark, and on release the cut connections are removed in one history entry
-- Add a node where a connection is released on empty space (needs discussion): the app's chooser offers the creatable node types and the new node is connected in one history entry (today an empty drop keeps or deletes the connection)
+- Add a node where a connection is released on empty space (needs discussion): the app's chooser offers the creatable node types and the new node is connected in one history entry (today an empty drop keeps or deletes the connection); the flow: pull a wire from a port and release it in empty canvas, the app opens its context menu there to pick the next node, which is created at that point and joined to the loose end. The library part is a release outcome event (port, world and screen position) the app answers, and a policy query "first compatible port of this node type for this loose end" so the app never picks the port; Escape or a press elsewhere cancels with nothing committed. It reuses the context menu hook and the connection choice flow (check what the release event carries today)
+- Insert a node into a wire by dropping it on the wire: one command and one patch (remove the connection, add two, policy checked), a highlight on the wire as the preview; palette drops work the same way (junctions split wires today, nodes do not)
+- Click then click as a second way to connect, and a per-port choice of gesture
 - Ports with a role and a side that the app chooses, with the connection rules in one optional entry point (the design is on the branch `design-separate-dataflow`; the owner decides five points first)
 - Collapsed connections: two ports of chained components that touch directly are joined without a drawn wire, so a chain of physical components reads as one run (needs the ports with a role first)
-- Port-aligned snapping; alignment guides while moving
-- Connection routes: easier editing of orthogonal wires (needs discussion), waypoints, wire jumps at crossings, obstacle avoidance
+- Port-aligned snapping; alignment guides while moving; magnetic target: while connecting, the nearest compatible port within a radius that grows at low zoom is the target (check the current target search first, and share the candidate finder with `add-docking`)
+- Connection routes: easier editing of orthogonal wires (needs discussion), waypoints, wire jumps at crossings, obstacle avoidance; waypoint details: the insertion index is the nearest segment, waypoints in a mixed selection move in the same patch, add and remove are deliberate gestures (a plain click on a wire stays a selection)
 - Several wires between the same two ports drawn with parallel offsets (not built; check what happens today)
 - Connection kind from the port's `typeKey` (needs discussion)
 - Replace a node, keeping compatible connections
+- Ordered constraint chains: one place where grid snap, alignment, group rules and app rules adjust a proposed move, and one place where zoom range, pan bounds and app rules adjust a proposed viewport, with the source of the request (wheel, pinch, keyboard, program) visible; includes pan bounds as a rectangle or a function of the content bounds, re-applied after zoom and resize, and snapping on release (builds on `add-snapping-modes`)
+- Graph query helpers in core: upstream and downstream closure, roots, leaves, induced subgraph; iterative so a 20,000-node chain is safe (neighbours already exist)
+- Inline notes attached to a node
 
 ### Drawing and theming
 
@@ -52,17 +57,19 @@ Ranked in groups; within a group roughly in order, as plain bullets so a move ne
     - the stand-in of a tint change per draw site, not per reference
     - a review of the uneven CSS names (`--nodeeditor-selection-color`, `--nodeeditor-error-color` next to `--nodeeditor-text-color`) before 1.0
 - Browsers: Safari (WebKit) verification the way Firefox runs in CI now (Playwright's WebKit and a job); real copy and paste in Firefox, because the tests that build synthetic clipboard events skip there
-- Decorations: connection end markers (arrows) as a decoration of the path painter, at either end and per kind (kinds can share one router), never part of the connection policy
+- Decorations: connection end markers (arrows) as a decoration of the path painter, at either end and per kind (kinds can share one router), never part of the connection policy; marker placement by arc length and tangent, with the marker shape as data per kind
 - Animation and effects, honouring reduced motion: an animation hook for nodes and connections; moving dashes ("running ants") along a connection that is active, in the direction data moves; effects on nodes, such as a frame that shows how much data a node holds. Later it can sit on a separate, additional layer for data flow that the app feeds (which connections are active, which nodes are loaded), apart from the document and never stored in it; it needs the the port roles from Schematic editing to know the direction
-- Minimap as a second view of the same model: locked zoom range, no editing input, drawn at the overview level (no details), fitted to the graph; the main view's visible area is an overlay rectangle anchored in world coordinates, and a press or drag on it moves the main view. First check the cost of a second scene and index for a large graph and whether the two views can share one
+- Minimap as a second view of the same model: locked zoom range, no editing input, drawn at the overview level (no details), fitted to the graph; the main view's visible area is an overlay rectangle anchored in world coordinates, and a press or drag on it moves the main view. First check the cost of a second scene and index for a large graph and whether the two views can share one; details to settle: normalised rectangles from a headless projection, a minimum extent, an option that keeps the viewport inside the map, drag to pan and click to centre as callbacks, its own mount
 - Free-form (lasso) selection as an alternative to the marquee; not a priority
+- Zoom details: wheel delta normalised by delta mode with a per-event clamp (check `pointer-input`), a source tag on viewport changes, an optional eased zoom, "fit these IDs" capped at 100%
+- Public test handles for canvas views: the screen position of a node, port or wire midpoint and "what is at this point", for the end-to-end tests of apps (on `view/advanced`, documented)
 
 ### Drop target, app drawing and model
 
-- Drop target extras (nobody has asked yet): take the ghost's size and title from the node type registry when the item names a registered type; an optional adapter that turns native HTML5 drag and drop, and dropped files, into the drop target's calls; a guide recipe for a palette built from the registry's creatable types
+- Drop target extras (nobody has asked yet): take the ghost's size and title from the node type registry when the item names a registered type; an optional adapter that turns native HTML5 drag and drop, and dropped files, into the drop target's calls; a guide recipe for a palette built from the registry's creatable types; click to add at the viewport centre; thumbnails painted by the real node painters
 - Transient wires and markers drawn by the app that are not in the model (presence of other users, previews)
 - Fine-grained subscriptions for React: read a slice of the model and re-render only when that slice changes
-- A read-only list of history entries, and app labels for gesture history entries
+- A read-only list of history entries, and app labels for gesture history entries; an explicit way to make several commands one entry (owner decision needed on app entries that are not patches, which conflict with "undo applies the inverse patch")
 - Leaving a group by touch (owner's idea, needs a decision)
 - HTML node content for small graphs (needs a scope decision)
 - More library fixes from the gallery (see [the gallery notes](changes/archive/2026-12-11-add-demo-gallery/notes.md)): history labels with names, a body rectangle for painters
@@ -78,6 +85,7 @@ Ranked in groups; within a group roughly in order, as plain bullets so a move ne
     pending edit
 - Replacing the document while a view is mounted: check what survives (HTML content on nodes, selection, viewport, open menus, a running gesture), test it and write it down
 - Two views of one model with HTML content on the same node: each view has its own layer; test it and document it
+- Small checks against the code: a bezier handle length that uses the larger of half the cross distance and the along distance, and a loop shape for a wire from a node to itself; dimming the groups that cannot take the dragged node; a display path for warnings the app computes; for undirected round nodes, a port that is the whole node outline (nearest point) and a button at the middle of a wire
 - Contract statements missing from the specs (from the old baseline, one proposal): what the
     library does not do (workflow execution, value propagation, scheduling, units, nested
     graphs); typed contracts instead of property lookups; hiding a wire never deletes the
@@ -85,11 +93,12 @@ Ranked in groups; within a group roughly in order, as plain bullets so a move ne
     subscribed values stay valid; a backend's changes are announced, never applied silently;
     undirected ports need an opt-in policy; equal labels never imply matching keys; arbitrary
     HTML content is not rasterized or moved to the GPU; Canvas2D as a validated decision
-- One GitHub Pages site for the docs and the demo gallery (VitePress over `docs/`, TypeDoc API reference, the gallery under `/demos/`), with the four kinds of documentation kept apart: examples and a getting-started tutorial (learning), how-to guides (one task each, such as saving, validating on a server, a palette, auto layout, a node toolbar), reference (tokens, events, commands, options, formats, API) and explanation (architecture, decisions, glossary). First regroup the navigation over the existing pages, then split the long guides (the view guide is 1,600 lines) by kind, then write what is missing; the docs rework is done
-- Recipes in the guides, built on the public API and not shipped as features: an automatic layout (layered and tree layouts through a layout library the app chooses, fed from the synced model and applied as one history entry), and a toolbar next to the selected node or connection built on the overlay
+- One GitHub Pages site for the docs and the demo gallery (VitePress over `docs/`, TypeDoc API reference, the gallery under `/demos/`), with the four kinds of documentation kept apart: examples and a getting-started tutorial (learning), how-to guides (one task each, such as saving, validating on a server, a palette, auto layout, a node toolbar), reference (tokens, events, commands, options, formats, API) and explanation (architecture, decisions, glossary). First regroup the navigation over the existing pages, then split the long guides (the view guide is 1,600 lines) by kind, then write what is missing; the docs rework is done; also an `llms.txt` for the site and a type-coverage check in CI
+- Recipes in the guides, built on the public API and not shipped as features: an automatic layout (layered and tree layouts through a layout library the app chooses, fed from the synced model and applied as one history entry), and a toolbar next to the selected node or connection built on the overlay; and a searchable add-node context menu built from the registry's creatable types. Open question for the automatic layout: a core-built layout input (node sizes, real port anchors and sides, group nesting, pinned nodes) with an optional animated apply that any gesture cancels would make the recipe far better than positions from sizes alone, so decide whether that input builder ships as a feature
 
 ### Speed and memory
 
+- Side-by-side performance comparison with another widely used DOM-based node editor on equivalent fixtures and visual detail (a converter from the benchmark fixtures; the fixtures hold only positions, sizes, ports and endpoints), reporting workload-dependent gains and losses rather than one global speed claim; no harness exists yet
 - Mid-zoom frame drop with many nodes and many port circles visible together (seen by the owner's team). Already profiled in the archived change `improve-large-graph-performance` (task 7.1, zoom 0.4: wires 37%, node painters 24%, port glyphs 17%, culled query 17%; the biggest single cost is the `save` and `restore` around every node and wire painter, kept on purpose, so dropping them is a painter contract change). Next: act on that profile (batched port dots, painters that opt out of `save` and `restore`, a cheaper culled query) and repeat the profile; the README tables of ms per frame and memory for 1k, 10k and 20k nodes come from the scale sweep in the browser benchmarks, so repeat it after the work to see the gain
 - Compact storage study: keep node, port and connection data in contiguous arrays addressed by index behind the stable IDs (as game engines store entities), to cut memory per node and garbage; measure the heap per node first, and keep the public model API unchanged
 - Study the source of litegraph.js for ideas, even though it is much slower: interesting solutions, features worth having, ways it keeps drawing cheap; write the findings down as a list of candidate ideas for the backlog, nothing is copied
