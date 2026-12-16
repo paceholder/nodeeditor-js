@@ -142,8 +142,8 @@ describe("painter failures stay contained", () => {
   });
 });
 
-describe("a painter that always throws", () => {
-  /** A node painter that counts its calls and always throws. */
+describe("a painter that fails on every call", () => {
+  /** A node painter that counts its calls and throws every time. */
   function failing() {
     const state = { calls: 0 };
     const painter: NodePainter = {
@@ -166,7 +166,7 @@ describe("a painter that always throws", () => {
     return false;
   }
 
-  it("is not called again on every frame, and other nodes keep rendering", async () => {
+  it("is called once, shows its node in an error state, and other nodes keep rendering", async () => {
     const { state, painter } = failing();
     const view = setup(painter);
     view.on("paint-error", () => {});
@@ -176,16 +176,8 @@ describe("a painter that always throws", () => {
       await frames();
     }
     expect(state.calls).toBe(1);
-    expect(pixelAt(view.canvases.scene, 300, 200)[1]).toBe(255);
-  });
-
-  it("shows its node in an error state instead", async () => {
-    const view = setup(failing().painter);
-    view.on("paint-error", () => {});
-    await frames();
-    view.invalidate("scene");
-    await frames();
     expect(hasErrorOutline(view)).toBe(true);
+    expect(pixelAt(view.canvases.scene, 300, 200)[1]).toBe(255);
   });
 
   it("gets a fresh try when the painter is replaced or the theme changes", async () => {
@@ -203,7 +195,7 @@ describe("a painter that always throws", () => {
     expect(fixed.state.calls).toBe(1);
   });
 
-  it("a connection painter that always throws is called once and the wire is drawn as an error", async () => {
+  it("a connection painter that fails on every call is called once and the wire is drawn as an error", async () => {
     const model = createGraphModel();
     submitChunked(
       model,
