@@ -6,6 +6,8 @@ contain breaking changes.
 
 ## Unreleased
 
+- Added: the default connection policy takes an optional `kindOf(from, to)` that names the kind of a new connection from its two ports when the proposal names none, and `kindFromSharedType` is a ready-made one (the shared port type, or `default` when the types differ). A theme then colours wires with one `typeOverrides` entry per kind. Nothing changes without the option: the kind stays `default`.
+
 ## 0.7.0
 
 Background patterns (dots and crosses) and a grid with levels at every zoom; a `themeKey` prop for the
