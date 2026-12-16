@@ -3,7 +3,9 @@
  *
  * Per frame: paint the group frames that meet the visible world rectangle, then ask the
  * geometry scene for items whose painted bounds meet it (already in paint order) and
- * paint them by z-layer in the configured order, so frames lie beneath everything else. Each
+ * paint them by z-layer in the configured order, so frames lie beneath everything else. When
+ * ports directly follow nodes in that order, as by default, each node is painted with its own
+ * ports, so it covers the ports of the nodes beneath it. Each
  * node gets one composed matrix (device . viewport . node) set once; connections and port
  * glyphs paint in world space. Painters come from the registries and can be swapped
  * independently of geometry. At the `overview` detail level nodes and connections are
@@ -51,6 +53,7 @@ import {
   paintOverviewNodes,
 } from "./overview-painter.js";
 import type { PainterFaults } from "./painter-faults.js";
+import { createPortPainter } from "./port-layer.js";
 import { drawRouteGrips } from "./route-grips.js";
 
 /** Outcome reported for a path built before routes carried one. */
@@ -194,6 +197,8 @@ function paintNodes(
   detail: DetailPolicy,
   unit: number,
   badgeScale: BadgeScale,
+  /** Called once each node is fully drawn, to paint what belongs on top of it. */
+  after?: (e: NodeEntry) => void,
 ): void {
   // Node space has unit scale, so device pixels per local unit is zoom * dpr.
   const assets = deps.assets.drawer(ctx, frame.viewport.zoom * frame.dpr);
@@ -247,6 +252,7 @@ function paintNodes(
       badgeScale,
     );
     ctx.restore();
+    after?.(e);
   }
 }
 
@@ -255,58 +261,6 @@ function withError(diagnostics: DiagnosticBadge[]): DiagnosticBadge[] {
   return diagnostics.some((d) => d.severity === "error")
     ? diagnostics
     : [...diagnostics, { severity: "error" }];
-}
-
-/**
- * Port glyphs run without a `save`/`restore` each (D4): the layer sets the state the
- * built-in glyphs use before every call and restores once at the end, so nothing leaks
- * into later layers. After a glyph throws, the layer's saved state is restored and saved
- * again, so whatever that glyph set (a clip) does not reach the next one.
- */
-function paintPorts(
-  ctx: CanvasRenderingContext2D,
-  deps: SceneLayerDeps,
-  frame: PaintFrame,
-  list: readonly NodeEntry[],
-  detail: DetailPolicy,
-  unit: number,
-): void {
-  const fault = deps.fault ?? rethrowLater;
-  const styleOf = createStyleLookup(frame.theme);
-  ctx.save();
-  setMatrix(ctx, frame.worldToDevice);
-  for (const e of list) {
-    for (const anchor of e.anchors) {
-      // Direct lookup: no port list per node and no search per anchor.
-      const port = deps.reader.getPort(anchor.portId);
-      if (!port || port.node !== e.id) continue;
-      const style = styleOf(port.typeKey, port.id);
-      ctx.fillStyle = style.portFill;
-      ctx.strokeStyle = style.portStroke;
-      ctx.lineWidth = unit;
-      const glyph = deps.painters.portGlyphs.get(port.typeKey);
-      // A glyph that threw is not called again for this port; the port stays undrawn.
-      if (deps.faults?.has(anchor, glyph, frame.theme)) continue;
-      try {
-        glyph.paint(ctx, {
-          port,
-          position: anchor.position,
-          normal: anchor.normal,
-          style,
-          detail,
-          unit,
-          unconfirmed: deps.state.isUnconfirmed?.(port.id) === true,
-        });
-      } catch (error) {
-        fault(error);
-        deps.faults?.add(anchor, glyph, frame.theme);
-        ctx.restore();
-        ctx.save();
-        setMatrix(ctx, frame.worldToDevice);
-      }
-    }
-  }
-  ctx.restore();
 }
 
 /** Paint pre-resolved entries by z-layer. Shared by the scene and move previews. */
@@ -328,6 +282,12 @@ export function paintEntries(
     line: unit,
     lockSizePx: deps.scene.groupMetrics.lockSizePx,
   };
+  // Hidden when zoomed out; picking skips them below the same zoom.
+  // A threshold under the overview zoom (such as 0) keeps them at overview too.
+  const ports = portsVisible(zoom, frame.theme);
+  // Overview nodes are drawn in batches, so their ports stay a layer of their own.
+  const perNode = !overview && ports && deps.scene.nodesCoverPorts;
+  const paintPortsOf = createPortPainter(ctx, deps, frame, detail, unit);
   for (const layer of deps.zOrder) {
     switch (layer) {
       case "connection":
@@ -338,13 +298,20 @@ export function paintEntries(
       case "node":
         if (overview)
           paintOverviewNodes(ctx, frame, nodes, deps.state, unit, badgeScale);
-        else paintNodes(ctx, deps, frame, nodes, detail, unit, badgeScale);
+        else
+          paintNodes(
+            ctx,
+            deps,
+            frame,
+            nodes,
+            detail,
+            unit,
+            badgeScale,
+            perNode ? paintPortsOf : undefined,
+          );
         break;
       case "port":
-        // Hidden when zoomed out; picking skips them below the same zoom.
-        // A threshold under the overview zoom (such as 0) keeps them at overview too.
-        if (portsVisible(zoom, frame.theme))
-          paintPorts(ctx, deps, frame, nodes, detail, unit);
+        if (ports && !perNode) for (const e of nodes) paintPortsOf(e);
         break;
     }
   }

@@ -7,7 +7,8 @@
  * distance. Connections are indexed per piece, so exact distance is measured only on the
  * pieces the broad phase returned, never on a whole long path. Tolerances are CSS pixels and are divided by zoom, so they stay constant on
  * screen. Candidates are ordered by interactive layer (first entry of `order` wins), then
- * by paint order descending (topmost first), then nearest port first, then by ID.
+ * by paint order descending (topmost first), then nearest port first, then by ID. A port
+ * whose anchor a higher node covers is not a candidate.
  */
 
 import type {
@@ -16,16 +17,15 @@ import type {
   NodeId,
   PortId,
 } from "../../base/ids/ids.js";
-import { applyPoint } from "../geometry/affine.js";
 import type { GroupFramePart } from "../geometry/group-frame.js";
 import { clampZoom } from "../geometry/limits.js";
 import { pathDistance } from "../geometry/path-geometry.js";
-import { shapeContains } from "../geometry/shapes.js";
 import type { Point } from "../geometry/spaces.js";
 import {
   compareKeys,
   type SpatialIndex,
 } from "../spatial-index/spatial-index.js";
+import { nodeContains, nodeCovers } from "./port-cover.js";
 import type { ConnectionEntry, NodeEntry } from "./scene-entries.js";
 import type { IndexedRef } from "./scene-index.js";
 
@@ -70,6 +70,8 @@ export interface PickSource {
   lookup(key: string): IndexedRef | undefined;
   maxCaptureRadiusPx(): number;
   readonly defaultOrder: readonly HitKind[];
+  /** Nodes hide the ports of the nodes painted beneath them. */
+  readonly nodesCoverPorts: boolean;
 }
 
 export const DEFAULT_TOLERANCE_PX = 4;
@@ -119,11 +121,13 @@ export function pickAt(
   const found: Scored[] = [];
   // Connections already hit by one of their pieces; the rest of their pieces are skipped.
   const hitConnections = new Set<ConnectionEntry>();
+  // Every node that can cover a port in reach: it holds that anchor, so the query has it.
+  const nodes: NodeEntry[] = [];
   for (const key of keys) {
     const ref = source.lookup(key);
     if (!ref) continue;
     if (ref.kind === "node") {
-      if (ports) scorePorts(ref.entry, point, zoom.value, rank, found);
+      nodes.push(ref.entry);
       scoreBody(ref.entry, point, rank, found);
       continue;
     }
@@ -134,6 +138,11 @@ export function pickAt(
       hitConnections.add(entry);
       found.push(connectionHit(entry, rank));
     }
+  }
+  if (ports) {
+    const covering = source.nodesCoverPorts ? nodes : [];
+    for (const node of nodes)
+      scorePorts(node, covering, point, zoom.value, rank, found);
   }
   return found.sort(compareScored).map((s) => s.hit);
 }
@@ -154,6 +163,7 @@ function connectionHit(
 
 function scorePorts(
   entry: NodeEntry,
+  covering: readonly NodeEntry[],
   point: Point<"world">,
   zoom: number,
   rank: (kind: HitKind) => number,
@@ -161,7 +171,10 @@ function scorePorts(
 ): void {
   for (const a of entry.anchors) {
     const dist = Math.hypot(point.x - a.position.x, point.y - a.position.y);
-    if (dist <= a.captureRadiusPx / zoom) {
+    if (
+      dist <= a.captureRadiusPx / zoom &&
+      !covering.some((n) => isAbove(n, entry) && nodeCovers(n, a.position))
+    ) {
       out.push({
         hit: { kind: "port", nodeId: entry.id, portId: a.portId },
         layer: rank("port"),
@@ -174,13 +187,20 @@ function scorePorts(
   }
 }
 
+/** Whether `a` is painted after `b`. */
+function isAbove(a: NodeEntry, b: NodeEntry): boolean {
+  return (
+    a.record.z - b.record.z > 0 || (a.record.z === b.record.z && a.seq > b.seq)
+  );
+}
+
 function scoreBody(
   entry: NodeEntry,
   point: Point<"world">,
   rank: (kind: HitKind) => number,
   out: Scored[],
 ): void {
-  if (shapeContains(entry.hitShape, applyPoint(entry.toLocal, point))) {
+  if (nodeContains(entry, point)) {
     out.push({
       hit: { kind: "node", nodeId: entry.id },
       layer: rank("node"),
