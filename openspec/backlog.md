@@ -22,7 +22,6 @@ Ranked in groups; within a group roughly in order, as plain bullets so a move ne
 
 ### Next: fixes and checks
 
-- A painter that always throws is retried every frame and its node gets no error state (a bug found in the spec audit)
 - Very long chains: a 20,000-node chain must not overflow the stack in diffing, route invalidation, change events, group nesting or undo; add tests with that size
 - Icon cache memory outside the budget (tinted variants make it larger)
 - Split the files over the size rule
