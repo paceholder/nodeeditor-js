@@ -58,7 +58,7 @@ export function useWiredSources(
       .filter((p) => p.direction === "input")
       .map((p) => ({
         label: p.label ?? "in",
-        source: model.reader.connectionsOfPort(p.id)[0]?.from.node,
+        source: model.reader.connectionsOfPort(p.id)[0]?.ends[0].node,
       }));
     return {
       key: inputs.map((i) => `${i.label}:${i.source ?? ""}`).join(","),

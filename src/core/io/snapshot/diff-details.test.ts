@@ -39,8 +39,10 @@ describe("diff details", () => {
       target((s) => {
         (s.connections as Record<string, unknown>[])[0] = {
           id: "c1",
-          from: { node: "n1", port: "p1" },
-          to: { node: "n2", port: "p3" },
+          ends: [
+            { node: "n1", port: "p1" },
+            { node: "n2", port: "p3" },
+          ],
         };
       }),
     );
@@ -50,9 +52,15 @@ describe("diff details", () => {
         entity: "connection",
         id: "c1",
         fields: {
-          from: {
-            old: { node: "n1", port: "p2" },
-            new: { node: "n1", port: "p1" },
+          ends: {
+            old: [
+              { node: "n1", port: "p2" },
+              { node: "n2", port: "p3" },
+            ],
+            new: [
+              { node: "n1", port: "p1" },
+              { node: "n2", port: "p3" },
+            ],
           },
         },
       },

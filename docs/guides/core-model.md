@@ -119,14 +119,13 @@ classDiagram
     id: PortId
     node: NodeId
     direction: input|output|undirected
-    typeKey: string
+    type: string
     limit: number|unlimited
   }
   class ConnectionRecord {
     id: ConnectionId
     kind: string
-    from: Endpoint
-    to: Endpoint
+    ends: Endpoint[2]
   }
   class GroupRecord {
     id: GroupId
@@ -135,7 +134,7 @@ classDiagram
     pinned: boolean
   }
   NodeRecord "1" o-- "*" PortRecord : ports (presentation order)
-  ConnectionRecord --> PortRecord : from / to {node, port}
+  ConnectionRecord --> PortRecord : ends {node, port}
   NodeRecord "*" --> "0..1" GroupRecord : group
 ```
 
@@ -179,8 +178,8 @@ const graph = createGraphReader(structure);
 structure.batch((tx) => {
   tx.putNode(mkNode("n1", { ports: [portId("p1")] }));
   tx.putNode(mkNode("n2", { ports: [portId("p2")] }));
-  tx.putPort(mkPort("p1", "n1", { typeKey: "hydraulic" }));
-  tx.putPort(mkPort("p2", "n2", { typeKey: "hydraulic" }));
+  tx.putPort(mkPort("p1", "n1", { type: "hydraulic" }));
+  tx.putPort(mkPort("p2", "n2", { type: "hydraulic" }));
   tx.putConnection(mkConn("c1", "n1", "p1", "n2", "p2"));
 });
 

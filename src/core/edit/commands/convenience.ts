@@ -24,10 +24,15 @@ export interface ConvenienceMethods {
     readonly connections?: readonly ConnectionId[];
     readonly groups?: readonly GroupId[];
   }): ExecuteResult;
-  connect(from: Endpoint, to: Endpoint, connectionKind?: string): ExecuteResult;
+  /** Joins two ends, in the order drawn. */
+  connect(
+    first: Endpoint,
+    second: Endpoint,
+    connectionKind?: string,
+  ): ExecuteResult;
   reconnect(
     connection: ConnectionId,
-    end: "from" | "to",
+    end: "first" | "second",
     target: Endpoint,
   ): ExecuteResult;
   disconnect(connection: ConnectionId): ExecuteResult;
@@ -70,11 +75,10 @@ export function createConvenience(api: CommandApi): ConvenienceMethods {
       api.execute({ kind: "createNode", type, position, ...extra }),
     deleteEntities: (targets) =>
       api.execute({ kind: "deleteEntities", ...targets }),
-    connect: (from, to, connectionKind) =>
+    connect: (first, second, connectionKind) =>
       api.execute({
         kind: "connect",
-        from,
-        to,
+        ends: [first, second],
         ...(connectionKind === undefined ? {} : { connectionKind }),
       }),
     reconnect: (connection, end, target) =>

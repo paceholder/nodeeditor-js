@@ -20,7 +20,7 @@ import type { Size, Vec2 } from "../model/values.js";
 /** Description of one port to create. */
 export interface PortSpec {
   readonly direction: PortDirection;
-  readonly typeKey: string;
+  readonly type: string;
   /** Defaults to `defaultLimit(direction)`. */
   readonly limit?: AttachmentLimit;
   readonly label?: string;

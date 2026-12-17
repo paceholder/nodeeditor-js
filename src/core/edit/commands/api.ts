@@ -205,7 +205,7 @@ export function createCommandApi(
           rejection: rejectionOf(
             "pending-validation",
             planned.reason,
-            planned.missing.flatMap((p) => [p.from.port, p.to.port]),
+            planned.missing.flatMap((p) => p.ends.map((e) => e.port)),
           ),
         };
       }

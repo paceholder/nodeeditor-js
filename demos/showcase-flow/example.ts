@@ -34,9 +34,9 @@ const KINDS = Object.keys(COLOURS) as Kind[];
 
 const port = (
   direction: "input" | "output",
-  typeKey: Kind,
+  type: Kind,
   label: string,
-): PortSpec => ({ direction, typeKey, label });
+): PortSpec => ({ direction, type, label });
 
 // [type, ports]. Card geometry: a title bar, then one row per port on each side.
 const TYPES = [
@@ -123,20 +123,19 @@ export function mount(root: HTMLElement): () => void {
     id: NodeId,
     label: string,
     direction: "input" | "output",
-  ): { endpoint: Endpoint; typeKey: string } => {
+  ): { endpoint: Endpoint; type: string } => {
     const found = model.reader
       .portsOf(id)
       .find((p) => p.direction === direction && p.label === label);
     if (!found) throw new Error(`no port ${label}`);
-    return { endpoint: { node: id, port: found.id }, typeKey: found.typeKey };
+    return { endpoint: { node: id, port: found.id }, type: found.type };
   };
   const wire = (from: NodeId, out: string, to: NodeId, into: string) => {
     const source = end(from, out, "output");
     seed({
       kind: "connect",
-      from: source.endpoint,
-      to: end(to, into, "input").endpoint,
-      connectionKind: source.typeKey,
+      ends: [source.endpoint, end(to, into, "input").endpoint],
+      connectionKind: source.type,
     });
   };
   const group = (title: string, nodes: readonly NodeId[], style: string) =>

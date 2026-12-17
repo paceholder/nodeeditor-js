@@ -1,5 +1,9 @@
 # Tasks
 
+## 0. Rename
+
+- [x] 0.1 The port field `typeKey` is renamed `type` in the records, specs, patches, intents, snapshots, fixtures, demos, benchmarks and docs; verify typecheck, lint, `npm test` and the Chrome browser suite exit with 0 (the file format version is bumped once, with the other format changes, in task 3.1)
+
 ## 1. Ports
 
 - [ ] 1.1 Placement orientation: a stored placement carries `orientation` in degrees instead of `normal`; ports without a placement alternate left and right in model order; a `sideOf(port, index)` option on the card with fixed row pitch (the image-symbol preset already has `typePlacement`); verify geometry tests named "orientation set by the app", "rotated node", "default anchors come from model order", "sides chosen from signatures" and "stretching keeps spacing"
@@ -13,7 +17,7 @@
 - [ ] 2.1 Generic default policy with `compatible(from, to)`, the `incompatible` code (added to the rejection code list, `direction-mismatch` removed), no signature reading, no turning round; the view's code list follows; verify policy tests named after "Generic default policy" and "App compatibility function", and a connect-gesture test with a large signature
 - [ ] 2.3 The connection API drops `from` and `to` in names too: `ConnectionProposal`, `ConnectionPlan`, `connect(first, second)`, `reconnect` (which end moves), fragment connection intents, previews and the grab zone, and the backend validator's request (`ends`); the validator must answer the same for both orders; verify the connect, reconnect, paste and preview tests renamed to the rule
 - [ ] 2.4 `setPorts` takes the whole port (an omitted `limit`, `name` or `signature` is reset), and the delegated and fragment port intents carry `name`, `signature` and `limit`; verify the docs say so and a test names it
-- [ ] 2.2 Connections store `ends` instead of `from` and `to` through records, patches, commands, routing, scene, view tools and copies; verify the existing connection tests renamed to the rule, and routing tests for the order of route constraints
+- [x] 2.2 Connections store `ends` instead of `from` and `to` through records, patches, commands, routing, scene, view tools and copies; verify the existing connection tests renamed to the rule, and routing tests for the order of route constraints
 
 ## 3. Format
 

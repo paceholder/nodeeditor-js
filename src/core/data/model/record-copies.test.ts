@@ -48,7 +48,7 @@ describe("stored records are the model's own copies", () => {
     const cc = validateConnectionRecord(c);
     if (!cc.ok) throw new Error("expected ok");
     expect(Object.keys(cc.value)).not.toContain("extra");
-    expect(cc.value.from).not.toBe(c.from);
+    expect(cc.value.ends[0]).not.toBe(c.ends[0]);
     expect(cc.value.route).not.toBe(c.route);
     expect(cc.value.route?.[0]).not.toBe(c.route[0]);
   });

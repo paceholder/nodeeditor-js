@@ -41,14 +41,18 @@ function pathTo(
   source: WorldAnchor,
   end: WorldAnchor | undefined,
 ) {
-  const from = {
+  const first = {
     position: source.position,
     normal: source.normal,
     body: scene.node(preview.source.node)?.bodyBounds,
   };
   if (end && preview.target) {
     const body = scene.node(preview.target.node)?.bodyBounds;
-    return router.route({ from, to: { ...end, body }, constraints: [] }).path;
+    return router.route({
+      first,
+      second: { ...end, body },
+      constraints: [],
+    }).path;
   }
   const pointer = preview.pointer;
   const dx = source.position.x - pointer.x;
@@ -56,8 +60,8 @@ function pathTo(
   const len = Math.hypot(dx, dy) || 1;
   const normal = { x: dx / len, y: dy / len };
   return router.route({
-    from,
-    to: { position: pointer, normal, body: undefined },
+    first,
+    second: { position: pointer, normal, body: undefined },
     constraints: [],
   }).path;
 }

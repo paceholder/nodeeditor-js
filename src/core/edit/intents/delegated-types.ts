@@ -35,7 +35,7 @@ export interface DelegatedCreateNode {
 export interface FragmentPortIntent {
   readonly key: string;
   readonly direction: PortDirection;
-  readonly typeKey: string;
+  readonly type: string;
   readonly label?: string;
 }
 
@@ -74,8 +74,8 @@ export interface FragmentConnectionIntent {
   readonly key: string;
   /** The connection kind; omitted for the default kind. */
   readonly kind?: string;
-  readonly from: FragmentEndpoint;
-  readonly to: FragmentEndpoint;
+  /** The two ends in the order they were drawn. */
+  readonly ends: readonly [FragmentEndpoint, FragmentEndpoint];
   /** Route constraints in fragment coordinates, before the offset is added. */
   readonly route?: readonly RouteConstraint[];
 }

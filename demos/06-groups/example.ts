@@ -51,7 +51,7 @@ export function mount(root: HTMLElement): () => void {
   const model = createGraphModel();
   const port = (direction: "input" | "output", label: string): PortSpec => ({
     direction,
-    typeKey: "data",
+    type: "data",
     label,
   });
   // Card geometry: a 28-unit title bar, then one 24-unit row per port on each side.
@@ -98,11 +98,11 @@ export function mount(root: HTMLElement): () => void {
   const mixer = node("Mixer", 570, 0);
   const logger = node("Logger", 170, 170);
   const monitor = node("Monitor", 570, 170);
-  seed({ kind: "connect", from: end(reader, "out"), to: end(parser, "in") });
-  seed({ kind: "connect", from: end(parser, "out"), to: end(filter, "in") });
-  seed({ kind: "connect", from: end(filter, "out"), to: end(mixer, "in") });
-  seed({ kind: "connect", from: end(parser, "out"), to: end(logger, "in") });
-  seed({ kind: "connect", from: end(mixer, "out"), to: end(monitor, "in") });
+  seed({ kind: "connect", ends: [end(reader, "out"), end(parser, "in")] });
+  seed({ kind: "connect", ends: [end(parser, "out"), end(filter, "in")] });
+  seed({ kind: "connect", ends: [end(filter, "out"), end(mixer, "in")] });
+  seed({ kind: "connect", ends: [end(parser, "out"), end(logger, "in")] });
+  seed({ kind: "connect", ends: [end(mixer, "out"), end(monitor, "in")] });
   const intake = group("Intake", [reader, parser]);
   const processing = group("Processing", [filter, mixer]);
 

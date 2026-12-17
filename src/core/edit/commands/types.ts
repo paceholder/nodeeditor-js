@@ -66,8 +66,8 @@ export type Command =
     }
   | {
       readonly kind: "connect";
-      readonly from: Endpoint;
-      readonly to: Endpoint;
+      /** The two ends in the order they were drawn. */
+      readonly ends: readonly [Endpoint, Endpoint];
       readonly connectionKind?: string;
       /** The key of the policy alternative to create. */
       readonly choice?: string;
@@ -75,7 +75,8 @@ export type Command =
   | {
       readonly kind: "reconnect";
       readonly connection: ConnectionId;
-      readonly end: "from" | "to";
+      /** Which end moves. */
+      readonly end: "first" | "second";
       readonly target: Endpoint;
     }
   | { readonly kind: "disconnect"; readonly connection: ConnectionId }

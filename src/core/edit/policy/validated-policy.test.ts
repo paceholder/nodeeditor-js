@@ -32,7 +32,7 @@ describe("validated policy", () => {
     const { policy, model, src, calls } = setup();
     const other = make(model, "source");
     const outcome = policy.evaluate(
-      { from: end(src), to: end(other) },
+      { ends: [end(src), end(other)] },
       model.reader,
     );
     expect(outcome).toMatchObject({
@@ -45,19 +45,19 @@ describe("validated policy", () => {
   it("answers pending for an unknown plan and starts no request", () => {
     const { policy, model, src, dst, calls } = setup();
     const outcome = policy.evaluate(
-      { from: end(src), to: end(dst) },
+      { ends: [end(src), end(dst)] },
       model.reader,
     );
     expect(outcome.kind).toBe("pending");
     if (outcome.kind === "pending") {
-      expect(outcome.plan?.from.port).toBe(end(src).port);
+      expect(outcome.plan?.ends[0].port).toBe(end(src).port);
     }
     expect(calls()).toBe(0);
   });
 
   it("accepts with the base plan once a valid verdict is cached", async () => {
     const { policy, base, cache, model, src, dst } = setup();
-    const proposal = { from: end(src), to: end(dst) };
+    const proposal = { ends: [end(src), end(dst)] } as const;
     const pending = policy.evaluate(proposal, model.reader);
     if (pending.kind !== "pending" || !pending.plan) throw new Error("no plan");
     await cache.request(pending.plan);
@@ -76,7 +76,7 @@ describe("validated policy", () => {
       valid: false,
       rejection: reason,
     });
-    const proposal = { from: end(src), to: end(dst) };
+    const proposal = { ends: [end(src), end(dst)] } as const;
     const pending = policy.evaluate(proposal, model.reader);
     if (pending.kind !== "pending" || !pending.plan) throw new Error("no plan");
     await cache.request(pending.plan);
@@ -98,20 +98,20 @@ describe("validated policy", () => {
     const policy = createValidatedPolicy(choosing, cache);
     const a = make(model, "source");
     const b = make(model, "sink");
-    expect(policy.evaluate({ from: end(a), to: end(b) }, model.reader)).toEqual(
-      { kind: "choice", alternatives: [] },
-    );
+    expect(policy.evaluate({ ends: [end(a), end(b)] }, model.reader)).toEqual({
+      kind: "choice",
+      alternatives: [],
+    });
   });
 
   it("causes no validator call from 50 evaluations, can, plan and dry runs", async () => {
     const { policy, model, src, dst, calls } = setup();
     for (let i = 0; i < 50; i++) {
-      policy.evaluate({ from: end(src), to: end(dst) }, model.reader);
+      policy.evaluate({ ends: [end(src), end(dst)] }, model.reader);
     }
     const command = {
       kind: "connect",
-      from: end(src),
-      to: end(dst),
+      ends: [end(src), end(dst)],
     } as const;
     model.can(command);
     const planned = model.plan(command);

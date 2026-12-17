@@ -22,8 +22,8 @@ export function sampleSnapshot(): Record<string, unknown> {
         size: { width: 40, height: 20 },
         title: "A",
         ports: [
-          { id: "p1", direction: "undirected", typeKey: "hydraulic" },
-          { id: "p2", direction: "undirected", typeKey: "hydraulic" },
+          { id: "p1", direction: "undirected", type: "hydraulic" },
+          { id: "p2", direction: "undirected", type: "hydraulic" },
         ],
         payload: { length: 2, tags: ["x"] },
       },
@@ -34,15 +34,17 @@ export function sampleSnapshot(): Record<string, unknown> {
         size: { width: 40, height: 20 },
         z: 1,
         rotation: 1,
-        ports: [{ id: "p3", direction: "undirected", typeKey: "hydraulic" }],
+        ports: [{ id: "p3", direction: "undirected", type: "hydraulic" }],
         payload: null,
       },
     ],
     connections: [
       {
         id: "c1",
-        from: { node: "n1", port: "p2" },
-        to: { node: "n2", port: "p3" },
+        ends: [
+          { node: "n1", port: "p2" },
+          { node: "n2", port: "p3" },
+        ],
       },
     ],
   };
@@ -125,7 +127,7 @@ export function randomGraph(next: () => number): GraphSnapshot {
       .map((k) => ({
         id: `${id}p${k}`,
         direction: "undirected" as const,
-        typeKey: "t",
+        type: "t",
       }))
       .sort(() => next() - 0.5),
     payload: (next() < 0.5 ? { v: int(3), l: [int(2)] } : null) as JsonValue,
@@ -137,13 +139,13 @@ export function randomGraph(next: () => number): GraphSnapshot {
   const pairs = new Set<string>();
   for (let i = 1; i <= 6 && ends.length > 1; i += 1) {
     if (next() < 0.4) continue;
-    const from = ends[int(ends.length)];
-    const to = ends[int(ends.length)];
-    if (!from || !to || from.node === to.node) continue;
-    const key = [from.port, to.port].sort().join("|");
+    const first = ends[int(ends.length)];
+    const second = ends[int(ends.length)];
+    if (!first || !second || first.node === second.node) continue;
+    const key = [first.port, second.port].sort().join("|");
     if (pairs.has(key)) continue;
     pairs.add(key);
-    connections.push({ id: `c${i}`, from, to });
+    connections.push({ id: `c${i}`, ends: [first, second] });
   }
   return {
     format: "@paceholder/nodeeditor-js/graph",

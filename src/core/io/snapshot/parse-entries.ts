@@ -29,7 +29,7 @@ import { nodeToRecord, portToRecord } from "./records.js";
 import type { ErrorSink, SnapshotLimits } from "./snapshot-errors.js";
 import type { NodeSnapshot, PortSnapshot } from "./snapshot-types.js";
 
-const PORT_KEYS = ["id", "direction", "typeKey", "limit", "label", "placement"];
+const PORT_KEYS = ["id", "direction", "type", "limit", "label", "placement"];
 
 export function parsePort(
   raw: unknown,
@@ -54,7 +54,7 @@ export function parsePort(
       `${path}.direction`,
     );
   }
-  const typeKey = reqStr(raw, "typeKey", path, sink);
+  const type = reqStr(raw, "type", path, sink);
   const limit = raw.limit;
   if (
     limit !== undefined &&
@@ -72,12 +72,12 @@ export function parsePort(
     raw.placement === undefined
       ? undefined
       : placement(raw.placement, `${path}.placement`, sink);
-  if (sink.count() > before || id === undefined || typeKey === undefined)
+  if (sink.count() > before || id === undefined || type === undefined)
     return undefined;
   const port: PortSnapshot = {
     id,
     direction: raw.direction as PortSnapshot["direction"],
-    typeKey,
+    type,
     ...(limit === undefined ? {} : { limit: limit as AttachmentLimit }),
     ...(label === undefined ? {} : { label }),
     ...(place ? { placement: place } : {}),

@@ -14,8 +14,8 @@ import {
 } from "./test-kit.js";
 
 const router = createOrthogonalRouter();
-const route = (from: RouteEnd, to: RouteEnd) =>
-  router.route({ from, to, constraints: [] });
+const route = (first: RouteEnd, second: RouteEnd) =>
+  router.route({ first, second, constraints: [] });
 const COMPLETE = { status: "complete", clearOf: "endpoint-nodes" };
 
 describe("orthogonal route shape", () => {
@@ -102,8 +102,8 @@ describe("orthogonal route shape", () => {
       end(w(0, 200), RIGHT, box(-100, 170, 100, 60)),
     ] as const;
     const wide = createOrthogonalRouter({ clearance: 40 }).route({
-      from: ends[0],
-      to: ends[1],
+      first: ends[0],
+      second: ends[1],
       constraints: [],
     });
     expect(verticesOf(wide.path)).toEqual([
@@ -134,8 +134,8 @@ describe("orthogonal route shape", () => {
     if (r.path.kind !== "polyline") throw new Error("kind");
     expect(r.path.radii).toBeUndefined();
     const round = createOrthogonalRouter({ cornerRadius: 6 }).route({
-      from: end(w(0, 0), RIGHT),
-      to: end(w(200, 80), LEFT),
+      first: end(w(0, 0), RIGHT),
+      second: end(w(200, 80), LEFT),
       constraints: [],
     });
     if (round.path.kind !== "polyline") throw new Error("kind");

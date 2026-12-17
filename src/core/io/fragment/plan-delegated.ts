@@ -103,7 +103,7 @@ export function planDelegatedFragment(
       ports: n.ports.map((p) => ({
         key: key(keys.ports, p.id),
         direction: p.direction,
-        typeKey: p.typeKey,
+        type: p.type,
         ...(p.label === undefined ? {} : { label: p.label }),
       })),
     }),
@@ -112,38 +112,37 @@ export function planDelegatedFragment(
   let count = 0;
   const add = (
     c: (typeof fragment.external)[number],
-    from: FragmentEndpoint,
-    to: FragmentEndpoint,
+    first: FragmentEndpoint,
+    second: FragmentEndpoint,
   ) =>
     connections.push({
       key: `connection-${++count}`,
       ...(c.kind === undefined ? {} : { kind: c.kind }),
-      from,
-      to,
+      ends: [first, second],
       ...(c.route === undefined ? {} : { route: c.route }),
     });
   for (const c of fragment.fragment.connections) {
-    const from = inside(c.from, keys);
-    const to = inside(c.to, keys);
+    const first = inside(c.ends[0], keys);
+    const second = inside(c.ends[1], keys);
     // The validator checked every internal reference.
-    if (from && to) add(c, from, to);
+    if (first && second) add(c, first, second);
   }
   const excluded: ExcludedReference[] = [];
   for (const c of fragment.external) {
     const id = c.id as ExcludedReference["connection"];
-    const from = inside(c.from, keys);
-    const to = inside(c.to, keys);
-    if (external === "exclude" || (!from && !to)) {
+    const first = inside(c.ends[0], keys);
+    const second = inside(c.ends[1], keys);
+    if (external === "exclude" || (!first && !second)) {
       excluded.push({ connection: id, reason: "external" });
       continue;
     }
-    const fromEnd = from ?? outside(c.from, ctx);
-    const toEnd = to ?? outside(c.to, ctx);
-    if (!fromEnd || !toEnd) {
+    const firstEnd = first ?? outside(c.ends[0], ctx);
+    const secondEnd = second ?? outside(c.ends[1], ctx);
+    if (!firstEnd || !secondEnd) {
       excluded.push({ connection: id, reason: "endpoint-missing" });
       continue;
     }
-    add(c, fromEnd, toEnd);
+    add(c, firstEnd, secondEnd);
   }
   return {
     kind: "delegated",

@@ -172,8 +172,7 @@ export function createFakeBackend(
         connections.push({
           ...plain,
           id: next(),
-          from: end(c.from),
-          to: end(c.to),
+          ends: [end(c.ends[0]), end(c.ends[1])],
         });
       }
     } else {
@@ -201,7 +200,7 @@ export function createFakeBackend(
         });
       }
       for (const c of intent.connections) {
-        const end = (e: (typeof c)["from"]) =>
+        const end = (e: (typeof c)["ends"][number]) =>
           e.in === "model"
             ? { node: e.node, port: e.port }
             : {
@@ -211,8 +210,7 @@ export function createFakeBackend(
         connections.push({
           id: next(),
           ...(c.kind === undefined ? {} : { kind: c.kind }),
-          from: end(c.from),
-          to: end(c.to),
+          ends: [end(c.ends[0]), end(c.ends[1])],
         });
       }
     }

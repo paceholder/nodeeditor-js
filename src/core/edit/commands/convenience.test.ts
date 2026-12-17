@@ -32,10 +32,10 @@ describe("convenience methods equal commands", () => {
 
     const [a, b] = viaMethods.reader.nodes();
     if (!a || !b) throw new Error("setup");
-    const from = { node: a.id, port: a.ports[0] ?? ("" as never) };
-    const to = { node: b.id, port: b.ports[0] ?? ("" as never) };
-    viaMethods.connect(from, to);
-    viaCommands.execute({ kind: "connect", from, to });
+    const first = { node: a.id, port: a.ports[0] ?? ("" as never) };
+    const second = { node: b.id, port: b.ports[0] ?? ("" as never) };
+    viaMethods.connect(first, second);
+    viaCommands.execute({ kind: "connect", ends: [first, second] });
     viaMethods.moveNodes([{ node: a.id, position: { x: 9, y: 9 } }]);
     viaCommands.execute({
       kind: "moveNodes",
@@ -64,7 +64,7 @@ describe("convenience methods equal commands", () => {
     make(c, "source");
     make(c, "source");
     const viaMethod = m.connect(end(a), end(b));
-    const viaCommand = c.execute({ kind: "connect", from: end(a), to: end(b) });
+    const viaCommand = c.execute({ kind: "connect", ends: [end(a), end(b)] });
     expect(viaMethod.status).toBe("rejected");
     expect(viaCommand.status).toBe("rejected");
     if (viaMethod.status === "rejected" && viaCommand.status === "rejected") {

@@ -4,14 +4,14 @@
  * Checks, in order:
  * 1. Both ports exist, belong to their nodes, and are different ports.
  * 2. Direction: two undirected ports are allowed; an output and an input are accepted
- *    and normalized so `from` is the output; anything else is a direction mismatch.
- * 3. Equal `typeKey`.
+ *    and normalized so the output is the first end; anything else is a direction mismatch.
+ * 3. Equal `type`.
  * 4. No self-loop on one node, unless `selfLoops` is enabled.
  * 5. No duplicate: ordered pairs when directed, unordered when undirected, unless
  *    `parallel` is enabled.
  * 6. Attachment limit at each port, ignoring the connection being replaced.
  *
- * The kind of the plan is the proposal's kind, else `kindOf(from, to)` when the app gives one,
+ * The kind of the plan is the proposal's kind, else `kindOf(first, second)` when the app gives one,
  * else `default`.
  *
  * Cycles through different nodes are never checked, so they are allowed. Apps replace
@@ -36,11 +36,11 @@ export interface DefaultPolicyOptions {
   /** Allow several connections between the same two ports. Default false. */
   readonly parallel?: boolean;
   /**
-   * The kind of an accepted connection, from its two ports in the plan's orientation. Asked
+   * The kind of an accepted connection, from its two ports in the plan's order. Asked
    * only when the proposal names no kind. Unset: the kind is `default`. See
    * `kindFromSharedType`.
    */
-  readonly kindOf?: (from: PortRecord, to: PortRecord) => string;
+  readonly kindOf?: (first: PortRecord, second: PortRecord) => string;
 }
 
 const refuse = (
@@ -87,19 +87,19 @@ function occupied(
 
 function isDuplicate(
   graph: GraphReader,
-  from: PortId,
-  to: PortId,
+  first: PortId,
+  second: PortId,
   unordered: boolean,
   proposal: ConnectionProposal,
 ): boolean {
-  return graph
-    .connectionsOfPort(from)
-    .some(
-      (c) =>
-        c.id !== proposal.replacing &&
-        ((c.from.port === from && c.to.port === to) ||
-          (unordered && c.from.port === to && c.to.port === from)),
+  return graph.connectionsOfPort(first).some((c) => {
+    const [a, b] = c.ends;
+    return (
+      c.id !== proposal.replacing &&
+      ((a.port === first && b.port === second) ||
+        (unordered && a.port === second && b.port === first))
     );
+  });
 }
 
 export function createDefaultConnectionPolicy(
@@ -110,15 +110,16 @@ export function createDefaultConnectionPolicy(
   const { kindOf } = options;
   return {
     evaluate(proposal, graph) {
-      const a = graph.getPort(proposal.from.port);
-      const b = graph.getPort(proposal.to.port);
+      const [first, second] = proposal.ends;
+      const a = graph.getPort(first.port);
+      const b = graph.getPort(second.port);
       if (!a || !b) {
-        const missing = a ? proposal.to.port : proposal.from.port;
+        const missing = a ? second.port : first.port;
         return refuse("unknown-entity", `Port ${missing} does not exist`, [
           missing,
         ]);
       }
-      if (a.node !== proposal.from.node || b.node !== proposal.to.node) {
+      if (a.node !== first.node || b.node !== second.node) {
         return refuse(
           "port-node-mismatch",
           "A port does not belong to the node named in its endpoint",
@@ -140,10 +141,10 @@ export function createDefaultConnectionPolicy(
           [a.id, b.id],
         );
       }
-      if (a.typeKey !== b.typeKey) {
+      if (a.type !== b.type) {
         return refuse(
           "type-mismatch",
-          `Port types differ: "${a.typeKey}" and "${b.typeKey}"`,
+          `Port types differ: "${a.type}" and "${b.type}"`,
           [a.id, b.id],
         );
       }
@@ -178,8 +179,7 @@ export function createDefaultConnectionPolicy(
       return {
         kind: "accept",
         plan: {
-          from: swap ? proposal.to : proposal.from,
-          to: swap ? proposal.from : proposal.to,
+          ends: swap ? [second, first] : [first, second],
           connectionKind: proposal.kind ?? kindOf?.(src, dst) ?? "default",
           auxiliary: [],
         },

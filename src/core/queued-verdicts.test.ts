@@ -11,7 +11,7 @@ describe("validator verdicts are cleared right after commit", () => {
     const src = make(model, "source");
     const dst = make(model, "sink", 200, 0);
     const outcome = createDefaultConnectionPolicy().evaluate(
-      { from: end(src), to: end(dst) },
+      { ends: [end(src), end(dst)] },
       model.reader,
     );
     if (outcome.kind !== "accept") throw new Error(outcome.kind);
@@ -35,8 +35,7 @@ describe("validator verdicts are cleared right after commit", () => {
             record: {
               id: connectionId("c9"),
               kind: "default",
-              from: end(src),
-              to: end(dst),
+              ends: [end(src), end(dst)],
             },
           },
         ],

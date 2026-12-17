@@ -66,7 +66,7 @@ const lastReconnect = (
 
 const endsOf = (h: ToolHarness) => {
   const c = h.model.reader.connections()[0];
-  return c && { from: c.from.port, to: c.to.port };
+  return c && { ends: [c.ends[0].port, c.ends[1].port] };
 };
 
 /** Press the wire near its target end and move to `to` in steps. */
@@ -87,25 +87,25 @@ describe("reconnect tool", () => {
       {
         kind: "reconnect",
         connection: WIRE,
-        end: "to",
+        end: "second",
         target: { node: nodeId("c"), port: portId("cL") },
       },
     ]);
-    expect(endsOf(h)).toEqual({ from: "aR", to: "cL" });
+    expect(endsOf(h)).toEqual({ ends: ["aR", "cL"] });
     expect(h.model.reader.connections()).toHaveLength(1);
     expect(h.log.previews.at(-1)).toBeNull();
     expect(h.model.undo().status).toBe("accepted");
-    expect(endsOf(h)).toEqual({ from: "aR", to: "bL" });
+    expect(endsOf(h)).toEqual({ ends: ["aR", "bL"] });
   });
 
   it("the stored connection is untouched while the end is dragged", () => {
     const h = selected();
     dragTo(h, { x: 200, y: 100 });
-    expect(endsOf(h)).toEqual({ from: "aR", to: "bL" });
+    expect(endsOf(h)).toEqual({ ends: ["aR", "bL"] });
     const preview = lastReconnect(h.log.previews);
     expect(preview).toMatchObject({
       connection: WIRE,
-      end: "to",
+      end: "second",
       source: { node: nodeId("a"), port: portId("aR") },
       target: { node: nodeId("c"), port: portId("cL") },
     });
@@ -123,8 +123,8 @@ describe("reconnect tool", () => {
     h.move({ x: 240, y: 100 });
     expect(lastReconnect(h.log.previews)?.source.port).toBe("bL");
     h.up({ x: 240, y: 100 });
-    expect(h.log.commits[0]).toMatchObject({ kind: "reconnect", end: "from" });
-    expect(endsOf(h)).toEqual({ from: "cR", to: "bL" });
+    expect(h.log.commits[0]).toMatchObject({ kind: "reconnect", end: "first" });
+    expect(endsOf(h)).toEqual({ ends: ["cR", "bL"] });
   });
 
   it("a port occupied only by the connection being moved still shows as compatible", () => {
@@ -141,7 +141,7 @@ describe("reconnect tool", () => {
     h.up({ x: 200, y: 10 });
     expect(h.log.commits).toEqual([]);
     expect(h.model.historyState().undoLabel).not.toBe("Reconnect");
-    expect(endsOf(h)).toEqual({ from: "aR", to: "bL" });
+    expect(endsOf(h)).toEqual({ ends: ["aR", "bL"] });
   });
 
   it("a release on an incompatible port submits nothing, the preview carried the reason, and the rejection is reported", () => {
@@ -154,7 +154,7 @@ describe("reconnect tool", () => {
     expect(h.log.cursors.at(-1)).toBe("not-allowed");
     h.up({ x: 0, y: 10 });
     expect(h.log.commits).toEqual([]);
-    expect(endsOf(h)).toEqual({ from: "aR", to: "bL" });
+    expect(endsOf(h)).toEqual({ ends: ["aR", "bL"] });
     expect(h.log.rejections).toHaveLength(1);
   });
 
@@ -164,7 +164,7 @@ describe("reconnect tool", () => {
     const choiceIntoC: ConnectionPolicy = {
       evaluate(proposal, graph) {
         const outcome = base.evaluate(proposal, graph);
-        if (outcome.kind !== "accept" || proposal.to.node !== "c")
+        if (outcome.kind !== "accept" || proposal.ends[1].node !== "c")
           return outcome;
         return {
           kind: "choice",
@@ -183,7 +183,7 @@ describe("reconnect tool", () => {
     h.up({ x: 200, y: 100 });
     expect(h.log.commits).toEqual([]);
     expect(h.log.rejections).toEqual([]);
-    expect(endsOf(h)).toEqual({ from: "aR", to: "bL" });
+    expect(endsOf(h)).toEqual({ ends: ["aR", "bL"] });
   });
 
   it("a target filled by another edit after the preview showed it compatible is refused with capacity-exhausted and keeps the connection", () => {
@@ -216,7 +216,7 @@ describe("reconnect tool", () => {
     // The release checks the target again, so nothing reaches the model.
     expect(h.log.commits).toEqual([]);
     expect(h.log.rejections.map((r) => r.code)).toEqual(["capacity-exhausted"]);
-    expect(endsOf(h)).toEqual({ from: "aR", to: "bL" });
+    expect(endsOf(h)).toEqual({ ends: ["aR", "bL"] });
   });
 
   it("a release on empty space keeps the connection by default", () => {
@@ -224,7 +224,7 @@ describe("reconnect tool", () => {
     dragTo(h, { x: 300, y: 200 });
     h.up({ x: 300, y: 200 });
     expect(h.log.commits).toEqual([]);
-    expect(endsOf(h)).toEqual({ from: "aR", to: "bL" });
+    expect(endsOf(h)).toEqual({ ends: ["aR", "bL"] });
     expect(h.router.activeTool).toBeUndefined();
     expect(h.log.previews.at(-1)).toBeNull();
   });
@@ -236,7 +236,7 @@ describe("reconnect tool", () => {
     expect(h.log.commits).toEqual([{ kind: "disconnect", connection: WIRE }]);
     expect(h.model.reader.connections()).toHaveLength(0);
     expect(h.model.undo().status).toBe("accepted");
-    expect(endsOf(h)).toEqual({ from: "aR", to: "bL" });
+    expect(endsOf(h)).toEqual({ ends: ["aR", "bL"] });
   });
 
   it("a release over a refused port keeps the connection even when empty space would delete it", () => {
@@ -244,7 +244,7 @@ describe("reconnect tool", () => {
     dragTo(h, { x: 0, y: 10 });
     h.up({ x: 0, y: 10 });
     expect(h.log.commits).toEqual([]);
-    expect(endsOf(h)).toEqual({ from: "aR", to: "bL" });
+    expect(endsOf(h)).toEqual({ ends: ["aR", "bL"] });
   });
 
   it("a press and release on the wire below the drag threshold is a click on the connection", () => {
@@ -274,7 +274,7 @@ describe("reconnect tool", () => {
       h.up({ x: 200, y: 100 });
       expect(h.log.commits).toEqual([]);
       expect(h.log.previews.at(-1)).toBeNull();
-      expect(endsOf(h)).toEqual({ from: "aR", to: "bL" });
+      expect(endsOf(h)).toEqual({ ends: ["aR", "bL"] });
     });
 
     for (const reason of [
@@ -337,11 +337,11 @@ describe("reconnect tool", () => {
         {
           kind: "reconnect",
           connection: WIRE,
-          end: "to",
+          end: "second",
           target: { node: nodeId("c"), port: portId("cL") },
         },
       ]);
-      expect(endsOf(h)).toEqual({ from: "aR", to: "cL" });
+      expect(endsOf(h)).toEqual({ ends: ["aR", "cL"] });
     });
 
     it("a click on a full port selects its node, not the wire", () => {
@@ -417,7 +417,7 @@ describe("reconnect tool", () => {
   describe("involved entities", () => {
     const fixed = { node: nodeId("a"), port: portId("aR") };
     const target = { node: nodeId("c"), port: portId("cL") };
-    const grabbed = { connection: WIRE, end: "to", fixed } as const;
+    const grabbed = { connection: WIRE, end: "second", fixed } as const;
 
     it("lists the connection, the fixed port and its node while pressed or dragging", () => {
       const dragging = {
@@ -478,7 +478,7 @@ describe("reconnect tool waits for a validator verdict", () => {
     const h = createToolHarness({
       modelOptions: {
         connectionValidator: (request) =>
-          request.proposal.to.port === "bL"
+          request.proposal.ends[1].port === "bL"
             ? Promise.resolve({ valid: true })
             : validator(request),
       },
@@ -492,8 +492,7 @@ describe("reconnect tool waits for a validator verdict", () => {
     const a = { node: nodeId("a"), port: portId("aR") };
     const b = { node: nodeId("b"), port: portId("bL") };
     await h.model.verdicts?.request({
-      from: a,
-      to: b,
+      ends: [a, b],
       connectionKind: "default",
       auxiliary: [],
     });
@@ -518,7 +517,7 @@ describe("reconnect tool waits for a validator verdict", () => {
     await calls[0]?.answer({ valid: true });
     expect(h.router.activeTool).toBeUndefined();
     expect(h.log.commits.map((c) => c.kind)).toEqual(["reconnect"]);
-    expect(endsOf(h)).toEqual({ from: "aR", to: "cL" });
+    expect(endsOf(h)).toEqual({ ends: ["aR", "cL"] });
   });
 
   it("a rejected verdict commits nothing and reports the refusal", async () => {
@@ -535,7 +534,7 @@ describe("reconnect tool waits for a validator verdict", () => {
     expect(h.router.activeTool).toBeUndefined();
     expect(h.log.commits).toEqual([]);
     expect(h.log.rejections.map((r) => r.code)).toEqual(["type-mismatch"]);
-    expect(endsOf(h)).toEqual({ from: "aR", to: "bL" });
+    expect(endsOf(h)).toEqual({ ends: ["aR", "bL"] });
   });
 
   it("Escape and a new press cancel the wait", async () => {

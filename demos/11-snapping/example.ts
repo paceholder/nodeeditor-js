@@ -76,7 +76,7 @@ export function mount(root: HTMLElement): () => void {
     return { node, port: port.id };
   };
   const pipe = (from: NodeId, a: number, to: NodeId, b: number) =>
-    seed({ kind: "connect", from: end(from, a), to: end(to, b) });
+    seed({ kind: "connect", ends: [end(from, a), end(to, b)] });
 
   const tank = node("tank", 0, 0);
   const pump = node("pump", 16, 130);

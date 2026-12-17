@@ -20,7 +20,7 @@ const target = { node: nodeId("b"), port: portId("bL") };
 const alt = (key: string): ChoiceAlternative => ({
   key,
   label: `${key} link`,
-  plan: { from: source, to: target, connectionKind: key, auxiliary: [] },
+  plan: { ends: [source, target], connectionKind: key, auxiliary: [] },
 });
 const release: ChoiceRelease = {
   source,
@@ -88,8 +88,7 @@ describe("pending connection choice", () => {
     expect(s.commits).toEqual([
       {
         kind: "connect",
-        from: source,
-        to: target,
+        ends: [source, target],
         connectionKind: "slow",
         choice: "slow",
       },
@@ -252,8 +251,7 @@ describe("a picked alternative waits for its validator verdict", () => {
     expect(s.requested).toEqual([
       {
         kind: "connect",
-        from: source,
-        to: target,
+        ends: [source, target],
         connectionKind: "slow",
         choice: "slow",
       },

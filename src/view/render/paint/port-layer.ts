@@ -33,11 +33,11 @@ export function createPortPainter(
       // Direct lookup: no port list per node and no search per anchor.
       const port = deps.reader.getPort(anchor.portId);
       if (!port || port.node !== e.id) continue;
-      const style = styleOf(port.typeKey, port.id);
+      const style = styleOf(port.type, port.id);
       ctx.fillStyle = style.portFill;
       ctx.strokeStyle = style.portStroke;
       ctx.lineWidth = unit;
-      const glyph = deps.painters.portGlyphs.get(port.typeKey);
+      const glyph = deps.painters.portGlyphs.get(port.type);
       // A glyph that threw is not called again for this port; the port stays undrawn.
       if (deps.faults?.has(anchor, glyph, frame.theme)) continue;
       try {

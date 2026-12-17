@@ -258,7 +258,7 @@ const view = mountView(container, { model, geometry, painters });
 - **Geometry** (core, headless) gives the body bounds, hit shape, painted bounds and port
   anchors in node-local space. Picking and culling use it, so they work without a browser.
 - **Painters** (view) only draw. There are five slots: `nodes` keyed by node type,
-  `portGlyphs` keyed by the port's `typeKey`, `connections` keyed by connection `kind`,
+  `portGlyphs` keyed by the port's `type`, `connections` keyed by connection `kind`,
   the single `group` slot for group frames (see [groups](groups.md)), and the single
   `background` slot (default: the grid, `paintGrid` from
   `@paceholder/nodeeditor-js/view/advanced`).
@@ -305,8 +305,8 @@ model.registry.register({
   label: "Tank",
   defaultSize: { width: 70, height: 110 },
   ports: () => [
-    { direction: "input", typeKey: "pipe", placement: { x: 0, y: 0.25 } },
-    { direction: "output", typeKey: "pipe", placement: { x: 1, y: 0.8 } },
+    { direction: "input", type: "pipe", placement: { x: 0, y: 0.25 } },
+    { direction: "output", type: "pipe", placement: { x: 1, y: 0.8 } },
   ],
 });
 model.createNode("tank", { x: 130, y: 250 }, {
@@ -516,7 +516,7 @@ system's light or dark setting). That is covered, with every setting, in the
 
 Overrides tailor individual node types, port types, connection kinds or single entities:
 
-- `typeOverrides` is keyed by node type, port `typeKey`, or connection `kind`.
+- `typeOverrides` is keyed by node type, port `type`, or connection `kind`.
 - `entityOverrides` is keyed by entity ID and wins over a type override.
 - Resolution order: theme defaults, then the type override, then the entity override.
 
@@ -1097,7 +1097,7 @@ mountView(container, { model, routes, routeEditors });
   router and painter stay untouched. `RouteEditor` is `handles`, `hit`, `drag`,
   `activate` and `cursor` (handles carry a `role`, `move` or `split`; `handles` and `hit`
   get the zoom, `drag` also gets `reroute`); constraints are
-  `{ kind: "segment", orientation, at }` in world coordinates, ordered from the `from` end.
+  `{ kind: "segment", orientation, at }` in world coordinates, ordered from the first end to the second.
 - Limits: there are no waypoints and no snapping of segments, and Bezier or straight kinds
   have no editor. Pinned routes ignore the bodies of unrelated nodes, like automatic
   routing.
@@ -1125,7 +1125,7 @@ mountView(container, {
   that would come loose. A dashed wire keeps its dashes; the point is always solid.
   A selected connection is a plain outline: a wider line in the selection colour under the
   wire, with no glow or shadow.
-  On a wire so short that the zones meet, the exact middle takes the `to` end. The cursor
+  On a wire so short that the zones meet, the exact middle takes the second end. The cursor
   does not change. A connection that the capabilities or the view lock forbid detaching shows
   nothing.
 - Drag past the drag threshold. The stored wire is hidden from the scene while the gesture

@@ -179,7 +179,7 @@ A **router** turns the two ends of a connection into a path and an outcome:
 
 ```ts
 interface RouteEnd { position; normal; body: Rect<"world"> | undefined } // body: the node's body box
-interface ConnectionRouter { route(input: { from: RouteEnd; to: RouteEnd }): ConnectionRoute }
+interface ConnectionRouter { route(input: { first: RouteEnd; second: RouteEnd }): ConnectionRoute }
 interface ConnectionRoute { path: PathGeometry; outcome: RouteOutcome }
 interface RouteOutcome {
   status: "complete" | "provisional" | "unroutable";
@@ -256,13 +256,13 @@ flowchart LR
 ```
 
 The two ends are put in a canonical order before routing and the result is reversed back,
-so swapping `from` and `to` gives exactly the same vertices in reverse:
+so swapping the first and second end gives exactly the same vertices in reverse:
 an undirected connection does not change shape with the stored end order.
 
 #### Pinned segments
 
 This section answers how the orthogonal router follows segments the user pinned. A
-connection may carry `route`: an ordered list (from `from` to `to`) of
+connection may carry `route`: an ordered list (from the first end to the second) of
 `{ kind: "segment", orientation, at }`, a horizontal segment at world y or a vertical one
 at world x. With no pins the router above is unchanged. With pins it skips the candidate
 families and builds one path deterministically (`orthogonal-pins.ts`):

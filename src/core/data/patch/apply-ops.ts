@@ -51,15 +51,14 @@ const NODE_FIELDS: Record<keyof NodeFieldChanges, true> = {
 };
 const PORT_FIELDS: Record<keyof PortFieldChanges, true> = {
   direction: true,
-  typeKey: true,
+  type: true,
   limit: true,
   label: true,
   placement: true,
 };
 const CONNECTION_FIELDS: Record<keyof ConnectionFieldChanges, true> = {
   kind: true,
-  from: true,
-  to: true,
+  ends: true,
   route: true,
 };
 const GROUP_FIELDS: Record<keyof GroupFieldChanges, true> = {

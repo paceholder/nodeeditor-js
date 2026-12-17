@@ -73,8 +73,7 @@ describe("choosing a policy alternative", () => {
     const before = model.historyState().undoLabel;
     const r = model.execute({
       kind: "connect",
-      from: end(a),
-      to: end(b),
+      ends: [end(a), end(b)],
       choice: "slow",
     });
     expect(r.status).toBe("accepted");
@@ -89,24 +88,21 @@ describe("choosing a policy alternative", () => {
     const { model, a, b } = setup();
     const unknown = model.execute({
       kind: "connect",
-      from: end(a),
-      to: end(b),
+      ends: [end(a), end(b)],
       choice: "warp",
     });
     expect(unknown.status).toBe("rejected");
     // A policy that ignores `choice` and asks again is refused, never picked.
     const asking = makeModel({
       connectionPolicy: {
-        evaluate: (p, g) =>
-          kindPolicy().evaluate({ from: p.from, to: p.to }, g),
+        evaluate: (p, g) => kindPolicy().evaluate({ ends: p.ends }, g),
       },
     });
     const c = make(asking, "source");
     const d = make(asking, "sink");
     const again = asking.execute({
       kind: "connect",
-      from: end(c),
-      to: end(d),
+      ends: [end(c), end(d)],
       choice: "fast",
     });
     expect(again.status).toBe("rejected");
@@ -125,15 +121,13 @@ describe("choosing a policy alternative", () => {
     expect(
       model.execute({
         kind: "connect",
-        from: end(other),
-        to: end(b),
+        ends: [end(other), end(b)],
         choice: "fast",
       }).status,
     ).toBe("accepted");
     const r = model.execute({
       kind: "connect",
-      from: end(a),
-      to: end(b),
+      ends: [end(a), end(b)],
       choice: "slow",
     });
     expect(r.status).toBe("rejected");

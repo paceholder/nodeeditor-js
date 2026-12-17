@@ -66,7 +66,7 @@ const flow = (
   direction: "input" | "output",
   x: number,
   y: number,
-): PortSpec => ({ direction, typeKey: "flow", placement: { x, y } });
+): PortSpec => ({ direction, type: "flow", placement: { x, y } });
 const SYMBOLS = [
   [
     "valve",
@@ -141,8 +141,10 @@ export function mount(root: HTMLElement): () => void {
     if (!out || !into) throw new Error("no ports to link");
     seed({
       kind: "connect",
-      from: { node: from, port: out.id },
-      to: { node: to, port: into.id },
+      ends: [
+        { node: from, port: out.id },
+        { node: to, port: into.id },
+      ],
     });
   };
   const feed = node("tank", "tank-symbol", "Feed tank", 0, 20);

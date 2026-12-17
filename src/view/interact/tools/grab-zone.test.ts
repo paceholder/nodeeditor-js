@@ -14,25 +14,25 @@ const line = (length: number): PathGeometry => ({
 describe("the grab zone of a connection", () => {
   it("is the quarter of the length next to each end", () => {
     const path = line(400);
-    expect(grabEndAt(path, 0.1, 1)).toBe("from");
-    expect(grabEndAt(path, 0.25, 1)).toBe("from");
+    expect(grabEndAt(path, 0.1, 1)).toBe("first");
+    expect(grabEndAt(path, 0.25, 1)).toBe("first");
     expect(grabEndAt(path, 0.3, 1)).toBeUndefined();
     expect(grabEndAt(path, 0.7, 1)).toBeUndefined();
-    expect(grabEndAt(path, 0.75, 1)).toBe("to");
-    expect(grabEndAt(path, 0.9, 1)).toBe("to");
+    expect(grabEndAt(path, 0.75, 1)).toBe("second");
+    expect(grabEndAt(path, 0.9, 1)).toBe("second");
   });
 
   it("is never shorter than 24 CSS pixels, whatever the zoom", () => {
     // 60 units: a quarter is 15, so the 24 px minimum decides.
-    expect(grabEndAt(line(60), 0.38, 1)).toBe("from");
+    expect(grabEndAt(line(60), 0.38, 1)).toBe("first");
     expect(grabEndAt(line(60), 0.45, 1)).toBeUndefined();
     // At zoom 2 the minimum is 12 units, under the quarter.
     expect(grabEndAt(line(60), 0.38, 2)).toBeUndefined();
   });
 
-  it("covers a very short wire completely, the exact middle taking the to end", () => {
-    expect(grabEndAt(line(40), 0.4, 1)).toBe("from");
-    expect(grabEndAt(line(40), 0.5, 1)).toBe("to");
+  it("covers a very short wire completely, the exact middle taking the second end", () => {
+    expect(grabEndAt(line(40), 0.4, 1)).toBe("first");
+    expect(grabEndAt(line(40), 0.5, 1)).toBe("second");
   });
 
   it("is measured along the path, not in a straight line", () => {
@@ -46,8 +46,8 @@ describe("the grab zone of a connection", () => {
       ],
       p1: { x: 0, y: 200 },
     };
-    expect(grabEndAt(path, 0.2, 1)).toBe("from");
+    expect(grabEndAt(path, 0.2, 1)).toBe("first");
     expect(grabEndAt(path, 0.5, 1)).toBeUndefined();
-    expect(grabEndAt(path, 0.8, 1)).toBe("to");
+    expect(grabEndAt(path, 0.8, 1)).toBe("second");
   });
 });

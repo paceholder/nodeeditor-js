@@ -57,12 +57,12 @@ export function mount(root: HTMLElement): () => void {
   const model = createGraphModel();
   const data = (direction: "input" | "output", label: string): PortSpec => ({
     direction,
-    typeKey: "data",
+    type: "data",
     label,
   });
   const control = (direction: "input" | "output", label: string): PortSpec => ({
     direction,
-    typeKey: "control",
+    type: "control",
     label,
   });
   // Card geometry: a 28-unit title bar, then one 24-unit row per port on each side.
@@ -121,10 +121,10 @@ export function mount(root: HTMLElement): () => void {
   const filter = node("filter", "Filter", 220, 0);
   const mixer = node("mixer", "Mixer", 440, 60);
   const output = node("output", "Output", 660, 72);
-  seed({ kind: "connect", from: port(sourceA, "out"), to: port(filter, "in") });
-  seed({ kind: "connect", from: port(filter, "out"), to: port(mixer, "a") });
-  seed({ kind: "connect", from: port(sourceB, "out"), to: port(mixer, "b") });
-  seed({ kind: "connect", from: port(mixer, "out"), to: port(output, "in") });
+  seed({ kind: "connect", ends: [port(sourceA, "out"), port(filter, "in")] });
+  seed({ kind: "connect", ends: [port(filter, "out"), port(mixer, "a")] });
+  seed({ kind: "connect", ends: [port(sourceB, "out"), port(mixer, "b")] });
+  seed({ kind: "connect", ends: [port(mixer, "out"), port(output, "in")] });
 
   // 3. Looks. Geometry (the shape, where ports sit) and painters (how it is drawn) are
   // separate registrations. Port glyphs are chosen by the port's type key.

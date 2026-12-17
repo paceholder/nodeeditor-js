@@ -329,7 +329,7 @@ This section answers which rules decide where a piece of code belongs.
   it computed (from a title, a picture or a painter) into the model. The app can still
   set a size with its own patch or by loading a graph.
 - **Styling comes in tiers.** The view's theme gives every entity its defaults; a type
-  override (`typeOverrides`, keyed by node type, port type key or connection kind) changes
+  override (`typeOverrides`, keyed by node type, port type or connection kind) changes
   one kind of entity; an entity override (`entityOverrides`, keyed by ID) changes one
   entity and wins over the type. Groups pick a named style from `groupStyles` by their
   `style` key instead. The theme is layered: the built-in default, then the CSS custom
@@ -352,14 +352,14 @@ Four kinds of records, all plain immutable objects (`src/core/data/model/records
 NodeRecord        id, type, position, size, rotation (quarter turns), mirrored, z,
                   ports (ordered list of PortIds), title?, status?, payload, capabilities?,
                   group?
-PortRecord        id, node, direction, typeKey, limit, label?, placement?
-ConnectionRecord  id, kind, from {node, port}, to {node, port}, route?
+PortRecord        id, node, direction, type, limit, label?, placement?
+ConnectionRecord  id, kind, ends [{node, port}, {node, port}], route?
 GroupRecord       id, title, locked, pinned, style?
 ```
 
 - **`payload`** is the app's data. The library stores it and never interprets it.
   It must be JSON-compatible.
-- **`typeKey`** is what the default connection policy compares, for example `"hydraulic"`
+- **`type`** is what the default connection policy compares, for example `"hydraulic"`
   or `"signal"`.
 - **`ports` on the node** is the order in which ports are shown. Reordering ports changes
   this list only; connections still point at the same port IDs.
@@ -523,7 +523,7 @@ type:
   context already transformed to the node's local space. The input carries the node
   record, its body bounds, the resolved style, the level-of-detail policy, an asset
   drawer, and the visual state (selected, hovered, unconfirmed, blocked, diagnostics).
-  Port glyph painters (keyed by port type key), connection painters (keyed by connection
+  Port glyph painters (keyed by port type), connection painters (keyed by connection
   kind), the group frame painter and the background are separate slots. An unregistered
   key falls back to a placeholder, a dot or a plain path.
 

@@ -222,7 +222,7 @@ export function createStagedState(base: GraphReader): StagedState {
     connectionsWhere(
       base.connectionsOfNode(node),
       stagedByNode.get(node),
-      (c) => c.from.node === node || c.to.node === node,
+      (c) => c.ends[0].node === node || c.ends[1].node === node,
     );
 
   /** Members of `group` in node order: base members plus staged nodes, re-tested. */
@@ -284,13 +284,13 @@ export function createStagedState(base: GraphReader): StagedState {
       connectionsWhere(
         base.connectionsOfPort(port),
         stagedByPort.get(port),
-        (c) => c.from.port === port || c.to.port === port,
+        (c) => c.ends[0].port === port || c.ends[1].port === port,
       ),
     neighbors: (node) => {
       const seen = new Set<string>();
       const out: NodeRecord[] = [];
       for (const c of connectionsOfNode(node)) {
-        const other = c.from.node === node ? c.to.node : c.from.node;
+        const other = c.ends[0].node === node ? c.ends[1].node : c.ends[0].node;
         const record = getNode(other);
         if (other === node || seen.has(other) || !record) continue;
         seen.add(other);
@@ -325,7 +325,7 @@ export function createStagedState(base: GraphReader): StagedState {
       stage(portSlots, record.id, record, seq, stagedSeq.port),
     putConnection(record, seq) {
       stage(connSlots, record.id, record, seq, stagedSeq.connection);
-      for (const end of [record.from, record.to]) {
+      for (const end of record.ends) {
         indexStaged(stagedByNode, end.node, record.id);
         indexStaged(stagedByPort, end.port, record.id);
       }

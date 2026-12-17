@@ -117,9 +117,7 @@ function checkExternal(
   );
   external.forEach((c, i) => {
     const path = `external[${i}]`;
-    const inside = (["from", "to"] as const).filter((side) =>
-      ports.has(c[side].node),
-    );
+    const inside = ([0, 1] as const).filter((i) => ports.has(c.ends[i].node));
     const [side] = inside;
     if (inside.length !== 1 || side === undefined) {
       sink.add(
@@ -130,12 +128,12 @@ function checkExternal(
       );
       return;
     }
-    const end = c[side];
+    const end = c.ends[side];
     if (!ports.get(end.node)?.has(end.port)) {
       sink.add(
         "port-node-mismatch",
         `Port ${end.port} does not belong to node ${end.node} in the fragment`,
-        `${path}.${side}`,
+        `${path}.ends[${side}]`,
         [c.id, end.port, end.node],
       );
     }

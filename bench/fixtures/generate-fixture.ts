@@ -33,7 +33,7 @@ const JITTER = 0.12;
 interface PortInfo {
   readonly id: string;
   readonly direction: PortSnapshot["direction"];
-  readonly typeKey: string;
+  readonly type: string;
 }
 
 function buildNode(
@@ -62,13 +62,13 @@ function buildNode(
     const info: PortInfo = {
       id: `p${nextPort()}`,
       direction,
-      typeKey: prng.pick(PORT_TYPE_KEYS),
+      type: prng.pick(PORT_TYPE_KEYS),
     };
     ports.push(info);
     portSnapshots.push({
       id: info.id,
       direction: info.direction,
-      typeKey: info.typeKey,
+      type: info.type,
     });
   }
   const id = fixtureNodeId(index);
@@ -108,7 +108,7 @@ function orient(
   a: PortInfo,
   b: PortInfo,
 ): readonly [PortInfo, PortInfo] | undefined {
-  if (a.typeKey !== b.typeKey) return undefined;
+  if (a.type !== b.type) return undefined;
   if (a.direction === "undirected" && b.direction === "undirected")
     return [a, b];
   if (a.direction === "output" && b.direction === "input") return [a, b];
@@ -174,8 +174,10 @@ export function generateFixture(
     const toNode = from === pa ? b : a;
     connections.push({
       id: `c${connections.length + 1}`,
-      from: { node: fixtureNodeId(fromNode), port: from.id },
-      to: { node: fixtureNodeId(toNode), port: to.id },
+      ends: [
+        { node: fixtureNodeId(fromNode), port: from.id },
+        { node: fixtureNodeId(toNode), port: to.id },
+      ],
     });
   }
 

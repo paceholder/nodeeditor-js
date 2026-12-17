@@ -12,8 +12,8 @@ import type { Endpoint } from "../../data/model/records.js";
 import type { PatchOp } from "../../data/patch/types.js";
 
 export interface ConnectionProposal {
-  readonly from: Endpoint;
-  readonly to: Endpoint;
+  /** The two ends in the order they were drawn. */
+  readonly ends: readonly [Endpoint, Endpoint];
   readonly kind?: string;
   /**
    * An existing connection this proposal would replace (reconnect). Occupancy and
@@ -29,9 +29,8 @@ export interface ConnectionProposal {
 
 /** What an accepted proposal turns into. */
 export interface ConnectionPlan {
-  /** Normalized orientation: for directed ports `from` is the output. */
-  readonly from: Endpoint;
-  readonly to: Endpoint;
+  /** The two ends; for directed ports the default policy puts the output first. */
+  readonly ends: readonly [Endpoint, Endpoint];
   readonly connectionKind: string;
   /**
    * The connection this plan replaces, when it comes from a reconnect. The validated policy

@@ -140,8 +140,8 @@ export function createVerdictCache(options: VerdictCacheOptions): VerdictCache {
   };
 
   const scopeOf = (plan: ConnectionPlan): Scope => ({
-    nodes: [plan.from.node, plan.to.node],
-    ports: [plan.from.port, plan.to.port],
+    nodes: plan.ends.map((e) => e.node),
+    ports: plan.ends.map((e) => e.port),
   });
 
   function endFlight(flight: Flight, result: ConnectionVerdict | undefined) {
@@ -306,8 +306,7 @@ export function createVerdictCache(options: VerdictCacheOptions): VerdictCache {
         flight = {
           state: "flight",
           proposal: {
-            from: plan.from,
-            to: plan.to,
+            ends: plan.ends,
             kind: plan.connectionKind,
             ...(plan.replacing === undefined
               ? {}

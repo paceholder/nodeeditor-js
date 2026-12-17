@@ -72,13 +72,13 @@ describe("submission intent decoding against the real commands, under the local 
       }),
     ).toEqual(["resize"]);
     expect(
-      runAndDecode(model, { kind: "connect", from: end(b, 1), to: end(c, 0) }),
+      runAndDecode(model, { kind: "connect", ends: [end(b, 1), end(c, 0)] }),
     ).toEqual(["connect"]);
     expect(
       runAndDecode(model, {
         kind: "reconnect",
         connection,
-        end: "to",
+        end: "second",
         target: end(c, 1),
       }),
     ).toEqual(["reconnect"]);
@@ -90,11 +90,11 @@ describe("submission intent decoding against the real commands, under the local 
   });
 
   it("decodes a reconnect command to one reconnect naming the same connection with old and new endpoints", () => {
-    const { model, b, c, connection } = scene();
+    const { model, a, b, c, connection } = scene();
     const planned = model.plan({
       kind: "reconnect",
       connection,
-      end: "to",
+      end: "second",
       target: end(c, 0),
     });
     if (planned.kind !== "ready") throw new Error(JSON.stringify(planned));
@@ -104,7 +104,10 @@ describe("submission intent decoding against the real commands, under the local 
       {
         kind: "reconnect",
         connection,
-        to: { old: end(b, 0), new: end(c, 0) },
+        ends: {
+          old: [end(a, 1), end(b, 0)],
+          new: [end(a, 1), end(c, 0)],
+        },
       },
     ]);
   });
@@ -114,8 +117,7 @@ describe("submission intent decoding against the real commands, under the local 
     const removal = model.plan({ kind: "deleteEntities", nodes: [b.node] });
     const addition = model.plan({
       kind: "connect",
-      from: end(a, 1),
-      to: end(c, 0),
+      ends: [end(a, 1), end(c, 0)],
     });
     if (removal.kind !== "ready" || addition.kind !== "ready")
       throw new Error("did not plan");
@@ -134,8 +136,7 @@ describe("submission intent decoding against the real commands, under the local 
     });
     const addition = model.plan({
       kind: "connect",
-      from: end(a, 1),
-      to: end(b, 1),
+      ends: [end(a, 1), end(b, 1)],
     });
     if (removal.kind !== "ready" || addition.kind !== "ready")
       throw new Error("did not plan");

@@ -140,20 +140,25 @@ export function buildConnectionEntry(
   router: ConnectionRouter,
   margin: number,
 ): ConnectionEntry {
-  const fromNode = nodes(record.from.node);
-  const toNode = nodes(record.to.node);
-  const from = anchorOf(fromNode, record.from.port);
-  const to = anchorOf(toNode, record.to.port);
-  if (!from || !to) {
+  const [firstEnd, secondEnd] = record.ends;
+  const firstNode = nodes(firstEnd.node);
+  const secondNode = nodes(secondEnd.node);
+  const first = anchorOf(firstNode, firstEnd.port);
+  const second = anchorOf(secondNode, secondEnd.port);
+  if (!first || !second) {
     return pathless(record, seq);
   }
   const { path, outcome, realized } = router.route({
-    from: {
-      position: from.position,
-      normal: from.normal,
-      body: fromNode?.bodyBounds,
+    first: {
+      position: first.position,
+      normal: first.normal,
+      body: firstNode?.bodyBounds,
     },
-    to: { position: to.position, normal: to.normal, body: toNode?.bodyBounds },
+    second: {
+      position: second.position,
+      normal: second.normal,
+      body: secondNode?.bodyBounds,
+    },
     constraints: record.route ?? [],
   });
   if (!isFinitePath(path)) {

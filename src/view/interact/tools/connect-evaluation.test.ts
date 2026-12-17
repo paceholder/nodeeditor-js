@@ -73,7 +73,7 @@ describe("the kind a candidate would give its connection", () => {
       {
         kind: "pending",
         reason: "Waiting",
-        missing: [{ from, to: target, kind: "signal" }],
+        missing: [{ ends: [from, target], kind: "signal" }],
       },
       target,
       reader,

@@ -55,7 +55,7 @@ function sourcesOf(model: GraphModel, node: NodeId): NodeRecord[] {
     .portsOf(node)
     .filter((p) => p.direction === "input")
     .flatMap((p) => model.reader.connectionsOfPort(p.id))
-    .flatMap((c) => model.reader.getNode(c.from.node) ?? []);
+    .flatMap((c) => model.reader.getNode(c.ends[0].node) ?? []);
 }
 
 // The page's own computation. The library has no data flow: it stores nodes, ports and
@@ -78,9 +78,9 @@ export function createDemoModel(): GraphModel {
   const model = createGraphModel();
   const port = (
     direction: "input" | "output",
-    typeKey: string,
+    type: string,
     label: string,
-  ): PortSpec => ({ direction, typeKey, label });
+  ): PortSpec => ({ direction, type, label });
   // Sizes leave room for what is drawn in the body: the HTML control under the title bar of
   // a Switch or a Level, the bulb of a Lamp and the vessel of a Tank.
   const types = [
@@ -130,8 +130,10 @@ export function createDemoModel(): GraphModel {
     if (!out || !into) throw new Error("a seed node has no port");
     seed({
       kind: "connect",
-      from: { node: from, port: out.id },
-      to: { node: to, port: into.id },
+      ends: [
+        { node: from, port: out.id },
+        { node: to, port: into.id },
+      ],
     });
   };
   const switch1 = node(SWITCH, "Switch 1", 0, 0, { on: true });

@@ -173,7 +173,7 @@ function settle(
       ...END,
       {
         type: "commit",
-        command: { kind: "connect", from: source, to: target },
+        command: { kind: "connect", ends: [source, target] },
       },
     ],
   };

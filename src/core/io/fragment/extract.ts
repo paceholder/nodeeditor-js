@@ -145,11 +145,11 @@ export function extractFragment(
   }
   // Read by key only; the output order comes from the sort.
   const connections = [...touched.values()].sort(order);
-  const internal = connections.filter(
-    (c) => inSet.has(c.from.node) && inSet.has(c.to.node),
+  const internal = connections.filter((c) =>
+    c.ends.every((e) => inSet.has(e.node)),
   );
   const external = connections.filter(
-    (c) => !(inSet.has(c.from.node) && inSet.has(c.to.node)),
+    (c) => !c.ends.every((e) => inSet.has(e.node)),
   );
 
   groups.sort((a, b) => (reader.seqOf(a.id) ?? 0) - (reader.seqOf(b.id) ?? 0));

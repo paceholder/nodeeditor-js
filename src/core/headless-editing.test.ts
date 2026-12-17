@@ -14,8 +14,8 @@ describe("headless editing in plain Node", () => {
       label: "Gain",
       defaultSize: { width: 60, height: 30 },
       ports: () => [
-        { direction: "input", typeKey: "signal", label: "in" },
-        { direction: "output", typeKey: "signal", label: "out" },
+        { direction: "input", type: "signal", label: "in" },
+        { direction: "output", type: "signal", label: "out" },
       ],
     });
     const model = createGraphModel({
@@ -40,7 +40,7 @@ describe("headless editing in plain Node", () => {
     );
     expect(connected.status).toBe("accepted");
     expect(model.reader.neighbors(a.id).map((n) => n.id)).toEqual([b.id]);
-    expect(model.reader.connections()[0]?.from.port).toBe(aOut);
+    expect(model.reader.connections()[0]?.ends[0].port).toBe(aOut);
 
     // Direction errors come back as Results, not exceptions.
     const bad = model.connect(

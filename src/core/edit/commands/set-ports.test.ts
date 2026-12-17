@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { end, make, makeModel } from "./test-kit.js";
 
-const hyd = { direction: "undirected", typeKey: "hydraulic" } as const;
+const hyd = { direction: "undirected", type: "hydraulic" } as const;
 
 describe("stable port identity", () => {
   it("insert and reorder keep attachments", () => {
@@ -22,7 +22,7 @@ describe("stable port identity", () => {
     expect(ports.slice(1)).toEqual([p1, p0]);
     expect(ports[0]).not.toBe(p0);
     const conn = model.reader.connections()[0];
-    expect(conn?.from.port).toBe(p1);
+    expect(conn?.ends[0].port).toBe(p1);
     expect(model.reader.connectionsOfPort(p1)).toHaveLength(1);
     model.undo();
     expect(model.reader.getNode(p.node)?.ports).toEqual([p0, p1]);
@@ -79,7 +79,7 @@ describe("preview lists affected connections", () => {
       kind: "setPorts",
       node: p.node,
       ports: [
-        { id: p0, direction: "undirected", typeKey: "thermal" },
+        { id: p0, direction: "undirected", type: "thermal" },
         { id: p1, ...hyd },
       ],
       affected: "remove",
@@ -96,7 +96,7 @@ describe("preview lists affected connections", () => {
         kind: "setPorts",
         node: p.node,
         ports: [
-          { id: p0, direction: "undirected", typeKey: "thermal" },
+          { id: p0, direction: "undirected", type: "thermal" },
           { id: p1, ...hyd },
         ],
         affected: "reject",

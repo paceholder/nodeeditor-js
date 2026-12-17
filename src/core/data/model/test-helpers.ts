@@ -31,7 +31,7 @@ export function mkPort(
     id: portId(id),
     node: nodeId(node),
     direction: "undirected",
-    typeKey: "k",
+    type: "k",
     limit: "unlimited",
     ...over,
   };
@@ -39,16 +39,18 @@ export function mkPort(
 
 export function mkConn(
   id: string,
-  fromNode: string,
-  fromPort: string,
-  toNode: string,
-  toPort: string,
+  firstNode: string,
+  firstPort: string,
+  secondNode: string,
+  secondPort: string,
 ): ConnectionRecord {
   return {
     id: connectionId(id),
     kind: "default",
-    from: { node: nodeId(fromNode), port: portId(fromPort) },
-    to: { node: nodeId(toNode), port: portId(toPort) },
+    ends: [
+      { node: nodeId(firstNode), port: portId(firstPort) },
+      { node: nodeId(secondNode), port: portId(secondPort) },
+    ],
   };
 }
 

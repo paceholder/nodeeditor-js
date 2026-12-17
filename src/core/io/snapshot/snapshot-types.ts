@@ -26,7 +26,7 @@ export const DOCUMENT_FORMAT = "@paceholder/nodeeditor-js/document";
 export interface PortSnapshot {
   readonly id: string;
   readonly direction: PortDirection;
-  readonly typeKey: string;
+  readonly type: string;
   readonly limit?: AttachmentLimit;
   readonly label?: string;
   readonly placement?: PortPlacement;
@@ -69,8 +69,8 @@ export interface EndpointSnapshot {
 export interface ConnectionSnapshot {
   readonly id: string;
   readonly kind?: string;
-  readonly from: EndpointSnapshot;
-  readonly to: EndpointSnapshot;
+  /** The two ends in the order they were drawn. */
+  readonly ends: readonly [EndpointSnapshot, EndpointSnapshot];
   /** Route constraints; omitted when there are none. */
   readonly route?: readonly RouteConstraint[];
 }

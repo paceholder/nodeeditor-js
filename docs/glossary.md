@@ -78,12 +78,12 @@ A box in the graph, with a type, a position, a size and an ordered list of ports
 ### Port
 
 A point on a node where connections attach (`PortRecord`). It has a direction (`input`,
-`output` or `undirected`) and a type key that the connection policy compares. See
+`output` or `undirected`) and a type that the connection policy compares. See
 [what the model stores](concepts/architecture.md#3-what-the-model-stores).
 
 ### Connection
 
-A wire from one port to another (`ConnectionRecord`, with `from` and `to` endpoints). It has
+A wire between two ports (`ConnectionRecord`, with its two endpoints in `ends`, in the order drawn). It has
 its own ID, so it is never addressed by its two ports. See
 [connecting](guides/using-the-model.md#3-connecting-and-what-a-rejection-looks-like).
 

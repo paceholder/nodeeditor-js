@@ -59,7 +59,7 @@ export function createDemo(): Demo {
     label: "Value",
     // Room under the title for the slider that React draws over the body.
     defaultSize: { width: 180, height: 84 },
-    ports: () => [{ direction: "output", typeKey: "data", label: "out" }],
+    ports: () => [{ direction: "output", type: "data", label: "out" }],
   });
   model.registry.register({
     type: "colour",
@@ -67,9 +67,9 @@ export function createDemo(): Demo {
     // Room for the React readout: one 24-unit row per input, then the swatch.
     defaultSize: { width: 240, height: 148 },
     ports: () => [
-      { direction: "input", typeKey: "data", label: "r" },
-      { direction: "input", typeKey: "data", label: "g" },
-      { direction: "input", typeKey: "data", label: "b" },
+      { direction: "input", type: "data", label: "r" },
+      { direction: "input", type: "data", label: "g" },
+      { direction: "input", type: "data", label: "b" },
     ],
   });
 
@@ -111,9 +111,9 @@ export function createDemo(): Demo {
   });
   const blue = node("value", "Blue", 0, 240, { value: 60, accent: "#4a7fd6" });
   const colour = node("colour", "Colour", 300, 90);
-  seed({ kind: "connect", from: port(red, "out"), to: port(colour, "r") });
-  seed({ kind: "connect", from: port(green, "out"), to: port(colour, "g") });
-  seed({ kind: "connect", from: port(blue, "out"), to: port(colour, "b") });
+  seed({ kind: "connect", ends: [port(red, "out"), port(colour, "r")] });
+  seed({ kind: "connect", ends: [port(green, "out"), port(colour, "g")] });
+  seed({ kind: "connect", ends: [port(blue, "out"), port(colour, "b")] });
 
   const geometry = createGeometryRegistry();
   const painters = createPainterRegistries();

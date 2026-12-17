@@ -144,14 +144,17 @@ describe("submission intent decoding: one committed edit per gesture, one histor
     const intents = decode(model, {
       kind: "reconnect",
       connection,
-      end: "to",
+      end: "second",
       target: end(b, 1),
     });
     expect(intents).toEqual([
       {
         kind: "reconnect",
         connection,
-        to: { old: end(b, 0), new: end(b, 1) },
+        ends: {
+          old: [end(a, 1), end(b, 0)],
+          new: [end(a, 1), end(b, 1)],
+        },
       },
     ]);
   });

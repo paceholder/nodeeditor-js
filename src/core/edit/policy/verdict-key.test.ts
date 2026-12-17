@@ -25,16 +25,8 @@ describe("verdict key", () => {
     const policy = createDefaultConnectionPolicy();
     const src = make(model, "source");
     const dst = make(model, "sink");
-    const drawnForward = planOf(
-      policy,
-      { from: end(src), to: end(dst) },
-      model,
-    );
-    const drawnBackward = planOf(
-      policy,
-      { from: end(dst), to: end(src) },
-      model,
-    );
+    const drawnForward = planOf(policy, { ends: [end(src), end(dst)] }, model);
+    const drawnBackward = planOf(policy, { ends: [end(dst), end(src)] }, model);
     expect(verdictKey(drawnBackward)).toBe(verdictKey(drawnForward));
   });
 
@@ -43,9 +35,9 @@ describe("verdict key", () => {
     const policy = createDefaultConnectionPolicy();
     const a = make(model, "pipe");
     const b = make(model, "pipe", 100, 0);
-    const ab = planOf(policy, { from: end(a), to: end(b) }, model);
-    const ba = planOf(policy, { from: end(b), to: end(a) }, model);
-    expect(ab.from.port).not.toBe(ba.from.port);
+    const ab = planOf(policy, { ends: [end(a), end(b)] }, model);
+    const ba = planOf(policy, { ends: [end(b), end(a)] }, model);
+    expect(ab.ends[0].port).not.toBe(ba.ends[0].port);
     expect(verdictKey(ab)).toBe(verdictKey(ba));
   });
 
@@ -54,17 +46,13 @@ describe("verdict key", () => {
     const policy = createDefaultConnectionPolicy();
     const a = make(model, "pipe");
     const b = make(model, "pipe", 100, 0);
-    const base = planOf(policy, { from: end(a, 0), to: end(b, 0) }, model);
+    const base = planOf(policy, { ends: [end(a, 0), end(b, 0)] }, model);
     const otherKind = planOf(
       policy,
-      { from: end(a, 0), to: end(b, 0), kind: "flow" },
+      { ends: [end(a, 0), end(b, 0)], kind: "flow" },
       model,
     );
-    const otherPorts = planOf(
-      policy,
-      { from: end(a, 1), to: end(b, 0) },
-      model,
-    );
+    const otherPorts = planOf(policy, { ends: [end(a, 1), end(b, 0)] }, model);
     expect(verdictKey(otherKind)).not.toBe(verdictKey(base));
     expect(verdictKey(otherPorts)).not.toBe(verdictKey(base));
   });
@@ -74,7 +62,7 @@ describe("verdict key", () => {
     const base = createDefaultConnectionPolicy();
     const src = make(model, "source");
     const dst = make(model, "sink");
-    const plain = planOf(base, { from: end(src), to: end(dst) }, model);
+    const plain = planOf(base, { ends: [end(src), end(dst)] }, model);
     expect(model.connect(end(src), end(dst)).status).toBe("accepted");
     const existing = model.reader.connections()[0];
     if (!existing) throw new Error("no connection");
@@ -92,10 +80,7 @@ describe("verdict key", () => {
     const dst = make(model, "sink");
     const choosing: ConnectionPolicy = {
       evaluate(proposal, graph) {
-        const outcome = base.evaluate(
-          { from: proposal.from, to: proposal.to },
-          graph,
-        );
+        const outcome = base.evaluate({ ends: proposal.ends }, graph);
         if (outcome.kind !== "accept") return outcome;
         if (proposal.choice === undefined) {
           return {
@@ -107,13 +92,13 @@ describe("verdict key", () => {
       },
     };
     const offered = choosing.evaluate(
-      { from: end(src), to: end(dst) },
+      { ends: [end(src), end(dst)] },
       model.reader,
     );
     expect(offered.kind).toBe("choice");
     const chosen = planOf(
       choosing,
-      { from: end(src), to: end(dst), choice: "only" },
+      { ends: [end(src), end(dst)], choice: "only" },
       model,
     );
     if (offered.kind !== "choice") return;

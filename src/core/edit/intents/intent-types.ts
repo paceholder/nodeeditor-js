@@ -70,9 +70,8 @@ export interface NodeMirror extends Change<boolean> {
 export interface ReconnectIntent {
   readonly kind: "reconnect";
   readonly connection: ConnectionId;
-  /** Present for each end that changed. */
-  readonly from?: Change<Endpoint>;
-  readonly to?: Change<Endpoint>;
+  /** The two ends before and after; present when an end changed. */
+  readonly ends?: Change<readonly [Endpoint, Endpoint]>;
   readonly others?: ConnectionFieldChanges;
 }
 

@@ -108,8 +108,8 @@ function shiftPins(
   const ops: PatchOp[] = [];
   for (const c of ordered) {
     if (!c.route) continue;
-    const a = delta(c.from.node);
-    const b = delta(c.to.node);
+    const a = delta(c.ends[0].node);
+    const b = delta(c.ends[1].node);
     if (!a || !b) continue;
     const route = translateConstraints(
       c.route,

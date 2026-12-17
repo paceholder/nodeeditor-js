@@ -36,8 +36,7 @@ export type VerdictSignal = typeof globalThis extends {
 
 /** What the validator is asked about: the connection plan the base policy produced. */
 export interface VerdictProposal {
-  readonly from: Endpoint;
-  readonly to: Endpoint;
+  readonly ends: readonly [Endpoint, Endpoint];
   readonly kind: string;
   /**
    * The connection this proposal would replace, set only for a reconnect. A backend that

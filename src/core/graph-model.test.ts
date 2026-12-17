@@ -19,8 +19,7 @@ describe("create, read, update and delete through patches", () => {
         evaluate: (p) => ({
           kind: "accept",
           plan: {
-            from: p.from,
-            to: p.to,
+            ends: p.ends,
             connectionKind: "default",
             auxiliary: [],
           },
@@ -59,7 +58,10 @@ describe("create, read, update and delete through patches", () => {
             entity: "connection",
             id: conn.id,
             fields: {
-              to: { old: conn.to, new: { node: a.node, port: a.port } },
+              ends: {
+                old: conn.ends,
+                new: [conn.ends[0], { node: a.node, port: a.port }],
+              },
             },
           },
         ],
@@ -67,7 +69,7 @@ describe("create, read, update and delete through patches", () => {
     );
     expect(reader.getNode(a.node)?.position).toEqual({ x: 40, y: 20 });
     expect(reader.getPort(a.port)?.label).toBe("out");
-    expect(reader.getConnection(connectionId("c1"))?.to.node).toBe(a.node);
+    expect(reader.getConnection(connectionId("c1"))?.ends[1].node).toBe(a.node);
     expect(reader.connectionsOfNode(b.node).map((c) => c.id)).toEqual([]);
 
     // Delete everything of b, then the connection.

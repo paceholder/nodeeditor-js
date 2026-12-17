@@ -167,8 +167,10 @@ describe("routes in previews", () => {
           record: {
             id: connectionId("c2"),
             kind: "ortho",
-            from: { node: nodeId("b"), port: portId("bR") },
-            to: { node: nodeId("a"), port: portId("aL") },
+            ends: [
+              { node: nodeId("b"), port: portId("bR") },
+              { node: nodeId("a"), port: portId("aL") },
+            ],
           },
         },
       ],

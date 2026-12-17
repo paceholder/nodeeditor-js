@@ -13,8 +13,8 @@ import {
 import type { PlanContext, PlannerFor, PlanResult } from "./types.js";
 
 /** Describe a plan in a short human-readable form for choice alternatives. */
-function describe(from: Endpoint, to: Endpoint): string {
-  return `${from.node}.${from.port} to ${to.node}.${to.port}`;
+function describe([first, second]: readonly [Endpoint, Endpoint]): string {
+  return `${first.node}.${first.port} to ${second.node}.${second.port}`;
 }
 
 function nonAccept(
@@ -34,14 +34,12 @@ function nonAccept(
         missing: [
           outcome.plan
             ? {
-                from: outcome.plan.from,
-                to: outcome.plan.to,
+                ends: outcome.plan.ends,
                 kind: outcome.plan.connectionKind,
                 ...named,
               }
             : {
-                from: proposal.from,
-                to: proposal.to,
+                ends: proposal.ends,
                 kind: proposal.kind ?? "default",
                 ...named,
               },
@@ -53,7 +51,7 @@ function nonAccept(
         kind: "choice",
         alternatives: outcome.alternatives.map(({ key, label, ...plan }) => ({
           key,
-          label: label ?? describe(plan.from, plan.to),
+          label: label ?? describe(plan.ends),
           plan,
         })),
       };
@@ -62,8 +60,7 @@ function nonAccept(
 
 export const planConnect: PlannerFor<"connect"> = (command, ctx) => {
   const proposal: ConnectionProposal = {
-    from: command.from,
-    to: command.to,
+    ends: command.ends,
     ...(command.connectionKind === undefined
       ? {}
       : { kind: command.connectionKind }),
@@ -87,8 +84,7 @@ export const planConnect: PlannerFor<"connect"> = (command, ctx) => {
       record: {
         id: ctx.ids.connection(),
         kind: plan.connectionKind,
-        from: plan.from,
-        to: plan.to,
+        ends: plan.ends,
       },
     },
   ];
@@ -100,8 +96,10 @@ export const planReconnect: PlannerFor<"reconnect"> = (command, ctx) => {
   const existing = ctx.reader.getConnection(command.connection);
   if (!existing) return unknownEntity(command.connection);
   const proposal: ConnectionProposal = {
-    from: command.end === "from" ? command.target : existing.from,
-    to: command.end === "to" ? command.target : existing.to,
+    ends:
+      command.end === "first"
+        ? [command.target, existing.ends[1]]
+        : [existing.ends[0], command.target],
     kind: existing.kind,
     replacing: existing.id,
   };
@@ -112,12 +110,10 @@ export const planReconnect: PlannerFor<"reconnect"> = (command, ctx) => {
     PatchOp,
     { op: "update"; entity: "connection" }
   >["fields"] = {
-    ...(plan.from.port === existing.from.port
+    ...(plan.ends[0].port === existing.ends[0].port &&
+    plan.ends[1].port === existing.ends[1].port
       ? {}
-      : { from: { old: existing.from, new: plan.from } }),
-    ...(plan.to.port === existing.to.port
-      ? {}
-      : { to: { old: existing.to, new: plan.to } }),
+      : { ends: { old: existing.ends, new: plan.ends } }),
     ...(plan.connectionKind === existing.kind
       ? {}
       : { kind: { old: existing.kind, new: plan.connectionKind } }),

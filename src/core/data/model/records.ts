@@ -89,7 +89,7 @@ export interface PortRecord {
   readonly id: PortId;
   readonly node: NodeId;
   readonly direction: PortDirection;
-  readonly typeKey: string;
+  readonly type: string;
   readonly limit: AttachmentLimit;
   readonly label?: string;
   readonly placement?: PortPlacement;
@@ -102,7 +102,7 @@ export interface Endpoint {
 
 /**
  * A route constraint: durable view data stored on a connection, in world
- * coordinates and ordered from the connection's `from` end to its `to` end. A closed union
+ * coordinates and ordered from the connection's first end to its second end. A closed union
  * so core can validate, shift and diff it without knowing route kinds; routers read it.
  */
 export type RouteConstraint = {
@@ -116,9 +116,11 @@ export interface ConnectionRecord {
   readonly id: ConnectionId;
   /** "default" unless a policy sets another kind. */
   readonly kind: string;
-  /** Order carries no meaning when the connection is undirected. */
-  readonly from: Endpoint;
-  readonly to: Endpoint;
-  /** Route constraints in walk order; absent when there are none (never empty). */
+  /**
+   * The two ends in the order they were drawn: first, second. The order carries no meaning
+   * to the library.
+   */
+  readonly ends: readonly [Endpoint, Endpoint];
+  /** Route constraints from the first end to the second; absent when there are none (never empty). */
   readonly route?: readonly RouteConstraint[];
 }

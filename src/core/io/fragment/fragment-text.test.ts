@@ -74,14 +74,18 @@ describe("foreign clipboard text", () => {
 describe("untrusted fragment content", () => {
   it("reports a dangling connection with its path", () => {
     const value = plain(sample());
-    const inner = value.fragment as { connections: { to: { node: string } }[] };
+    const inner = value.fragment as {
+      connections: { ends: { node: string }[] }[];
+    };
     const first = inner.connections[0];
     if (!first) throw new Error("setup");
-    first.to.node = "n99";
+    const second = first.ends[1];
+    if (!second) throw new Error("setup");
+    second.node = "n99";
     const r = parseFragmentValue(value);
     expect(!r.ok && r.rejection[0]).toMatchObject({
       code: "dangling-endpoint",
-      path: "fragment.connections[0].to.node",
+      path: "fragment.connections[0].ends[1].node",
     });
   });
 

@@ -61,7 +61,7 @@ describe("one field name for refusals", () => {
     const a = make(model, "source");
     const b = make(model, "source", 100, 0);
     const outcome = createDefaultConnectionPolicy().evaluate(
-      { from: end(a), to: end(b) },
+      { ends: [end(a), end(b)] },
       model.reader,
     );
     expect(outcome.kind).toBe("reject");
@@ -84,7 +84,7 @@ describe("one field name for refusals", () => {
     const src = make(model, "source");
     const dst = make(model, "sink", 200, 0);
     const outcome = createDefaultConnectionPolicy().evaluate(
-      { from: end(src), to: end(dst) },
+      { ends: [end(src), end(dst)] },
       model.reader,
     );
     if (outcome.kind !== "accept") throw new Error(outcome.kind);

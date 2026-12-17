@@ -65,12 +65,12 @@ describe("shape validation", () => {
 
   it("collects every error, not just the first, in path order", () => {
     const s = withNode({ type: 5, size: "big" });
-    (s.connections as unknown[])[0] = { id: "c1", from: 1 };
+    (s.connections as unknown[])[0] = { id: "c1", ends: [1, 2] };
     const errors = errorsOf(s);
     expect(errors.map((e) => e.path)).toEqual(
       [
-        "connections[0].from",
-        "connections[0].to",
+        "connections[0].ends[0]",
+        "connections[0].ends[1]",
         "nodes[0].size",
         "nodes[0].type",
       ].sort((a, b) => a.localeCompare(b)),
@@ -93,7 +93,7 @@ describe("shape validation", () => {
       ),
     ).toBe(true);
     const s = withNode({
-      ports: [{ id: "p1", direction: "input", typeKey: "k", limit: -1 }],
+      ports: [{ id: "p1", direction: "input", type: "k", limit: -1 }],
     });
     expect(errorsOf(s)[0]?.code).toBe("invalid-limit");
   });

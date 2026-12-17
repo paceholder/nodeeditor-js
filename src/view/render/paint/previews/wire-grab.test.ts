@@ -11,8 +11,8 @@ import { EMPTY_VIEW_STATE } from "../scene-layer.js";
 import { createWireGrabPainter, type WireGrabCue } from "./wire-grab.js";
 
 const path: PathGeometry = createBezierRouter().route({
-  from: { position: { x: 0, y: 0 }, normal: { x: 1, y: 0 }, body: undefined },
-  to: {
+  first: { position: { x: 0, y: 0 }, normal: { x: 1, y: 0 }, body: undefined },
+  second: {
     position: { x: 400, y: 0 },
     normal: { x: -1, y: 0 },
     body: undefined,
@@ -31,7 +31,7 @@ function cueAt(t: number): WireGrabCue {
     path,
     connection: "c1",
     kind: "default",
-    end: "from",
+    end: "first",
     at: pathPointAt(path, t) as Point<"world">,
     t,
   };

@@ -32,8 +32,8 @@ describe("ID remapping", () => {
     for (const id of fresh) expect(existing.has(id)).toBe(false);
     const [c] = records.connections;
     const [na, nb] = records.nodes;
-    expect(c?.from).toEqual({ node: na?.node.id, port: na?.node.ports[1] });
-    expect(c?.to).toEqual({ node: nb?.node.id, port: nb?.node.ports[0] });
+    expect(c?.ends[0]).toEqual({ node: na?.node.id, port: na?.node.ports[1] });
+    expect(c?.ends[1]).toEqual({ node: nb?.node.id, port: nb?.node.ports[0] });
     for (const { node, ports } of records.nodes) {
       for (const p of ports) expect(p.node).toBe(node.id);
     }

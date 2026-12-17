@@ -75,9 +75,9 @@ describe("verifyConnections", () => {
     const x = make(model, "sink", 200, 0);
     const y = make(model, "sink", 200, 100);
     const missing = [
-      { from: end(a), to: end(x), kind: "default" },
-      { from: end(b), to: end(y), kind: "default" },
-    ];
+      { ends: [end(a), end(x)], kind: "default" },
+      { ends: [end(b), end(y)], kind: "default" },
+    ] as const;
     await model.verifyConnections(missing);
     expect(calls()).toBe(2);
     expect(model.connect(end(a), end(x)).status).toBe("accepted");
@@ -89,7 +89,7 @@ describe("verifyConnections", () => {
     const src = make(model, "source");
     const dst = make(model, "sink");
     await model.verifyConnections([
-      { from: end(src), to: end(dst), kind: "default" },
+      { ends: [end(src), end(dst)], kind: "default" },
     ]);
     expect(model.connect(end(src), end(dst)).status).toBe("accepted");
   });

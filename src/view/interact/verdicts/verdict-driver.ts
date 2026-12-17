@@ -46,7 +46,7 @@ export function createVerdictDriver(deps: VerdictDriverDeps): VerdictDriver {
   return {
     request(source, target, command) {
       this.requestCommand(
-        command ?? { kind: "connect", from: source, to: target },
+        command ?? { kind: "connect", ends: [source, target] },
       );
     },
     requestCommand(command) {
@@ -55,8 +55,7 @@ export function createVerdictDriver(deps: VerdictDriverDeps): VerdictDriver {
         planned.kind === "pending" ? planned.missing[0] : undefined;
       if (!proposal) return;
       const plan: ConnectionPlan = {
-        from: proposal.from,
-        to: proposal.to,
+        ends: proposal.ends,
         connectionKind: proposal.kind,
         ...(proposal.replacing === undefined
           ? {}

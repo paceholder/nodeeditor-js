@@ -59,14 +59,14 @@ function onWire(h: Setup, id: ConnectionId, t: number): Point<"world"> {
 }
 
 describe("grabbing a connection close to an end pulls that end off", () => {
-  it("a point near the first end takes the from end, near the last the to end", () => {
+  it("a point near the first end takes the first end, near the last the second end", () => {
     const { h, id } = setup();
     const ctx = contextOf(h);
     const near = wireGrabAt(onWire(h, id, 0.15), ctx);
-    expect(near).toMatchObject({ connection: id, end: "from" });
+    expect(near).toMatchObject({ connection: id, end: "first" });
     expect(near?.fixed).toEqual({ node: nodeId("b"), port: portId("bL") });
     const far = wireGrabAt(onWire(h, id, 0.85), ctx);
-    expect(far).toMatchObject({ connection: id, end: "to" });
+    expect(far).toMatchObject({ connection: id, end: "second" });
     expect(far?.fixed).toEqual({ node: nodeId("a"), port: portId("aR") });
   });
 
@@ -175,7 +175,7 @@ describe("grabbing a connection close to an end pulls that end off", () => {
     })();
     // The middle of the vertical segment, a fifth of the way along the wire.
     const handle = { x: 80, y: 50 } as Point<"world">;
-    expect(wireGrabAt(handle, ctx)?.end).toBe("from");
+    expect(wireGrabAt(handle, ctx)?.end).toBe("first");
     let cues = 0;
     const wiring = createWireGrabWiring({
       model: h.model,

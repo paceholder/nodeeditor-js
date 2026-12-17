@@ -252,7 +252,7 @@ backend calls instead of reading patch operations:
 | `create-node` | a node and its ports, for a model that names nodes itself |
 | `delete` | removed nodes with their ports and every connection removed with them |
 | `connect`, `disconnect` | one connection record |
-| `reconnect` | one connection whose `from` or `to` changed, with old and new endpoints |
+| `reconnect` | one connection whose `ends` changed, with the old and new pair |
 | `other` | every operation no other intent names, in patch order |
 
 One gesture is one submission, so dragging three selected nodes is one `move` intent

@@ -24,6 +24,7 @@ import type { GraphStructure } from "../model/graph-structure.js";
 import type { GraphReader } from "../model/reader.js";
 import { applyOp } from "./apply-ops.js";
 import { checkIntegrity } from "./integrity.js";
+import { movedEnds } from "./moved-ends.js";
 import { createStagedState, type StagedWrite } from "./stage.js";
 import type {
   AppliedPatch,
@@ -61,15 +62,12 @@ export function changedIds(ops: readonly PatchOp[]): ChangedIds {
     else if (op.entity === "group") groups.add(id as GroupId);
     else {
       connections.add(id as ConnectionId);
-      const ends =
-        op.op === "update"
-          ? [
-              op.fields.from?.old,
-              op.fields.from?.new,
-              op.fields.to?.old,
-              op.fields.to?.new,
-            ]
-          : [op.record.from, op.record.to];
+      const moved = op.op === "update" ? movedEnds(op.fields.ends) : undefined;
+      const ends = moved
+        ? [...moved.old, ...moved.new]
+        : op.op === "update"
+          ? []
+          : op.record.ends;
       for (const end of ends) if (end) nodes.add(end.node);
     }
   }

@@ -16,6 +16,7 @@
 import {
   type Command,
   type ConnectionId,
+  type ConnectionRecord,
   type Endpoint,
   nearestPoint,
   type PathGeometry,
@@ -52,7 +53,7 @@ import type {
   Transition,
 } from "./tool-types.js";
 
-type End = "from" | "to";
+type End = "first" | "second";
 
 interface Grabbed {
   readonly connection: ConnectionId;
@@ -92,7 +93,9 @@ const END: readonly ToolEffect[] = [
   { type: "cursor", cursor: "default" },
 ];
 
-const otherEnd = (end: End): End => (end === "from" ? "to" : "from");
+const otherEnd = (end: End): End => (end === "first" ? "second" : "first");
+const endOf = (c: ConnectionRecord, end: End): Endpoint =>
+  c.ends[end === "first" ? 0 : 1];
 
 const reconnectCommand = (g: Grabbed, target: Endpoint): Command => ({
   kind: "reconnect",
@@ -107,7 +110,7 @@ export interface WireGrab extends Grabbed {
   readonly kind: string;
   /** The nearest point of the path to the pointer: where the grab point sits. */
   readonly at: Point<"world">;
-  /** Its parameter along the path, 0 at the `from` end and 1 at the `to` end. */
+  /** Its parameter along the path, 0 at the first end and 1 at the second end. */
   readonly t: number;
   readonly path: PathGeometry;
 }
@@ -143,7 +146,7 @@ export function wireGrabAt(
     connection: entry.id,
     kind: entry.record.kind,
     end,
-    fixed: entry.record[otherEnd(end)],
+    fixed: endOf(entry.record, otherEnd(end)),
     at: near.point,
     t: near.t,
     path: entry.path,
@@ -166,9 +169,9 @@ function portGrabAt(
   const wires = ctx.reader.connectionsOfPort(port.port);
   const only = wires.length === 1 ? wires[0] : undefined;
   if (!only || !ctx.canDetach(only.id).available) return undefined;
-  const end: End = sameEndpoint(only.from, port) ? "from" : "to";
+  const end: End = sameEndpoint(only.ends[0], port) ? "first" : "second";
   return {
-    grab: { connection: only.id, end, fixed: only[otherEnd(end)] },
+    grab: { connection: only.id, end, fixed: endOf(only, otherEnd(end)) },
     node: port.node,
   };
 }
@@ -231,7 +234,8 @@ function settle(
   evaluation: ConnectionEvaluation,
   ctx: ToolContext,
 ): Transition<ReconnectState> {
-  const current = ctx.scene.connection(g.connection)?.record[g.end];
+  const record = ctx.scene.connection(g.connection)?.record;
+  const current = record && endOf(record, g.end);
   // Dropped back on the port it came from: nothing changes, so nothing is committed.
   if (current && sameEndpoint(current, target)) {
     return { state: IDLE, effects: END };

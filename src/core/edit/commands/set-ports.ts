@@ -18,13 +18,7 @@ import {
 } from "./ops.js";
 import type { PlannerFor } from "./types.js";
 
-const PORT_KEYS = [
-  "direction",
-  "typeKey",
-  "limit",
-  "label",
-  "placement",
-] as const;
+const PORT_KEYS = ["direction", "type", "limit", "label", "placement"] as const;
 
 function diff(old: PortRecord, next: PortRecord): PortFieldChanges {
   const fields: Record<string, { old?: unknown; new?: unknown }> = {};
@@ -103,7 +97,7 @@ export const planSetPorts: PlannerFor<"setPorts"> = (command, ctx) => {
   }
   for (const op of updates) {
     if (op.op !== "update" || op.entity !== "port") continue;
-    if (!op.fields.typeKey && !op.fields.direction) continue;
+    if (!op.fields.type && !op.fields.direction) continue;
     for (const c of reader.connectionsOfPort(op.id)) {
       if (revalidate(ctx.policy, stage, c)) affected.add(c.id);
     }

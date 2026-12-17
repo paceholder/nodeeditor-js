@@ -20,10 +20,10 @@ export interface WireGrabCue {
   /** Connection ID and kind, which pick the wire's own colour. */
   readonly connection: string;
   readonly kind: string;
-  readonly end: "from" | "to";
+  readonly end: "first" | "second";
   /** The point of the path nearest the pointer, where the grab point sits. */
   readonly at: Point<"world">;
-  /** Its path parameter, 0 at the `from` end and 1 at the `to` end. */
+  /** Its path parameter, 0 at the first end and 1 at the second end. */
   readonly t: number;
 }
 
@@ -49,12 +49,12 @@ function traceLoose(
   cue: WireGrabCue,
   clear: number,
 ): void {
-  const fromPort = cue.end === "from";
-  const port = pathPointAt(cue.path, fromPort ? 0 : 1);
+  const atFirst = cue.end === "first";
+  const port = pathPointAt(cue.path, atFirst ? 0 : 1);
   const points: { readonly x: number; readonly y: number }[] = [];
   for (let i = 0; i <= GRID; i++) {
-    const t = fromPort ? i / GRID : 1 - i / GRID;
-    if (fromPort ? t >= cue.t : t <= cue.t) break;
+    const t = atFirst ? i / GRID : 1 - i / GRID;
+    if (atFirst ? t >= cue.t : t <= cue.t) break;
     points.push(pathPointAt(cue.path, t));
   }
   points.push(cue.at);

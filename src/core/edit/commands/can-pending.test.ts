@@ -20,10 +20,10 @@ function setup() {
   });
   /** What a tool does: request the verdict for the plan the base policy gives. */
   async function verify(
-    from: ReturnType<typeof end>,
-    to: ReturnType<typeof end>,
+    first: ReturnType<typeof end>,
+    second: ReturnType<typeof end>,
   ) {
-    const outcome = base.evaluate({ from, to }, model.reader);
+    const outcome = base.evaluate({ ends: [first, second] }, model.reader);
     if (outcome.kind !== "accept") throw new Error("not accepted");
     await cache.request(outcome.plan);
   }
@@ -39,7 +39,7 @@ describe("availability without a verdict", () => {
     const dst = make(model, "sink");
     const other = make(model, "sink", 0, 100);
     expect(
-      model.can({ kind: "connect", from: end(src), to: end(dst) }),
+      model.can({ kind: "connect", ends: [end(src), end(dst)] }),
     ).toMatchObject({
       available: false,
       rejection: {
@@ -56,7 +56,7 @@ describe("availability without a verdict", () => {
       model.can({
         kind: "reconnect",
         connection: existing.id,
-        end: "to",
+        end: "second",
         target: end(other),
       }),
     ).toMatchObject({
@@ -118,7 +118,7 @@ describe("the unverified result lists what is missing", () => {
     expect(result.missing).toHaveLength(2);
     const [first, second] = result.missing;
     // The second proposal starts where the first one ends: the chain order is kept.
-    expect(first?.to.node).toBe(second?.from.node);
+    expect(first?.ends[1].node).toBe(second?.ends[0].node);
     expect(model.reader.nodes()).toHaveLength(3);
   });
 
@@ -129,7 +129,7 @@ describe("the unverified result lists what is missing", () => {
     const result = model.connect(end(src), end(dst));
     expect(result).toMatchObject({
       status: "unverified",
-      missing: [{ from: end(src), to: end(dst), kind: "default" }],
+      missing: [{ ends: [end(src), end(dst)], kind: "default" }],
     });
   });
 });

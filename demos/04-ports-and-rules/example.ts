@@ -83,9 +83,9 @@ export function mount(root: HTMLElement): () => void {
   // and undirected ports take any number.
   const port = (
     direction: PortSpec["direction"],
-    typeKey: string,
+    type: string,
     label: string,
-  ): PortSpec => ({ direction, typeKey, label });
+  ): PortSpec => ({ direction, type, label });
   const types = [
     [
       "sensor",
@@ -158,19 +158,16 @@ export function mount(root: HTMLElement): () => void {
   const links: Command[] = [
     {
       kind: "connect",
-      from: end(sensorA, "value"),
-      to: end(controllerA, "value"),
+      ends: [end(sensorA, "value"), end(controllerA, "value")],
       connectionKind: "live",
     },
     {
       kind: "connect",
-      from: end(controllerA, "command"),
-      to: end(display, "value"),
+      ends: [end(controllerA, "command"), end(display, "value")],
     },
     {
       kind: "connect",
-      from: end(sensorA, "alarm"),
-      to: end(logger, "entry 1"),
+      ends: [end(sensorA, "alarm"), end(logger, "entry 1")],
     },
   ];
   const seedLinks = async () => {

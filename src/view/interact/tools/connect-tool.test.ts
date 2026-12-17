@@ -258,13 +258,11 @@ function typedModel(): GraphModel {
   const right = { placement: { x: 1, y: 0.5 } };
   const r = model.submit({
     ops: [
-      ...node("a", 20, 10, [mkPort("aR", "a", { ...right, typeKey: "pipe" })]),
-      ...node("b", 220, 10, [
-        mkPort("bL", "b", { ...left, typeKey: "signal" }),
-      ]),
-      ...node("c", 220, 90, [mkPort("cL", "c", { ...left, typeKey: "pipe" })]),
+      ...node("a", 20, 10, [mkPort("aR", "a", { ...right, type: "pipe" })]),
+      ...node("b", 220, 10, [mkPort("bL", "b", { ...left, type: "signal" })]),
+      ...node("c", 220, 90, [mkPort("cL", "c", { ...left, type: "pipe" })]),
       ...node("d", 420, 10, [
-        mkPort("dL", "d", { ...left, typeKey: "pipe", limit: 1 }),
+        mkPort("dL", "d", { ...left, type: "pipe", limit: 1 }),
       ]),
     ],
   });
@@ -372,13 +370,13 @@ describe("connect tool: candidate states", () => {
         return h.model.plan(c);
       },
     });
-    const from = { node: nodeId("a"), port: portId("aR") };
-    const to = { node: nodeId("b"), port: portId("bL") };
-    ctx().evaluateConnection(from, to);
-    ctx().evaluateConnection(from, to);
+    const first = { node: nodeId("a"), port: portId("aR") };
+    const second = { node: nodeId("b"), port: portId("bL") };
+    ctx().evaluateConnection(first, second);
+    ctx().evaluateConnection(first, second);
     expect(calls).toBe(1);
-    h.model.execute({ kind: "connect", from, to });
-    expect(ctx().evaluateConnection(from, to).state).toBe("incompatible");
+    h.model.execute({ kind: "connect", ends: [first, second] });
+    expect(ctx().evaluateConnection(first, second).state).toBe("incompatible");
     expect(calls).toBe(2);
   });
 });
@@ -466,7 +464,7 @@ describe("connect tool waits for a validator verdict", () => {
     expect(preview?.target).toEqual({ node: nodeId("b"), port: portId("bL") });
     expect(h.log.cursors.at(-1)).toBe("crosshair");
     expect(calls).toHaveLength(1);
-    expect(calls[0]?.proposal.to.port).toBe("bL");
+    expect(calls[0]?.proposal.ends[1].port).toBe("bL");
 
     await calls[0]?.answer({ valid: true });
     // No pointer movement: the verdict itself refreshes the preview.

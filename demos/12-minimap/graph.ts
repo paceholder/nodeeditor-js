@@ -47,8 +47,8 @@ export function createMinimapModel(): GraphModel {
       label: "Step",
       defaultSize: { width: 140, height: 64 },
       ports: () => [
-        { direction: "input", typeKey: "data", label: "in" },
-        { direction: "output", typeKey: "data", label: "out" },
+        { direction: "input", type: "data", label: "in" },
+        { direction: "output", type: "data", label: "out" },
       ],
     });
   }
@@ -80,8 +80,7 @@ export function createMinimapModel(): GraphModel {
       if (previous !== undefined && col > 0) {
         seed({
           kind: "connect",
-          from: end(previous, "out"),
-          to: end(id, "in"),
+          ends: [end(previous, "out"), end(id, "in")],
         });
       }
       previous = id;

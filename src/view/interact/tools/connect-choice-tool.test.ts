@@ -16,7 +16,8 @@ function twoKindsIntoB(): ConnectionPolicy {
   return {
     evaluate(proposal, graph) {
       const outcome = base.evaluate(proposal, graph);
-      if (outcome.kind !== "accept" || proposal.to.node !== "b") return outcome;
+      if (outcome.kind !== "accept" || proposal.ends[1].node !== "b")
+        return outcome;
       const kind = proposal.choice ?? proposal.kind;
       if (kind !== undefined) {
         return {
@@ -107,8 +108,10 @@ describe("release on a choice target", () => {
     expect(h.log.commits).toEqual([
       {
         kind: "connect",
-        from: { node: nodeId("a"), port: portId("aR") },
-        to: { node: nodeId("c"), port: portId("cL") },
+        ends: [
+          { node: nodeId("a"), port: portId("aR") },
+          { node: nodeId("c"), port: portId("cL") },
+        ],
       },
     ]);
   });
@@ -140,6 +143,9 @@ describe("release on a choice target", () => {
     h.up({ x: 200, y: 100 });
     expect(h.log.chooses).toEqual([]);
     expect(h.log.commits).toHaveLength(1);
-    expect(h.log.commits[0]).toMatchObject({ kind: "connect", to: first });
+    expect(h.log.commits[0]).toMatchObject({
+      kind: "connect",
+      ends: [expect.anything(), first],
+    });
   });
 });

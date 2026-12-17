@@ -68,7 +68,9 @@ describe("unconfirmed flag per entity: painters receive it from the view state",
     const { model, flags } = setup();
     await frames();
     const connection = model.reader.connections()[0];
-    const port = model.reader.getPort(connection?.from.port ?? ("" as never));
+    const port = model.reader.getPort(
+      connection?.ends[0].port ?? ("" as never),
+    );
     if (!connection || !port) throw new Error("fixture");
     model.submit({
       ops: [

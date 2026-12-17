@@ -66,15 +66,15 @@ export function createIndexes(): GraphIndexes {
   return {
     addConnection(record, seq) {
       const item = { id: record.id, seq };
-      for (const n of new Set([record.from.node, record.to.node]))
+      for (const n of new Set([record.ends[0].node, record.ends[1].node]))
         insert(byNode, n, item);
-      for (const p of new Set([record.from.port, record.to.port]))
+      for (const p of new Set([record.ends[0].port, record.ends[1].port]))
         insert(byPort, p, item);
     },
     removeConnection(record) {
-      for (const n of new Set([record.from.node, record.to.node]))
+      for (const n of new Set([record.ends[0].node, record.ends[1].node]))
         remove(byNode, n, record.id);
-      for (const p of new Set([record.from.port, record.to.port]))
+      for (const p of new Set([record.ends[0].port, record.ends[1].port]))
         remove(byPort, p, record.id);
     },
     connectionsOfNode: (node) => read(byNode, node),
