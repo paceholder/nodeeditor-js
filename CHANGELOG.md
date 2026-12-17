@@ -9,6 +9,9 @@ contain breaking changes.
 - Added: the default connection policy takes an optional `kindOf(from, to)` that names the kind of a new connection from its two ports when the proposal names none, and `kindFromSharedType` is a ready-made one (the shared port type, or `default` when the types differ). A theme then colours wires with one `typeOverrides` entry per kind. Nothing changes without the option: the kind stays `default`.
 - Changed: selected nodes are drawn and picked above the others, so a dragged node no longer drops behind others on release. The document's paint order is unchanged.
 - Fixed: a node now covers the ports and port labels of the nodes beneath it, and a covered port can no longer be pressed.
+- Added: the tool option `snapMode` (`"grid"` by default, or `"off"`) chooses which snapping the pointer uses. `"off"` stops snapping of moves, resizes and dragged-in items while `gridStep` still sets the arrow-key step. Nothing changes for an app that does not set it.
+- Added: the snapping mode `"alignment"`: while a node or group is dragged, a port of the moved nodes levels with a port of another node close to it (a horizontal port levels y, a vertical one x), with a guide line in the new theme token `alignmentGuideColor` (`--nodeeditor-alignment-guide-color`). The tool option `alignmentReach` (default 1) sets how far from the moved nodes to look.
+- Added: the tool option `portSnapping` (`false` by default, or `{ radiusPx: 12 }`), a separate option that works with every snapping mode: a moved port is pulled onto a port of another node that comes within the radius, and the pair is ringed. It only moves the node and connects nothing.
 
 ## 0.7.0
 

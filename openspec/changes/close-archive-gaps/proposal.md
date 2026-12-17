@@ -62,7 +62,7 @@ None.
   proposed in `add-keyboard-navigation`.
 - React content inside nodes, worker offload of the engine, aliases, and animated wire
   decorations (power-flow or glow style): deferred, recorded only as non-goals here.
-- Items owned by `add-snapshot-sync-adapter`, `add-docking`, `add-reconnect-tool`,
+- Items owned by `add-snapshot-sync-adapter`, `add-hold-to-connect`, `add-reconnect-tool`,
   `add-host-integration-checks` and `add-keyboard-navigation`, and by the archived React
   integration and asynchronous connection policy; this change does not touch
   react-integration, docking, snapshot-mode or async-policy requirements.
