@@ -350,7 +350,7 @@ describe("select/move tool: changes to involved entities from a backend-owned do
   });
 });
 
-describe("select/move tool: alignment", () => {
+describe("select/move tool: alignment and port snapping", () => {
   // "a" has its ports at y = 10 and "b" at y = 110 (corner y = 100), 40 by 20 each.
   const levelled = (options: object) =>
     createToolHarness({
@@ -423,8 +423,20 @@ describe("select/move tool: alignment", () => {
     expect(pos(grid, "a")).toEqual({ x: 60, y: 100 });
   });
 
-  it("Alt suppresses alignment", () => {
-    const h = levelled({ snapMode: "alignment" });
+  it("port snapping alone, with the mode off, puts a moved port on another node's port", () => {
+    const h = levelled({ snapMode: "off", portSnapping: {} });
+    h.down({ x: 20, y: 10 });
+    // aR is at (40, 10); dragging by (-37, 101) puts it 4 units from bL at (3, 110).
+    h.move({ x: -17, y: 111 });
+    const preview = h.log.previews.at(-1);
+    expect(preview && "snaps" in preview ? preview.snaps : []).toHaveLength(1);
+    h.up({ x: -17, y: 111 });
+    // aR lands on bL (3, 110): the node's corner is at (-37, 100).
+    expect(pos(h, "a")).toEqual({ x: -37, y: 100 });
+  });
+
+  it("Alt suppresses alignment and port snapping", () => {
+    const h = levelled({ snapMode: "alignment", portSnapping: {} });
     h.down({ x: 20, y: 10 });
     h.move({ x: 80, y: 107 }, { modifiers: { alt: true } });
     h.up({ x: 80, y: 107 }, { modifiers: { alt: true } });
@@ -442,7 +454,7 @@ describe("select/move tool: alignment", () => {
   });
 
   it("200 moves with levelling give one command", () => {
-    const h = levelled({ snapMode: "alignment" });
+    const h = levelled({ snapMode: "alignment", portSnapping: {} });
     h.down({ x: 20, y: 10 });
     for (let i = 1; i <= 200; i++) h.move({ x: 20 + i * 0.3, y: 10 + i * 0.5 });
     h.up({ x: 80, y: 110 });

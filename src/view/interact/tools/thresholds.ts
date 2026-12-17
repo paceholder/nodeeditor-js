@@ -3,7 +3,11 @@
  * pixels of viewport space and does not change with zoom or device pixel ratio.
  */
 import { deepFreeze } from "../../platform/deep-freeze.js";
-import type { SnapMode } from "../snapping/snap-mode.js";
+import {
+  DEFAULT_PORT_SNAPPING,
+  type PortSnappingOptions,
+  type SnapMode,
+} from "../snapping/snap-mode.js";
 import { type AutoPanOptions, DEFAULT_AUTO_PAN } from "./auto-pan.js";
 
 /** How group frames respond to the pointer. */
@@ -51,6 +55,12 @@ export interface ToolOptions {
    * to level with. Meant to be between 1 and 2.
    */
   readonly alignmentReach: number;
+  /**
+   * Port snapping: a moved port is pulled onto a port of another node that comes within the
+   * radius, whatever `snapMode` is. Off by default; an object turns it on, and a partial one
+   * keeps the defaults of the fields it omits.
+   */
+  readonly portSnapping: PortSnappingOptions | false;
   /**
    * Grid step in world units; `undefined` means no grid. It is also the step of keyboard
    * nudging, whatever the snapping mode.
@@ -112,6 +122,7 @@ export const DEFAULT_TOOL_OPTIONS: ToolOptions = deepFreeze({
   pickTolerancePx: 4,
   snapMode: "grid",
   alignmentReach: 1,
+  portSnapping: false,
   gridStep: undefined,
   emptyDrag: "pan",
   marquee: "direction",
@@ -127,14 +138,15 @@ export const DEFAULT_TOOL_OPTIONS: ToolOptions = deepFreeze({
 
 /** `ToolOptions` as app code gives them: nested group and reconnect options may be partial. */
 export type ToolOptionsInput = Partial<
-  Omit<ToolOptions, "groups" | "reconnect">
+  Omit<ToolOptions, "groups" | "reconnect" | "portSnapping">
 > & {
   readonly groups?: Partial<GroupOptions> | false;
   readonly reconnect?: Partial<ReconnectOptions> | false;
+  readonly portSnapping?: Partial<PortSnappingOptions> | false;
 };
 
 export function resolveToolOptions(over: ToolOptionsInput = {}): ToolOptions {
-  const { groups, reconnect, ...rest } = over;
+  const { groups, reconnect, portSnapping, ...rest } = over;
   return {
     ...DEFAULT_TOOL_OPTIONS,
     ...rest,
@@ -143,6 +155,10 @@ export function resolveToolOptions(over: ToolOptionsInput = {}): ToolOptions {
       reconnect === undefined || reconnect === false
         ? false
         : { ...DEFAULT_RECONNECT_OPTIONS, ...reconnect },
+    portSnapping:
+      portSnapping === undefined || portSnapping === false
+        ? false
+        : { ...DEFAULT_PORT_SNAPPING, ...portSnapping },
   };
 }
 

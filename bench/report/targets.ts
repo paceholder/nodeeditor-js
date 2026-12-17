@@ -16,6 +16,7 @@ export const TARGETS: Readonly<Record<string, Target>> = {
   latencyMs: { p95: 33 },
   pickMs: { p95: 2 },
   candidateQueryMs: { p95: 2 },
+  snapStepMs: { p95: 2 },
   patchApplyMs: { p95: 4 },
   projectionBuildMs: { p95: 1000 },
   // The idle and lifecycle rule: animation-frame requests during 5 s of inactivity.

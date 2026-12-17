@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vitest";
 import type { PortId } from "../../../core/index.js";
-import { axesOf, findLevels, type SnapPort } from "./port-candidates.js";
+import {
+  axesOf,
+  coincidingPairs,
+  findCoincide,
+  findLevels,
+  type SnapPort,
+} from "./port-candidates.js";
 
 const pid = (s: string) => s as PortId;
 const port = (
@@ -232,5 +238,144 @@ describe("level candidate choice", () => {
       previous: first,
     });
     expect(dropped.y).toBeUndefined();
+  });
+});
+
+describe("port snapping targets", () => {
+  const radius = 12;
+
+  it("the nearest port within the radius is chosen, whatever its kind", () => {
+    const r = findCoincide({
+      moved: [right("m", 0, 0)],
+      targets: [right("same-direction", 5, 0), left("far", 11, 0)],
+      radius,
+      hysteresis: 4,
+    });
+    expect(r?.target).toBe("same-direction");
+    expect(r?.shift).toEqual({ x: 5, y: 0 });
+  });
+
+  it("nothing is chosen outside the radius", () => {
+    expect(
+      findCoincide({
+        moved: [right("m", 0, 0)],
+        targets: [left("t", 13, 0)],
+        radius,
+        hysteresis: 4,
+      }),
+    ).toBeUndefined();
+  });
+
+  it("a tie goes to the lower target port ID, then the lower moving port ID", () => {
+    const r = findCoincide({
+      moved: [right("m2", 0, 0), right("m1", 0, 0)],
+      targets: [left("b", 4, 0), left("a", -4, 0)],
+      radius,
+      hysteresis: 4,
+    });
+    expect(r?.target).toBe("a");
+    expect(r?.moving).toBe("m1");
+  });
+
+  it("any port of the moved nodes can snap: the nearest pair over all moved ports wins", () => {
+    const r = findCoincide({
+      moved: [right("m1", 0, 0), left("m2", 0, 40)],
+      targets: [left("t", 3, 38)],
+      radius,
+      hysteresis: 4,
+    });
+    expect(r?.moving).toBe("m2");
+  });
+
+  it("the result is the same for shuffled input", () => {
+    const moved = [right("m1", 0, 0), left("m2", 0, 40)];
+    const targets = [left("t1", 3, 38), left("t2", 6, 2), right("t3", -5, 5)];
+    const a = findCoincide({ moved, targets, radius, hysteresis: 4 });
+    const b = findCoincide({
+      moved: [...moved].reverse(),
+      targets: [...targets].reverse(),
+      radius,
+      hysteresis: 4,
+    });
+    expect(b).toEqual(a);
+  });
+
+  it("jitter at the boundary between two ports does not alternate over 200 seeded frames", () => {
+    let seed = 11;
+    const rnd = () => {
+      seed = (seed * 1664525 + 1013904223) % 4294967296;
+      return seed / 4294967296;
+    };
+    let previous: ReturnType<typeof findCoincide>;
+    const chosen = new Set<string>();
+    for (let i = 0; i < 200; i++) {
+      const x = 9 + (rnd() - 0.5) * 4;
+      previous = findCoincide({
+        moved: [right("m", x, 0)],
+        targets: [left("a", 0, 0), left("b", 18, 0)],
+        radius,
+        hysteresis: 4,
+        previous,
+      });
+      if (previous) chosen.add(previous.target);
+    }
+    expect(chosen.size).toBe(1);
+  });
+
+  it("a previous pair stays up to the radius plus the hysteresis and then drops", () => {
+    const first = findCoincide({
+      moved: [right("m", 10, 0)],
+      targets: [left("t", 0, 0)],
+      radius,
+      hysteresis: 4,
+    });
+    const kept = findCoincide({
+      moved: [right("m", 15, 0)],
+      targets: [left("t", 0, 0)],
+      radius,
+      hysteresis: 4,
+      previous: first,
+    });
+    expect(kept?.target).toBe("t");
+    expect(
+      findCoincide({
+        moved: [right("m", 17, 0)],
+        targets: [left("t", 0, 0)],
+        radius,
+        hysteresis: 4,
+        previous: first,
+      }),
+    ).toBeUndefined();
+  });
+});
+
+describe("several coinciding pairs", () => {
+  it("a second pair whose geometry matches coincides after the shift and is listed", () => {
+    const moved = [right("m1", 0, 0), right("m2", 0, 20)];
+    const targets = [left("t1", 5, 0), left("t2", 5, 20)];
+    const choice = findCoincide({ moved, targets, radius: 12, hysteresis: 4 });
+    const pairs = coincidingPairs(
+      moved,
+      targets,
+      choice?.shift ?? { x: 0, y: 0 },
+      0.5,
+    );
+    expect(pairs.map((p) => [p.moving, p.target])).toEqual([
+      ["m1", "t1"],
+      ["m2", "t2"],
+    ]);
+  });
+
+  it("only the chosen pair is listed when the geometry does not match", () => {
+    const moved = [right("m1", 0, 0), right("m2", 0, 20)];
+    const targets = [left("t1", 5, 0), left("t2", 5, 30)];
+    const choice = findCoincide({ moved, targets, radius: 12, hysteresis: 4 });
+    const pairs = coincidingPairs(
+      moved,
+      targets,
+      choice?.shift ?? { x: 0, y: 0 },
+      0.5,
+    );
+    expect(pairs.map((p) => [p.moving, p.target])).toEqual([["m1", "t1"]]);
   });
 });

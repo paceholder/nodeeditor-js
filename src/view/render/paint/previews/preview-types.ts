@@ -92,6 +92,8 @@ export type ToolPreview =
        * guide colour. Omitted: none.
        */
       readonly guides?: readonly SnapGuide[];
+      /** Points where a moved port lies on another node's port, ringed. Omitted: none. */
+      readonly snaps?: readonly Vec2[];
     }
   /** A node at a preview size, with `fixed` held in place. */
   | {

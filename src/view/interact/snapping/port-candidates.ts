@@ -1,6 +1,6 @@
 /**
- * The port finder behind alignment: given the moved ports and the ports of
- * other nodes, it chooses which port a moved port levels with, per axis. It
+ * The port finder behind alignment and port snapping: given the moved ports and the ports of
+ * other nodes, it chooses which port a moved port levels with (per axis) or coincides with. It
  * reads plain data, never the scene or the connection policy, and gives the same answer for any
  * input order, so it is tested with arrays.
  */
@@ -136,4 +136,100 @@ export function findLevels(input: LevelInput): Levels {
     if (chosen) out[axis] = chosen;
   }
   return out;
+}
+
+/** A moved port and the target port it is made to coincide with. */
+export interface CoincideChoice {
+  /** The shift that puts the moved port on the target port. */
+  readonly shift: Vec2;
+  readonly moving: PortId;
+  readonly target: PortId;
+  /** Distance between the two ports before the shift, in world units. */
+  readonly distance: number;
+}
+
+export interface CoincideInput {
+  readonly moved: readonly SnapPort[];
+  readonly targets: readonly SnapPort[];
+  /** Largest distance that snaps, in world units. */
+  readonly radius: number;
+  /** A previous choice is kept up to `radius + hysteresis`. */
+  readonly hysteresis: number;
+  readonly previous?: CoincideChoice | undefined;
+}
+
+function coincideOf(m: SnapPort, t: SnapPort): CoincideChoice {
+  return {
+    shift: { x: t.position.x - m.position.x, y: t.position.y - m.position.y },
+    moving: m.port,
+    target: t.port,
+    distance: distance(m.position, t.position),
+  };
+}
+
+/**
+ * The pair a node snaps to: the nearest target port within the radius of any moved port, ties
+ * to the lower target then moving port ID. Every port of another node is a target, whatever
+ * the connection policy would say. A previous pair stays while it is within the radius plus
+ * the hysteresis.
+ */
+export function findCoincide(input: CoincideInput): CoincideChoice | undefined {
+  const { moved, targets, radius, hysteresis, previous } = input;
+  if (previous) {
+    const m = moved.find((p) => p.port === previous.moving);
+    const t = targets.find((p) => p.port === previous.target);
+    if (m && t) {
+      const kept = coincideOf(m, t);
+      if (kept.distance <= radius + hysteresis) return kept;
+    }
+  }
+  let best: CoincideChoice | undefined;
+  for (const m of moved) {
+    for (const t of targets) {
+      const c = coincideOf(m, t);
+      if (!(c.distance <= radius)) continue;
+      if (
+        !best ||
+        c.distance < best.distance ||
+        (c.distance === best.distance &&
+          (byId(c.target, best.target) < 0 ||
+            (c.target === best.target && byId(c.moving, best.moving) < 0)))
+      ) {
+        best = c;
+      }
+    }
+  }
+  return best;
+}
+
+/** A moved port that lies on a target port once the node is shifted. */
+export interface CoincidingPair {
+  readonly moving: PortId;
+  readonly target: PortId;
+  readonly position: Vec2;
+}
+
+/**
+ * Every pair of a moved and a target port that coincide, within `epsilon`, after the moved
+ * ports are shifted. With two nodes whose ports match in geometry there is more than one.
+ * Ordered by moving then target port ID.
+ */
+export function coincidingPairs(
+  moved: readonly SnapPort[],
+  targets: readonly SnapPort[],
+  shift: Vec2,
+  epsilon: number,
+): readonly CoincidingPair[] {
+  const out: CoincidingPair[] = [];
+  for (const m of moved) {
+    const at = { x: m.position.x + shift.x, y: m.position.y + shift.y };
+    for (const t of targets) {
+      if (distance(at, t.position) <= epsilon) {
+        out.push({ moving: m.port, target: t.port, position: t.position });
+      }
+    }
+  }
+  return out.sort(
+    (a, b) => byId(a.moving, b.moving) || byId(a.target, b.target),
+  );
 }

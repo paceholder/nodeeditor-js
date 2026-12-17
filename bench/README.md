@@ -79,6 +79,11 @@ missed target.
   `performance.now()` (100 microsecond resolution; values of 0.1 are the floor).
 - The headless rows (`runtime: node`) are evidence only; the budgets from the query and update budgets rule are judged on
   the browser numbers where a row exists for them.
+- `snapStepMs`: one step of a drag with alignment and port snapping on (`snap.bench.ts`, headless): the
+  nodes in reach are found through the node spatial index, so the cost follows the neighbourhood and not
+  the size of the graph. A run on an Apple-silicon laptop gave p95 0.023 ms on F-TYPICAL (1,000 nodes) and
+  0.039 ms on F-HUGE (20,000 nodes) against a target of 2 ms; the nodes read are equal for both sizes
+  (`port-targets.test.ts`). The perf page's "Drag with snapping" stress drags one node with both on.
 - `idleFrameRequests`: animation frames requested over 5 s without input after first
   paint. The target is zero.
 - F-LARGE workloads stay at zoom 0.4 or more so that about 1k nodes or fewer are visible
