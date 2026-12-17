@@ -18,7 +18,7 @@ describe("workflows", () => {
 
   it("the browser tests run on the runner's installed Chrome, and a failure fails the check", () => {
     expect(ci).toMatch(
-      /^ {2}browser:\n(?: {4}#.*\n)* {4}runs-on: ubuntu-latest$/m,
+      /^ {2}browser-chrome:\n(?: {4}#.*\n)* {4}runs-on: ubuntu-latest$/m,
     );
     expect(ci).toMatch(/^ {6}- run: npm run test:browser$/m);
   });
