@@ -26,6 +26,41 @@ export function addCheckbox(
   return box;
 }
 
+/** A slider with its value beside it and one line under it that says what it does. */
+export function addSlider(
+  parent: HTMLElement,
+  label: string,
+  explanation: string,
+  range: { readonly min: number; readonly max: number; readonly step: number },
+  initial: number,
+  format: (value: number) => string,
+  onChange: (value: number) => void,
+): HTMLInputElement {
+  const wrap = document.createElement("div");
+  wrap.className = "g-setting";
+  const line = document.createElement("label");
+  line.className = "g-slider";
+  const input = document.createElement("input");
+  input.type = "range";
+  input.min = String(range.min);
+  input.max = String(range.max);
+  input.step = String(range.step);
+  input.value = String(initial);
+  const shown = document.createElement("output");
+  shown.textContent = format(initial);
+  input.addEventListener("input", () => {
+    shown.textContent = format(Number(input.value));
+    onChange(Number(input.value));
+  });
+  line.append(label, input, shown);
+  const help = document.createElement("p");
+  help.className = "g-help";
+  appendKeysText(help, explanation);
+  wrap.append(line, help);
+  parent.append(wrap);
+  return input;
+}
+
 /** A row that holds buttons side by side. */
 export function addButtonRow(parent: HTMLElement): HTMLElement {
   const row = document.createElement("div");

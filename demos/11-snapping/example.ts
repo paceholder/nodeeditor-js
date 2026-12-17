@@ -17,11 +17,14 @@ import {
   createPortGlyphPainter,
   mountView,
 } from "@paceholder/nodeeditor-js/view";
-import { addCheckbox } from "../shared/controls.js";
+import { addCheckbox, addSlider } from "../shared/controls.js";
 import { createDemoPage } from "../shared/page.js";
+import { createDistancePreview } from "./preview.js";
 import { pictureOf, SYMBOLS } from "./symbols.js";
 
 const GRID = 20;
+const REACH = 2;
+const RADIUS_PX = 12;
 
 export function mount(root: HTMLElement): () => void {
   const page = createDemoPage(root, {
@@ -109,8 +112,8 @@ export function mount(root: HTMLElement): () => void {
     input: {
       toolOptions: {
         snapMode: "alignment",
-        alignmentReach: 2,
-        portSnapping: {},
+        alignmentReach: REACH,
+        portSnapping: { radiusPx: RADIUS_PX },
         gridStep: GRID,
       },
     },
@@ -118,6 +121,13 @@ export function mount(root: HTMLElement): () => void {
 
   // Lining up and the grid are one setting, so ticking one unticks the other.
   const settings = page.section("settings");
+  let reach = REACH;
+  let together = true;
+  let radiusPx = RADIUS_PX;
+  const preview = createDistancePreview(view, model, () => ({
+    reach,
+    radiusPx,
+  }));
   const align = addCheckbox(
     settings,
     "Line up ports",
@@ -140,18 +150,48 @@ export function mount(root: HTMLElement): () => void {
       view.element.focus();
     },
   );
+  addSlider(
+    settings,
+    "Line-up reach",
+    "How far away a port may be, in symbol sizes.",
+    { min: 0.5, max: 5, step: 0.5 },
+    REACH,
+    (value) => `${value}×`,
+    (alignmentReach) => {
+      reach = alignmentReach;
+      view.setToolOptions({ alignmentReach });
+      preview.show("reach");
+    },
+  );
+  const applyPortSnapping = () =>
+    view.setToolOptions({ portSnapping: together ? { radiusPx } : false });
   addCheckbox(
     settings,
     "Snap ports together",
     "Puts a port on another port. It connects nothing.",
-    true,
+    together,
     (on) => {
-      view.setToolOptions({ portSnapping: on ? {} : false });
+      together = on;
+      applyPortSnapping();
       view.element.focus();
+    },
+  );
+  addSlider(
+    settings,
+    "Snap distance",
+    "How close a port must come to another.",
+    { min: 4, max: 40, step: 2 },
+    radiusPx,
+    (value) => `${value} px`,
+    (value) => {
+      radiusPx = value;
+      applyPortSnapping();
+      preview.show("radiusPx");
     },
   );
 
   return () => {
+    preview.dispose();
     view.dispose();
     model.dispose();
     root.replaceChildren();

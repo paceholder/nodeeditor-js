@@ -12,24 +12,6 @@
   }
 }
 
-/* A slider setting: label, range, value on one line. */
-.p-slider {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-.p-slider input {
-  flex: 1;
-  min-width: 0;
-  margin: 0;
-  accent-color: var(--g-accent);
-}
-.p-slider output {
-  width: 4.5em;
-  text-align: right;
-  font-variant-numeric: tabular-nums;
-}
-
 /* The table of what may connect. */
 .p-rules {
   border-collapse: collapse;
