@@ -692,7 +692,7 @@ In `grid` mode with a grid step set, a node move SHALL snap the top-left of the 
 - **THEN** the move is not snapped
 
 ### Requirement: Endpoint reconnection gesture
-With the reconnect tool enabled, a connection SHALL be grabbable only in a grab zone at each end: a quarter of its drawn length, measured along the path, and at least 24 CSS pixels; where the two zones would overlap, each stops at the middle and the exact middle belongs to the target end. No selection SHALL be needed. While the pointer is in a grab zone, away from every port and node, the view SHALL fade that whole zone, show a grab point on the path under the pointer and show a grab cursor; the faded part SHALL stay the same while the pointer moves within the zone, and the cue SHALL be gone when the gesture ends or the pointer leaves. A press there with no modifier, dragged past the drag threshold, SHALL start a reconnect of the zone's end. A press outside both zones SHALL NOT start one. The connection SHALL stay unchanged in the document and be hidden from the view while a provisional path from the fixed end follows the pointer and snaps to the nearest candidate port in the deterministic candidate order. Candidate ports SHALL show the target states of a new connection, evaluated by the policy with the connection being moved passed as replaced, so occupancy and duplicate checks ignore it. Releasing on a compatible port SHALL submit one `reconnect` command that keeps the connection ID, giving one history entry. Parallel connections SHALL be reconnectable independently. A press below the drag threshold SHALL behave as a click on the connection. A press that route editing claims on a selected connection SHALL stay with route editing.
+With the reconnect tool enabled, a connection SHALL be grabbable only in a grab zone at each end: a quarter of its drawn length, measured along the path, and at least 24 CSS pixels; where the two zones would overlap, each stops at the middle and the exact middle belongs to the target end. No selection SHALL be needed. While the pointer is within 12 CSS pixels of a grab zone, away from every port and node, the view SHALL show a grab point on the path at the point nearest the pointer and fade the path from that point to the end's port, leaving the cursor as it is; the cue SHALL be gone when the gesture ends or the pointer leaves. A press there with no modifier, dragged past the drag threshold, SHALL start a reconnect of the zone's end. A press outside both zones SHALL NOT start one. The connection SHALL stay unchanged in the document and be hidden from the view while a provisional path from the fixed end follows the pointer and snaps to the nearest candidate port in the deterministic candidate order. Candidate ports SHALL show the target states of a new connection, evaluated by the policy with the connection being moved passed as replaced, so occupancy and duplicate checks ignore it. Releasing on a compatible port SHALL submit one `reconnect` command that keeps the connection ID, giving one history entry. Parallel connections SHALL be reconnectable independently. A press below the drag threshold SHALL behave as a click on the connection. A press that route editing claims on a selected connection SHALL stay with route editing.
 
 #### Scenario: Reconnect to a valid port
 - **WHEN** the user drags a connection near its target end and releases on a compatible, free port of another node
@@ -786,21 +786,6 @@ While a connection is drawn by a connect gesture or moved by a reconnect gesture
 #### Scenario: No value for the kind
 - **WHEN** the theme has no value for the kind
 - **THEN** the provisional line and the finished connection both use the general connection colour
-
-### Requirement: A ring at the end of the solid part of a wire that can be pulled off
-While the grab cue of a connection is shown, the view SHALL also draw a small ring in the wire's own colour on the wire at the end of the solid part, where the faded zone starts, sized from the line width so it grows and shrinks with the zoom. The faded zone and the grab point SHALL stay as they are. The ring SHALL be drawn whatever the wire's line style is, so the cue can be told from the wire when the theme draws wires dashed or thin, and it SHALL go away with the cue when the gesture ends or the pointer leaves.
-
-#### Scenario: Ring at the start of the faded zone
-- **WHEN** the pointer is in a grab zone of a connection
-- **THEN** a ring sits on the wire where the faded zone ends nearest to the middle, and does not move while the pointer moves within the zone
-
-#### Scenario: Dashed theme
-- **WHEN** the theme draws connections dashed and the pointer is in a grab zone
-- **THEN** the ring is drawn solid, so the cue is visible
-
-#### Scenario: Cue gone
-- **WHEN** the gesture starts or the pointer leaves the zone
-- **THEN** the ring is gone with the rest of the cue
 
 ### Requirement: Snapping mode
 The view SHALL have one snapping mode at a time, set by the tool option `snapMode` with the values `off` and `grid`; the default SHALL be `grid`. In `grid` mode, node moves, resize handles and the placement of an item dragged in from outside SHALL snap to the grid when a grid step is set and to nothing when it is not. In `off` mode none of them SHALL snap, whatever the grid step.
@@ -989,3 +974,18 @@ In a move of several nodes the ports of every moved node SHALL be candidates for
 #### Scenario: Locked node stays
 - **WHEN** a selection with one locked node is dragged and a port of the locked node is level with a target
 - **THEN** the locked node does not move and does not take part
+
+### Requirement: A grab point like a port on a wire that can be pulled off
+While the grab cue of a connection is shown, the view SHALL draw one solid point in a port's shape and colours on the wire nearest the pointer, never smaller than the wire is wide, and SHALL fade the wire from there up to the edge of the port of the end that would come loose. The point SHALL be drawn solid whatever the wire's line style is, and it SHALL go away with the cue when the gesture ends or the pointer leaves.
+
+#### Scenario: Point follows the pointer
+- **WHEN** the pointer moves along a connection inside a grab zone
+- **THEN** the point stays on the wire nearest the pointer, the wire is solid up to it and faded between it and the port, with nothing unfaded left beside the port
+
+#### Scenario: Taken from a distance
+- **WHEN** the pointer is 9 CSS pixels from a connection inside a grab zone
+- **THEN** the cue is shown, and a drag from there pulls that end off
+
+#### Scenario: Cue gone
+- **WHEN** the gesture starts or the pointer leaves the zone
+- **THEN** the point is gone with the rest of the cue
