@@ -22,6 +22,10 @@ fails on a code in any tracked file outside `docs/archive/` or in the built pack
 document are history, not a source to follow. Every MUST needs linked evidence (a test
 that names the rule).
 
+A very trivial change gets no OpenSpec change and no backlog row: a rename, a typo, a CI or
+tooling tweak, or a small fix or adjustment in one place that adds no requirement and
+contradicts none. Its test, docs and changelog entry are enough. When in doubt, ask.
+
 `openspec/backlog.md` is the ranked list of open changes and queued ideas. Update it whenever a
 change is proposed, reprioritized, finished or archived.
 Nothing in the backlog is numbered, neither the queued ideas (plain bullets) nor the rows of the
