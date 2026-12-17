@@ -16,7 +16,11 @@ import {
   reachRect,
   targetsIn,
 } from "./port-targets.js";
-import { activeGridStep, type SnapOptions } from "./snap-mode.js";
+import {
+  activeGridStep,
+  type PortSnappingOptions,
+  type SnapOptions,
+} from "./snap-mode.js";
 
 /** The node a move is measured from: its position and the offset to its displayed top-left. */
 export interface SnapAnchor {
@@ -59,7 +63,7 @@ export interface SnapMoveInput {
   readonly anchor: SnapAnchor | undefined;
   readonly options: SnapOptions & {
     readonly alignmentReach?: number;
-    readonly portSnapping?: { readonly radiusPx: number } | false;
+    readonly portSnapping?: PortSnappingOptions | false;
   };
   /** The suppression modifier is held: nothing snaps for this gesture. */
   readonly suppress: boolean;
@@ -140,6 +144,7 @@ function snapToPorts(
       moved,
       targets,
       radius,
+      ...(snapping && { directions: snapping.directions }),
       hysteresis: radius / 3,
       previous: ctx.memory.coincide,
     });
@@ -148,7 +153,13 @@ function snapToPorts(
       return {
         offset: { x: raw.x + shift.x, y: raw.y + shift.y },
         guides: [],
-        snaps: coincidingPairs(moved, targets, shift, 0.5 / ctx.zoom),
+        snaps: coincidingPairs(
+          moved,
+          targets,
+          shift,
+          0.5 / ctx.zoom,
+          snapping ? snapping.directions : undefined,
+        ),
         memory: { coincide: choice },
       };
     }

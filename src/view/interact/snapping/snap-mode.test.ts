@@ -39,14 +39,20 @@ describe("snapping mode", () => {
     for (const snapMode of ["off", "grid", "alignment"] as const) {
       expect(
         resolveToolOptions({ snapMode, portSnapping: {} }).portSnapping,
-      ).toEqual({ radiusPx: 12 });
+      ).toEqual({
+        radiusPx: 12,
+        directions: ["opposite", "perpendicular"],
+      });
     }
   });
 
   it("a partial port snapping object keeps the other defaults, and the reach defaults to one", () => {
     expect(
       resolveToolOptions({ portSnapping: { radiusPx: 20 } }).portSnapping,
-    ).toEqual({ radiusPx: 20 });
+    ).toEqual({
+      radiusPx: 20,
+      directions: ["opposite", "perpendicular"],
+    });
     expect(resolveToolOptions().alignmentReach).toBe(1);
   });
 

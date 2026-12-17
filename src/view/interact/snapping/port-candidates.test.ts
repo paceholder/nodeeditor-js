@@ -247,11 +247,11 @@ describe("port snapping targets", () => {
   it("the nearest port within the radius is chosen, whatever its kind", () => {
     const r = findCoincide({
       moved: [right("m", 0, 0)],
-      targets: [right("same-direction", 5, 0), left("far", 11, 0)],
+      targets: [top("near", 5, 0), left("far", 11, 0)],
       radius,
       hysteresis: 4,
     });
-    expect(r?.target).toBe("same-direction");
+    expect(r?.target).toBe("near");
     expect(r?.shift).toEqual({ x: 5, y: 0 });
   });
 
@@ -280,7 +280,7 @@ describe("port snapping targets", () => {
   it("any port of the moved nodes can snap: the nearest pair over all moved ports wins", () => {
     const r = findCoincide({
       moved: [right("m1", 0, 0), left("m2", 0, 40)],
-      targets: [left("t", 3, 38)],
+      targets: [top("t", 3, 38)],
       radius,
       hysteresis: 4,
     });
@@ -377,5 +377,99 @@ describe("several coinciding pairs", () => {
       0.5,
     );
     expect(pairs.map((p) => [p.moving, p.target])).toEqual([["m1", "t1"]]);
+  });
+});
+
+describe("port snapping: ports facing the same way", () => {
+  const snap = (moved: SnapPort, target: SnapPort) =>
+    findCoincide({
+      moved: [moved],
+      targets: [target],
+      radius: 12,
+      hysteresis: 4,
+    })?.target;
+
+  it("two ports facing the same way never snap together", () => {
+    expect(snap(right("m", 0, 0), right("t", 3, 3))).toBeUndefined();
+    expect(snap(left("m", 0, 0), left("t", 3, 3))).toBeUndefined();
+    expect(snap(top("m", 0, 0), top("t", 3, 3))).toBeUndefined();
+    expect(snap(bottom("m", 0, 0), bottom("t", 3, 3))).toBeUndefined();
+  });
+
+  it("opposite, perpendicular and undirected ports snap", () => {
+    expect(snap(right("m", 0, 0), left("t", 3, 3))).toBe("t");
+    expect(snap(bottom("m", 0, 0), top("t", 3, 3))).toBe("t");
+    expect(snap(top("m", 0, 0), left("t", 3, 3))).toBe("t");
+    expect(snap(right("m", 0, 0), top("t", 3, 3))).toBe("t");
+    expect(snap(right("m", 0, 0), port("t", 3, 3, 0, 0))).toBe("t");
+  });
+
+  it("a nearer port facing the same way does not hide a farther one that fits", () => {
+    const r = findCoincide({
+      moved: [right("m", 0, 0)],
+      targets: [right("near", 2, 0), left("far", 8, 0)],
+      radius: 12,
+      hysteresis: 4,
+    });
+    expect(r?.target).toBe("far");
+  });
+
+  it("ports facing the same way are not listed as a coinciding pair", () => {
+    const pairs = coincidingPairs(
+      [right("m1", 0, 0), right("m2", 0, 20)],
+      [left("t1", 5, 0), right("t2", 5, 20)],
+      { x: 5, y: 0 },
+      0.5,
+    );
+    expect(pairs.map((p) => p.target)).toEqual(["t1"]);
+  });
+
+  it("alignment still levels ports facing the same way", () => {
+    const levels = findLevels({
+      ...base,
+      moved: [top("m", 0, 0)],
+      targets: [top("t", 3, 100)],
+    });
+    expect(levels.x?.target).toBe("t");
+  });
+});
+
+describe("port snapping: the set of directions that may snap", () => {
+  const pairs = {
+    opposite: [right("m", 0, 0), left("t", 3, 3)],
+    perpendicular: [top("m", 0, 0), left("t", 3, 3)],
+    "co-directional": [right("m", 0, 0), right("t", 3, 3)],
+  } as const;
+  const kinds = ["opposite", "perpendicular", "co-directional"] as const;
+
+  it("each listed relation snaps and no other does", () => {
+    const sets = [[], ...kinds.map((k) => [k]), ["co-directional", "opposite"]];
+    for (const directions of sets as (typeof kinds)[number][][]) {
+      for (const kind of kinds) {
+        const [m, t] = pairs[kind];
+        const choice = findCoincide({
+          moved: [m],
+          targets: [t],
+          radius: 12,
+          hysteresis: 4,
+          directions,
+        });
+        expect(choice !== undefined).toBe(directions.includes(kind));
+        expect(
+          coincidingPairs([m], [t], { x: 3, y: 3 }, 0.5, directions).length,
+        ).toBe(directions.includes(kind) ? 1 : 0);
+      }
+    }
+  });
+
+  it("a port without a direction snaps whatever the set", () => {
+    const r = findCoincide({
+      moved: [right("m", 0, 0)],
+      targets: [port("t", 3, 3, 0, 0)],
+      radius: 12,
+      hysteresis: 4,
+      directions: [],
+    });
+    expect(r?.target).toBe("t");
   });
 });
