@@ -100,9 +100,10 @@ mode never depends on color alone:
 
 - **Left to right** (solid outline): selects entities *fully contained* in the rectangle.
 - **Right to left** (dashed outline): selects entities the rectangle *touches*.
-- Shift adds to the selection; Ctrl/Cmd toggles. Either one also starts the marquee
-  while `emptyDrag` is `"pan"` (the default); without a modifier the marquee replaces the
-  selection, which only happens with `emptyDrag: "marquee"`.
+- A rectangle starts a new selection. Ctrl/Cmd toggles what is inside it instead, and
+  Shift with Ctrl/Cmd adds what is inside and removes nothing.
+- While `emptyDrag` is `"pan"` (the default) a rectangle needs Shift or Ctrl/Cmd, since a
+  plain drag pans.
 
 The `marquee` tool option fixes one mode for every drag: `"direction"` (default),
 `"contain"` or `"intersect"`.
