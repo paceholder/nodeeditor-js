@@ -34,7 +34,19 @@ describe("snapping mode", () => {
     );
   });
 
-  it("the alignment reach defaults to one", () => {
+  it("port snapping is off by default and works with any mode", () => {
+    expect(DEFAULT_TOOL_OPTIONS.portSnapping).toBe(false);
+    for (const snapMode of ["off", "grid", "alignment"] as const) {
+      expect(
+        resolveToolOptions({ snapMode, portSnapping: {} }).portSnapping,
+      ).toEqual({ radiusPx: 12 });
+    }
+  });
+
+  it("a partial port snapping object keeps the other defaults, and the reach defaults to one", () => {
+    expect(
+      resolveToolOptions({ portSnapping: { radiusPx: 20 } }).portSnapping,
+    ).toEqual({ radiusPx: 20 });
     expect(resolveToolOptions().alignmentReach).toBe(1);
   });
 

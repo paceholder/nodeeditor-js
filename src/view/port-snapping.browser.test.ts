@@ -91,3 +91,28 @@ describe("alignment guides", () => {
     pointer.up(260, 155);
   });
 });
+
+describe("port snapping", () => {
+  it("a moved port snaps onto another node's port with a ring, and a release moves the node and connects nothing", async () => {
+    const { model, view, pos, pointer } = await setup({
+      snapMode: "off",
+      portSnapping: {},
+    });
+    // Left's right port (240, 150) dragged to 6 units from Right's left port (360, 150).
+    pointer.down(200, 150);
+    pointer.move(260, 150, {});
+    pointer.move(326, 153, {});
+    await frames(3);
+    // The ring is around the target port; the selection colour is the default amber.
+    const [r, g, b, a] = pixelAt(view.canvases.interaction, 360, 150 - 7);
+    expect(a).toBeGreaterThan(0);
+    expect(r).toBeGreaterThan(b);
+    expect(g).toBeGreaterThan(b);
+    pointer.up(326, 153);
+    await frames(3);
+    expect(pos("Left")).toEqual({ x: 320, y: 150 });
+    expect(model.reader.connections()).toHaveLength(0);
+    expect(model.historyState().undoLabel).toBe("Move");
+    expect(pixelAt(view.canvases.interaction, 360, 150 - 7)[3]).toBe(0);
+  });
+});

@@ -71,10 +71,11 @@ export type SelectMoveState =
       readonly locked: readonly NodeId[];
       readonly anchor: MoveOrigin | undefined;
       readonly offset: Vec2;
-      /** The levels the last step chose, for hysteresis. */
+      /** The levels and the port pair the last step chose, for hysteresis. */
       readonly memory: SnapMemory;
-      /** Guides of the last step, for the preview. */
+      /** Guides and coinciding ports of the last step, for the preview. */
       readonly guides: readonly SnapGuide[];
+      readonly snaps: readonly Vec2[];
       /** Last pointer position and whether the primary modifier is down. */
       readonly pointer: Point<"world">;
       readonly mod: boolean;
@@ -144,6 +145,7 @@ function startDrag(
     offset: { x: 0, y: 0 },
     memory: {},
     guides: [],
+    snaps: [],
     pointer: state.startWorld,
     mod: false,
     drop: { membership: [], frames: [] },
@@ -176,6 +178,7 @@ function drag(
       offset: snapped.offset,
       memory: snapped.memory,
       guides: snapped.guides,
+      snaps: snapped.snaps.map((s) => s.position),
       pointer: input.world,
       mod: input.modifiers.mod,
     },
@@ -210,6 +213,7 @@ function preview(
           locked: state.locked,
           ...(drop.frames.length > 0 ? { groups: drop.frames } : {}),
           ...(state.guides.length > 0 ? { guides: state.guides } : {}),
+          ...(state.snaps.length > 0 ? { snaps: state.snaps } : {}),
         },
       },
     ],

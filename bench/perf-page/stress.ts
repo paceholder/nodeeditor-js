@@ -137,95 +137,127 @@ function pointer(
 
 const MAX_SELECTED = 2000;
 
-/** Select what is on screen and drag it around: one move gesture with a big preview. */
-const moveSelection: StressAction = {
-  id: "move",
-  label: "Move selection",
-  async run(ctx) {
-    const { view, model } = ctx;
-    const vp0 = view.viewport.get();
-    // Nodes must be big enough on screen to grab: zoom in to at least 0.5 about the centre.
-    if (vp0.zoom < 0.5) view.viewport.zoomAt(center(view), 0.5 / vp0.zoom);
-    await nextFrame();
-    const vp = view.viewport.get();
-    const { width, height } = view.metrics();
-    const world = {
-      x0: -vp.panX / vp.zoom,
-      y0: -vp.panY / vp.zoom,
-      x1: (width - vp.panX) / vp.zoom,
-      y1: (height - vp.panY) / vp.zoom,
-    };
-    const onScreen = model.reader
-      .nodes()
-      .filter(
-        (n) =>
-          n.position.x > world.x0 &&
-          n.position.x < world.x1 &&
-          n.position.y > world.y0 &&
-          n.position.y < world.y1,
-      )
-      .slice(0, MAX_SELECTED);
-    view.selection.replace(
-      onScreen.map((n) => ({ kind: "node" as const, id: n.id })),
-    );
-    await nextFrame();
-    // Grab the selected node nearest the centre: aim at node centres, nearest first, and
-    // confirm with one pick each. (A blind pick grid would cost seconds when zoomed out.)
-    const rect = view.element.getBoundingClientRect();
-    const c = center(view);
-    const toClient = (x: number, y: number) => ({
-      x: rect.left + x * vp.zoom + vp.panX,
-      y: rect.top + y * vp.zoom + vp.panY,
-    });
-    const byDistance = onScreen
-      .map((n) => {
-        const p = toClient(
-          n.position.x + n.size.width / 2,
-          n.position.y + n.size.height / 2,
-        );
-        return {
-          p,
-          d: (p.x - rect.left - c.x) ** 2 + (p.y - rect.top - c.y) ** 2,
-        };
-      })
-      .sort((a, b) => a.d - b.d);
-    let grab: { x: number; y: number } | undefined;
-    for (const { p } of byDistance.slice(0, 50)) {
-      const hit = view.pick(p.x, p.y)[0];
-      if (
-        hit?.kind === "node" &&
-        view.selection.has({ kind: "node", id: hit.nodeId })
-      ) {
-        grab = p;
-        break;
+/**
+ * Select what is on screen (at most `limit` nodes) and drag it around: one move gesture. With
+ * `tool`, those options are set for the gesture and put back after it.
+ */
+function moveAction(
+  id: string,
+  label: string,
+  limit: number,
+  tool?: Parameters<ViewHandle["setToolOptions"]>[0],
+): StressAction {
+  return {
+    id,
+    label,
+    async run(ctx) {
+      const { view } = ctx;
+      const before = tool ? view.toolOptions() : undefined;
+      if (tool) view.setToolOptions(tool);
+      try {
+        return await moveRun(ctx, label, limit);
+      } finally {
+        if (before)
+          view.setToolOptions({
+            snapMode: before.snapMode,
+            portSnapping: before.portSnapping,
+            alignmentReach: before.alignmentReach,
+          });
       }
+    },
+  };
+}
+
+async function moveRun(
+  ctx: StressContext,
+  label: string,
+  limit: number,
+): Promise<string> {
+  const { view, model } = ctx;
+  const vp0 = view.viewport.get();
+  // Nodes must be big enough on screen to grab: zoom in to at least 0.5 about the centre.
+  if (vp0.zoom < 0.5) view.viewport.zoomAt(center(view), 0.5 / vp0.zoom);
+  await nextFrame();
+  const vp = view.viewport.get();
+  const { width, height } = view.metrics();
+  const world = {
+    x0: -vp.panX / vp.zoom,
+    y0: -vp.panY / vp.zoom,
+    x1: (width - vp.panX) / vp.zoom,
+    y1: (height - vp.panY) / vp.zoom,
+  };
+  const onScreen = model.reader
+    .nodes()
+    .filter(
+      (n) =>
+        n.position.x > world.x0 &&
+        n.position.x < world.x1 &&
+        n.position.y > world.y0 &&
+        n.position.y < world.y1,
+    )
+    .slice(0, limit);
+  view.selection.replace(
+    onScreen.map((n) => ({ kind: "node" as const, id: n.id })),
+  );
+  await nextFrame();
+  // Grab the selected node nearest the centre: aim at node centres, nearest first, and
+  // confirm with one pick each. (A blind pick grid would cost seconds when zoomed out.)
+  const rect = view.element.getBoundingClientRect();
+  const c = center(view);
+  const toClient = (x: number, y: number) => ({
+    x: rect.left + x * vp.zoom + vp.panX,
+    y: rect.top + y * vp.zoom + vp.panY,
+  });
+  const byDistance = onScreen
+    .map((n) => {
+      const p = toClient(
+        n.position.x + n.size.width / 2,
+        n.position.y + n.size.height / 2,
+      );
+      return {
+        p,
+        d: (p.x - rect.left - c.x) ** 2 + (p.y - rect.top - c.y) ** 2,
+      };
+    })
+    .sort((a, b) => a.d - b.d);
+  let grab: { x: number; y: number } | undefined;
+  for (const { p } of byDistance.slice(0, 50)) {
+    const hit = view.pick(p.x, p.y)[0];
+    if (
+      hit?.kind === "node" &&
+      view.selection.has({ kind: "node", id: hit.nodeId })
+    ) {
+      grab = p;
+      break;
     }
-    if (!grab)
-      return "Move selection: no selected node near the centre to grab";
-    const origin = grab;
-    return measured(
-      ctx,
-      `Move selection (${onScreen.length} nodes)`,
-      async () => {
-        pointer(view, "pointerdown", origin.x, origin.y);
-        let at = origin;
-        await perFrame(ctx, 8_000, (t) => {
-          const w = (2 * Math.PI * t) / 4000;
-          at = {
-            ...origin,
-            x: origin.x + 160 * Math.sin(w),
-            y: origin.y + 90 * Math.sin(2 * w),
-          };
-          pointer(view, "pointermove", at.x, at.y);
-        });
-        const t0 = performance.now();
-        pointer(view, "pointerup", at.x, at.y);
-        const commit = performance.now() - t0;
-        return `, commit ${commit.toFixed(1)} ms`;
-      },
-    );
-  },
-};
+  }
+  if (!grab) return `${label}: no selected node near the centre to grab`;
+  const origin = grab;
+  return measured(ctx, `${label} (${onScreen.length} nodes)`, async () => {
+    pointer(view, "pointerdown", origin.x, origin.y);
+    let at = origin;
+    await perFrame(ctx, 8_000, (t) => {
+      const w = (2 * Math.PI * t) / 4000;
+      at = {
+        ...origin,
+        x: origin.x + 160 * Math.sin(w),
+        y: origin.y + 90 * Math.sin(2 * w),
+      };
+      pointer(view, "pointermove", at.x, at.y);
+    });
+    const t0 = performance.now();
+    pointer(view, "pointerup", at.x, at.y);
+    const commit = performance.now() - t0;
+    return `, commit ${commit.toFixed(1)} ms`;
+  });
+}
+
+const moveSelection = moveAction("move", "Move selection", MAX_SELECTED);
+/** One node dragged with alignment and port snapping on: every pointer move reads the nodes in reach. */
+const snapDrag = moveAction("snap", "Drag with snapping", 1, {
+  snapMode: "alignment",
+  portSnapping: {},
+});
 
 const STATUSES = ["ok", "warning", "error"] as const;
 const LIVE_PERIOD_MS = 1000 / 30;
@@ -295,5 +327,6 @@ export const STRESS_ACTIONS: readonly StressAction[] = [
   zoomSweep,
   continuousPan,
   moveSelection,
+  snapDrag,
   liveStream,
 ];

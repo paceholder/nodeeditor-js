@@ -41,7 +41,7 @@ function record(preview: MovePreview, zoom = 1) {
 }
 
 describe("alignment guides", () => {
-  it("draws nothing when there are no guides", () => {
+  it("draws nothing when there are no guides and no coinciding ports", () => {
     const r = record(base);
     expect(r.calls).toEqual([]);
     expect(r.strokes).toEqual([]);
@@ -79,5 +79,31 @@ describe("alignment guides", () => {
       ],
     });
     expect(r.calls.filter((c) => c.startsWith("lineTo"))).toHaveLength(2);
+  });
+});
+
+describe("several coinciding pairs", () => {
+  it("rings every coinciding point in the selection colour", () => {
+    const r = record({
+      ...base,
+      snaps: [
+        { x: 10, y: 10 },
+        { x: 10, y: 30 },
+      ],
+    });
+    expect(r.calls.filter((c) => c.startsWith("arc"))).toHaveLength(2);
+    expect(r.strokes).toEqual([
+      {
+        color: DEFAULT_THEME.selectionColor,
+        width: DEFAULT_THEME.selectionWidth,
+      },
+    ]);
+  });
+
+  it("a ring is larger than the port circle", () => {
+    const r = record({ ...base, snaps: [{ x: 10, y: 10 }] });
+    const arc = r.calls.find((c) => c.startsWith("arc")) ?? "";
+    const radius = Number(arc.split(",")[2]);
+    expect(radius).toBeGreaterThan(DEFAULT_THEME.portRadius);
   });
 });
