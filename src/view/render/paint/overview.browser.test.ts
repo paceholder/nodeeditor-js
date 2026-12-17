@@ -16,6 +16,9 @@ import {
 import { clipboardModel } from "../../interact/clipboard/clipboard-fixtures.js";
 import { mouse } from "../../interact/input/input-test-support.js";
 import { mountView } from "../../mount-view.js";
+import { createCardPainter } from "../presets/card-painter.js";
+import { createImageSymbolPainter } from "../presets/image-symbol-painter.js";
+import { createPainterRegistries } from "../registries/painters.js";
 import { DEFAULT_THEME } from "../theme/tokens.js";
 
 const cleanup = cleanupScope();
@@ -84,6 +87,36 @@ describe("overview level", () => {
     const stats = view.renderStats();
     expect(stats.nodes).toEqual({ painted: 5, culled: 0 });
     expect(stats.paths).toEqual({ painted: 1, culled: 0 });
+  });
+});
+
+describe("icon nodes at the overview level", () => {
+  it("a node drawn as an icon keeps its icon colour at overview, and a card keeps the node colours", async () => {
+    // 200 x 200 nodes, 20 CSS px at zoom 0.1; world origin at (100, 100).
+    const big = { w: 200, h: 200 };
+    const model = buildModel(
+      [twoPortNode("icon", 0, 0, big), twoPortNode("tinted", 1000, 0, big)],
+      [],
+    );
+    const painters = createPainterRegistries();
+    const types = model.reader;
+    const type = types.getNode(nodeId("icon"))?.type as string;
+    painters.nodes.register(type, createImageSymbolPainter());
+    const view = mountView(makeHost(600, 400), {
+      model,
+      painters,
+      initialViewport: { zoom: 0.1, panX: 100, panY: 100 },
+      theme: { entityOverrides: { tinted: { iconTint: "#3cc4ff" } } },
+    });
+    cleanup(() => view.dispose());
+    await frames();
+    const scene = view.canvases.scene;
+    expect(distance(pixelAt(scene, 100, 100), DEFAULT_THEME.textColor)).toBe(0);
+    expect(distance(pixelAt(scene, 200, 100), "#3cc4ff")).toBe(0);
+
+    painters.nodes.replace(type, createCardPainter());
+    await frames();
+    expect(distance(pixelAt(scene, 100, 100), DEFAULT_THEME.nodeFill)).toBe(0);
   });
 });
 

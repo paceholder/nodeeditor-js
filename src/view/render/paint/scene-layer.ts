@@ -297,7 +297,15 @@ export function paintEntries(
         break;
       case "node":
         if (overview)
-          paintOverviewNodes(ctx, frame, nodes, deps.state, unit, badgeScale);
+          paintOverviewNodes(
+            ctx,
+            frame,
+            nodes,
+            deps.state,
+            unit,
+            badgeScale,
+            (type) => deps.painters.nodes.get(type).overviewColor === "icon",
+          );
         else
           paintNodes(
             ctx,

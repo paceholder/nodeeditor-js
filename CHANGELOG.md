@@ -6,6 +6,7 @@ contain breaking changes.
 
 ## Unreleased
 
+- Changed: at the overview zoom level an image-symbol node is drawn in its icon colour instead of the card colours. A node painter of your own gets the same with `overviewColor: "icon"`.
 - Changed (breaking): a rectangle selection with Shift now starts a new selection instead of adding to it. The primary modifier still toggles, and Shift with the primary modifier adds.
 - Added: the default connection policy takes an optional `kindOf(from, to)` that names the kind of a new connection from its two ports when the proposal names none, and `kindFromSharedType` is a ready-made one (the shared port type, or `default` when the types differ). A theme then colours wires with one `typeOverrides` entry per kind. Nothing changes without the option: the kind stays `default`.
 - Changed: selected nodes are drawn and picked above the others, so a dragged node no longer drops behind others on release. The document's paint order is unchanged.

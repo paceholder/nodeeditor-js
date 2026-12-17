@@ -820,6 +820,11 @@ draws the graph itself:
   wire is drawn with sharp corners, and one whose box is under 12 CSS pixels on screen
   becomes a straight line from its start to its end: it would otherwise stroke three to
   five segments too small to read. Paths still end at the port anchors.
+- **Icon nodes** take their icon colour (`iconTint`, or `textColor` without one) for fill and
+  outline, because no card is drawn around an icon at closer zoom. A node painter asks for this
+  with `overviewColor: "icon"`, as the image-symbol painter does; a painter that wraps another
+  keeps the value. A picture with fixed colours of its own cannot be read, so set `iconTint`
+  for its type to choose the colour.
 - **Selection outlines and node badges** are drawn per entity after each layer's
   batches, so they stay visible on top.
 

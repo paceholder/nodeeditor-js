@@ -65,6 +65,13 @@ export interface NodePainter {
    * painter draws hover; hover feedback can go on the interaction layer instead).
    */
   readonly repaintOnHover?: boolean;
+  /**
+   * The colour of its nodes at the `overview` level, where no painter is called. `"icon"`:
+   * fill and outline take the icon colour (`iconTintOf`), for a painter that draws only an
+   * icon. Omitted: `nodeFill` and `nodeStroke`. A wrapper keeps the value of the painter it
+   * wraps.
+   */
+  readonly overviewColor?: "icon";
 }
 
 export interface PortGlyphInput {
