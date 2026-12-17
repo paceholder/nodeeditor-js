@@ -24,6 +24,7 @@ import {
   addButtonRow,
   addCheckbox,
   addLegend,
+  addSlider,
   swatch,
 } from "../shared/controls.js";
 import { createDemoPage } from "../shared/page.js";
@@ -36,7 +37,7 @@ import {
   MAX_ENTRIES,
   MIN_ENTRIES,
 } from "./logger-entries.js";
-import { addSlider, badge, createLog, rulesTable } from "./panel.js";
+import { badge, createLog, rulesTable } from "./panel.js";
 import {
   type BackendService,
   createBackendValidator,
