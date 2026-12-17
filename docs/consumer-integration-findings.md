@@ -178,6 +178,29 @@ The kind of a connection decides its colour and its width and dash overrides (`t
 - Option C is not planned. The wire being drawn already takes the colour of its kind once a plan exists (see "Shipped in 0.7.0"). Before the pointer is on a port that gives a plan, it keeps the general colour, because a port has no kind of its own. If that is not enough, say so with the case, and a one-port hook can be considered.
 - Connections between ports of different types are not covered yet. They need a policy that allows them, and that is a separate question.
 
+### Modifiers of the marquee (2026-12-17, open)
+
+A rectangle on empty canvas needs Shift or the primary modifier when `emptyDrag` is `"pan"`, the default. Shift **adds** the rectangle to the selection. The primary modifier **toggles** the elements in it. No gesture draws a rectangle that starts a new selection.
+
+**Problem.** Several rectangles drawn with Shift pile up in one selection. A user expects the opposite from the default editor: a rectangle with Shift starts a new selection and deselects everything outside it, and a click with the primary modifier adds one element to the selection. Only a click on empty canvas clears the selection today, so a new rectangle always needs two gestures.
+
+**Request.** Make Shift plus a rectangle replace the selection. Keep the primary modifier for adding and toggling. A plain drag still pans when `emptyDrag` is `"pan"`, and replaces when it is `"marquee"`.
+
+**Options.**
+
+| Option | Fit | Cost | Risk | Verdict |
+| ------ | --- | ---- | ---- | ------- |
+| A. Change the default: Shift replaces, the primary modifier toggles | One rule for both `emptyDrag` modes: a plain or Shift rectangle replaces, the primary modifier changes the selection | A few lines in the marquee tool. Tests and guide text | Hosts that rely on Shift to add must change. A minor version in 0.x allows it | Recommended |
+| B. A tool option for the modifier of the add, toggle and replace rectangle | A host picks its convention | A new option, tests, docs | Two conventions in one library | Only if a host needs the old mapping |
+| C. No change. A host sets `emptyDrag: "marquee"` | A plain drag replaces | None | A host loses plain-drag panning and still has no replace rectangle with a modifier | A workaround, not a fix |
+
+**Reasoning.**
+- A rectangle that replaces the selection is the most common selection gesture. The library offers it only after a host gives up plain-drag panning.
+- With A, the two modifiers have separate jobs: Shift makes a new selection, the primary modifier edits the current one. A user does not have to clear the selection first.
+- B costs more than A and keeps the problem as the default. Add it only if a second consumer needs the old mapping.
+
+**Suggested request.** Do A. The consumer waits for the fix and does not change `emptyDrag` meanwhile.
+
 ### Answers to the suggestions
 
 | Topic | Answer |
@@ -195,7 +218,7 @@ The kind of a connection decides its colour and its width and dash overrides (`t
 
 ## Open
 
-One request is answered and planned: the kind of a new connection (see above). Other requests go on a new branch.
+One request is answered and planned: the kind of a new connection. One is open: the modifiers of the marquee (see above). Other requests go on a new branch.
 
 ### Consumer reply on assets
 
