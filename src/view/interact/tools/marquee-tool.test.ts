@@ -61,21 +61,27 @@ describe("marquee tool", () => {
     expect(nodesOf(h)).toEqual(["a", "b"]);
   });
 
-  it("Shift adds, Mod toggles, and a plain marquee replaces", () => {
+  it("a marquee with or without Shift replaces, Mod toggles, and Shift with Mod only adds", () => {
     const h = fixture();
-    h.selection.replace([nodeKey(nodeId("c"))]);
-    h.down({ x: -10, y: -10 }, { modifiers: { shift: true } });
-    h.move({ x: 50, y: 50 }, { modifiers: { shift: true } });
-    h.up({ x: 50, y: 50 }, { modifiers: { shift: true } });
+    const box = (modifiers: { shift?: boolean; mod?: boolean }) => {
+      h.down({ x: -10, y: -10 }, { modifiers });
+      h.move({ x: 50, y: 50 }, { modifiers });
+      h.up({ x: 50, y: 50 }, { modifiers });
+    };
+    const startWithC = () => h.selection.replace([nodeKey(nodeId("c"))]);
+    for (const modifiers of [{}, { shift: true }]) {
+      startWithC();
+      box(modifiers);
+      expect(nodesOf(h)).toEqual(["a"]);
+    }
+    startWithC();
+    box({ mod: true });
     expect(nodesOf(h)).toEqual(["c", "a"]);
-    h.down({ x: -10, y: -10 }, { modifiers: { mod: true } });
-    h.move({ x: 50, y: 50 }, { modifiers: { mod: true } });
-    h.up({ x: 50, y: 50 }, { modifiers: { mod: true } });
+    box({ mod: true });
     expect(nodesOf(h)).toEqual(["c"]);
-    h.down({ x: -10, y: -10 });
-    h.move({ x: 50, y: 50 });
-    h.up({ x: 50, y: 50 });
-    expect(nodesOf(h)).toEqual(["a"]);
+    box({ shift: true, mod: true });
+    box({ shift: true, mod: true });
+    expect(nodesOf(h)).toEqual(["c", "a"]);
   });
 
   it("clicking empty canvas clears; with Shift it keeps the selection", () => {

@@ -58,6 +58,16 @@ function previewOf(
   };
 }
 
+/**
+ * What a rectangle does to the selection: it starts a new one, with or without Shift, which
+ * only asks for a rectangle where a plain drag pans. The primary modifier changes the
+ * selection instead, toggling what is inside; with Shift as well it only adds.
+ */
+function rectangleMode(shift: boolean, mod: boolean) {
+  if (!mod) return "replace";
+  return shift ? "add" : "toggle";
+}
+
 function finish(
   state: Extract<MarqueeState, { kind: "pressed" }>,
   ctx: ToolContext,
@@ -74,9 +84,7 @@ function finish(
     state.mode,
     ctx,
   );
-  const change: SelectionChange = mod
-    ? { mode: "toggle", keys }
-    : { mode: shift ? "add" : "replace", keys };
+  const change: SelectionChange = { mode: rectangleMode(shift, mod), keys };
   return {
     state: IDLE,
     effects: [CLEAR_PREVIEW, { type: "select", change }],

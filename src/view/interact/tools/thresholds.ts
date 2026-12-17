@@ -69,7 +69,7 @@ export interface ToolOptions {
   /**
    * Primary-button drag on empty canvas: `pan` scrolls the view and the marquee needs
    * Shift or the primary modifier; `marquee` selects and panning needs Space or the
-   * middle button.
+   * middle button. A rectangle starts a new selection unless the primary modifier is held.
    */
   readonly emptyDrag: "pan" | "marquee";
   /** `direction`: left-to-right contains, right-to-left intersects (D5). */
