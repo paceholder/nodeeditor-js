@@ -6,7 +6,14 @@ can judge it before the work starts. Names marked *(proposed)* are not final. Th
 
 The consumer questions are in [section 12](#12-what-we-ask-the-consumer). The short version:
 **the core stops knowing "input" and "output"; a port gets a free description that the app owns;
-the old behaviour comes back as an optional layer with the same results.**
+the old behaviour comes back as an optional second layer with the same results.**
+
+The two layers: the lower one is the general graph model, with nodes, ports, connections, history,
+geometry and view, and no notion of direction. The upper one is the dataflow entry. It adds input
+and output ports, the output-to-input rule, one wire per input, the left-and-right look and the
+helpers that read them. It is composed, not inherited: it supplies ready-made policies, port specs,
+card geometry and helpers for extension points the lower layer already has, and it adds semantics
+only. The library still never moves or computes data.
 
 ## 1. Why
 
