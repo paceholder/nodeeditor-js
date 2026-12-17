@@ -85,10 +85,11 @@ signature:
    0 points right, 90 points down. No side form, no angle-around-the-body form, no absolute
    placement.
 7. **Placement rules are functions the presets take.** Image-symbol: `typePlacement` (exists).
-   Card: `sideOf` *(proposed)*, which names one of the card's two sides in its layout (`left` or
-   `right`; `top` or `bottom` when the card is vertical). Any other answer means no side is
-   chosen and the default applies. The card keeps its fixed row pitch, so stretching a card never
-   moves ports relative to each other.
+   Card: `sideOf` *(proposed)*, which names the side a port goes to: `left`, `right`, `top` or
+   `bottom`, for any port, so one card can have inputs on top and outputs on the right. The ports of
+   one side are spread along that edge in model order. Left and right keep the card's fixed row
+   pitch below the title bar, so stretching a card never moves ports relative to each other; top
+   and bottom spread along the edge. A port the rule leaves out follows the default.
 8. **A port can have a name.** One optional string, unique within its node, found with
    `findPort(reader, node, name)` *(proposed names)*. The id stays the identity.
 9. **A signature change rebuilds the node's geometry**, so a placement rule that reads the
@@ -136,10 +137,10 @@ const model = createGraphModel({
   }),
 });
 
-// 3. the look: inputs on the left, outputs on the right
+// 3. the look: inputs on the left, outputs on the right (any of the four sides works)
 const geometry = createGeometryRegistry();
 geometry.register("mixer", createCardGeometry({
-  sideOf: (p) => (sigOf(p) === "in" ? "left" : "right"),   // a vertical card takes "top" and "bottom"
+  sideOf: (p) => (sigOf(p) === "in" ? "left" : "right"),
 }));
 ```
 
@@ -186,8 +187,9 @@ registry.register({
 
 const model    = createGraphModel({ registry, connectionPolicy: dataflow.policy() });
 const geometry = createGeometryRegistry();
-geometry.register("mixer", dataflow.card());               // inputs left, outputs right
-// top to bottom: dataflow.card({ layout: "vertical" })
+geometry.register("mixer", dataflow.card());               // inputs left, outputs right (today's look)
+// any sides:     dataflow.card({ inputs: "top", outputs: "right" })
+// top to bottom: dataflow.card({ layout: "vertical" })     // shorthand: inputs top, outputs bottom
 
 mountView(container, { model, geometry });                  // as today
 ```
