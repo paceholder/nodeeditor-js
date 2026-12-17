@@ -305,17 +305,29 @@ theme.typeOverrides = { electrical: { stroke: "#b33" }, thermal: { stroke: "#e80
 
 ## 7. Placement, orientation and snapping
 
-A placement is a point on the node (fractions of the body, 0 to 1) and an optional orientation:
+A placement is a point on the node (fractions of the **bounding box** of the body, 0 to 1) and an
+optional orientation. The body can have any outline, and the point can lie on it or inside it.
 
 ```ts
-placement: { x: 1,   y: 0.5, orientation: 0 }     // middle of the right edge, wires leave right
-placement: { x: 0.5, y: 1,   orientation: 90 }    // bottom edge, wires leave downward
+placement: { x: 1,   y: 0.5, orientation: 0 }     // right of the box, halfway down; wires leave right
+placement: { x: 0.5, y: 1,   orientation: 90 }    // bottom of the box; wires leave downward
 placement: { x: 0.9, y: 0.1, orientation: 45 }    // a diagonal pin
+```
+
+A round body needs no special form: put the point on the circle and the orientation outward.
+
+```ts
+const around = (deg: number) => {               // angles clockwise, 0 to the right
+  const r = (deg * Math.PI) / 180;
+  return { x: 0.5 + 0.5 * Math.cos(r), y: 0.5 + 0.5 * Math.sin(r), orientation: deg };
+};
+// pins 120 degrees apart: placement: around(0), around(120), around(240)
 ```
 
 - Without `orientation` the port faces outward from the body at its point.
 - A port without a placement alternates left and right in model order (the same as an undirected
-  port today). The image-symbol default and the card rows follow this rule.
+  port today). The image-symbol default and the card rows follow this rule. This default and the
+  card's `sideOf` assume a card-like body; for any other shape, give each port its own placement.
 - Rotation and mirroring of the node apply to the point and the orientation.
 - The two presets differ on purpose. The card spaces its rows by a fixed distance, so stretching
   a card keeps ports level between nodes, which keeps them snappable. The image-symbol preset
