@@ -150,9 +150,12 @@ const model = createGraphModel({ registry, connectionPolicy: policy });
 const card = createCardGeometry({
   sideOf: (p) => (sigOf(p) === "in" ? "left" : "right"),
 });
-const geometry = createGeometryRegistry();
-geometry.register("mixer", card);
+const geometry = createGeometryRegistry(card);   // the fallback: every node type uses this card
 ```
+
+`sideOf(port, index)` receives a port record and its place in the node's port list, and answers
+`"left"`, `"right"`, `"top"` or `"bottom"`, or nothing to use the default. It is written once: the
+registry takes a fallback geometry, so one card serves every node type without its own geometry.
 
 Common operations:
 
@@ -345,19 +348,15 @@ const around = (deg: number) => {               // angles clockwise, 0 to the ri
 - The two presets differ on purpose. The card spaces its rows by a fixed distance, so stretching
   a card keeps ports level between nodes, which keeps them snappable. The image-symbol preset
   uses fractions, so ports move with a stretch. That is right for a symbol that scales.
-- Port snapping keeps working. The anchor carries its orientation in whole degrees, and snapping
-  compares the difference modulo 360:
-
-| Difference of two orientations | Pair |
-| --- | --- |
-| 0 | co-directional |
-| 180 (135 and -45 are) | opposite |
-| 90 or 270 | perpendicular |
-| any other | no single relation; the ports may snap |
-
-- One small behaviour change: a port whose orientation is not a multiple of 90 used to be
-  classed by its larger vector component (30 degrees counted as horizontal). It now pairs by the
-  difference. The snapping option `directions` keeps its name.
+- Port snapping keeps working. The anchor carries its orientation in whole degrees (0 to 359; a
+  stored -45 is read as 315). Two ports may snap when the angle between their orientations, the
+  smaller way round (0 to 180), is at least `minAngle`. The default is 45, so ports that face the
+  same way do not snap, and opposite (180), perpendicular (90) and diagonal pairs (45 or 135) do.
+  `minAngle: 0` lets every pair snap. The option replaces the set `directions` (opposite,
+  perpendicular, co-directional), which is not released yet.
+- One change for diagonal pins: today an exactly diagonal pin snaps with any pin. Now two pins that
+  face the same diagonal do not snap by default; a pin at 45 degrees still snaps to one at 90 or at
+  225.
 
 ## 8. Breaking changes and migration
 
@@ -389,9 +388,10 @@ Size of the work in the library: about 65 source files for `from` and `to`, abou
   default of the direction).
 - **Default sides depend on the order of ports.** A node whose output is listed first, or that has
   only outputs, no longer matches today's look unless the app or the dataflow card sets the sides.
-- **Snapping of diagonal ports follows the difference rule.** Two ports that face the same
-  diagonal no longer snap by default, as two ports that face the same horizontal way do not today.
-  Today any exactly diagonal port snaps with any other.
+- **Snapping of diagonal ports follows the angle rule.** Two ports snap when the angle between
+  their orientations is at least `minAngle` (45 by default). Two ports that face the same diagonal
+  no longer snap by default, as two ports that face the same horizontal way do not today. Today any
+  exactly diagonal port snaps with any other.
 - **A pushed snapshot is not re-checked.** If the backend changes a signature in a snapshot, the
   stored connections are not validated against `compatible`; the backend is the authority. An undo
   that later restores a wire can be refused if the new signatures no longer allow it.
@@ -414,7 +414,7 @@ Size of the work in the library: about 65 source files for `from` and `to`, abou
   diff, copy, undo and snapshots need no new machinery; the name follows the `label` path.
 - **Dataflow keeps working** as a thin layer, with the old behaviour reproduced and tested on the
   rebuilt demos.
-- **Snapping gets simpler and exact.** Whole degrees and a difference modulo 360, no sine or
+- **Snapping gets simpler and exact.** Whole degrees and the angle between two orientations, no sine or
   cosine in the decision.
 - **Easy to generate.** The pin tables are plain JSON, which suits code generation from a symbol
   library.
@@ -473,7 +473,7 @@ Found and fixed in the proposal:
   project's rejection shape).
 - The scene rebuilds a node only for the port fields it knows, so a signature change would have left
   a rule that reads it stale.
-- The snapping rules for diagonal ports contradicted each other; the difference modulo 360 settles it.
+- The snapping rules for diagonal ports contradicted each other; the angle rule settles it.
 - The card ignores a port's own placement today, so honouring it is new behaviour and is specified.
 - Other specifications still mention input and output (the card preset, port levelling and
   snapping, routing, the duplicate scenario) and one settled decision in the project
