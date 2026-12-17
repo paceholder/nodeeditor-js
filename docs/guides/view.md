@@ -1113,17 +1113,14 @@ mountView(container, {
 
 - A connection can be grabbed only in a **grab zone** at each end: a quarter of its drawn
   length, measured along the path, and at least 24 CSS pixels. The middle is left alone: a
-  press there selects the wire, with no cue and no `grab` cursor.
-- Hovering a grab zone (away from ports and nodes) fades that whole zone, the part that
-  comes loose, and shows a small grab point on the path under the pointer. The faded part
-  stays the same as the pointer moves within the zone, and a dashed wire keeps its dashes.
-  A small ring in the wire's colour sits on the wire where the faded zone stops, the end of
-  the solid part, so the wire reads as a port hanging in the air. It is always solid, its
-  size follows the line width, and a wire whose solid part is shorter than the ring has none.
+  press there selects the wire, with no cue.
+- Coming within 12 CSS pixels of a grab zone (away from ports and nodes) shows a solid point,
+  drawn like a port, on the wire nearest the pointer, and fades the wire from there to the port
+  that would come loose. A dashed wire keeps its dashes; the point is always solid.
   A selected connection is a plain outline: a wider line in the selection colour under the
   wire, with no glow or shadow.
   On a wire so short that the zones meet, the exact middle takes the `to` end. The cursor
-  is `grab`. A connection that the capabilities or the view lock forbid detaching shows
+  does not change. A connection that the capabilities or the view lock forbid detaching shows
   nothing.
 - Drag past the drag threshold. The stored wire is hidden from the scene while the gesture
   lasts, and a provisional wire runs from the end that stays to the pointer. Candidate

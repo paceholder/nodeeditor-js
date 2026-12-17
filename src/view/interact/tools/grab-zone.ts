@@ -9,6 +9,8 @@ import { type PathGeometry, pathPointAt } from "../../../core/index.js";
 export const GRAB_ZONE_FRACTION = 0.25;
 /** Shortest grab zone in CSS pixels. */
 export const GRAB_ZONE_MIN_PX = 24;
+/** How far from the wire, in CSS pixels, the pointer already takes hold of it. */
+export const GRAB_DISTANCE_PX = 12;
 
 /** Samples of the path used to measure it. */
 const STEPS = 96;
@@ -16,8 +18,6 @@ const STEPS = 96;
 export interface GrabZone {
   /** The end the zone belongs to, which a press there pulls off. */
   readonly end: "from" | "to";
-  /** Path parameter where the zone stops, counted from its end. */
-  readonly until: number;
 }
 
 /** Length along the path up to each of the samples. */
@@ -34,20 +34,10 @@ function measure(path: PathGeometry): number[] {
   return along;
 }
 
-/** The path parameter at length `s`, between samples taken as straight. */
-function parameterAt(along: readonly number[], s: number): number {
-  for (let i = 1; i <= STEPS; i++) {
-    const a = along[i - 1] ?? 0;
-    const b = along[i] ?? a;
-    if (b >= s && b > a) return (i - 1 + (s - a) / (b - a)) / STEPS;
-  }
-  return 1;
-}
-
 /**
  * The grab zone holding the point at path parameter `t`: the one of the nearer end along
  * the path (the `to` end in the exact middle), or undefined outside both. Where the zones
- * would overlap, each stops at the middle.
+ * would overlap, the nearer end still wins.
  */
 export function grabZoneAt(
   path: PathGeometry,
@@ -64,10 +54,5 @@ export function grabZoneAt(
   const zone = Math.max(length * GRAB_ZONE_FRACTION, GRAB_ZONE_MIN_PX / zoom);
   // A thousandth of a unit of slack keeps the zone's own boundary inside it.
   if (Math.min(before, after) > zone + 1e-3) return undefined;
-  const end = before < after - 1e-3 ? "from" : "to";
-  const reach = Math.min(zone, length / 2);
-  return {
-    end,
-    until: parameterAt(along, end === "from" ? reach : length - reach),
-  };
+  return { end: before < after - 1e-3 ? "from" : "to" };
 }

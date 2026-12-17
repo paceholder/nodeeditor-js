@@ -26,30 +26,36 @@ const theme: ThemeTokens = {
   backgroundColor: "#ffffff",
 };
 
-function cueAt(until: number, atT = until / 2): WireGrabCue {
+function cueAt(t: number): WireGrabCue {
   return {
     path,
     connection: "c1",
     kind: "default",
     end: "from",
-    until,
-    at: pathPointAt(path, atT) as Point<"world">,
+    at: pathPointAt(path, t) as Point<"world">,
+    t,
   };
 }
 
 interface Seen {
   readonly arcs: { x: number; y: number; r: number }[];
   readonly strokes: { color: unknown; dash: unknown; arcs: number }[];
+  /** The points the faded part is traced through. */
+  readonly traced: { x: number; y: number }[];
+  readonly fills: unknown[];
 }
 
 function paint(cue: WireGrabCue | undefined, themed: ThemeTokens = theme) {
-  const seen: Seen = { arcs: [], strokes: [] };
+  const seen: Seen = { arcs: [], strokes: [], traced: [], fills: [] };
   let dash: unknown = [];
   const state: Record<string, unknown> = {};
   const ctx = new Proxy(state, {
     get: (t, k) => {
       if (k === "arc")
         return (x: number, y: number, r: number) => seen.arcs.push({ x, y, r });
+      if (k === "moveTo" || k === "lineTo")
+        return (x: number, y: number) => seen.traced.push({ x, y });
+      if (k === "fill") return () => seen.fills.push(t.fillStyle);
       if (k === "setLineDash")
         return (d: unknown) => {
           dash = d;
@@ -82,40 +88,39 @@ function paint(cue: WireGrabCue | undefined, themed: ThemeTokens = theme) {
   return seen;
 }
 
-describe("the ring at the end of the solid part of a wire that can be pulled off", () => {
-  it("the ring is at the path point where the faded zone stops, in the wire's colour", () => {
-    const seen = paint(cueAt(0.25));
-    const where = pathPointAt(path, 0.25);
-    // Arcs: grab point background, grab point, ring background, ring.
-    const ring = seen.arcs[3];
-    expect(ring?.x).toBeCloseTo(where.x, 6);
-    expect(ring?.y).toBeCloseTo(where.y, 6);
-    expect(seen.strokes.at(-1)?.color).toBe("#334455");
+describe("the grab point of a wire that can be pulled off", () => {
+  it("the point is on the path nearest the pointer, drawn like a port", () => {
+    for (const t of [0.05, 0.2]) {
+      const seen = paint(cueAt(t));
+      const where = pathPointAt(path, t);
+      expect(seen.arcs).toHaveLength(1);
+      expect(seen.arcs[0]?.x).toBeCloseTo(where.x, 6);
+      expect(seen.arcs[0]?.y).toBeCloseTo(where.y, 6);
+      expect(seen.arcs[0]?.r).toBe(theme.portRadius);
+      expect(seen.fills).toEqual([theme.portFill]);
+      expect(seen.strokes.at(-1)?.color).toBe(theme.portStroke);
+    }
   });
 
-  it("the ring does not move while the pointer moves inside the zone", () => {
-    const a = paint(cueAt(0.25, 0.05)).arcs[3];
-    const b = paint(cueAt(0.25, 0.2)).arcs[3];
-    expect(a?.x).toBe(b?.x);
-    expect(a?.y).toBe(b?.y);
+  it("the wire is faded from the port's edge to the point, leaving no stub at the port", () => {
+    const seen = paint(cueAt(0.2));
+    const where = pathPointAt(path, 0.2);
+    const port = pathPointAt(path, 0);
+    const start = seen.traced[0];
+    expect(
+      Math.hypot((start?.x ?? 0) - port.x, (start?.y ?? 0) - port.y),
+    ).toBeCloseTo(theme.portRadius + 0.5, 1);
+    expect(seen.traced.at(-1)?.x).toBeCloseTo(where.x, 6);
   });
 
-  it("the ring is solid when the theme draws wires dashed", () => {
+  it("the point is solid when the theme draws wires dashed", () => {
     const dashed = { ...theme, connectionDash: [8, 4] } as ThemeTokens;
-    expect(paint(cueAt(0.25), dashed).strokes.at(-1)?.dash).toEqual([]);
+    expect(paint(cueAt(0.2), dashed).strokes.at(-1)?.dash).toEqual([]);
   });
 
-  it("the ring is as large as the grab point at least, and grows with a wide line", () => {
-    const thin = paint(cueAt(0.25)).arcs[3]?.r ?? 0;
-    const wide = paint(cueAt(0.25), { ...theme, connectionWidth: 6 }).arcs[3]
-      ?.r;
-    expect(thin).toBeGreaterThanOrEqual(4);
-    expect(wide).toBeGreaterThan(thin);
-  });
-
-  it("no ring is drawn when the solid part is shorter than the ring", () => {
-    const seen = paint(cueAt(0.995));
-    expect(seen.arcs).toHaveLength(2);
+  it("the point is as wide as the wire at least", () => {
+    const wide = paint(cueAt(0.2), { ...theme, connectionWidth: 6 });
+    expect(wide.arcs[0]?.r).toBe(6);
   });
 
   it("nothing is drawn when the cue is gone", () => {

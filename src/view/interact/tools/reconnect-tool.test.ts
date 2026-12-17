@@ -399,14 +399,14 @@ describe("reconnect tool", () => {
 
     it("the grab tolerance is in CSS pixels: constant on screen at zoom 0.5 and 2", () => {
       for (const zoom of [0.5, 2]) {
-        // 3 screen pixels off the wire is inside the pick tolerance of 4; 9 is outside.
+        // 9 screen pixels off the wire is inside the grab distance of 12; 20 is outside.
         const inside = fixture({ viewport: { zoom, panX: 0, panY: 0 } });
-        inside.down({ x: 160, y: 10 + 3 / zoom });
+        inside.down({ x: 160, y: 10 + 9 / zoom });
         expect(inside.router.activeTool, `zoom ${zoom} inside`).toBe(
           "reconnect",
         );
         const outside = fixture({ viewport: { zoom, panX: 0, panY: 0 } });
-        outside.down({ x: 160, y: 10 + 9 / zoom });
+        outside.down({ x: 160, y: 10 + 20 / zoom });
         expect(outside.router.activeTool, `zoom ${zoom} outside`).not.toBe(
           "reconnect",
         );

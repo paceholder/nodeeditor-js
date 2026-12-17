@@ -222,8 +222,11 @@ export interface ChoiceRelease {
 
 /** Read-only facade tools query; they never mutate through it. */
 export interface ToolContext {
-  /** Hit candidates at a world point, best first; tolerances are CSS pixels. */
-  pick(world: Point<"world">): HitCandidate[];
+  /**
+   * Hit candidates at a world point, best first; tolerances are CSS pixels. `tolerancePx`
+   * replaces the option `pickTolerancePx` for a tool that reaches farther.
+   */
+  pick(world: Point<"world">, tolerancePx?: number): HitCandidate[];
   readonly reader: GraphReader;
   readonly scene: Pick<
     GeometryScene,

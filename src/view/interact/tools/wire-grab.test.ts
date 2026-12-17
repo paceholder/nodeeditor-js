@@ -15,7 +15,7 @@ import {
 } from "../../test-support/tool-harness.js";
 import { createOrthogonalSegmentEditor } from "../route-edit/orthogonal-segment-editor.js";
 import { connectionKey } from "../selection/selection-model.js";
-import { reconnectCursorAt, wireGrabAt } from "./reconnect-tool.js";
+import { wireGrabAt } from "./reconnect-tool.js";
 import { routeCursorAt } from "./route-edit-tool.js";
 import { createToolContext } from "./tool-context.js";
 import { createWireGrabWiring } from "./wire-grab.js";
@@ -105,11 +105,13 @@ describe("grabbing a connection close to an end pulls that end off", () => {
     expect(wireGrabAt(press, contextOf(h))).toBeUndefined();
   });
 
-  it("the hover cursor is grab over a pullable connection and nothing elsewhere", () => {
+  it("the wire is taken hold of from 12 CSS pixels away and no farther", () => {
     const { h, id } = setup();
     const ctx = contextOf(h);
-    expect(reconnectCursorAt(onWire(h, id, 0.15), ctx)).toBe("grab");
-    expect(reconnectCursorAt({ x: 120, y: 300 }, ctx)).toBeUndefined();
+    const on = onWire(h, id, 0.15);
+    const off = (d: number) => ({ x: on.x, y: on.y - d }) as Point<"world">;
+    expect(wireGrabAt(off(9), ctx)?.connection).toBe(id);
+    expect(wireGrabAt(off(20), ctx)).toBeUndefined();
   });
 
   it("no selection is needed, and a press on the wire starts the reconnect tool", () => {
@@ -181,7 +183,7 @@ describe("grabbing a connection close to an end pulls that end off", () => {
       preview: () => null,
       interaction: { add: () => () => undefined, invalidate: () => cues++ },
     });
-    expect(wiring.cursorAt(handle)).toBeUndefined();
+    wiring.track(handle);
     expect(cues).toBe(0);
     expect(routeCursorAt(handle, ctx)).toBe("ew-resize");
     h.down(handle);

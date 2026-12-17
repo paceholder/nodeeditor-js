@@ -180,10 +180,10 @@ export function createToolContext(deps: ToolContextDeps): ToolContextProvider {
     const options = currentOptions();
     const ports = viewport.zoom >= (deps.hidePortsBelow?.() ?? 0);
     return {
-      pick: (world) =>
+      pick: (world, tolerancePx) =>
         deps.scene.pick(world, {
           zoom: viewport.zoom,
-          tolerancePx: options.pickTolerancePx,
+          tolerancePx: tolerancePx ?? options.pickTolerancePx,
           ports,
         }),
       reader: deps.reader,

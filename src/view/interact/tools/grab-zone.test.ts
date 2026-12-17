@@ -22,16 +22,6 @@ describe("the grab zone of a connection", () => {
     expect(grabEndAt(path, 0.9, 1)).toBe("to");
   });
 
-  it("says where it stops, the same wherever in it the point is", () => {
-    const path = line(400);
-    for (const t of [0.02, 0.1, 0.24]) {
-      expect(grabZoneAt(path, t, 1)?.until).toBeCloseTo(0.25);
-    }
-    expect(grabZoneAt(path, 0.9, 1)?.until).toBeCloseTo(0.75);
-    // Zones longer than half the wire stop at the middle.
-    expect(grabZoneAt(line(40), 0.2, 1)?.until).toBeCloseTo(0.5);
-  });
-
   it("is never shorter than 24 CSS pixels, whatever the zoom", () => {
     // 60 units: a quarter is 15, so the 24 px minimum decides.
     expect(grabEndAt(line(60), 0.38, 1)).toBe("from");

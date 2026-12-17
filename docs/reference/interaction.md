@@ -319,8 +319,8 @@ This section answers how a connection's end is pulled off and dropped on another
 
 With the `reconnect` tool option on (it is off by default), dragging a connection near
 one of its ends (within a quarter of its length, and at least 24 CSS pixels) pulls that end
-off; the middle of the wire is left alone. Hovering such a place fades that end of the wire,
-the part that would come loose, and shows a grab point on it. Past the drag threshold the
+off; the middle of the wire is left alone. Coming near such a place shows a
+port-like point on the wire by the pointer and fades the wire from there to that end's port. Past the drag threshold the
 stored wire is hidden and a provisional wire runs from the end that stays to the pointer.
 Candidate ports use the states of
 section 4, judged with the wire being moved passed to the policy as replaced. Releasing on a
