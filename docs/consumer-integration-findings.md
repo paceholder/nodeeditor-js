@@ -236,3 +236,47 @@ The items marked "planned for the next patch release" above are in version 0.7.0
 | `themeKey` prop | The React `NodeEditor` takes `themeKey`. When its value changes, the view reads its CSS properties again after the commit, so `refreshTheme()` from an effect is no longer needed. |
 
 The release also adds dots and crosses as background patterns, as theme values and CSS tokens.
+
+## Consumer answers to the port model proposal (2026-12-17)
+
+Answers to [section 12 of the port model proposal](port-model-proposal.md#12-what-we-ask-the-consumer).
+The consumer is a 1D physics schematic. A component has an icon, fixed pins, and ports of six
+physical domains (electrical, thermal, two mechanical, hydraulic, pneumatic) or of signals. Today the
+consumer maps every port to `direction: "undirected"` and builds a wire from two ports with no order.
+The consumer supports the direction of the proposal.
+
+| # | Question | Answer |
+| - | -------- | ------ |
+| 1 | Pins and icons | Fractions of the icon are enough. The backend keeps each pin as a point from 0 to 99 across the icon, so no pixel offset from an edge is needed. The backend also keeps the side a wire leaves: eight values (left, right, top, bottom and four corners). The consumer maps them to `orientation` in degrees, always a multiple of 45, once in the backend. |
+| 2 | Port description | One JSON value is enough. The consumer writes its own TypeScript type and one reader function; no typed declaration is needed. The value changes while the model lives: the causality of a port (which of effort and flow it takes in) depends on the formulation that the user picks for the component. The backend sends the new value in the next snapshot, so the library must rebuild the port after a signature change, as the proposal says (section 3, item 9). |
+| 3 | Matching | Every rule can be written locally as a symmetric function. The domains must be equal; a signal output joins a signal input only; two ports of one component do not join; a pair joins once. One rule needs the node: an acausal component does not join a causal one. The consumer asks that `compatible` gets the graph reader as a third argument, `compatible(a, b, graph)`, which the default policy already holds. The backend stays the last judge. |
+| 4 | Several variables | The solver derives them. A physical port always carries the effort and the flow of its domain, so two ports of one domain share both, and nothing is stored on the wire. There is no partial overlap today. |
+| 5 | Direction of a wire | The consumer does not read `from` and `to`; its backend stores a pair of ports with no order. A signal wire has a direction, and it comes from the two port signatures (`end: "out"` or `"in"`). `outputOf` and `inputOf` are not needed for the schematic. |
+| 6 | Pin look | The hover popup is enough for now, including the causality of a pin. Wanted later: an arrowhead at the input end of a signal wire. The consumer leaves the way to draw it to the library. |
+| 7 | Snapping | All orientations are multiples of 45 degrees, so the pairing by difference gives the same result as today for the multiples of 90 and a defined result for the others. Acceptable. |
+| 8 | Migration | None. The backend owns the document and the consumer builds a snapshot from it on every load, so there are no stored files in the library format. The work is a rename in two files and the new `orientation`. |
+| 9 | Names | `type`, `name` and `signature` are fine. The consumer does not use the dataflow helpers in the schematic and has no opinion on their names. The consumer must make port names unique within a component, because the library will reject a snapshot where they are not. |
+
+### Angles
+
+One rule for everything that crosses the API: degrees, clockwise as seen on screen, 0 to the right
+and 90 down. Node rotation already counts quarter turns clockwise. The consumer asks that the library
+writes the rule once in its glossary and pins it with a test.
+
+### Requests
+
+- `compatible(a, b, graph)`: the reader as a third argument (answer 3).
+- Arrowhead at the input end of a signal wire, later (answer 6).
+
+### Open: order and placement of ports
+
+The consumer must not care in which order ports are added. Today that holds for the schematic, because
+every port has its own placement. The library still uses the order of the ports in two places:
+
+- The card preset spreads the ports of one side along that edge in model order.
+- A port with no placement alternates between left and right in model order.
+
+Addressing is by id, by name (`findPort`) or by a filter over `portsOf`. The model has no query by side,
+because the side belongs to the geometry. To decide: should the order inside a side follow a sort key
+(for example the name, or an optional number) and not the insertion order, and should the model offer
+a way to find the ports of one side?
