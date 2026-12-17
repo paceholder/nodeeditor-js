@@ -26,7 +26,8 @@ The Firefox tests use Playwright's own Firefox build. Install it once with
 Requirements live in `openspec/specs/`, one capability per folder. Planned work lives in
 `openspec/changes/`: each change has a proposal, a design, tasks and delta specs. For
 anything bigger than a small fix, open an issue first so the change can be agreed before
-code is written. Do not change a requirement silently.
+code is written. A very trivial change (a rename, a typo, a CI tweak, a small fix that adds
+or contradicts no requirement) needs no OpenSpec change. Do not change a requirement silently.
 
 ## Code and tests
 
