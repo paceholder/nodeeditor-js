@@ -28,7 +28,7 @@ The view SHALL provide pan, cursor-anchored zoom within configured limits, fit-a
 - **THEN** the viewport moves so the node is fully visible
 
 ### Requirement: Selection
-The view SHALL support single, additive, and toggle selection, clear selection, and marquee selection with documented containment or intersection behavior. Nodes and connections SHALL be selectable together.
+The view SHALL support single, additive, and toggle selection, clear selection, and marquee selection with documented containment or intersection behavior. Nodes and connections SHALL be selectable together. A marquee SHALL replace the selection, with Shift or without; with the primary modifier it SHALL toggle what it selects, and with Shift and the primary modifier it SHALL only add.
 
 #### Scenario: Additive selection
 - **WHEN** the user clicks a node, then clicks a connection with the additive modifier
@@ -41,6 +41,14 @@ The view SHALL support single, additive, and toggle selection, clear selection, 
 #### Scenario: Clear selection
 - **WHEN** the user clicks empty canvas without modifiers
 - **THEN** the selection becomes empty
+
+#### Scenario: Shift marquee starts a new selection
+- **WHEN** one node is selected and the user draws a marquee with Shift around another
+- **THEN** only the other node is selected
+
+#### Scenario: Shift and the primary modifier add
+- **WHEN** the user draws a marquee with Shift and the primary modifier over a selected node and an unselected one
+- **THEN** both are selected
 
 ### Requirement: Group movement with snapping
 Moving selected nodes SHALL be one gesture preserving their relative positions, with optional grid snapping and a temporary snap-suppression modifier. Locked nodes SHALL follow their capability policy, and mixed selections SHALL show which nodes will not move.
