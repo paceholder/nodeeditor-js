@@ -85,8 +85,10 @@ signature:
    0 points right, 90 points down. No side form, no angle-around-the-body form, no absolute
    placement.
 7. **Placement rules are functions the presets take.** Image-symbol: `typePlacement` (exists).
-   Card: `sideOf` *(proposed)*, with the card's fixed row pitch, so stretching a card never moves
-   ports relative to each other.
+   Card: `sideOf` *(proposed)*, which names one of the card's two sides in its layout (`left` or
+   `right`; `top` or `bottom` when the card is vertical). Any other answer means no side is
+   chosen and the default applies. The card keeps its fixed row pitch, so stretching a card never
+   moves ports relative to each other.
 8. **A port can have a name.** One optional string, unique within its node, found with
    `findPort(reader, node, name)` *(proposed names)*. The id stays the identity.
 9. **A signature change rebuilds the node's geometry**, so a placement rule that reads the
@@ -134,10 +136,10 @@ const model = createGraphModel({
   }),
 });
 
-// 3. the look: inputs on the leading side, outputs on the trailing side
+// 3. the look: inputs on the left, outputs on the right
 const geometry = createGeometryRegistry();
 geometry.register("mixer", createCardGeometry({
-  sideOf: (p) => (sigOf(p) === "in" ? "leading" : "trailing"),   // leading: left, or top when vertical
+  sideOf: (p) => (sigOf(p) === "in" ? "left" : "right"),   // a vertical card takes "top" and "bottom"
 }));
 ```
 
@@ -455,8 +457,7 @@ Please judge the proposal against the real model. Short answers are enough.
    change in how they pair acceptable?
 8. **Migration.** Is a one-time rename plus file-format bump acceptable? Do you have stored
    version 1 documents that need a migration?
-9. **Names.** The words `signature`, `name`, `leading` and `trailing` for the card sides, and the
-   dataflow helper names (`inputPort`, `outputPort`, `outputOf`, `inputOf`) are open.
+9. **Names.** The words `signature` and `name`, and the dataflow helper names (`inputPort`, `outputPort`, `outputOf`, `inputOf`) are open.
 
 ## 13. Plan
 
