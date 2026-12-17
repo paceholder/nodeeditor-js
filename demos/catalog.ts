@@ -94,4 +94,12 @@ export const DEMOS: readonly DemoInfo[] = [
       "stress runs.",
     load: () => import("./10-performance/example.js"),
   },
+  {
+    dir: "11-snapping",
+    title: "Snapping",
+    summary:
+      "Drag engineering symbols so their ports line up and pipes run straight, or put " +
+      "one port on another.",
+    load: () => import("./11-snapping/example.js"),
+  },
 ];

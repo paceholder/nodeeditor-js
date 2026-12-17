@@ -1,0 +1,159 @@
+// Demo 11: snapping. A dragged symbol lines its ports up with the ports around it, so the
+// pipes between them run straight, or puts a port exactly on another one. Both are tool
+// options; `snapMode` chooses between lining up and the grid, and `portSnapping` works
+// with either. Neither creates a connection.
+import {
+  type Command,
+  createGeometryRegistry,
+  createGraphModel,
+  createImageSymbolGeometry,
+  createOrthogonalRouter,
+  createRouteRegistry,
+  type NodeId,
+} from "@paceholder/nodeeditor-js";
+import {
+  createImageSymbolPainter,
+  createPainterRegistries,
+  createPortGlyphPainter,
+  mountView,
+} from "@paceholder/nodeeditor-js/view";
+import { addCheckbox } from "../shared/controls.js";
+import { createDemoPage } from "../shared/page.js";
+import { pictureOf, SYMBOLS } from "./symbols.js";
+
+const GRID = 20;
+
+export function mount(root: HTMLElement): () => void {
+  const page = createDemoPage(root, {
+    title: "Snapping",
+    dir: "11-snapping",
+    description:
+      "Drag a symbol and its ports line up with the ports around it, so pipes run " +
+      "straight. Side ports line up with side ports, top and bottom ports with each other.",
+    tryThis: [
+      "Drag the pump under the tank until the pipe is straight.",
+      "Drag the loose valve until one of its ports meets another port.",
+      "Hold `Alt` to drag freely.",
+    ],
+  });
+
+  const model = createGraphModel();
+  for (const s of SYMBOLS) {
+    model.registry.register({
+      type: s.type,
+      label: s.label,
+      defaultSize: { width: s.width, height: s.height },
+      ports: () => s.ports,
+    });
+  }
+
+  // A small circuit, left a little crooked so there is something to straighten.
+  const seed = (command: Command) => {
+    const planned = model.plan(command);
+    if (planned.kind !== "ready")
+      throw new Error(`cannot seed ${command.kind}`);
+    const result = model.submit(planned.patch, { history: "skip" });
+    if (result.status !== "accepted") throw new Error("seed was not accepted");
+    return result.changed;
+  };
+  const node = (type: string, x: number, y: number): NodeId => {
+    const id = seed({
+      kind: "createNode",
+      type,
+      position: { x, y },
+      payload: { asset: type },
+    }).nodes[0];
+    if (id === undefined) throw new Error(`${type} was not created`);
+    return id;
+  };
+  // Ports are numbered in the order the type lists them.
+  const end = (node: NodeId, index: number) => {
+    const port = model.reader.portsOf(node)[index];
+    if (!port) throw new Error(`no port ${index}`);
+    return { node, port: port.id };
+  };
+  const pipe = (from: NodeId, a: number, to: NodeId, b: number) =>
+    seed({ kind: "connect", from: end(from, a), to: end(to, b) });
+
+  const tank = node("tank", 0, 0);
+  const pump = node("pump", 16, 130);
+  const exchanger = node("exchanger", 170, 14);
+  const valve = node("valve", 186, 140);
+  node("valve", 90, 220);
+  node("tank", 310, 110);
+  pipe(tank, 1, pump, 0);
+  pipe(tank, 2, exchanger, 2);
+  pipe(exchanger, 1, valve, 0);
+
+  const geometry = createGeometryRegistry();
+  const painters = createPainterRegistries();
+  for (const s of SYMBOLS) {
+    geometry.register(s.type, createImageSymbolGeometry());
+    painters.nodes.register(s.type, createImageSymbolPainter());
+  }
+  painters.portGlyphs.replace("pipe", createPortGlyphPainter());
+  const routes = createRouteRegistry({
+    default: createOrthogonalRouter({ cornerRadius: 4 }),
+  });
+
+  const view = mountView(page.editor, {
+    model,
+    geometry,
+    painters,
+    routes,
+    initialFit: { maxZoom: 2 },
+    assets: {
+      resolve: async (ref) => ({ kind: "svg", text: pictureOf(ref) }) as const,
+    },
+    theme: { gridSpacing: GRID },
+    input: {
+      toolOptions: {
+        snapMode: "alignment",
+        alignmentReach: 2,
+        portSnapping: {},
+        gridStep: GRID,
+      },
+    },
+  });
+
+  // Lining up and the grid are one setting, so ticking one unticks the other.
+  const settings = page.section("settings");
+  const align = addCheckbox(
+    settings,
+    "Line up ports",
+    "A guide shows which ports are level.",
+    true,
+    (on) => {
+      grid.checked = false;
+      view.setToolOptions({ snapMode: on ? "alignment" : "off" });
+      view.element.focus();
+    },
+  );
+  const grid = addCheckbox(
+    settings,
+    "Snap to grid",
+    "Instead of lining up ports.",
+    false,
+    (on) => {
+      align.checked = false;
+      view.setToolOptions({ snapMode: on ? "grid" : "off" });
+      view.element.focus();
+    },
+  );
+  addCheckbox(
+    settings,
+    "Snap ports together",
+    "Puts a port on another port. It connects nothing.",
+    true,
+    (on) => {
+      view.setToolOptions({ portSnapping: on ? {} : false });
+      view.element.focus();
+    },
+  );
+
+  return () => {
+    view.dispose();
+    model.dispose();
+    root.replaceChildren();
+  };
+}
