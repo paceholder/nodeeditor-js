@@ -421,6 +421,16 @@ This section answers how the entity under the pointer is found.
 5. Group frames come last, after every other candidate, whatever the order says, topmost
    frame first.
 
+While ports directly follow nodes in the layer order (the default), a node covers the ports
+of the nodes painted beneath it: a port whose center lies strictly inside such a node is
+not a candidate. A center on the edge still is. `scene.nodesCoverPorts` says whether the
+rule applies, and the scene painter follows it.
+
+The scene option `raised` names nodes drawn above all others, whatever their `z`, keeping
+their order among themselves; `queryRect`, `pick` and the covering rule all follow it. The
+view raises the selected nodes, so a node dropped onto others stays usable until it is
+deselected. Nothing is stored in the document.
+
 `ports: false` (default `true`) leaves ports out: capture radii no longer widen the broad
 phase and no port candidate is returned, so a point on a port anchor yields the node under
 it. The view passes `ports: false` while ports are hidden below the theme's

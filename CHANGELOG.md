@@ -7,6 +7,8 @@ contain breaking changes.
 ## Unreleased
 
 - Added: the default connection policy takes an optional `kindOf(from, to)` that names the kind of a new connection from its two ports when the proposal names none, and `kindFromSharedType` is a ready-made one (the shared port type, or `default` when the types differ). A theme then colours wires with one `typeOverrides` entry per kind. Nothing changes without the option: the kind stays `default`.
+- Changed: selected nodes are drawn and picked above the others, so a dragged node no longer drops behind others on release. The document's paint order is unchanged.
+- Fixed: a node now covers the ports and port labels of the nodes beneath it, and a covered port can no longer be pressed.
 
 ## 0.7.0
 

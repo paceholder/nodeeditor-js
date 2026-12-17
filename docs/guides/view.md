@@ -49,7 +49,7 @@ All options are optional:
 | `painters`        | A `PainterRegistries` set (node, port glyph, connection, group frame and background painters). A fresh one with fallbacks is created if omitted. |
 | `theme`           | A theme patch applied over `DEFAULT_THEME` ([section 4](#4-themes-and-overrides)). |
 | `assets`          | `{ resolve, budgetBytes?, maxSvgChars? }`: your asset resolver and the cache budget ([section 5](#5-assets-pictures-without-the-library-fetching-anything)). |
-| `zOrder`          | Paint order of `"connection"`, `"node"`, `"port"`, bottom to top. Default: connections, nodes, ports. |
+| `zOrder`          | Paint order of `"connection"`, `"node"`, `"port"`, bottom to top. Default: connections, nodes, ports. While ports directly follow nodes, each node is painted with its own ports and covers those beneath it. |
 | `viewState`       | `{ isSelected(id), isHovered(id), isHidden?(id), isUnconfirmed?(id), isBlocked?(id), placeholders?() }`, merged with the view's own selection and hover, and with what a synced model reports as unconfirmed. Default: nothing extra. |
 | `input`           | Tools, tool options, keymap, platform, clipboard options and the connection chooser, or `false` for no input (see [interaction](../reference/interaction.md)). Default: the built-in tools and keymap. |
 | `routes`          | A `RouteRegistry`: how each connection kind's path is shaped (Bezier unless you register another router; [section 9](#9-wires-routes-route-editors-and-moving-an-end)). |
