@@ -11,10 +11,21 @@ export type SnapMode = "off" | "grid" | "alignment";
 export interface PortSnappingOptions {
   /** Capture distance in CSS pixels of the viewport. */
   readonly radiusPx: number;
+  /**
+   * Which pairs may snap, by the directions their wires leave: a set, so order and repeats do
+   * not matter. `opposite` ports face each other, `perpendicular` ones are at a right angle,
+   * `co-directional` ones face the same way. A port without a single direction snaps with any.
+   */
+  readonly directions: readonly (
+    | "opposite"
+    | "perpendicular"
+    | "co-directional"
+  )[];
 }
 
 export const DEFAULT_PORT_SNAPPING: PortSnappingOptions = Object.freeze({
   radiusPx: 12,
+  directions: Object.freeze(["opposite", "perpendicular"] as const),
 });
 
 /** The slice of the tool options the snapping decision reads. */

@@ -4,6 +4,7 @@ import {
   cornerNode,
   createToolHarness,
 } from "../../test-support/tool-harness.js";
+import { DEFAULT_PORT_SNAPPING } from "./snap-mode.js";
 import {
   type PortSnapContext,
   type SnapMoveInput,
@@ -101,7 +102,7 @@ describe("snapping priority", () => {
   const magnet = {
     snapMode: "off",
     gridStep: 20,
-    portSnapping: { radiusPx: 12 },
+    portSnapping: DEFAULT_PORT_SNAPPING,
   } as const;
   const align = {
     snapMode: "alignment",
@@ -175,7 +176,7 @@ describe("snapping priority", () => {
 
   it("the grid result is unchanged when port snapping does not capture", () => {
     expect(
-      run(133, 78, { ...grid20, portSnapping: { radiusPx: 12 } }).offset,
+      run(133, 78, { ...grid20, portSnapping: DEFAULT_PORT_SNAPPING }).offset,
     ).toEqual(run(133, 78, grid20, { ports: undefined }).offset);
   });
 

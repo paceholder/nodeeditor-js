@@ -8,6 +8,7 @@ change is proposed, reprioritized, finished or archived.
 
 | Change | Open tasks | Next step |
 | ------ | ---------- | --------- |
+| [`snap-facing-ports`](changes/snap-facing-ports/proposal.md) | 0 of 2 | Implemented on branch `snap-facing-ports`: a set of port directions that may snap; waits for review and merge |
 | [`add-hold-to-connect`](changes/add-hold-to-connect/proposal.md) | 14 of 14 | Next: draw no wire where connected ports meet, then hold a snapped pair for about 500 ms and release to connect it (all compatible pairs), in one history entry; the wire of coincident ends is not drawn; replaces the old docking change. The first app that uses the editor declined it for now |
 | [`add-host-integration-checks`](changes/add-host-integration-checks/proposal.md) | 25 of 25 | Ready to start; rename it first |
 | [`cache-picking-polylines`](changes/cache-picking-polylines/proposal.md) | 9 of 9 | Owner decides the thresholds |

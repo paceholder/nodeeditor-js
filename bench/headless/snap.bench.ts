@@ -5,6 +5,7 @@
  * number of nodes read is equal.
  */
 import { test } from "vitest";
+import { DEFAULT_PORT_SNAPPING } from "../../src/view/interact/snapping/snap-mode.js";
 import { snapMove } from "../../src/view/interact/snapping/snap-move.js";
 import { F_HUGE, F_TYPICAL } from "../fixtures/fixture-specs.js";
 import { type Case, runCases, saveResults } from "./measure.js";
@@ -37,7 +38,7 @@ function stepCase(spec: typeof F_TYPICAL): Case {
           snapMode: "alignment",
           gridStep: undefined,
           alignmentReach: 1,
-          portSnapping: { radiusPx: 12 },
+          portSnapping: DEFAULT_PORT_SNAPPING,
         },
         suppress: false,
         ports: {
