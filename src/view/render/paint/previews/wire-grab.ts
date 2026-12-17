@@ -1,18 +1,16 @@
 /**
- * The cue that a connection can be pulled off: while the pointer is in a grab zone, that
- * whole zone (the part next to the end that would come loose) is faded, and a grab point
- * sits on the path under the pointer. Fading keeps whatever the wire looks like, dashes
- * included, and the faded part does not change as the pointer moves within the zone. The
- * painter, the reconnect tool and the hover cursor take their facts from the same
- * `wireGrabAt`, so the cue, the cursor and the press agree. A small ring on the wire where
- * the faded zone ends marks the end of the solid part.
+ * The cue that a connection can be pulled off: while the pointer is near a grab zone, a solid
+ * point drawn like a port sits on the wire nearest the pointer, as if the end's port had been
+ * dragged there, and the wire from there to the port is faded. Fading keeps whatever the wire
+ * looks like, dashes included. The painter and the reconnect tool take their facts from the
+ * same `wireGrabAt`, so the cue and the press agree.
  */
 import {
   type PathGeometry,
   type Point,
   pathPointAt,
 } from "../../../../core/index.js";
-import { resolveStyle } from "../../theme/resolve-style.js";
+import { type ResolvedStyle, resolveStyle } from "../../theme/resolve-style.js";
 import type { InteractionPainter } from "../interaction-layer.js";
 import type { ToolPreview } from "./preview-types.js";
 
@@ -23,64 +21,74 @@ export interface WireGrabCue {
   readonly connection: string;
   readonly kind: string;
   readonly end: "from" | "to";
-  /** Path parameter where the faded zone stops, 0 at the `from` end and 1 at the `to` end. */
-  readonly until: number;
+  /** The point of the path nearest the pointer, where the grab point sits. */
   readonly at: Point<"world">;
+  /** Its path parameter, 0 at the `from` end and 1 at the `to` end. */
+  readonly t: number;
 }
-
-/** Radius of the grab point in CSS pixels. */
-export const GRAB_POINT_RADIUS_PX = 4;
 
 /** Interaction-layer order: above previews (10), below presence (100). */
 export const WIRE_GRAB_ORDER = 20;
 
-/** How far from its port the faded part starts, in CSS pixels, so the port stays clear. */
-const PORT_CLEARANCE_PX = 9;
-
 /** How much of the background is laid over the wire. */
 const FADE = 0.65;
+
+/** Width of the fading stroke in CSS pixels, and its margin over a wider wire. */
+const FADE_WIDTH_PX = 6;
+const FADE_MARGIN = 2;
 
 /** Samples along the whole path, to trace a part of it. */
 const GRID = 96;
 
-/** The ring's gap to the wire, in CSS pixels. */
-const RING_GAP_PX = 1.5;
-
 /**
- * A small ring on the wire where the faded zone ends, the end of the solid part, so the
- * wire reads as a port hanging in the air. Its size follows the line width, so it grows
- * and shrinks with the zoom; the grab point's size is the least it gets, so it shows on a
- * thin wire. It is always solid, whatever the wire's line style. A solid part shorter than
- * three ring radii has no ring.
+ * The part of the path from the port's edge to the grab point. It starts exactly `clear` from
+ * the port, between two samples, so no unfaded stub is left beside the port.
  */
-function paintRing(
+function traceLoose(
   ctx: CanvasRenderingContext2D,
   cue: WireGrabCue,
-  lineWidth: number,
-  color: string,
-  background: string,
+  clear: number,
+): void {
+  const fromPort = cue.end === "from";
+  const port = pathPointAt(cue.path, fromPort ? 0 : 1);
+  const points: { readonly x: number; readonly y: number }[] = [];
+  for (let i = 0; i <= GRID; i++) {
+    const t = fromPort ? i / GRID : 1 - i / GRID;
+    if (fromPort ? t >= cue.t : t <= cue.t) break;
+    points.push(pathPointAt(cue.path, t));
+  }
+  points.push(cue.at);
+  const away = (p: { readonly x: number; readonly y: number }) =>
+    Math.hypot(p.x - port.x, p.y - port.y);
+  const first = points.findIndex((p) => away(p) >= clear);
+  const outside = points[first];
+  if (!outside) return;
+  const inside = points[first - 1] ?? outside;
+  const gained = away(outside) - away(inside);
+  const f = gained > 0 ? (clear - away(inside)) / gained : 1;
+  ctx.moveTo(
+    inside.x + (outside.x - inside.x) * f,
+    inside.y + (outside.y - inside.y) * f,
+  );
+  for (const p of points.slice(first)) ctx.lineTo(p.x, p.y);
+}
+
+/** The grab point: a port's shape and colours, never smaller than the wire is wide. */
+function paintPoint(
+  ctx: CanvasRenderingContext2D,
+  at: Point<"world">,
+  style: ResolvedStyle,
   unit: number,
 ): void {
-  const radius = Math.max(GRAB_POINT_RADIUS_PX * unit, 2 * lineWidth);
-  const strokeWidth = Math.max(1.25 * unit, 0.75 * lineWidth);
-  const at = pathPointAt(cue.path, cue.until);
-  const far = pathPointAt(cue.path, cue.end === "from" ? 1 : 0);
-  if (Math.hypot(far.x - at.x, far.y - at.y) < 3 * radius) return;
+  const r = Math.max(style.portRadius, style.connectionWidth) * unit;
   ctx.setLineDash([]);
-  ctx.fillStyle = background;
   ctx.beginPath();
-  ctx.arc(
-    at.x,
-    at.y,
-    radius + strokeWidth / 2 + RING_GAP_PX * unit,
-    0,
-    Math.PI * 2,
-  );
+  if (style.portShape === "square") ctx.rect(at.x - r, at.y - r, 2 * r, 2 * r);
+  else ctx.arc(at.x, at.y, r, 0, Math.PI * 2);
+  ctx.fillStyle = style.portFill;
   ctx.fill();
-  ctx.lineWidth = strokeWidth;
-  ctx.strokeStyle = color;
-  ctx.beginPath();
-  ctx.arc(at.x, at.y, radius, 0, Math.PI * 2);
+  ctx.lineWidth = unit;
+  ctx.strokeStyle = style.portStroke;
   ctx.stroke();
 }
 
@@ -100,60 +108,28 @@ export function createWireGrabPainter(
       if (source.preview()) return;
       const cue = source.cue();
       if (!cue) return;
-      const unit = 1 / frame.viewport.zoom;
+      const pixel = 1 / frame.viewport.zoom;
+      // The unit ports and wires are sized in, as the scene paints them.
+      const unit = frame.theme.screenSpaceLines ? pixel : 1;
       const style = resolveStyle(frame.theme, {
         type: cue.kind,
         id: cue.connection,
       });
-      const color = style.connectionColor;
-      const fromPort = cue.end === "from";
-      const port = pathPointAt(cue.path, fromPort ? 0 : 1);
-      const clear = PORT_CLEARANCE_PX * unit;
       ctx.save();
       ctx.lineCap = "butt";
       ctx.lineJoin = "round";
       ctx.beginPath();
-      let started = false;
-      const place = (p: Point<"world">): void => {
-        if (Math.hypot(p.x - port.x, p.y - port.y) < clear) return;
-        if (started) ctx.lineTo(p.x, p.y);
-        else ctx.moveTo(p.x, p.y);
-        started = true;
-      };
-      for (let i = 0; i <= GRID; i++) {
-        const t = fromPort ? i / GRID : 1 - i / GRID;
-        if (fromPort ? t >= cue.until : t <= cue.until) break;
-        place(pathPointAt(cue.path, t));
-      }
-      place(pathPointAt(cue.path, cue.until));
+      // Up to the outline of the port's glyph, which lies under this layer.
+      traceLoose(ctx, cue, (style.portRadius + 0.5) * unit);
       ctx.globalAlpha = FADE;
-      ctx.lineWidth = 6 * unit;
+      ctx.lineWidth = Math.max(
+        FADE_WIDTH_PX * pixel,
+        (style.connectionWidth + FADE_MARGIN) * unit,
+      );
       ctx.strokeStyle = frame.theme.backgroundColor;
       ctx.stroke();
       ctx.globalAlpha = 1;
-      // The grab point, ringed in the background colour so it stands out on the wire.
-      ctx.fillStyle = frame.theme.backgroundColor;
-      ctx.beginPath();
-      ctx.arc(
-        cue.at.x,
-        cue.at.y,
-        (GRAB_POINT_RADIUS_PX + 1.5) * unit,
-        0,
-        Math.PI * 2,
-      );
-      ctx.fill();
-      ctx.fillStyle = color;
-      ctx.beginPath();
-      ctx.arc(cue.at.x, cue.at.y, GRAB_POINT_RADIUS_PX * unit, 0, Math.PI * 2);
-      ctx.fill();
-      paintRing(
-        ctx,
-        cue,
-        style.connectionWidth,
-        color,
-        frame.theme.backgroundColor,
-        unit,
-      );
+      paintPoint(ctx, cue.at, style, unit);
       ctx.restore();
     },
   };

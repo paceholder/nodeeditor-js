@@ -21,7 +21,7 @@ finer lines when zoomed in beyond about 2, and a theme with a light background s
 `gridMarkColor` if it uses dots or crosses.
 
 - Changed: the connection being drawn takes the colour of its kind (through `typeOverrides`) as soon as the kind is known: from the first frame when a wire end is moved, and for a new connection once the pointer is on a port that gives a plan.
-- Added: a ring in the wire's colour at the end of the solid part of the grab cue of a connection, so the cue shows with a dashed theme too.
+- Changed: the grab cue of a connection is a solid port-like point on the wire by the pointer, with the wire faded only from there to the port; it starts 12 CSS pixels from the wire, and the cursor no longer turns into a hand.
 - Added: `replacing`, the ID of the connection a reconnect replaces, in the proposal a connection validator receives (and in the `missing` list of an `unverified` result); a reconnect and a new connection have separate verdicts.
 - Added: a `themeKey` prop on the React `NodeEditor`; when it changes, the view reads the page's `--nodeeditor-*` custom properties again after the commit, so an app needs no component that calls `refreshTheme()`.
 - New: background patterns. The theme token `gridPattern` (CSS `--nodeeditor-grid-pattern`) draws
@@ -170,8 +170,8 @@ types.
 - New: reconnecting a wire's end. With the `reconnect` tool option on (`toolOptions: {
   reconnect: {} }`; off by default), dragging a connection near one of its ends (a quarter
   of its length) pulls that end off and moves it to another port as one `reconnect` command
-  that keeps the connection's ID. Hovering such a place fades that end of the wire and shows
-  a grab point; while dragging, the stored wire is hidden. A press on a port with room still
+  that keeps the connection's ID. Coming near such a place shows a point on the wire and
+  fades the wire from there to the port; while dragging, the stored wire is hidden. A press on a port with room still
   draws a new connection; a full port with one wire pulls that wire off instead. Option:
   `onEmptyDrop` (`"cancel"` or `"delete"`). `ReconnectOptions` is exported from `view` and
   `reconnectTool` from `view/advanced`.

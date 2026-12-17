@@ -39,7 +39,7 @@ import {
   pairKey,
   refusal,
 } from "./connect-tool.js";
-import { grabZoneAt } from "./grab-zone.js";
+import { GRAB_DISTANCE_PX, grabZoneAt } from "./grab-zone.js";
 import { distancePx, dragThreshold } from "./thresholds.js";
 import type {
   ConnectionEvaluation,
@@ -109,8 +109,6 @@ export interface WireGrab extends Grabbed {
   readonly at: Point<"world">;
   /** Its parameter along the path, 0 at the `from` end and 1 at the `to` end. */
   readonly t: number;
-  /** Path parameter where the grab zone of that end stops. */
-  readonly until: number;
   readonly path: PathGeometry;
 }
 
@@ -129,7 +127,10 @@ export function wireGrabAt(
   // A port or a node under the pointer is not a wire: those presses are theirs.
   if (hits.some((h) => h.kind === "port" || h.kind === "node"))
     return undefined;
-  const top = hits.find((h) => h.kind === "connection");
+  // A wire is taken hold of from farther off than it is picked to select it.
+  const top =
+    hits.find((h) => h.kind === "connection") ??
+    ctx.pick(world, GRAB_DISTANCE_PX).find((h) => h.kind === "connection");
   if (top?.kind !== "connection") return undefined;
   const entry = ctx.scene.connection(top.connectionId);
   if (!entry?.path) return undefined;
@@ -137,7 +138,7 @@ export function wireGrabAt(
   const near = nearestPoint(entry.path, world);
   const zone = grabZoneAt(entry.path, near.t, ctx.zoom);
   if (!zone) return undefined;
-  const { end, until } = zone;
+  const { end } = zone;
   return {
     connection: entry.id,
     kind: entry.record.kind,
@@ -145,7 +146,6 @@ export function wireGrabAt(
     fixed: entry.record[otherEnd(end)],
     at: near.point,
     t: near.t,
-    until,
     path: entry.path,
   };
 }
@@ -171,14 +171,6 @@ function portGrabAt(
     grab: { connection: only.id, end, fixed: only[otherEnd(end)] },
     node: port.node,
   };
-}
-
-/** `grab` over a connection that can be pulled, else undefined. */
-export function reconnectCursorAt(
-  world: Point<"world">,
-  ctx: ToolContext,
-): "grab" | undefined {
-  return wireGrabAt(world, ctx) || portGrabAt(world, ctx) ? "grab" : undefined;
 }
 
 const evaluator =

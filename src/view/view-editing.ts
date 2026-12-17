@@ -482,10 +482,10 @@ export function attachEditing(deps: EditingDeps): Editing {
           liveGrips?.clear();
         },
       },
-      hoverCursor: (world) =>
-        live?.cursorAt(world) ??
-        liveGrips?.cursorAt(world) ??
-        routeCursorAt(world, context()),
+      hoverCursor: (world) => {
+        liveGrips?.track(world);
+        return live?.cursorAt(world) ?? routeCursorAt(world, context());
+      },
       clock: deps.clock,
       autoPan: { clock: deps.clock, size: deps.size },
       // A pending choice still wants its requests; it ends them itself when it is over.
