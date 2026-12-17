@@ -24,6 +24,7 @@ import { type PaintFrame, setMatrix } from "../primitives/frame.js";
 import { tracePath } from "../primitives/trace-path.js";
 import {
   createStyleLookup,
+  iconTintOf,
   type ResolvedStyle,
 } from "../theme/resolve-style.js";
 import {
@@ -149,6 +150,30 @@ export function paintOverviewConnections(
   ctx.restore();
 }
 
+/**
+ * The style lookup of overview nodes: a type drawn as an icon takes its icon colour for
+ * fill and outline. One derived style per resolved style, so nodes that share a theme
+ * object share it.
+ */
+function overviewNodeStyles(
+  frame: PaintFrame,
+  isIcon: (type: string) => boolean,
+): (type: string, id: string) => ResolvedStyle {
+  const styleOf = createStyleLookup(frame.theme);
+  const icons = new Map<ResolvedStyle, ResolvedStyle>();
+  return (type, id) => {
+    const style = styleOf(type, id);
+    if (!isIcon(type)) return style;
+    let icon = icons.get(style);
+    if (!icon) {
+      const color = iconTintOf(style);
+      icon = { ...style, nodeFill: color, nodeStroke: color };
+      icons.set(style, icon);
+    }
+    return icon;
+  };
+}
+
 /** Context transform on return: unchanged (one save/restore around the layer). */
 export function paintOverviewNodes(
   ctx: CanvasRenderingContext2D,
@@ -157,10 +182,11 @@ export function paintOverviewNodes(
   state: OverviewState,
   unit: number,
   badgeScale: BadgeScale,
+  isIcon: (type: string) => boolean,
 ): void {
   ctx.save();
   setMatrix(ctx, frame.worldToDevice);
-  const styleOf = createStyleLookup(frame.theme);
+  const styleOf = overviewNodeStyles(frame, isIcon);
   const groups = batches(
     list,
     (e) => styleOf(e.record.type, e.id),

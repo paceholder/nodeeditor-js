@@ -68,6 +68,7 @@ export function createImageSymbolPainter(
     options.assetOf ?? ((node) => payloadString(node.payload, "asset"));
   const gap = options.labelGap ?? 4;
   return {
+    overviewColor: "icon",
     paint(ctx, { node, bounds, style, detail, unit, assets }) {
       const ref = assetOf(node);
       const result = ref
