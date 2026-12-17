@@ -8,8 +8,9 @@ change is proposed, reprioritized, finished or archived.
 
 | Change | Open tasks | Next step |
 | ------ | ---------- | --------- |
-| [`fix-covered-ports`](changes/fix-covered-ports/proposal.md) | 0 of 4 | Implemented on branch `fix-covered-ports`; waits for review and merge |
-| [`add-docking`](changes/add-docking/proposal.md) | 10 of 10 | Ready to start; the first app that uses the editor declined it for now |
+| [`add-snapping-modes`](changes/add-snapping-modes/proposal.md) | 0 of 9 | Implemented on branch `add-snapping`; waits for review and merge: a `snapMode` option (off, grid) and one place for the snapping decision, no behaviour change |
+| [`add-port-snapping`](changes/add-port-snapping/proposal.md) | 0 of 11 | Implemented on branch `add-snapping`; waits for review and merge: two independent options that move a node by position only: the `alignment` mode levels ports with other nodes' ports (guides), and `portSnapping` makes ports coincide; port snapping wins over alignment, which wins over the grid |
+| [`add-hold-to-connect`](changes/add-hold-to-connect/proposal.md) | 14 of 14 | After `add-port-snapping`: hold a snapped pair for about 500 ms and release to connect it (all compatible pairs), in one history entry; the wire of coincident ends is not drawn; replaces the old docking change. The first app that uses the editor declined it for now |
 | [`add-host-integration-checks`](changes/add-host-integration-checks/proposal.md) | 25 of 25 | Ready to start; rename it first |
 | [`cache-picking-polylines`](changes/cache-picking-polylines/proposal.md) | 9 of 9 | Owner decides the thresholds |
 | [`fix-safari-clipboard`](changes/fix-safari-clipboard/proposal.md) | 16 of 16 | Owner decides the scope; needs a real Safari (see the Safari item under Drawing and theming) |
@@ -35,7 +36,8 @@ Ranked in groups; within a group roughly in order, as plain bullets so a move ne
 - Click then click as a second way to connect, and a per-port choice of gesture
 - Ports with a role and a side that the app chooses, with the connection rules in one optional entry point (the design is on the branch `design-separate-dataflow`; the owner decides five points first)
 - Collapsed connections: two ports of chained components that touch directly are joined without a drawn wire, so a chain of physical components reads as one run (needs the ports with a role first)
-- Port-aligned snapping; alignment guides while moving; magnetic target: while connecting, the nearest compatible port within a radius that grows at low zoom is the target (check the current target search first, and share the candidate finder with `add-docking`)
+- Snap step that follows the drawn grid (tried in a demo and rejected: only about two grid levels fit on screen, and nodes are too small to place on a coarse level). Instead the default `gridStep` could be the theme's `gridSpacing`, so the drawn grid and the snap step are one number
+- Magnetic target: while connecting, the nearest compatible port within a radius that grows at low zoom is the target (check the current target search first, and share the candidate finder with `add-hold-to-connect`)
 - Connection routes: easier editing of orthogonal wires (needs discussion), waypoints, wire jumps at crossings, obstacle avoidance; waypoint details: the insertion index is the nearest segment, waypoints in a mixed selection move in the same patch, add and remove are deliberate gestures (a plain click on a wire stays a selection)
 - Several wires between the same two ports drawn with parallel offsets (not built; check what happens today)
 - Replace a node, keeping compatible connections
@@ -45,6 +47,7 @@ Ranked in groups; within a group roughly in order, as plain bullets so a move ne
 
 ### Drawing and theming
 
+- A size cue while a connection is dragged, driven by the distance (as in the C++ predecessor): compatible ports near the loose end grow, incompatible ones shrink; a second cue beside the target states, with no animation
 - Export the view or a selection as a PNG or an SVG image, for documentation and reports
 - Connection labels (needs discussion): text along a connection, drawn by the path painter and kept out of the model's graph data, with an optional HTML label for app content
 - Theming extras (nobody has asked yet):

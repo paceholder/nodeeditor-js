@@ -88,5 +88,5 @@ None.
   change stays a plan.
 - Uses the existing connect candidate search and evaluation, the connection-choice request,
   the pending wait, the `involved` hook, `gesture-cancelled`, `view.reveal` and the keymap.
-- Independent of `add-reconnect-tool` and `add-docking`; if those land first, their
+- Independent of `add-reconnect-tool` and `add-hold-to-connect`; if those land first, their
   gestures are unaffected (they are pointer-only).

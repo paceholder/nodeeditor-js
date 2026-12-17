@@ -61,7 +61,7 @@ This section answers what each pointer gesture does by default.
 | Shift+click | Add to the selection. |
 | Ctrl/Cmd+click | Toggle in the selection. |
 | Click empty canvas | Clear the selection (Shift or Ctrl/Cmd keeps it). |
-| Drag a node | Move it, or the whole selection if it was selected. With `gridStep` set, the top-left corner of the dragged node's displayed box (after rotation) snaps to the grid and the other selected nodes follow by the same offset; hold Alt to suppress snapping. Selected nodes the drag cannot move stay put and show a padlock badge on their top-right corner until the drag ends. |
+| Drag a node | Move it, or the whole selection if it was selected. In `grid` mode with `gridStep` set, the top-left corner of the dragged node's displayed box (after rotation) snaps to the grid and the other selected nodes follow by the same offset; in `alignment` mode and with `portSnapping`, ports level with or land on other nodes' ports (see `snapMode`); hold Alt to suppress snapping. Selected nodes the drag cannot move stay put and show a padlock badge on their top-right corner until the drag ends. |
 | Click or drag a group's title strip, border or blank interior | Select the group, or move all its members. See [groups](../guides/groups.md). |
 | Drop a node on a group frame | The node joins the group on release, in the same undo step as the move. |
 | Drag a member out holding Ctrl/Cmd | The member leaves its group on release. Without the key it stays and the frame follows. |
@@ -717,12 +717,33 @@ default (dropping a node on a frame changes its group; double-click and F2 open 
 built-in title editor, otherwise the view raises `group-title-edit` for the app's own), or
 `false` to leave frames painted but not interactive.
 
-Snapping is off unless `gridStep` is set. A move snaps the node's top-left corner, so a
+`snapMode` chooses which snapping the pointer uses, one at a time: `"grid"` (the default),
+`"alignment"` or `"off"`. In `"grid"` mode snapping is on only when `gridStep` is set. `"off"` stops
+every pointer snap (move, resize and the ghost of a dragged-in item) but keeps `gridStep`, which still
+sets the step of the arrow keys. `"alignment"` never snaps to the grid: while a node or group is
+dragged, a port of the moved nodes levels with a port of another node when the two are about a port
+circle apart across the axis. Two ports level only on an axis both use: a port with a horizontal normal
+uses y, a vertical one x, and a port without a direction uses both. A thin line in the theme's
+`alignmentGuideColor` joins the two ports while they are levelled, and moves to another port once that one is clearly nearer. Only nodes within `alignmentReach` times the moved nodes' larger side
+(default 1, meant to be 1 to 2) are looked at, found through the node spatial index, so the cost does not
+grow with the graph. Levelling is geometric: it does not ask the connection policy, so any two ports level.
+
+`portSnapping` is a separate option, `false` by default, and works with every mode including `"off"`:
+`{ radiusPx: 12 }` (a partial object keeps the defaults of the fields it omits) pulls a moved port onto a
+port of another node that comes within the radius, on both axes, and rings the pair while it is held.
+Every port of another node is a target, unless a node above its own covers it (that goes for
+levelling too), whatever the connection policy would say, and nothing is
+connected: the release only moves the node. When the geometry of the two nodes makes more than one pair
+coincide, each pair is ringed. The three behaviours have a fixed priority: port snapping where it
+captures, then alignment (each axis on its own), then the grid, then the raw position. Alt suppresses all
+of them, and below the zoom where ports are hidden (the theme's `lodHidePortsBelow`) alignment and port
+snapping do nothing. Alignment and port snapping apply to moves only: a resize, the arrow keys and the
+ghost of a dragged-in item ignore them. A move snaps the node's top-left corner, so a
 node whose size is not a multiple of the step has its right and bottom edges off the grid;
 size nodes in grid steps to align them. Nudging by the arrow keys moves by whole steps and
 keeps the alignment the node had. Options can change while the view runs:
-`view.setToolOptions({ gridStep: undefined })` turns snapping off from the next input
-event, patches merge key by key, and `view.toolOptions()` returns what is in effect (the
+`view.setToolOptions({ snapMode: "off" })` (or `{ gridStep: undefined }`) turns snapping off
+from the next input event, also in the middle of a drag, patches merge key by key, and `view.toolOptions()` returns what is in effect (the
 plain demo's "Snap to grid" checkbox and G key do exactly this).
 
 `input.tools` replaces the tool list (router precedence order); `defaultToolSlots()` gives
