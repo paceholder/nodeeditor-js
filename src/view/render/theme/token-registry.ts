@@ -72,6 +72,7 @@ export const CSS_TOKENS: readonly TokenSpec[] = [
   spec("connectionDash", "dash"),
   spec("selectionColor", "color"),
   spec("selectionWidth", "number", size),
+  spec("alignmentGuideColor", "color"),
   spec("errorColor", "color"),
   spec("warningColor", "color"),
   spec("groupFill", "color"),

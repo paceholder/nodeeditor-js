@@ -349,3 +349,103 @@ describe("select/move tool: changes to involved entities from a backend-owned do
     expect(pos(h, "a")).toEqual({ x: 60, y: 0 });
   });
 });
+
+describe("select/move tool: alignment", () => {
+  // "a" has its ports at y = 10 and "b" at y = 110 (corner y = 100), 40 by 20 each.
+  const levelled = (options: object) =>
+    createToolHarness({
+      nodes: [
+        cornerNode("a", 0, 0),
+        cornerNode("b", 3, 100),
+        cornerNode("c", 200, 0),
+      ],
+      options: { alignmentReach: 2, ...options },
+    });
+
+  it("a drag in alignment mode levels the dragged port with another node's port", () => {
+    const h = levelled({ snapMode: "alignment" });
+    h.down({ x: 20, y: 10 });
+    h.move({ x: 80, y: 107 });
+    const preview = h.log.previews.at(-1);
+    expect(preview).toMatchObject({ kind: "move" });
+    expect(preview && "guides" in preview ? preview.guides : []).toHaveLength(
+      1,
+    );
+    h.up({ x: 80, y: 107 });
+    expect(pos(h, "a")).toEqual({ x: 60, y: 100 });
+  });
+
+  it("a group moves by one levelled offset (alignment in group moves)", () => {
+    const h = levelled({ snapMode: "alignment" });
+    h.selection.replace([nodeKey(N("a")), nodeKey(N("c"))]);
+    h.down({ x: 20, y: 10 });
+    h.move({ x: 80, y: 107 });
+    h.up({ x: 80, y: 107 });
+    expect(pos(h, "a")).toEqual({ x: 60, y: 100 });
+    expect(pos(h, "c")).toEqual({ x: 260, y: 100 });
+    expect(pos(h, "b")).toEqual({ x: 3, y: 100 });
+  });
+
+  it("a locked node in the selection does not move and does not take part in the levelling", () => {
+    const h = createToolHarness({
+      nodes: [
+        cornerNode("a", 0, 0),
+        cornerNode("b", 3, 100),
+        cornerNode("c", 200, -4),
+      ],
+      options: { alignmentReach: 2, snapMode: "alignment" },
+      modelOptions: {
+        capabilityPolicy: {
+          decide: (action, node) =>
+            action === "move" && node.id === "c" ? false : undefined,
+        },
+      },
+    });
+    h.selection.replace([nodeKey(N("a")), nodeKey(N("c"))]);
+    h.down({ x: 20, y: 10 });
+    h.move({ x: 80, y: 107 });
+    h.up({ x: 80, y: 107 });
+    expect(pos(h, "a")).toEqual({ x: 60, y: 100 });
+    expect(pos(h, "c")).toEqual({ x: 200, y: -4 });
+    expect(h.log.commits[0]).toMatchObject({ moves: [{ node: "a" }] });
+  });
+
+  it("alignment never snaps to the grid and the grid never levels", () => {
+    const aligned = levelled({ snapMode: "alignment", gridStep: 20 });
+    aligned.down({ x: 20, y: 10 });
+    aligned.move({ x: 83, y: 107 });
+    aligned.up({ x: 83, y: 107 });
+    expect(pos(aligned, "a")).toEqual({ x: 63, y: 100 });
+    const grid = levelled({ snapMode: "grid", gridStep: 20 });
+    grid.down({ x: 20, y: 10 });
+    grid.move({ x: 83, y: 107 });
+    grid.up({ x: 83, y: 107 });
+    expect(pos(grid, "a")).toEqual({ x: 60, y: 100 });
+  });
+
+  it("Alt suppresses alignment", () => {
+    const h = levelled({ snapMode: "alignment" });
+    h.down({ x: 20, y: 10 });
+    h.move({ x: 80, y: 107 }, { modifiers: { alt: true } });
+    h.up({ x: 80, y: 107 }, { modifiers: { alt: true } });
+    expect(pos(h, "a")).toEqual({ x: 60, y: 97 });
+  });
+
+  it("Escape commits nothing and clears the marks", () => {
+    const h = levelled({ snapMode: "alignment" });
+    h.down({ x: 20, y: 10 });
+    h.move({ x: 80, y: 107 });
+    h.key("Escape");
+    expect(h.log.commits).toEqual([]);
+    expect(h.log.previews.at(-1)).toBeNull();
+    expect(pos(h, "a")).toEqual({ x: 0, y: 0 });
+  });
+
+  it("200 moves with levelling give one command", () => {
+    const h = levelled({ snapMode: "alignment" });
+    h.down({ x: 20, y: 10 });
+    for (let i = 1; i <= 200; i++) h.move({ x: 20 + i * 0.3, y: 10 + i * 0.5 });
+    h.up({ x: 80, y: 110 });
+    expect(h.log.commits).toHaveLength(1);
+  });
+});

@@ -1,6 +1,14 @@
 import { describe, expect, it } from "vitest";
-import type { Point } from "../../../core/index.js";
-import { snapMove } from "./snap-move.js";
+import { nodeId, type Point } from "../../../core/index.js";
+import {
+  cornerNode,
+  createToolHarness,
+} from "../../test-support/tool-harness.js";
+import {
+  type PortSnapContext,
+  type SnapMoveInput,
+  snapMove,
+} from "./snap-move.js";
 
 const world = (x: number, y: number): Point<"world"> =>
   ({ x, y }) as Point<"world">;
@@ -57,5 +65,64 @@ describe("snapping the node's corner", () => {
       x: 100,
       y: 51,
     });
+  });
+});
+
+describe("snapping priority", () => {
+  const h = createToolHarness({
+    nodes: [cornerNode("m", 0, 0), cornerNode("t", 200, 100)],
+  });
+  // "m" has its right port at (40, 10) and "t" its left port at (200, 110).
+  const mAnchor = { position: { x: 20, y: 10 }, corner: { x: -20, y: -10 } };
+  const ports = (over: Partial<PortSnapContext> = {}): PortSnapContext => ({
+    scene: h.scene,
+    moved: [nodeId("m")],
+    zoom: 1,
+    portsVisible: true,
+    portRadiusPx: 4,
+    memory: {},
+    ...over,
+  });
+  const run = (
+    dx: number,
+    dy: number,
+    options: SnapMoveInput["options"],
+    over: Partial<SnapMoveInput> = {},
+  ) =>
+    snapMove({
+      start: world(20, 10),
+      current: world(20 + dx, 10 + dy),
+      anchor: mAnchor,
+      options,
+      suppress: false,
+      ports: ports(),
+      ...over,
+    });
+  const align = {
+    snapMode: "alignment",
+    gridStep: 20,
+    alignmentReach: 2,
+  } as const;
+
+  it("alignment levels y and leaves x free", () => {
+    const r = run(100, 95, align);
+    expect(r.offset).toEqual({ x: 100, y: 100 });
+    expect(r.guides).toHaveLength(1);
+    expect(r.guides[0]?.axis).toBe("y");
+  });
+
+  it("alignment gives no grid snap", () => {
+    expect(run(103, 93, align).offset).toEqual({ x: 103, y: 100 });
+  });
+
+  it("suppression gives the raw offset", () => {
+    const r = run(100, 95, align, { suppress: true });
+    expect(r.offset).toEqual({ x: 100, y: 95 });
+    expect(r.guides).toEqual([]);
+  });
+
+  it("below the zoom where ports are hidden nothing aligns", () => {
+    const r = run(100, 95, align, { ports: ports({ portsVisible: false }) });
+    expect(r.offset).toEqual({ x: 100, y: 95 });
   });
 });

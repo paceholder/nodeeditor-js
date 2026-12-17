@@ -62,6 +62,13 @@ describe("resize tool snapping mode", () => {
     expect(resizeWith({ gridStep: 10 })).toEqual({ width: 50, height: 30 });
   });
 
+  it("in alignment mode the size does not snap to the grid", () => {
+    expect(resizeWith({ gridStep: 10, snapMode: "alignment" })).toEqual({
+      width: 53,
+      height: 27,
+    });
+  });
+
   it("in off mode the size follows the pointer exactly even with a grid step", () => {
     expect(resizeWith({ gridStep: 10, snapMode: "off" })).toEqual({
       width: 53,

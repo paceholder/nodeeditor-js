@@ -35,7 +35,12 @@ import {
   type PickOptions,
   pickAt,
 } from "./picking.js";
-import { portsFollowNodes, type Raised } from "./port-cover.js";
+import {
+  isAbove,
+  nodeCovers,
+  portsFollowNodes,
+  type Raised,
+} from "./port-cover.js";
 import {
   buildConnectionEntry,
   buildNodeEntry,
@@ -88,6 +93,15 @@ export interface GeometryScene {
    * follow nodes in the layer order, as by default. A painter follows it.
    */
   readonly nodesCoverPorts: boolean;
+  /**
+   * Whether a node painted above `owner` covers a port of `owner` anchored at `point`.
+   * Nodes in `ignore`, such as ones being dragged away, cover nothing.
+   */
+  portCovered(
+    owner: NodeId,
+    point: Point<"world">,
+    ignore?: ReadonlySet<NodeId>,
+  ): boolean;
   /** Padding, title strip and lock target sizes the frames are built with. */
   readonly groupMetrics: GroupFrameMetrics;
   /**
@@ -268,6 +282,16 @@ export function createGeometryScene(
     groups: (rect) => (rect ? groups.inRect(rect) : groups.list()),
     groupMetrics,
     nodesCoverPorts,
+    portCovered(owner, point, ignore) {
+      const own = nodes.get(owner);
+      if (!own || !nodesCoverPorts) return false;
+      const at = { x: point.x, y: point.y, w: 0, h: 0 } as Rect<"world">;
+      return query.queryRect(at, "hit").some((item) => {
+        if (item.kind !== "node" || ignore?.has(item.id)) return false;
+        const over = nodes.get(item.id);
+        return !!over && isAbove(over, own, raised) && nodeCovers(over, point);
+      });
+    },
     project(id, change) {
       const record = reader.getNode(id);
       if (!record) return undefined;

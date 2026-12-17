@@ -23,6 +23,7 @@ import { type GroupFrameItem, paintGroupFrames } from "../group-layer.js";
 import { paintEntries, type SceneLayerDeps } from "../scene-layer.js";
 import { ghostConnections } from "./ghost-entries.js";
 import type { ToolPreview } from "./preview-types.js";
+import { paintSnapMarks } from "./snap-marks.js";
 
 type MovePreview = Extract<ToolPreview, { kind: "move" }>;
 
@@ -100,4 +101,5 @@ export function paintMovePreview(
   ctx.globalAlpha = GHOST_ALPHA;
   paintEntries(ctx, deps, frame, [...moved.values()], connections);
   ctx.restore();
+  paintSnapMarks(ctx, frame, preview);
 }

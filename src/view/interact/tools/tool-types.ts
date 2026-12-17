@@ -227,13 +227,23 @@ export interface ToolContext {
   readonly reader: GraphReader;
   readonly scene: Pick<
     GeometryScene,
-    "queryRect" | "node" | "connection" | "group" | "groups" | "groupMetrics"
+    | "queryRect"
+    | "node"
+    | "connection"
+    | "group"
+    | "groups"
+    | "groupMetrics"
+    | "portCovered"
   >;
   readonly selection: ReadonlySelection;
   readonly viewport: Viewport;
   readonly zoom: number;
   /** Zoom range the view allows; wheel zoom stays inside it. */
   readonly zoomRange: { readonly min: number; readonly max: number };
+  /** Ports are drawn at this zoom (not below the theme's `lodHidePortsBelow`). */
+  readonly portsVisible: boolean;
+  /** The theme's `portRadius` in CSS pixels. */
+  readonly portRadiusPx: number;
   can(action: CapabilityAction, id: NodeId): Availability;
   /** Size limits a resize of the node must respect; defaults when unknown. */
   sizeLimits(id: NodeId): ResolvedSizeLimits;

@@ -28,6 +28,16 @@ describe("snapping mode", () => {
     expect(activeGridStep(resolveToolOptions())).toBe(undefined);
   });
 
+  it("the alignment mode never gives a grid step, whatever the step set", () => {
+    expect(activeGridStep({ snapMode: "alignment", gridStep: 20 })).toBe(
+      undefined,
+    );
+  });
+
+  it("the alignment reach defaults to one", () => {
+    expect(resolveToolOptions().alignmentReach).toBe(1);
+  });
+
   it("a patch with the off mode turns snapping off and keeps the grid step", () => {
     const options = resolveToolOptions({ gridStep: 10, snapMode: "off" });
     expect(options.gridStep).toBe(10);

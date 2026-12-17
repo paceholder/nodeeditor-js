@@ -127,6 +127,18 @@ describe("reading the theme from CSS custom properties", () => {
     expect(view.theme().selectionColor).not.toBe(view.theme().connectionColor);
   });
 
+  it("the alignment guide colour has a default, is read from the page and falls back when the value is bad", () => {
+    expect(mount(hostWith("")).theme().alignmentGuideColor).toBe("#3ea6ff");
+    expect(
+      mount(hostWith("--nodeeditor-alignment-guide-color:#112233")).theme()
+        .alignmentGuideColor,
+    ).toBe("#112233");
+    expect(
+      mount(hostWith("--nodeeditor-alignment-guide-color:not-a-colour")).theme()
+        .alignmentGuideColor,
+    ).toBe("#3ea6ff");
+  });
+
   it("an undefined variable, a value that is not a colour, currentColor, a negative width, a zero grid and a bad font are ignored", () => {
     const view = mount(
       hostWith(

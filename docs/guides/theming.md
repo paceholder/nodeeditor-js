@@ -302,6 +302,7 @@ thresholds) are set in code only. A custom property cannot say "for pump nodes".
 | `--nodeeditor-connection-dash` | `connectionDash` | dash pattern | solid | Numbers in world units, for example `6 3`; `none` is solid. |
 | `--nodeeditor-selection-color` | `selectionColor` | color | `#ffb454` | The outline of what is selected. A selected connection is a plain outline in this colour, drawn under the wire, with no glow or shadow. |
 | `--nodeeditor-selection-width` | `selectionWidth` | number | `2` | 0 or more; pixels or world units like the line width. |
+| `--nodeeditor-alignment-guide-color` | `alignmentGuideColor` | color | `#3ea6ff` | The guide lines between ports that a dragged node levels with other nodes' ports (alignment mode). |
 | `--nodeeditor-error-color` | `errorColor` | color | `#ef5350` | Error states and badges. |
 | `--nodeeditor-warning-color` | `warningColor` | color | `#f2b84b` | Warning states and badges. |
 | `--nodeeditor-group-fill` | `groupFill` | color | `rgba(138, 148, 166, 0.10)` | The inside of a group frame. |

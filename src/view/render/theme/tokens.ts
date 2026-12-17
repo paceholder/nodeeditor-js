@@ -68,6 +68,8 @@ export interface ThemeTokens extends StyleTokens, GroupStyleTokens {
   readonly gridMajorEvery: number;
   readonly selectionColor: string;
   readonly selectionWidth: number;
+  /** The guide lines drawn between ports a dragged node levels with other nodes' ports. */
+  readonly alignmentGuideColor: string;
   readonly errorColor: string;
   readonly warningColor: string;
   /** Keep line widths constant on screen regardless of zoom. */
@@ -141,6 +143,7 @@ export const DEFAULT_THEME: ThemeTokens = deepFreeze({
   gridMajorEvery: 5,
   selectionColor: "#ffb454",
   selectionWidth: 2,
+  alignmentGuideColor: "#3ea6ff",
   errorColor: "#ef5350",
   warningColor: "#f2b84b",
   screenSpaceLines: true,

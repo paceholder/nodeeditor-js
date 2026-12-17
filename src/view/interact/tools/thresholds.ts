@@ -42,9 +42,15 @@ export interface ToolOptions {
   readonly pickTolerancePx: number;
   /**
    * Which snapping the pointer gestures use, one at a time. `grid` snaps node moves, resizes and
-   * the placement of a dragged-in item to `gridStep`; `off` snaps nothing.
+   * the placement of a dragged-in item to `gridStep`; `alignment` levels a moved node's ports
+   * with other nodes' ports; `off` snaps nothing.
    */
   readonly snapMode: SnapMode;
+  /**
+   * How far from the moved node, as a multiple of its larger side, `alignment` looks for ports
+   * to level with. Meant to be between 1 and 2.
+   */
+  readonly alignmentReach: number;
   /**
    * Grid step in world units; `undefined` means no grid. It is also the step of keyboard
    * nudging, whatever the snapping mode.
@@ -105,6 +111,7 @@ export const DEFAULT_TOOL_OPTIONS: ToolOptions = deepFreeze({
   dragThresholdPx: { mouse: 3, touch: 6 },
   pickTolerancePx: 4,
   snapMode: "grid",
+  alignmentReach: 1,
   gridStep: undefined,
   emptyDrag: "pan",
   marquee: "direction",
