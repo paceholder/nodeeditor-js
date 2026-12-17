@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { PortRecord } from "../../data/model/records.js";
 import { kindFromSharedType } from "./kind-from-shared-type.js";
 
-const port = (typeKey: string) => ({ typeKey }) as PortRecord;
+const port = (type: string) => ({ type }) as PortRecord;
 
 describe("kind from a shared port type", () => {
   it("is the port type when both ports have it", () => {

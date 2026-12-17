@@ -28,8 +28,7 @@ export function revalidate(
 ): Rejection | undefined {
   const outcome = policy.evaluate(
     {
-      from: connection.from,
-      to: connection.to,
+      ends: connection.ends,
       kind: connection.kind,
       ...(reconnected && { replacing: connection.id }),
     },
@@ -47,9 +46,10 @@ export function revalidate(
     case "pending":
       return rejectionOf("pending-validation", outcome.reason, [connection.id]);
     case "accept": {
-      const { from, to } = outcome.plan;
+      const [first, second] = outcome.plan.ends;
       const same =
-        from.port === connection.from.port && to.port === connection.to.port;
+        first.port === connection.ends[0].port &&
+        second.port === connection.ends[1].port;
       return same
         ? undefined
         : rejectionOf(
@@ -78,12 +78,12 @@ function connectionsToCheck(
   for (const op of ops) {
     if (op.entity === "connection") {
       if (op.op === "add") take(staged.getConnection(op.record.id));
-      else if (op.op === "update" && (op.fields.from || op.fields.to))
+      else if (op.op === "update" && op.fields.ends)
         take(staged.getConnection(op.id), true);
     } else if (
       op.entity === "port" &&
       op.op === "update" &&
-      (op.fields.typeKey || op.fields.direction)
+      (op.fields.type || op.fields.direction)
     ) {
       for (const c of staged.connectionsOfPort(op.id)) take(c);
     }
@@ -109,8 +109,7 @@ export function proposalsAwaitingVerdict(
   )) {
     const outcome = policy.evaluate(
       {
-        from: c.from,
-        to: c.to,
+        ends: c.ends,
         kind: c.kind,
         ...(reconnected && { replacing: c.id }),
       },
@@ -122,12 +121,11 @@ export function proposalsAwaitingVerdict(
     waiting.push(
       plan
         ? {
-            from: plan.from,
-            to: plan.to,
+            ends: plan.ends,
             kind: plan.connectionKind,
             ...replacing,
           }
-        : { from: c.from, to: c.to, kind: c.kind, ...replacing },
+        : { ends: c.ends, kind: c.kind, ...replacing },
     );
   }
   return waiting;

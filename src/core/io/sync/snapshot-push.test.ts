@@ -107,14 +107,14 @@ describe("validate before replace: a refused push changes nothing", () => {
     const seen = watch(adapter);
     const result = adapter.syncGraph(
       backendSnapshot((s) => {
-        (s.connections[0] as { to: unknown }).to = {
+        (s.connections[0] as { ends: unknown[] }).ends[1] = {
           node: "B",
           port: "missing",
         };
       }),
     );
     expect(refusedAt(result)).toEqual([
-      "dangling-endpoint@connections[0].to.port",
+      "dangling-endpoint@connections[0].ends[1].port",
     ]);
     expect(adapter.pendingEdits()).toEqual(pendingBefore);
     expect(adapter.revision()).toBe(revision);

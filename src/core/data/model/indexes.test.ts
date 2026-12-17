@@ -71,7 +71,9 @@ describe("indexed queries at scale", () => {
     const target = portId("p42");
     const expected = structure.connections
       .list()
-      .filter((c) => c.from.port === target || c.to.port === target).length;
+      .filter(
+        (c) => c.ends[0].port === target || c.ends[1].port === target,
+      ).length;
     expect(expected).toBeGreaterThan(0);
     const before = structure.indexes.visited();
     const found = structure.indexes.connectionsOfPort(target);

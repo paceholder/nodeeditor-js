@@ -16,8 +16,8 @@ async function setup(options: ToolOptionsInput) {
     label: "Box",
     defaultSize: { width: 80, height: 50 },
     ports: () => [
-      { direction: "input", placement: { x: 0, y: 0.5 }, typeKey: "pipe" },
-      { direction: "output", placement: { x: 1, y: 0.5 }, typeKey: "pipe" },
+      { direction: "input", placement: { x: 0, y: 0.5 }, type: "pipe" },
+      { direction: "output", placement: { x: 1, y: 0.5 }, type: "pipe" },
     ],
   });
   model.createNode("box", { x: 200, y: 150 }, { title: "Left" });

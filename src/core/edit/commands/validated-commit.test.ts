@@ -72,7 +72,7 @@ describe("commit after the tool obtained a verdict", () => {
     const { model, obtain } = setup();
     const src = make(model, "source");
     const dst = make(model, "sink");
-    await obtain({ from: end(src), to: end(dst) });
+    await obtain({ ends: [end(src), end(dst)] });
     expect(model.connect(end(src), end(dst)).status).toBe("accepted");
     expect(model.reader.connections()).toHaveLength(1);
   });
@@ -81,10 +81,10 @@ describe("commit after the tool obtained a verdict", () => {
     const { model, obtain } = setup();
     const src = make(model, "source");
     const dst = make(model, "sink");
-    await obtain({ from: end(dst), to: end(src) });
+    await obtain({ ends: [end(dst), end(src)] });
     expect(model.connect(end(dst), end(src)).status).toBe("accepted");
     const [stored] = model.reader.connections();
-    expect(stored?.from.port).toBe(end(src).port);
+    expect(stored?.ends[0].port).toBe(end(src).port);
   });
 
   it("commits a reconnect that names the connection it replaces", async () => {
@@ -92,19 +92,18 @@ describe("commit after the tool obtained a verdict", () => {
     const src = make(model, "source");
     const first = make(model, "sink");
     const second = make(model, "sink", 0, 100);
-    await obtain({ from: end(src), to: end(first) });
+    await obtain({ ends: [end(src), end(first)] });
     model.connect(end(src), end(first));
     const [existing] = model.reader.connections();
     if (!existing) throw new Error("no connection");
     await obtain({
-      from: end(src),
-      to: end(second),
+      ends: [end(src), end(second)],
       kind: existing.kind,
       replacing: existing.id,
     });
-    const result = model.reconnect(existing.id, "to", end(second));
+    const result = model.reconnect(existing.id, "second", end(second));
     expect(result.status).toBe("accepted");
-    expect(model.reader.getConnection(existing.id)?.to.port).toBe(
+    expect(model.reader.getConnection(existing.id)?.ends[1].port).toBe(
       end(second).port,
     );
   });
@@ -113,11 +112,10 @@ describe("commit after the tool obtained a verdict", () => {
     const { model, obtain } = setup(kinds);
     const src = make(model, "source");
     const dst = make(model, "sink");
-    await obtain({ from: end(src), to: end(dst), choice: "b" });
+    await obtain({ ends: [end(src), end(dst)], choice: "b" });
     const result = model.execute({
       kind: "connect",
-      from: end(src),
-      to: end(dst),
+      ends: [end(src), end(dst)],
       choice: "b",
     });
     expect(result.status).toBe("accepted");
@@ -136,8 +134,7 @@ describe("commit after the tool obtained a verdict", () => {
           record: {
             id: connectionId("c-raw"),
             kind: "default",
-            from: end(src),
-            to: end(dst),
+            ends: [end(src), end(dst)],
           },
         },
       ],
@@ -163,7 +160,7 @@ describe("undo and redo restore an accepted state", () => {
     const ctx = setup();
     const src = make(ctx.model, "source");
     const dst = make(ctx.model, "sink");
-    await ctx.obtain({ from: end(src), to: end(dst) });
+    await ctx.obtain({ ends: [end(src), end(dst)] });
     ctx.model.connect(end(src), end(dst));
     const [connection] = ctx.model.reader.connections();
     if (!connection) throw new Error("no connection");
@@ -193,15 +190,13 @@ describe("undo and redo restore an accepted state", () => {
     cache.reset();
     answers.set(
       verdictKey({
-        from: end(src),
-        to: end(dst),
+        ends: [end(src), end(dst)],
         connectionKind: connection.kind,
       }),
       refusal,
     );
     await cache.request({
-      from: end(src),
-      to: end(dst),
+      ends: [end(src), end(dst)],
       connectionKind: connection.kind,
       auxiliary: [],
     });
@@ -219,7 +214,7 @@ describe("paste and duplicate without verdicts", () => {
     const { model, obtain } = setup();
     const src = make(model, "source");
     const dst = make(model, "sink", 100, 0);
-    await obtain({ from: end(src), to: end(dst) });
+    await obtain({ ends: [end(src), end(dst)] });
     model.connect(end(src), end(dst));
     const before = model.reader.nodes().length;
     const result = model.execute({
@@ -238,7 +233,7 @@ describe("paste and duplicate without verdicts", () => {
     const { model, obtain } = setup();
     const src = make(model, "source");
     const dst = make(model, "sink", 100, 0);
-    await obtain({ from: end(src), to: end(dst) });
+    await obtain({ ends: [end(src), end(dst)] });
     model.connect(end(src), end(dst));
     const fragment = fragmentOf(model, [src.node, dst.node]);
     const before = model.reader.nodes().length;

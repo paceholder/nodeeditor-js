@@ -105,13 +105,13 @@ describe("evaluating a reconnect", () => {
       type: "source",
       label: "Source",
       defaultSize: A,
-      ports: () => [{ direction: "output", typeKey: "signal" }],
+      ports: () => [{ direction: "output", type: "signal" }],
     });
     registry.register({
       type: "sink",
       label: "Sink",
       defaultSize: A,
-      ports: () => [{ direction: "input", typeKey: "signal" }],
+      ports: () => [{ direction: "input", type: "signal" }],
     });
     const model = createGraphModel({ registry, ...opts });
     const make = (type: string) => {
@@ -145,7 +145,7 @@ describe("evaluating a reconnect", () => {
     // The input takes one connection and it is taken by this very one: any other output
     // meets an occupied port.
     expect(ctx.evaluateConnection(make("source"), dst).state).toBe("occupied");
-    expect(ctx.evaluateReconnect(id, "to", dst).state).toBe("compatible");
+    expect(ctx.evaluateReconnect(id, "second", dst).state).toBe("compatible");
   });
 
   it("the same port pair is judged separately for connections that replace different ones", () => {
@@ -160,9 +160,9 @@ describe("evaluating a reconnect", () => {
     if (!c1 || !c2) throw new Error("two connections expected");
     const ctx = context();
     // d1 is taken by c1: moving c1's end onto it is fine, moving c2's end onto it is not.
-    expect(ctx.evaluateReconnect(c1.id, "to", d1).state).toBe("compatible");
-    expect(ctx.evaluateReconnect(c2.id, "to", d1).state).toBe("occupied");
-    expect(ctx.evaluateReconnect(c1.id, "to", d1).state).toBe("compatible");
+    expect(ctx.evaluateReconnect(c1.id, "second", d1).state).toBe("compatible");
+    expect(ctx.evaluateReconnect(c2.id, "second", d1).state).toBe("occupied");
+    expect(ctx.evaluateReconnect(c1.id, "second", d1).state).toBe("compatible");
   });
 
   it("an evaluation is cached until the model changes or the verdict cache notifies", () => {
@@ -185,7 +185,7 @@ describe("evaluating a reconnect", () => {
         return model.plan(command);
       },
     });
-    const read = () => context().evaluateReconnect(id, "to", other);
+    const read = () => context().evaluateReconnect(id, "second", other);
     read();
     read();
     expect(planned).toBe(1);

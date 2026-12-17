@@ -18,7 +18,7 @@ export function endpointName(reader: GraphReader, end: Endpoint): string {
 
 /** "Splitter.left → Left.in". */
 export function wireName(reader: GraphReader, wire: ConnectionRecord): string {
-  return `${endpointName(reader, wire.from)} → ${endpointName(reader, wire.to)}`;
+  return `${endpointName(reader, wire.ends[0])} → ${endpointName(reader, wire.ends[1])}`;
 }
 
 /**
@@ -56,12 +56,13 @@ export function describeWireChange(
       text = `Deleted ${wireName(reader, op.record)}`;
     } else {
       const wire = reader.getConnection(op.id);
-      const { from, to, route } = op.fields;
-      const moved = to ?? from;
-      if (wire && moved?.old && moved.new) {
+      const { ends, route } = op.fields;
+      // The end that moved is the one whose port changed.
+      const moved = ends?.old?.find((e, i) => e.port !== ends.new?.[i]?.port);
+      if (wire && moved) {
         text =
           `Reconnected ${wireName(reader, wire)} ` +
-          `(was ${endpointName(reader, moved.old)})`;
+          `(was ${endpointName(reader, moved)})`;
       } else if (wire && route) {
         text = `Route of ${wireName(reader, wire)}: ${routeText(wire)}`;
       }

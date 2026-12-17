@@ -16,8 +16,8 @@ export function intentModel(): GraphModel {
     defaultSize: { width: 40, height: 20 },
     capabilities: { resize: true },
     ports: () => [
-      { direction: "undirected", typeKey: "hydraulic" },
-      { direction: "undirected", typeKey: "hydraulic" },
+      { direction: "undirected", type: "hydraulic" },
+      { direction: "undirected", type: "hydraulic" },
     ],
   });
   return model;
@@ -163,11 +163,11 @@ export function randomCommand(model: GraphModel, next: () => number): Command {
         connections: some(connections),
       };
     case 6: {
-      const from = pick(ends);
-      const to = pick(ends);
-      if (!from || !to)
+      const first = pick(ends);
+      const second = pick(ends);
+      if (!first || !second)
         return { kind: "createNode", type: "tank", position: { x: 0, y: 0 } };
-      return { kind: "connect", from, to };
+      return { kind: "connect", ends: [first, second] };
     }
     case 7: {
       const target = pick(ends);
@@ -176,7 +176,7 @@ export function randomCommand(model: GraphModel, next: () => number): Command {
       return {
         kind: "reconnect",
         connection,
-        end: next() < 0.5 ? "from" : "to",
+        end: next() < 0.5 ? "first" : "second",
         target,
       };
     }

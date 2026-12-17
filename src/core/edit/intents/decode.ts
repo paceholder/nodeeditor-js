@@ -9,7 +9,7 @@
  * Claiming rules (every operation is claimed by exactly one intent):
  * - a node update with `size` is a resize, else with `mirrored` a mirror, else with
  *   `rotation` a rotate, else with `position` a move; any other node update is `other`;
- * - a connection update that changes `from` or `to` is a reconnect; one that changes
+ * - a connection update that changes `ends` is a reconnect; one that changes
  *   `route` is folded into the move of the same patch, or is `other` when there is none;
  * - a node add with the port adds of that node is one create-node;
  * - node removes, the port removes of those nodes and, when the patch removes a node,
@@ -154,7 +154,7 @@ export function decodeIntents(
           slot<"mirror">("mirror", () => ({ kind: "mirror", nodes: [] })),
       });
     } else if (op.entity === "connection") {
-      if (op.fields.from || op.fields.to) {
+      if (op.fields.ends) {
         slots.push({ kind: "done", intent: reconnect(op) });
       } else if (op.fields.route && hasMove) {
         const { route, ...rest } = op.fields;
@@ -170,18 +170,13 @@ export function decodeIntents(
 }
 
 function reconnect(op: ConnectionUpdate): ReconnectIntent {
-  const { from, to, ...rest } = op.fields;
-  const end = <V>(c: { old?: V; new?: V } | undefined) =>
-    c && c.old !== undefined && c.new !== undefined
-      ? { old: c.old, new: c.new }
-      : undefined;
-  const f = end(from);
-  const t = end(to);
+  const { ends, ...rest } = op.fields;
   return {
     kind: "reconnect",
     connection: op.id,
-    ...(f ? { from: f } : {}),
-    ...(t ? { to: t } : {}),
+    ...(ends && ends.old !== undefined && ends.new !== undefined
+      ? { ends: { old: ends.old, new: ends.new } }
+      : {}),
     ...withOthers(rest),
   };
 }

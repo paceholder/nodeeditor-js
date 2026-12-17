@@ -15,7 +15,7 @@ describe("default directed preset", () => {
     const dst = make(model, "sink");
     const policy = createDefaultConnectionPolicy();
     expect(
-      code(policy.evaluate({ from: end(src), to: end(dst) }, model.reader)),
+      code(policy.evaluate({ ends: [end(src), end(dst)] }, model.reader)),
     ).toBe("accept");
   });
 
@@ -24,13 +24,13 @@ describe("default directed preset", () => {
     const src = make(model, "source");
     const dst = make(model, "sink");
     const outcome = createDefaultConnectionPolicy().evaluate(
-      { from: end(dst), to: end(src) },
+      { ends: [end(dst), end(src)] },
       model.reader,
     );
     expect(outcome.kind).toBe("accept");
     if (outcome.kind === "accept") {
-      expect(outcome.plan.from).toEqual(end(src));
-      expect(outcome.plan.to).toEqual(end(dst));
+      expect(outcome.plan.ends[0]).toEqual(end(src));
+      expect(outcome.plan.ends[1]).toEqual(end(dst));
     }
   });
 
@@ -41,10 +41,10 @@ describe("default directed preset", () => {
     const pipe = make(model, "pipe");
     const policy = createDefaultConnectionPolicy();
     expect(
-      code(policy.evaluate({ from: end(a), to: end(b) }, model.reader)),
+      code(policy.evaluate({ ends: [end(a), end(b)] }, model.reader)),
     ).toBe("direction-mismatch");
     expect(
-      code(policy.evaluate({ from: end(a), to: end(pipe) }, model.reader)),
+      code(policy.evaluate({ ends: [end(a), end(pipe)] }, model.reader)),
     ).toBe("direction-mismatch");
   });
 
@@ -68,8 +68,8 @@ describe("default directed preset", () => {
         label: "Relay",
         defaultSize: { width: 1, height: 1 },
         ports: () => [
-          { direction: "input", typeKey: "signal" },
-          { direction: "output", typeKey: "signal" },
+          { direction: "input", type: "signal" },
+          { direction: "output", type: "signal" },
         ],
       });
     rel();
@@ -91,17 +91,17 @@ describe("default directed preset", () => {
       label: "Relay",
       defaultSize: { width: 1, height: 1 },
       ports: () => [
-        { direction: "input", typeKey: "signal" },
-        { direction: "output", typeKey: "signal" },
+        { direction: "input", type: "signal" },
+        { direction: "output", type: "signal" },
       ],
     });
     const r = make(model, "relay");
     const policy = createDefaultConnectionPolicy();
     expect(
-      code(policy.evaluate({ from: end(r, 1), to: end(r, 0) }, model.reader)),
+      code(policy.evaluate({ ends: [end(r, 1), end(r, 0)] }, model.reader)),
     ).toBe("self-loop");
     expect(
-      code(policy.evaluate({ from: end(r), to: end(r) }, model.reader)),
+      code(policy.evaluate({ ends: [end(r), end(r)] }, model.reader)),
     ).toBe("same-port");
   });
 });
@@ -114,10 +114,10 @@ describe("default undirected preset", () => {
     const p = make(model, "pipe");
     const policy = createDefaultConnectionPolicy();
     expect(
-      code(policy.evaluate({ from: end(s1), to: end(s2) }, model.reader)),
+      code(policy.evaluate({ ends: [end(s1), end(s2)] }, model.reader)),
     ).toBe("accept");
     expect(
-      code(policy.evaluate({ from: end(s1), to: end(p) }, model.reader)),
+      code(policy.evaluate({ ends: [end(s1), end(p)] }, model.reader)),
     ).toBe("type-mismatch");
   });
 
@@ -162,7 +162,7 @@ describe("attachment limits", () => {
       type: "bus",
       label: "Bus",
       defaultSize: { width: 1, height: 1 },
-      ports: () => [{ direction: "undirected", typeKey: "mechanical", limit }],
+      ports: () => [{ direction: "undirected", type: "mechanical", limit }],
     });
     return model;
   }
@@ -221,15 +221,15 @@ describe("refusal reasons in words", () => {
       label: "Mixer",
       defaultSize: { width: 1, height: 1 },
       ports: () => [
-        { direction: "input", typeKey: "signal", label: "a" },
-        { direction: "output", typeKey: "signal", label: "out" },
+        { direction: "input", type: "signal", label: "a" },
+        { direction: "output", type: "signal", label: "out" },
       ],
     });
     model.registry.register({
       type: "speaker",
       label: "Speaker",
       defaultSize: { width: 1, height: 1 },
-      ports: () => [{ direction: "input", typeKey: "signal", label: "in" }],
+      ports: () => [{ direction: "input", type: "signal", label: "in" }],
     });
     const mixer = make(model, "mixer");
     const out = make(model, "speaker");
@@ -245,7 +245,7 @@ describe("refusal reasons in words", () => {
     expect(model.connect(end(mixer, 1), end(out)).status).toBe("accepted");
     const second = make(model, "source");
     const outcome = createDefaultConnectionPolicy().evaluate(
-      { from: end(second), to: end(out) },
+      { ends: [end(second), end(out)] },
       model.reader,
     );
     expect(code(outcome)).toBe("capacity-exhausted");
@@ -258,7 +258,7 @@ describe("refusal reasons in words", () => {
   it("a direction mismatch names both ports and both nodes in words", () => {
     const { model, mixer, out } = labelled();
     const outcome = createDefaultConnectionPolicy().evaluate(
-      { from: end(mixer, 0), to: end(out) },
+      { ends: [end(mixer, 0), end(out)] },
       model.reader,
     );
     expect(code(outcome)).toBe("direction-mismatch");
@@ -273,7 +273,7 @@ describe("refusal reasons in words", () => {
     const dst = make(model, "sink");
     expect(model.connect(end(src), end(dst)).status).toBe("accepted");
     const outcome = createDefaultConnectionPolicy().evaluate(
-      { from: end(make(model, "source")), to: end(dst) },
+      { ends: [end(make(model, "source")), end(dst)] },
       model.reader,
     );
     expect(message(outcome)).toBe(
@@ -291,7 +291,7 @@ describe("connection kind from the ports", () => {
     const src = make(model, "source");
     const dst = make(model, "sink");
     const outcome = createDefaultConnectionPolicy().evaluate(
-      { from: end(src), to: end(dst) },
+      { ends: [end(src), end(dst)] },
       model.reader,
     );
     expect(kindOfPlan(outcome)).toBe("default");
@@ -303,7 +303,7 @@ describe("connection kind from the ports", () => {
     const dst = make(model, "sink");
     const outcome = createDefaultConnectionPolicy({
       kindOf: kindFromSharedType,
-    }).evaluate({ from: end(src), to: end(dst) }, model.reader);
+    }).evaluate({ ends: [end(src), end(dst)] }, model.reader);
     expect(kindOfPlan(outcome)).toBe("signal");
   });
 
@@ -317,7 +317,7 @@ describe("connection kind from the ports", () => {
         asked += 1;
         return "other";
       },
-    }).evaluate({ from: end(src), to: end(dst), kind: "power" }, model.reader);
+    }).evaluate({ ends: [end(src), end(dst)], kind: "power" }, model.reader);
     expect(kindOfPlan(outcome)).toBe("power");
     expect(asked).toBe(0);
   });
@@ -332,7 +332,7 @@ describe("connection kind from the ports", () => {
         seen.push(from.direction, to.direction);
         return "x";
       },
-    }).evaluate({ from: end(dst), to: end(src) }, model.reader);
+    }).evaluate({ ends: [end(dst), end(src)] }, model.reader);
     expect(seen).toEqual(["output", "input"]);
   });
 
@@ -346,7 +346,7 @@ describe("connection kind from the ports", () => {
         asked += 1;
         return "x";
       },
-    }).evaluate({ from: end(a), to: end(b) }, model.reader);
+    }).evaluate({ ends: [end(a), end(b)] }, model.reader);
     expect(outcome.kind).toBe("reject");
     expect(asked).toBe(0);
   });

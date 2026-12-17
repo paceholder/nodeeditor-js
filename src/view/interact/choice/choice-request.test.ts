@@ -3,8 +3,10 @@ import { type ChoiceAlternative, nodeId, portId } from "../../../core/index.js";
 import { choiceOptions } from "./choice-request.js";
 
 const plan = (kind: string) => ({
-  from: { node: nodeId("a"), port: portId("aR") },
-  to: { node: nodeId("b"), port: portId("bL") },
+  ends: [
+    { node: nodeId("a"), port: portId("aR") },
+    { node: nodeId("b"), port: portId("bL") },
+  ] as const,
   connectionKind: kind,
   auxiliary: [],
 });

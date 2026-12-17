@@ -7,6 +7,7 @@
  * detaching a wire changes the capacity and duplicate rules of those ports.
  */
 import type { Endpoint } from "../../data/model/records.js";
+import { movedEnds } from "../../data/patch/moved-ends.js";
 import type { Patch } from "../../data/patch/types.js";
 
 export interface TouchedEntities {
@@ -31,13 +32,10 @@ export function touchedBy(patch: Patch): TouchedEntities {
     } else if (op.entity === "group") {
       // Groups never bear on a connection verdict.
     } else if (op.op === "update") {
-      endpoint(op.fields.from?.old);
-      endpoint(op.fields.from?.new);
-      endpoint(op.fields.to?.old);
-      endpoint(op.fields.to?.new);
+      const moved = movedEnds(op.fields.ends);
+      for (const e of [...moved.old, ...moved.new]) endpoint(e);
     } else {
-      endpoint(op.record.from);
-      endpoint(op.record.to);
+      for (const e of op.record.ends) endpoint(e);
     }
   }
   return { nodes, ports };

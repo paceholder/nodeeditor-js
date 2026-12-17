@@ -38,27 +38,27 @@ const pts = (list: readonly [number, number][]): Point<W>[] =>
 
 /** Route both ways: the pins reverse with the ends. */
 function both(
-  from: RouteEnd,
-  to: RouteEnd,
+  first: RouteEnd,
+  second: RouteEnd,
   constraints: readonly RouteConstraint[],
 ) {
-  const forward = router.route({ from, to, constraints });
+  const forward = router.route({ first, second, constraints });
   const back = router.route({
-    from: to,
-    to: from,
+    first: second,
+    second: first,
     constraints: [...constraints].reverse(),
   });
   return { forward, back };
 }
 
 function check(
-  from: RouteEnd,
-  to: RouteEnd,
+  first: RouteEnd,
+  second: RouteEnd,
   constraints: readonly RouteConstraint[],
   vertices: readonly [number, number][],
   realized: readonly number[],
 ) {
-  const { forward, back } = both(from, to, constraints);
+  const { forward, back } = both(first, second, constraints);
   expect(verticesOf(forward.path)).toEqual(pts(vertices));
   expect(forward.realized).toEqual(realized);
   expect(forward.outcome.status).toBe("complete");
@@ -245,13 +245,13 @@ describe("pin routing shapes", () => {
   });
 
   it("constraints of a router that ignores them leave routing unchanged when empty", () => {
-    const plain = router.route({ from: A, to: B, constraints: [] });
+    const plain = router.route({ first: A, second: B, constraints: [] });
     expect(plain.realized).toBeUndefined();
   });
 
   it("a pinned route that crosses its own node is complete and clear of nothing", () => {
     const level = end(w(200, 0), LEFT, box(200, -30, 100, 60));
-    const r = router.route({ from: A, to: level, constraints: [V(-50)] });
+    const r = router.route({ first: A, second: level, constraints: [V(-50)] });
     expect(verticesOf(r.path)).toEqual(
       pts([
         [0, 0],

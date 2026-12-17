@@ -128,13 +128,15 @@ export function remapRecords(
     };
     return { node, ports };
   });
-  const connections = snapshot.connections.map((c) => {
+  const connections = snapshot.connections.map((c): ConnectionRecord => {
     const record = connectionToRecord(c);
     return {
       ...record,
       id: need(maps.connections.get(c.id)),
-      from: need(remapEndpoint(c.from, maps)),
-      to: need(remapEndpoint(c.to, maps)),
+      ends: [
+        need(remapEndpoint(c.ends[0], maps)),
+        need(remapEndpoint(c.ends[1], maps)),
+      ],
       // Pinned segments move with the placement so the copy keeps its shape.
       ...(record.route
         ? { route: translateConstraints(record.route, delta.x, delta.y) }

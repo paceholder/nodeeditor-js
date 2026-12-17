@@ -24,21 +24,21 @@ export function makeModel(options: GraphModelOptions = {}): GraphModel {
       type: "source",
       label: "Source",
       defaultSize: size,
-      ports: () => [{ direction: "output", typeKey: "signal" }],
+      ports: () => [{ direction: "output", type: "signal" }],
     });
     registry.register({
       type: "sink",
       label: "Sink",
       defaultSize: size,
-      ports: () => [{ direction: "input", typeKey: "signal" }],
+      ports: () => [{ direction: "input", type: "signal" }],
     });
     registry.register({
       type: "pipe",
       label: "Pipe",
       defaultSize: size,
       ports: () => [
-        { direction: "undirected", typeKey: "hydraulic" },
-        { direction: "undirected", typeKey: "hydraulic" },
+        { direction: "undirected", type: "hydraulic" },
+        { direction: "undirected", type: "hydraulic" },
       ],
     });
     registry.register({
@@ -46,8 +46,8 @@ export function makeModel(options: GraphModelOptions = {}): GraphModel {
       label: "Shaft",
       defaultSize: size,
       ports: () => [
-        { direction: "undirected", typeKey: "mechanical" },
-        { direction: "undirected", typeKey: "mechanical" },
+        { direction: "undirected", type: "mechanical" },
+        { direction: "undirected", type: "mechanical" },
       ],
     });
   }

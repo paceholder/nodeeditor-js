@@ -35,7 +35,7 @@ describe("duplicate", () => {
     expect(nodes).toHaveLength(2);
     expect(connections).toHaveLength(1);
     const c = connections[0] && model.reader.getConnection(connections[0]);
-    expect([c?.from.node, c?.to.node]).toEqual(nodes);
+    expect([c?.ends[0].node, c?.ends[1].node]).toEqual(nodes);
     for (const n of before.nodes) expect(model.reader.getNode(n.id)).toBe(n);
     for (const x of before.connections)
       expect(model.reader.getConnection(x.id)).toBe(x);
@@ -52,9 +52,9 @@ describe("duplicate", () => {
       node: a.node,
       affected: "reject",
       ports: [
-        { id: p2, direction: "undirected", typeKey: "hydraulic" },
-        { direction: "undirected", typeKey: "hydraulic", label: "tap" },
-        { id: p1, direction: "undirected", typeKey: "hydraulic" },
+        { id: p2, direction: "undirected", type: "hydraulic" },
+        { direction: "undirected", type: "hydraulic", label: "tap" },
+        { id: p1, direction: "undirected", type: "hydraulic" },
       ],
     });
     model.execute({
@@ -84,8 +84,8 @@ describe("duplicate", () => {
     );
     for (const p of copyPorts) expect(original?.ports).not.toContain(p.id);
     const [link] = copyA ? model.reader.connectionsOfNode(copyA.id) : [];
-    expect(link?.from).toEqual({ node: copyA?.id, port: copyA?.ports[1] });
-    expect(link?.to.node).toBe(copyB?.id);
+    expect(link?.ends[0]).toEqual({ node: copyA?.id, port: copyA?.ports[1] });
+    expect(link?.ends[1].node).toBe(copyB?.id);
   });
 
   it("duplicate and paste of the same selection give equal patches apart from labels", () => {

@@ -120,8 +120,7 @@ export function createConnectionChoice(
     }
     const command: Command = {
       kind: "connect",
-      from: request.source,
-      to: request.target,
+      ends: [request.source, request.target],
       connectionKind: option.connectionKind,
       choice: option.key,
     };

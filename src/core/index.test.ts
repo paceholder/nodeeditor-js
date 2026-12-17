@@ -58,8 +58,10 @@ describe("core entry", () => {
     const alt: core.ConnectionAlternative = {
       key: "fast",
       label: "Fast",
-      from: { node: core.nodeId("n1"), port: core.portId("p1") },
-      to: { node: core.nodeId("n2"), port: core.portId("p2") },
+      ends: [
+        { node: core.nodeId("n1"), port: core.portId("p1") },
+        { node: core.nodeId("n2"), port: core.portId("p2") },
+      ],
       connectionKind: "fast",
       auxiliary: [],
     };

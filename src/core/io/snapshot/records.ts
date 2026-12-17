@@ -28,7 +28,7 @@ export function portToRecord(port: PortSnapshot, owner: string): PortRecord {
     id: portId(port.id),
     node: nodeId(owner),
     direction: port.direction,
-    typeKey: port.typeKey,
+    type: port.type,
     limit: port.limit ?? "unlimited",
     ...(port.label === undefined ? {} : { label: port.label }),
     ...(port.placement === undefined
@@ -93,8 +93,10 @@ export function connectionToRecord(c: ConnectionSnapshot): ConnectionRecord {
   return {
     id: connectionId(c.id),
     kind: c.kind ?? "default",
-    from: { node: nodeId(c.from.node), port: portId(c.from.port) },
-    to: { node: nodeId(c.to.node), port: portId(c.to.port) },
+    ends: [
+      { node: nodeId(c.ends[0].node), port: portId(c.ends[0].port) },
+      { node: nodeId(c.ends[1].node), port: portId(c.ends[1].port) },
+    ],
     ...routeField(c.route),
   };
 }
@@ -103,7 +105,7 @@ export function portToSnapshot(port: PortRecord): PortSnapshot {
   return {
     id: port.id,
     direction: port.direction,
-    typeKey: port.typeKey,
+    type: port.type,
     ...(port.limit === "unlimited" ? {} : { limit: port.limit }),
     ...(port.label === undefined ? {} : { label: port.label }),
     ...(port.placement === undefined
@@ -152,8 +154,10 @@ export function connectionToSnapshot(c: ConnectionRecord): ConnectionSnapshot {
   return {
     id: c.id,
     ...(c.kind === "default" ? {} : { kind: c.kind }),
-    from: { node: c.from.node, port: c.from.port },
-    to: { node: c.to.node, port: c.to.port },
+    ends: [
+      { node: c.ends[0].node, port: c.ends[0].port },
+      { node: c.ends[1].node, port: c.ends[1].port },
+    ],
     ...routeField(c.route),
   };
 }

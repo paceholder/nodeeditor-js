@@ -16,6 +16,7 @@ import type { NodeId } from "../../base/ids/ids.js";
 import type { Rejection } from "../../base/result.js";
 import type { GraphReader } from "../../data/model/reader.js";
 import type { CapabilityAction, NodeRecord } from "../../data/model/records.js";
+import { movedEnds } from "../../data/patch/moved-ends.js";
 import type { NodeFieldChanges, PatchOp } from "../../data/patch/types.js";
 import type { PatchValidator } from "../../data/patch/validator.js";
 import { coveredFields } from "./compound-fields.js";
@@ -142,16 +143,13 @@ class Checker {
       return undefined;
     };
     if (op.op === "add")
-      return attach("connect", op.record.from.node, op.record.to.node);
+      return attach("connect", ...op.record.ends.map((e) => e.node));
     if (op.op === "remove")
-      return attach("disconnect", op.record.from.node, op.record.to.node);
-    const { from, to } = op.fields;
-    const oldEnds = [from?.old?.node, to?.old?.node].flatMap((n) =>
-      n ? [n] : [],
-    );
-    const newEnds = [from?.new?.node, to?.new?.node].flatMap((n) =>
-      n ? [n] : [],
-    );
+      return attach("disconnect", ...op.record.ends.map((e) => e.node));
+    // Only the ends that move detach from one node and attach to another.
+    const moved = movedEnds(op.fields.ends);
+    const oldEnds = moved.old.map((e) => e.node);
+    const newEnds = moved.new.map((e) => e.node);
     return attach("disconnect", ...oldEnds) ?? attach("connect", ...newEnds);
   }
 }

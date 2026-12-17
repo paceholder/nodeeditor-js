@@ -15,7 +15,7 @@ export interface SymbolType {
 // The side it sits on gives its direction, which decides what it lines up with.
 const port = (x: number, y: number): PortSpec => ({
   direction: "undirected",
-  typeKey: "pipe",
+  type: "pipe",
   placement: { x, y },
 });
 

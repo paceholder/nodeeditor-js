@@ -24,7 +24,8 @@ function twoKindsIntoB(): ConnectionPolicy {
   return {
     evaluate(proposal, graph) {
       const outcome = base.evaluate(proposal, graph);
-      if (outcome.kind !== "accept" || proposal.to.node !== "b") return outcome;
+      if (outcome.kind !== "accept" || proposal.ends[1].node !== "b")
+        return outcome;
       const kind = proposal.choice ?? proposal.kind;
       if (kind !== undefined) {
         return {

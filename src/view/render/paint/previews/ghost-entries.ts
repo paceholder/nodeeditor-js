@@ -47,11 +47,12 @@ function ghostPins(
   source: GhostSource,
 ): readonly RouteConstraint[] {
   const route = e.record.route ?? [];
-  const a = changed.get(e.record.from.node);
-  const b = changed.get(e.record.to.node);
+  const [first, second] = e.record.ends;
+  const a = changed.get(first.node);
+  const b = changed.get(second.node);
   const was = (n: string) => source.scene.node(n as NodeId)?.record.position;
-  const wasA = was(e.record.from.node);
-  const wasB = was(e.record.to.node);
+  const wasA = was(first.node);
+  const wasB = was(second.node);
   if (route.length === 0 || !a || !b || !wasA || !wasB) return route;
   const dx = (a.record.position.x - wasA.x + b.record.position.x - wasB.x) / 2;
   const dy = (a.record.position.y - wasA.y + b.record.position.y - wasB.y) / 2;
@@ -71,12 +72,13 @@ function ghostConnection(
       ? { position: a.position, normal: a.normal, body: entry.bodyBounds }
       : undefined;
   };
-  const from = end(e.record.from.node, e.record.from.port);
-  const to = end(e.record.to.node, e.record.to.port);
-  if (!from || !to) return undefined;
+  const [firstEnd, secondEnd] = e.record.ends;
+  const first = end(firstEnd.node, firstEnd.port);
+  const second = end(secondEnd.node, secondEnd.port);
+  if (!first || !second) return undefined;
   const { path, outcome, realized } = source.routes
     .get(e.record.kind)
-    .route({ from, to, constraints: pins });
+    .route({ first, second, constraints: pins });
   const { realized: _stale, ...rest } = e;
   return {
     ...rest,

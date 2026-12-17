@@ -36,8 +36,8 @@ function expectConnectsTo(
   mouse(view).drag([120, 100], [300, 100]);
   const connections = model.reader.connections();
   expect(connections).toHaveLength(1);
-  expect(connections[0]?.from.port).toBe("aR");
-  expect(connections[0]?.to.port).toBe(target);
+  expect(connections[0]?.ends[0].port).toBe("aR");
+  expect(connections[0]?.ends[1].port).toBe(target);
 }
 
 function box(width: number, height: number, style = ""): HTMLElement {

@@ -149,7 +149,7 @@ describe("a reconnect yields to changes of its entities (gestures yield to any c
 
   it("a local edit of the dragged connection cancels with entity-changed and commits nothing on release", () => {
     const h = reconnecting();
-    h.model.reconnect(W, "to", { node: nodeId("d"), port: portId("dL") });
+    h.model.reconnect(W, "second", { node: nodeId("d"), port: portId("dL") });
     expect(h.cancellations.map((c) => c.reason)).toEqual(["entity-changed"]);
     h.up({ x: 200, y: 100 });
     expect(h.log.commits).toEqual([]);
@@ -166,7 +166,7 @@ describe("a reconnect yields to changes of its entities (gestures yield to any c
       connections: [["w", "a", "aR", "b", "bL"]],
       options: { reconnect: {} },
     });
-    h.model.reconnect(W, "to", { node: nodeId("d"), port: portId("dL") });
+    h.model.reconnect(W, "second", { node: nodeId("d"), port: portId("dL") });
     h.selection.replace([connectionKey(W)]);
     h.down({ x: 360, y: 10 });
     h.move({ x: 405, y: 20 });

@@ -272,7 +272,7 @@ export function createGraphStructure(
         if (!nodes.get(port.node)?.ports.includes(port.id))
           bad(`port ${id} has no owning node entry`);
       } else if (conn) {
-        for (const e of [conn.from, conn.to]) {
+        for (const e of conn.ends) {
           if (!nodes.has(e.node) || ports.get(e.port)?.node !== e.node) {
             bad(`connection ${id} has a dangling endpoint`);
           }

@@ -38,8 +38,8 @@ async function setup() {
       label: type,
       defaultSize: size,
       ports: () => [
-        { direction: "input", placement: left, typeKey: "pipe" },
-        { direction: "output", placement: right, typeKey: "pipe" },
+        { direction: "input", placement: left, type: "pipe" },
+        { direction: "output", placement: right, type: "pipe" },
       ],
     });
   }
@@ -47,7 +47,7 @@ async function setup() {
     type: "controller",
     label: "Controller",
     defaultSize: { width: 150, height: 110 },
-    ports: () => [{ direction: "input", typeKey: "pipe", label: "feed" }],
+    ports: () => [{ direction: "input", type: "pipe", label: "feed" }],
   });
   model.createNode(
     "pump",

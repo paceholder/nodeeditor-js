@@ -35,7 +35,7 @@ export function backendRegistry(): NodeTypeRegistry {
 const portOf = (pin: StoredPin) => ({
   id: pin.id,
   direction: pin.dir === "in" ? ("input" as const) : ("output" as const),
-  typeKey: "flow",
+  type: "flow",
 });
 
 export function toSnapshot(doc: BackendDocument): GraphSnapshot {
@@ -54,8 +54,10 @@ export function toSnapshot(doc: BackendDocument): GraphSnapshot {
     // A link runs from an output pin (`a`) to an input pin (`b`).
     connections: doc.links.map((l) => ({
       id: l.id,
-      from: { node: l.a.node, port: l.a.pin },
-      to: { node: l.b.node, port: l.b.pin },
+      ends: [
+        { node: l.a.node, port: l.a.pin },
+        { node: l.b.node, port: l.b.pin },
+      ],
     })),
   };
 }

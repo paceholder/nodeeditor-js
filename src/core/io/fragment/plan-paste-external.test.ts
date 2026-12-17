@@ -60,8 +60,8 @@ describe("external references on paste", () => {
     );
     const copy = plan.effects.created.nodes[0];
     const [c] = copy ? model.reader.connectionsOfNode(copy) : [];
-    expect(c?.from).toEqual(end(source));
-    expect(c?.to.node).toBe(copy);
+    expect(c?.ends[0]).toEqual(end(source));
+    expect(c?.ends[1].node).toBe(copy);
     expect(model.reader.connectionsOfPort(end(source).port)).toHaveLength(2);
     expect(model.historyState().canUndo).toBe(true);
     model.undo();

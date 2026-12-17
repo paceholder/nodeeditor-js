@@ -29,11 +29,11 @@ function manual() {
 /** What a tool does: request the verdict for the plan the base policy gives. */
 function request(
   model: GraphModel,
-  from: ReturnType<typeof end>,
-  to: typeof from,
+  first: ReturnType<typeof end>,
+  second: typeof first,
 ) {
   const outcome = createDefaultConnectionPolicy().evaluate(
-    { from, to },
+    { ends: [first, second] },
     model.reader,
   );
   if (outcome.kind !== "accept") throw new Error(outcome.kind);
@@ -78,7 +78,7 @@ describe("the model owns the verdict cache", () => {
     calls[0]?.answer({ valid: true });
     await answer;
     const probe = () =>
-      model.can({ kind: "connect", from: end(src), to: end(dst) });
+      model.can({ kind: "connect", ends: [end(src), end(dst)] });
     expect(probe().available).toBe(true);
     model.moveNodes([{ node: unrelated.node, position: { x: 310, y: 0 } }]);
     expect(probe().available).toBe(true);

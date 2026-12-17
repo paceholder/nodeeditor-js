@@ -49,7 +49,11 @@ describe("routes between ports that levelling and port snapping bring together (
   for (const [kind, router] of routers) {
     for (const [name, from, to] of pairs) {
       it(`${kind} router: ${name} gives a finite path`, () => {
-        const route = router.route({ from, to, constraints: [] });
+        const route = router.route({
+          first: from,
+          second: to,
+          constraints: [],
+        });
         expect(isFinitePath(route.path)).toBe(true);
       });
     }
@@ -57,14 +61,22 @@ describe("routes between ports that levelling and port snapping bring together (
 
   it("an orthogonal route between facing, levelled ports is one straight segment", () => {
     const [, from, to] = pairs[0] as (typeof pairs)[number];
-    const route = createOrthogonalRouter().route({ from, to, constraints: [] });
+    const route = createOrthogonalRouter().route({
+      first: from,
+      second: to,
+      constraints: [],
+    });
     expect(route.path.kind).toBe("polyline");
     if (route.path.kind === "polyline") expect(route.path.via).toEqual([]);
   });
 
   it("an orthogonal route between levelled ports that do not face detours instead of overlapping", () => {
     const [, from, to] = pairs[1] as (typeof pairs)[number];
-    const route = createOrthogonalRouter().route({ from, to, constraints: [] });
+    const route = createOrthogonalRouter().route({
+      first: from,
+      second: to,
+      constraints: [],
+    });
     expect(route.outcome.status).toBe("complete");
     if (route.path.kind === "polyline")
       expect(route.path.via.length).toBeGreaterThan(0);
@@ -73,7 +85,9 @@ describe("routes between ports that levelling and port snapping bring together (
   it("coinciding facing ports: straight and orthogonal paths have no extent, the Bezier path doubles back along the line", () => {
     const [, from, to] = pairs[3] as (typeof pairs)[number];
     for (const [kind, router] of routers) {
-      const b = pathBounds(router.route({ from, to, constraints: [] }).path);
+      const b = pathBounds(
+        router.route({ first: from, second: to, constraints: [] }).path,
+      );
       expect(b.h, kind).toBeCloseTo(0, 9);
       if (kind === "bezier") expect(b.w).toBeGreaterThan(1);
       else expect(b.w, kind).toBe(0);

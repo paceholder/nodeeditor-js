@@ -98,8 +98,8 @@ function segmentCrosses(
 function hasCrossingConnection(snap: GraphSnapshot, box: Box): boolean {
   const at = new Map(snap.nodes.map((n) => [n.id, n.position]));
   return snap.connections.some((c) => {
-    const a = at.get(c.from.node);
-    const b = at.get(c.to.node);
+    const a = at.get(c.ends[0].node);
+    const b = at.get(c.ends[1].node);
     if (!a || !b) return false;
     return (
       !inside(box, a.x, a.y) &&

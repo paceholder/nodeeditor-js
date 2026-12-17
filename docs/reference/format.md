@@ -29,14 +29,14 @@ This section answers which fields a snapshot has and which rules they follow.
       "size": { "width": 40, "height": 20 },
       "title": "Inlet",
       "ports": [
-        { "id": "p1", "direction": "undirected", "typeKey": "hydraulic" },
-        { "id": "p2", "direction": "undirected", "typeKey": "hydraulic" }
+        { "id": "p1", "direction": "undirected", "type": "hydraulic" },
+        { "id": "p2", "direction": "undirected", "type": "hydraulic" }
       ],
       "payload": { "length": 2 }
     }
   ],
   "connections": [
-    { "id": "c1", "from": { "node": "n1", "port": "p2" }, "to": { "node": "n2", "port": "p3" } }
+    { "id": "c1", "ends": [{ "node": "n1", "port": "p2" }, { "node": "n2", "port": "p3" }] }
   ]
 }
 ```
@@ -50,8 +50,8 @@ do not repeat their `node` field.
 | --- | --- | --- |
 | snapshot | `format`, `version`, `nodes`, `connections` | `idCounters`, `groups` (omitted when empty); reserved `assemblies`, `references`, `routes` |
 | node | `id`, `type`, `position`, `size`, `ports`, `payload` | `rotation` (0), `mirrored` (false), `z` (0), `title`, `status`, `capabilities`, `group` |
-| port | `id`, `direction`, `typeKey` | `limit` ("unlimited"), `label`, `placement` |
-| connection | `id`, `from`, `to` | `kind` ("default"), `route` (omitted when empty) |
+| port | `id`, `direction`, `type` | `limit` ("unlimited"), `label`, `placement` |
+| connection | `id`, `ends` (two endpoints, in the order drawn) | `kind` ("default"), `route` (omitted when empty) |
 | group | `id`, `title` | `locked` (false), `pinned` (false), `style` |
 
 Rules:
@@ -68,7 +68,7 @@ Rules:
   `unsupported-section`.
 - `route` is an ordered list of pinned segments, `{ "kind": "segment", "orientation":
   "horizontal" | "vertical", "at": <finite number> }`, in world coordinates from the
-  `from` end. An unknown kind or orientation or a non-finite `at` fails the
+  first end. An unknown kind or orientation or a non-finite `at` fails the
   load naming the connection, an `at` outside plus or minus 1e7 fails with
   `out-of-range`, and a route holds at most 256 entries (`maxRouteConstraints`), counted
   before any entry is read. The field is additive, so the format version stays 1.
@@ -289,8 +289,8 @@ marker (`FRAGMENT_FORMAT`, `"@paceholder/nodeeditor-js/fragment"`) and version (
 { "format": "@paceholder/nodeeditor-js/fragment", "version": 1,
   "fragment": { "format": "@paceholder/nodeeditor-js/graph", "version": 1,
                 "nodes": [...], "connections": [...] },
-  "external": [ { "id": "c7", "from": { "node": "n3", "port": "p9" },
-                  "to": { "node": "n5", "port": "p2" } } ] }
+  "external": [ { "id": "c7", "ends": [{ "node": "n3", "port": "p9" },
+                                       { "node": "n5", "port": "p2" }] } ] }
 ```
 
 - `fragment` is an ordinary fragment snapshot: the copied nodes in paint order with their

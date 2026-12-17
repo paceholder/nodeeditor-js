@@ -78,7 +78,7 @@ describe("reconnect preview replaces the stored connection", () => {
     host.set({
       kind: "reconnect",
       connection: connectionId("c1"),
-      end: "to",
+      end: "second",
       source: { node: nodeId("a"), port: portId("aR") },
       pointer: { x: 100, y: 50 },
       target: undefined,

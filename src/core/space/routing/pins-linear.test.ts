@@ -30,7 +30,9 @@ describe("pinned orthogonal routing is linear", () => {
     const router = createOrthogonalRouter();
     const cost = (count: number) => {
       const pins = vertical(count);
-      return time(() => router.route({ from: A, to: B, constraints: pins }));
+      return time(() =>
+        router.route({ first: A, second: B, constraints: pins }),
+      );
     };
     cost(2000); // warm up
     const small = cost(2000);
@@ -42,8 +44,8 @@ describe("pinned orthogonal routing is linear", () => {
   it("the largest allowed pin count routes through the router with every pin realized", () => {
     const pins = vertical(256);
     const route = createOrthogonalRouter().route({
-      from: A,
-      to: B,
+      first: A,
+      second: B,
       constraints: pins,
     });
     expect(route.realized?.every((i) => i >= 0)).toBe(true);

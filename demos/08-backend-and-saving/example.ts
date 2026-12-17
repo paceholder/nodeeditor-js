@@ -99,8 +99,8 @@ export function mount(root: HTMLElement): () => void {
     label: "Step",
     defaultSize: { width: 140, height: 64 },
     ports: () => [
-      { direction: "input", typeKey: "flow", label: "in" },
-      { direction: "output", typeKey: "flow", label: "out" },
+      { direction: "input", type: "flow", label: "in" },
+      { direction: "output", type: "flow", label: "out" },
     ],
   });
   const backend = createFakeBackend(registry, () => settings, log);

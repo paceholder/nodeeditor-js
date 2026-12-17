@@ -96,7 +96,7 @@ export function planDelegatedDuplicate(
   const connections: ConnectionId[] = [];
   const excluded: ExcludedReference[] = [];
   for (const c of [...touched.values()].sort(order)) {
-    const internal = inSet.has(c.from.node) && inSet.has(c.to.node);
+    const internal = c.ends.every((e) => inSet.has(e.node));
     if (internal || preserve) connections.push(c.id);
     else excluded.push({ connection: c.id, reason: "external" });
   }

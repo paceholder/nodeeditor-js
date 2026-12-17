@@ -18,8 +18,7 @@ describe("one policy for all input routes", () => {
           record: {
             id: connectionId("c9"),
             kind: "default",
-            from: end(a),
-            to: end(b),
+            ends: [end(a), end(b)],
           },
         },
       ],
@@ -44,8 +43,7 @@ describe("one policy for all input routes", () => {
           record: {
             id: connectionId("c9"),
             kind: "default",
-            from: end(dst),
-            to: end(src),
+            ends: [end(dst), end(src)],
           },
         },
       ],
@@ -66,7 +64,7 @@ describe("one policy for all input routes", () => {
           op: "update",
           entity: "port",
           id: port,
-          fields: { typeKey: { old: "mechanical", new: "thermal" } },
+          fields: { type: { old: "mechanical", new: "thermal" } },
         },
       ],
     });
@@ -82,7 +80,7 @@ describe("commit-time revalidation", () => {
     const a = make(model, "source");
     const b = make(model, "source");
     const dst = make(model, "sink");
-    const plan = model.plan({ kind: "connect", from: end(a), to: end(dst) });
+    const plan = model.plan({ kind: "connect", ends: [end(a), end(dst)] });
     expect(plan.kind).toBe("ready");
     // Another edit fills the input first (a different connection ID, as a second client would).
     const filler = model.submit({
@@ -93,8 +91,7 @@ describe("commit-time revalidation", () => {
           record: {
             id: connectionId("c50"),
             kind: "default",
-            from: end(b),
-            to: end(dst),
+            ends: [end(b), end(dst)],
           },
         },
       ],
@@ -114,14 +111,13 @@ describe("app policy", () => {
     const fallback = createDefaultConnectionPolicy();
     const policy: ConnectionPolicy = {
       evaluate(p, graph) {
-        const a = graph.getPort(p.from.port);
-        const b = graph.getPort(p.to.port);
-        if (a?.typeKey === "signal" && b?.typeKey === "hydraulic") {
+        const a = graph.getPort(p.ends[0].port);
+        const b = graph.getPort(p.ends[1].port);
+        if (a?.type === "signal" && b?.type === "hydraulic") {
           return {
             kind: "accept",
             plan: {
-              from: p.from,
-              to: p.to,
+              ends: p.ends,
               connectionKind: "default",
               auxiliary: [],
             },
@@ -144,8 +140,10 @@ describe("app policy", () => {
 
 describe("structured policy outcomes", () => {
   const plan = (n: number) => ({
-    from: { node: `n${n}`, port: `p${n}` } as never,
-    to: { node: "n9", port: "p9" } as never,
+    ends: [
+      { node: `n${n}`, port: `p${n}` } as never,
+      { node: "n9", port: "p9" } as never,
+    ] as const,
     connectionKind: "default",
     auxiliary: [],
   });
@@ -187,7 +185,7 @@ describe("structured policy outcomes", () => {
     expect(result).toEqual({
       status: "unverified",
       reason: "validator offline",
-      missing: [{ from: end(a), to: end(b), kind: "default" }],
+      missing: [{ ends: [end(a), end(b)], kind: "default" }],
     });
     expect(model.reader.connections()).toEqual([]);
   });
@@ -208,8 +206,7 @@ describe("structured policy outcomes", () => {
             record: {
               id: connectionId("c9"),
               kind: "default",
-              from: end(a),
-              to: end(b),
+              ends: [end(a), end(b)],
             },
           },
         ],

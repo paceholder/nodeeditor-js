@@ -21,9 +21,11 @@ export interface RouteEnd {
 }
 
 export interface RouteInput {
-  readonly from: RouteEnd;
-  readonly to: RouteEnd;
-  /** The connection's route constraints in walk order; empty when none. */
+  /** The connection's first end. */
+  readonly first: RouteEnd;
+  /** The connection's second end. */
+  readonly second: RouteEnd;
+  /** The connection's route constraints from the first end to the second; empty when none. */
   readonly constraints: readonly RouteConstraint[];
 }
 

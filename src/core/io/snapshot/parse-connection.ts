@@ -15,7 +15,7 @@ function endpoint(
   value: unknown,
   path: string,
   sink: ErrorSink,
-): ConnectionSnapshot["from"] | undefined {
+): ConnectionSnapshot["ends"][0] | undefined {
   if (!isObj(value)) {
     sink.add(
       "invalid-shape",
@@ -42,6 +42,21 @@ function endpoint(
     }
   }
   return node === undefined || port === undefined ? undefined : { node, port };
+}
+
+/** The two ends: a list of exactly two endpoints, in the order drawn. */
+function parseEnds(
+  value: unknown,
+  path: string,
+  sink: ErrorSink,
+): ConnectionSnapshot["ends"] | undefined {
+  if (!Array.isArray(value) || value.length !== 2) {
+    sink.add("invalid-shape", "Ends must be a list of two endpoints", path);
+    return undefined;
+  }
+  const first = endpoint(value[0], `${path}[0]`, sink);
+  const second = endpoint(value[1], `${path}[1]`, sink);
+  return first && second ? [first, second] : undefined;
 }
 
 const CONSTRAINT_KEYS = ["kind", "orientation", "at"] as const;
@@ -99,14 +114,13 @@ export function parseConnection(
     return undefined;
   }
   const before = sink.count();
-  onlyKeys(raw, ["id", "kind", "from", "to", "route"], path, sink);
+  onlyKeys(raw, ["id", "kind", "ends", "route"], path, sink);
   const id = reqStr(raw, "id", path, sink);
   if (id !== undefined && !isWellFormedId(id)) {
     sink.add("malformed-id", "Connection ID is malformed", `${path}.id`, [id]);
   }
   const kind = optStr(raw, "kind", path, sink);
-  const from = endpoint(raw.from, `${path}.from`, sink);
-  const to = endpoint(raw.to, `${path}.to`, sink);
+  const ends = parseEnds(raw.ends, `${path}.ends`, sink);
   const route = parseRoute(
     raw.route,
     `${path}.route`,
@@ -114,13 +128,11 @@ export function parseConnection(
     Math.min(limits.maxRouteConstraints, MAX_ROUTE_CONSTRAINTS),
     sink,
   );
-  if (sink.count() > before || id === undefined || !from || !to)
-    return undefined;
+  if (sink.count() > before || id === undefined || !ends) return undefined;
   const connection: ConnectionSnapshot = {
     id,
     ...(kind === undefined ? {} : { kind }),
-    from,
-    to,
+    ends,
     ...(route === undefined ? {} : { route }),
   };
   const checked = validateConnectionRecord(connectionToRecord(connection));

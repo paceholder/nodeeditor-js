@@ -64,12 +64,12 @@ const LEVEL_COLOUR = "#3d8bd9";
 
 const port = (
   direction: "input" | "output",
-  typeKey: string,
+  type: string,
   label?: string,
   placement?: { x: number; y: number },
 ): PortSpec => ({
   direction,
-  typeKey,
+  type,
   ...(label === undefined ? {} : { label }),
   ...(placement === undefined ? {} : { placement }),
 });
@@ -170,18 +170,20 @@ export function mount(root: HTMLElement): () => void {
     return id;
   };
   // Wire the first free output of `from` to the input of `to` with the same port type.
-  const wire = (from: NodeId, to: NodeId, typeKey = "flow") => {
+  const wire = (from: NodeId, to: NodeId, type = "flow") => {
     const out = model.reader
       .portsOf(from)
-      .find((p) => p.direction === "output" && p.typeKey === typeKey);
+      .find((p) => p.direction === "output" && p.type === type);
     const into = model.reader
       .portsOf(to)
-      .find((p) => p.direction === "input" && p.typeKey === typeKey);
+      .find((p) => p.direction === "input" && p.type === type);
     if (!out || !into) throw new Error("no ports to wire");
     seed({
       kind: "connect",
-      from: { node: from, port: out.id },
-      to: { node: to, port: into.id },
+      ends: [
+        { node: from, port: out.id },
+        { node: to, port: into.id },
+      ],
     });
   };
 
@@ -207,12 +209,12 @@ export function mount(root: HTMLElement): () => void {
 
   // The toy simulation: with the pump running, the product level is the pump speed times
   // the valve opening, read from the controls wired into the pump and the valve.
-  const inputOf = (target: NodeId, typeKey: string) =>
+  const inputOf = (target: NodeId, type: string) =>
     model.reader
       .portsOf(target)
-      .filter((p) => p.direction === "input" && p.typeKey === typeKey)
+      .filter((p) => p.direction === "input" && p.type === type)
       .flatMap((p) => model.reader.connectionsOfPort(p.id))
-      .map((c) => model.reader.getNode(c.from.node))[0];
+      .map((c) => model.reader.getNode(c.ends[0].node))[0];
   const productLevel = () => {
     if (!isOn(inputOf(pump, "signal"))) return 0;
     const s = levelValue(inputOf(pump, "level"));

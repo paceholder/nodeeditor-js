@@ -9,8 +9,8 @@ const UNCHECKED: RouteOutcome = { status: "complete", clearOf: "nothing" };
 
 export function createStraightRouter(): ConnectionRouter {
   return {
-    route: ({ from, to }) => ({
-      path: straightPath(from.position, to.position),
+    route: ({ first, second }) => ({
+      path: straightPath(first.position, second.position),
       outcome: UNCHECKED,
     }),
   };
@@ -19,8 +19,13 @@ export function createStraightRouter(): ConnectionRouter {
 /** Handles follow the end normals (see `bezierPath`). */
 export function createBezierRouter(): ConnectionRouter {
   return {
-    route: ({ from, to }) => ({
-      path: bezierPath(from.position, from.normal, to.position, to.normal),
+    route: ({ first, second }) => ({
+      path: bezierPath(
+        first.position,
+        first.normal,
+        second.position,
+        second.normal,
+      ),
       outcome: UNCHECKED,
     }),
   };

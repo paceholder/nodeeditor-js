@@ -49,14 +49,14 @@ async function setup(reconnect: ToolOptionsInput["reconnect"] = {}) {
   await frames();
   const ends = () => {
     const c = model.reader.getConnection(W);
-    return c && { from: c.from.port, to: c.to.port };
+    return c && { ends: [c.ends[0].port, c.ends[1].port] };
   };
   const changes: number[] = [];
   model.on("change", (e) => changes.push(e.patch.ops.length));
   return { model, view, ends, changes };
 }
 
-const ORIGINAL = { from: "aR", to: "bL" };
+const ORIGINAL = { ends: ["aR", "bL"] };
 
 describe("endpoint reconnection in a mounted view", () => {
   it("dragging the wire near its target end to a free compatible port moves the end: same ID, one history entry, undo restores", async () => {
@@ -64,7 +64,7 @@ describe("endpoint reconnection in a mounted view", () => {
     const m = mouse(view);
     m.drag([340, 250], [380, 400]);
     await frames();
-    expect(ends()).toEqual({ from: "aR", to: "eL" });
+    expect(ends()).toEqual({ ends: ["aR", "eL"] });
     expect(model.reader.connections().map((c) => c.id)).toEqual([W]);
     expect(changes).toEqual([1]);
     expect(model.historyState().undoLabel).toBe("Reconnect");

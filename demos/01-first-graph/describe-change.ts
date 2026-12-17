@@ -87,7 +87,7 @@ export function describeChange(
     return `${title(e.node)}.${port?.label ?? "port"}`;
   };
   const link = (c: ConnectionRecord) =>
-    `${endpoint(c.from)} → ${endpoint(c.to)}`;
+    `${endpoint(c.ends[0])} → ${endpoint(c.ends[1])}`;
 
   if (addedNodes.length > 0) {
     const verb = label.startsWith("Create") ? "Create" : label;

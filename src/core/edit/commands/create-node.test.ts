@@ -18,7 +18,7 @@ describe("create node at a position", () => {
     expect(second?.title).toBe("P");
     expect(second?.z).toBe((first?.z ?? 0) + 1);
     const ports = model.reader.portsOf(second?.id ?? ("" as never));
-    expect(ports.map((p) => [p.direction, p.typeKey, p.limit])).toEqual([
+    expect(ports.map((p) => [p.direction, p.type, p.limit])).toEqual([
       ["undirected", "hydraulic", "unlimited"],
       ["undirected", "hydraulic", "unlimited"],
     ]);
@@ -38,7 +38,7 @@ describe("create node at a position", () => {
       label: "T",
       defaultSize: { width: 1, height: 1 },
       createPayload: ({ position }) => ok({ at: position.x }),
-      ports: () => [{ direction: "input", typeKey: "k" }],
+      ports: () => [{ direction: "input", type: "k" }],
     });
     const model = createGraphModel({ registry });
     model.createNode("t", { x: 7, y: 0 });
@@ -202,8 +202,10 @@ describe("paste, duplicate and unavailable creation: paste fragments under a del
     expect(intent.connections).toEqual([
       {
         key: "connection-1",
-        from: { in: "fragment", node: "node-1", port: "port-2" },
-        to: { in: "fragment", node: "node-2", port: "port-3" },
+        ends: [
+          { in: "fragment", node: "node-1", port: "port-2" },
+          { in: "fragment", node: "node-2", port: "port-3" },
+        ],
       },
     ]);
     const library = new Set<string>(model.reader.ports().map((p) => p.id));
@@ -224,7 +226,7 @@ describe("paste, duplicate and unavailable creation: paste fragments under a del
     model.execute({ ...command, external: "preserve" });
     const intent = intents[0];
     if (intent?.kind !== "create-fragment") throw new Error("no fragment");
-    expect(intent.connections.map((c) => [c.from, c.to])).toEqual([
+    expect(intent.connections.map((c) => c.ends)).toEqual([
       [
         { in: "model", node: pair.a.node, port: pair.a.ports[1] },
         { in: "fragment", node: "node-1", port: "port-1" },

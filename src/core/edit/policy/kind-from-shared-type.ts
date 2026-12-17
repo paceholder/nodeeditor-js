@@ -5,6 +5,9 @@
  */
 import type { PortRecord } from "../../data/model/records.js";
 
-export function kindFromSharedType(from: PortRecord, to: PortRecord): string {
-  return from.typeKey === to.typeKey ? from.typeKey : "default";
+export function kindFromSharedType(
+  first: PortRecord,
+  second: PortRecord,
+): string {
+  return first.type === second.type ? first.type : "default";
 }

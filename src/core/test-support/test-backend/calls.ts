@@ -52,20 +52,24 @@ function opsOf(
         {
           op: "add-link",
           id: intent.connection.id,
-          a: pinOf(intent.connection.from),
-          b: pinOf(intent.connection.to),
+          a: pinOf(intent.connection.ends[0]),
+          b: pinOf(intent.connection.ends[1]),
         },
       ];
     case "disconnect":
       return [{ op: "remove-link", id: intent.connection.id }];
     case "reconnect": {
-      // Only the changed end is in the intent; the read model already shows the edit.
+      // The read model already shows the edit when the intent carries no ends.
       const now = reader.getConnection(intent.connection);
       if (!now) return "reconnect a connection that is gone";
-      const from = intent.from?.new ?? now.from;
-      const to = intent.to?.new ?? now.to;
+      const [first, second] = intent.ends?.new ?? now.ends;
       return [
-        { op: "relink", id: intent.connection, a: pinOf(from), b: pinOf(to) },
+        {
+          op: "relink",
+          id: intent.connection,
+          a: pinOf(first),
+          b: pinOf(second),
+        },
       ];
     }
     case "resize":

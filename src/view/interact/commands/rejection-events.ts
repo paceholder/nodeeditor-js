@@ -43,7 +43,7 @@ function refusal(result: ExecuteResult | SubmitResult): Rejection | undefined {
     return rejectionOf(
       "pending-validation",
       result.reason,
-      result.missing.flatMap((p) => [p.from.port, p.to.port]),
+      result.missing.flatMap((p) => p.ends.map((e) => e.port)),
     );
   }
   return undefined;

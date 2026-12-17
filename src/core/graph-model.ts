@@ -261,8 +261,7 @@ export function buildGraphModel(
         proposals.map((p) =>
           cache.request(
             {
-              from: p.from,
-              to: p.to,
+              ends: p.ends,
               connectionKind: p.kind,
               ...(p.replacing === undefined ? {} : { replacing: p.replacing }),
               auxiliary: [],

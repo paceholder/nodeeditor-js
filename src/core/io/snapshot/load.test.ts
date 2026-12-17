@@ -132,8 +132,10 @@ describe("ID counters reconciliation", () => {
     nodes[1] = { ...nodes[1], id: "n12" };
     (input.connections as Record<string, unknown>[])[0] = {
       id: "c1",
-      from: { node: "n1", port: "p2" },
-      to: { node: "n12", port: "p3" },
+      ends: [
+        { node: "n1", port: "p2" },
+        { node: "n12", port: "p3" },
+      ],
     };
     const model = makeTestModel();
     expect(loadSnapshot(model, input).ok).toBe(true);

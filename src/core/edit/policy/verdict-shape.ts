@@ -31,7 +31,11 @@ export function failure(
   message: string,
   proposal: VerdictProposal,
 ): Rejection {
-  return rejectionOf(code, message, [proposal.from.port, proposal.to.port]);
+  return rejectionOf(
+    code,
+    message,
+    proposal.ends.map((e) => e.port),
+  );
 }
 
 export function describeError(error: unknown): string {

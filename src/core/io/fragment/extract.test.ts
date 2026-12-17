@@ -42,9 +42,9 @@ describe("fragment extraction", () => {
       node: a.node,
       affected: "reject",
       ports: [
-        { id: p2, direction: "undirected", typeKey: "hydraulic" },
-        { direction: "output", typeKey: "signal", label: "extra" },
-        { id: p1, direction: "undirected", typeKey: "hydraulic" },
+        { id: p2, direction: "undirected", type: "hydraulic" },
+        { direction: "output", type: "signal", label: "extra" },
+        { id: p1, direction: "undirected", type: "hydraulic" },
       ],
     });
     const r = extractFragment(model.reader, { nodes: [a.node] });
@@ -73,7 +73,7 @@ describe("external connections are listed, not copied", () => {
     if (!r.ok) return;
     expect(r.value.fragment.fragment.connections).toEqual([]);
     expect(r.value.fragment.external.map((c) => c.id)).toEqual([ab, bc]);
-    expect(r.value.fragment.external[0]?.from.node).toBe(a.node);
+    expect(r.value.fragment.external[0]?.ends[0].node).toBe(a.node);
     expect(r.value.excluded).toEqual([
       { connection: ab, reason: "external" },
       { connection: bc, reason: "external" },

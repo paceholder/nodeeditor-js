@@ -83,7 +83,7 @@ export function boxRegistry(): NodeTypeRegistry {
     type: "box",
     label: "Box",
     defaultSize: { width: 40, height: 20 },
-    ports: () => [{ direction: "undirected", typeKey: "k" }],
+    ports: () => [{ direction: "undirected", type: "k" }],
   });
   return registry;
 }
@@ -103,7 +103,7 @@ export function backendSnapshot(
         position: { x: 0, y: 0 },
         size: { width: 40, height: 20 },
         title: "A",
-        ports: [{ id: "A.out", direction: "undirected", typeKey: "k" }],
+        ports: [{ id: "A.out", direction: "undirected", type: "k" }],
         payload: null,
       },
       {
@@ -112,15 +112,17 @@ export function backendSnapshot(
         position: { x: 100, y: 0 },
         size: { width: 40, height: 20 },
         title: "B",
-        ports: [{ id: "B.in", direction: "undirected", typeKey: "k" }],
+        ports: [{ id: "B.in", direction: "undirected", type: "k" }],
         payload: null,
       },
     ] as Record<string, unknown>[],
     connections: [
       {
         id: "AB",
-        from: { node: "A", port: "A.out" },
-        to: { node: "B", port: "B.in" },
+        ends: [
+          { node: "A", port: "A.out" },
+          { node: "B", port: "B.in" },
+        ],
       },
     ] as Record<string, unknown>[],
   };

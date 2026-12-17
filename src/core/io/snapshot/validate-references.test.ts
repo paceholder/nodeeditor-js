@@ -15,12 +15,14 @@ describe("reference validation", () => {
     nodes[1] = { ...nodes[1], id: "n1", ports: [] };
     (s.connections as Record<string, unknown>[])[0] = {
       id: "c1",
-      from: { node: "n1", port: "p2" },
-      to: { node: "n9", port: "p9" },
+      ends: [
+        { node: "n1", port: "p2" },
+        { node: "n9", port: "p9" },
+      ],
     };
     const errors = errorsOf(s);
     expect(errors.map((e) => [e.code, e.path])).toEqual([
-      ["dangling-endpoint", "connections[0].to.node"],
+      ["dangling-endpoint", "connections[0].ends[1].node"],
       ["duplicate-id", "nodes[1].id"],
     ]);
     expect(errors[1]?.entities).toEqual(["n1"]);
@@ -30,8 +32,10 @@ describe("reference validation", () => {
     const s = sampleSnapshot();
     (s.connections as Record<string, unknown>[])[0] = {
       id: "p1",
-      from: { node: "n1", port: "p2" },
-      to: { node: "n2", port: "p3" },
+      ends: [
+        { node: "n1", port: "p2" },
+        { node: "n2", port: "p3" },
+      ],
     };
     expect(errorsOf(s)[0]).toMatchObject({
       code: "duplicate-id",
@@ -43,13 +47,15 @@ describe("reference validation", () => {
     const s = sampleSnapshot();
     (s.connections as Record<string, unknown>[])[0] = {
       id: "c1",
-      from: { node: "n1", port: "p3" },
-      to: { node: "n2", port: "nope" },
+      ends: [
+        { node: "n1", port: "p3" },
+        { node: "n2", port: "nope" },
+      ],
     };
     const codes = errorsOf(s).map((e) => [e.code, e.path]);
     expect(codes).toEqual([
-      ["port-node-mismatch", "connections[0].from"],
-      ["dangling-endpoint", "connections[0].to.port"],
+      ["port-node-mismatch", "connections[0].ends[0]"],
+      ["dangling-endpoint", "connections[0].ends[1].port"],
     ]);
   });
 

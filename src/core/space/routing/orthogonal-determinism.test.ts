@@ -80,10 +80,10 @@ describe("orthogonal determinism", () => {
   it("equal inputs give identical results on a second run", () => {
     for (const router of ROUTERS) {
       const first = pairs().map(([from, to]) =>
-        router.route({ from, to, constraints: [] }),
+        router.route({ first: from, second: to, constraints: [] }),
       );
       const second = pairs().map(([from, to]) =>
-        router.route({ from, to, constraints: [] }),
+        router.route({ first: from, second: to, constraints: [] }),
       );
       expect(second).toEqual(first);
     }
@@ -92,8 +92,8 @@ describe("orthogonal determinism", () => {
   it("Swapped ends: the same vertices in reverse order and the same outcome", () => {
     for (const router of ROUTERS) {
       for (const [from, to] of pairs()) {
-        const ab = router.route({ from, to, constraints: [] });
-        const ba = router.route({ from: to, to: from, constraints: [] });
+        const ab = router.route({ first: from, second: to, constraints: [] });
+        const ba = router.route({ first: to, second: from, constraints: [] });
         expect(verticesOf(ba.path)).toEqual(verticesOf(ab.path).reverse());
         expect(ba.outcome).toEqual(ab.outcome);
         if (ab.path.kind === "polyline" && ba.path.kind === "polyline")
@@ -107,7 +107,7 @@ describe("orthogonal determinism", () => {
   it("output is finite and orthogonal for degenerate inputs", () => {
     for (const router of ROUTERS) {
       for (const [from, to] of pairs()) {
-        const r = router.route({ from, to, constraints: [] });
+        const r = router.route({ first: from, second: to, constraints: [] });
         expect(finite(r)).toBe(true);
         expect(isAxisAligned(r.path)).toBe(true);
         expect(r.path.p0).toEqual(from.position);
@@ -119,8 +119,8 @@ describe("orthogonal determinism", () => {
   it("Coincident anchors route with finite values", () => {
     const here = w(5, 5);
     const r = ROUTERS[0]?.route({
-      from: end(here, w(0, 0), { x: 0, y: 0, w: 10, h: 10 }),
-      to: end(here, w(Number.NaN, 1), undefined),
+      first: end(here, w(0, 0), { x: 0, y: 0, w: 10, h: 10 }),
+      second: end(here, w(Number.NaN, 1), undefined),
       constraints: [],
     });
     expect(r?.path).toEqual({ kind: "polyline", p0: here, via: [], p1: here });

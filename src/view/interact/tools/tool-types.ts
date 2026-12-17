@@ -251,10 +251,10 @@ export interface ToolContext {
   /** Size limits a resize of the node must respect; defaults when unknown. */
   sizeLimits(id: NodeId): ResolvedSizeLimits;
   /**
-   * The connection policy's verdict for `from` -> `to`, mapped to a presentation state.
+   * The connection policy's verdict for joining `first` to `second`, mapped to a presentation state.
    * Cached per candidate pair until the model revision changes.
    */
-  evaluateConnection(from: Endpoint, to: Endpoint): ConnectionEvaluation;
+  evaluateConnection(first: Endpoint, second: Endpoint): ConnectionEvaluation;
   /**
    * The same for moving one `end` of `connection` onto `target`: the policy sees the
    * connection as replaced, so it does not count against occupancy or duplicates.
@@ -262,7 +262,7 @@ export interface ToolContext {
    */
   evaluateReconnect(
     connection: ConnectionId,
-    end: "from" | "to",
+    end: "first" | "second",
     target: Endpoint,
   ): ConnectionEvaluation;
   /**

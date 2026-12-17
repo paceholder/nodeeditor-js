@@ -30,8 +30,8 @@ export function startingDocument(): GraphSnapshot {
     position: { x: i * 200, y: (i % 2) * 60 },
     size: { width: 140, height: 64 },
     ports: [
-      { id: next(), direction: "input", typeKey: "flow", label: "in" },
-      { id: next(), direction: "output", typeKey: "flow", label: "out" },
+      { id: next(), direction: "input", type: "flow", label: "in" },
+      { id: next(), direction: "output", type: "flow", label: "out" },
     ],
     payload: FIXED.has(title) ? { fixed: true } : null,
   }));
@@ -42,8 +42,10 @@ export function startingDocument(): GraphSnapshot {
     if (!from || !to) continue;
     connections.push({
       id: next(),
-      from: { node: from.id, port: from.ports[1]?.id ?? "" },
-      to: { node: to.id, port: to.ports[0]?.id ?? "" },
+      ends: [
+        { node: from.id, port: from.ports[1]?.id ?? "" },
+        { node: to.id, port: to.ports[0]?.id ?? "" },
+      ],
     });
   }
   return {

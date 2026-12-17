@@ -24,7 +24,7 @@ function withC(connections: readonly Record<string, unknown>[] = []) {
       type: "box",
       position: { x: 0, y: 100 },
       size: { width: 40, height: 20 },
-      ports: [{ id: "C.p", direction: "undirected", typeKey: "k" }],
+      ports: [{ id: "C.p", direction: "undirected", type: "k" }],
       payload: null,
     });
     s.connections.push(...connections);
@@ -40,7 +40,7 @@ async function approvedConnection() {
   const seededWith = seededModel({
     connectionValidator: async (request) => {
       verdicts.push(
-        `${request.proposal.from.port}-${request.proposal.to.port}`,
+        `${request.proposal.ends[0].port}-${request.proposal.ends[1].port}`,
       );
       return { valid: true };
     },
@@ -127,7 +127,7 @@ describe("client-named connections keep their IDs and conflicts roll back", () =
     backend.answer(backend.calls[0]?.operationId ?? "", { status: "accepted" });
     await flush();
     const seen = watch(model);
-    model.syncGraph(withC([{ id: "store-9", from: FROM, to: TO }]));
+    model.syncGraph(withC([{ id: "store-9", ends: [FROM, TO] }]));
     expect(seen.changes).toHaveLength(1);
     const ops = seen.changes[0]?.patch.ops ?? [];
     expect(

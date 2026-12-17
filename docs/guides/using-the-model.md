@@ -55,15 +55,15 @@ registry.register({
   label: "Pump",
   defaultSize: { width: 80, height: 40 },
   ports: () => [
-    { direction: "input", typeKey: "hydraulic", label: "in" },
-    { direction: "output", typeKey: "hydraulic", label: "out" },
+    { direction: "input", type: "hydraulic", label: "in" },
+    { direction: "output", type: "hydraulic", label: "out" },
   ],
 });
 registry.register({
   type: "sensor",
   label: "Sensor",
   defaultSize: { width: 40, height: 40 },
-  ports: () => [{ direction: "input", typeKey: "signal", label: "in" }],
+  ports: () => [{ direction: "input", type: "signal", label: "in" }],
 });
 
 const model = createGraphModel({ registry });
@@ -83,14 +83,14 @@ const lenient = createGraphModel({
 ```
 
 The default policy connects an output to an input (or undirected to undirected), requires
-equal `typeKey`s, and respects each port's attachment limit (inputs take one connection
+equal types, and respects each port's attachment limit (inputs take one connection
 by default). See the doc comment on `createDefaultConnectionPolicy` for the full rule list.
 
 Every connection has a *kind*, a string that a theme can style (colour, width, dash). It is
 `default` unless the connection is made with another kind, or the policy names one. To name
-it from the ports, give the default policy a `kindOf(from, to)`: it gets the two ports (the
-output first, for directed ports) and is asked only when the proposal names no kind.
-`kindFromSharedType` is a ready-made one: the shared `typeKey`, or `default` when the two
+it from the ports, give the default policy a `kindOf(first, second)`: it gets the two ports in the
+order of the connection's ends (the output first, for directed ports) and is asked only when the proposal names no kind.
+`kindFromSharedType` is a ready-made one: the shared `type`, or `default` when the two
 types differ.
 
 ```ts
@@ -125,8 +125,8 @@ if (made.status === "accepted") {
 
 const [a, b, s] = model.reader.nodes();   // creation order
 model.reader.portsOf(a.id);
-// [{ id: "p1", node: "n1", direction: "input",  typeKey: "hydraulic", limit: 1,           label: "in" },
-//  { id: "p2", node: "n1", direction: "output", typeKey: "hydraulic", limit: "unlimited", label: "out" }]
+// [{ id: "p1", node: "n1", direction: "input",  type: "hydraulic", limit: 1,           label: "in" },
+//  { id: "p2", node: "n1", direction: "output", type: "hydraulic", limit: "unlimited", label: "out" }]
 ```
 
 IDs (`n1`, `p1`, ...) are opaque strings minted by the model and never reused, even after
@@ -181,7 +181,7 @@ To ask without editing, use `can` or `plan`. `can` answers "would this be allowe
 greyed-out menu item; `plan` also tells you what would happen:
 
 ```ts
-model.can({ kind: "connect", from: { node: b.id, port: bOut }, to: { node: s.id, port: sIn } });
+model.can({ kind: "connect", ends: [{ node: b.id, port: bOut }, { node: s.id, port: sIn }] });
 // { available: false, rejection: { code: "type-mismatch", ... } }
 
 const plan = model.plan({ kind: "deleteEntities", nodes: [a.id] });
@@ -211,10 +211,10 @@ then returns `choice-required` with the alternatives (each a `ChoiceAlternative`
 `label` and `plan`), and you name the one you want with `choice`:
 
 ```ts
-const r = model.connect(from, to);
+const r = model.connect(first, second);
 if (r.status === "choice-required") {
   r.alternatives.map((a) => [a.key, a.label]);   // [["direct", "Direct link"], ["delayed", "Delayed link"]]
-  model.execute({ kind: "connect", from, to, choice: "delayed" });   // one connection, one undo step
+  model.execute({ kind: "connect", ends: [first, second], choice: "delayed" });   // one connection, one undo step
 }
 ```
 
@@ -227,7 +227,7 @@ A policy that returns `choice` gives each alternative a key that is unique withi
 evaluation of the same proposal. Given `proposal.choice`, it accepts exactly that
 alternative or rejects. And the accepted plan must record what tells it apart, usually
 the connection kind: the commit validator re-checks the stored connection with
-`{ from, to, kind }` and no `choice`, and must get `accept`:
+`{ ends, kind }` and no `choice`, and must get `accept`:
 
 ```ts
 const policy: ConnectionPolicy = {
@@ -264,7 +264,7 @@ const model = createGraphModel({
     const answer = await res.json();
     return answer.ok
       ? { valid: true }
-      : { valid: false, rejection: rejectionOf("backend-rejected", answer.message, [proposal.to.port]) };
+      : { valid: false, rejection: rejectionOf("backend-rejected", answer.message, [proposal.ends[1].port]) };
   },
   timeoutMs: 5000,   // there is no default: without it a silent server leaves the proposal pending
 });
@@ -277,14 +277,14 @@ that on every change) and undoing never call the validator. Until an answer is k
 policy says `pending`, and nothing is created:
 
 ```ts
-const r = model.connect(from, to);       // no answer yet
+const r = model.connect(first, second);  // no answer yet
 r.status;                                // "unverified"
-r.missing;                               // [{ from, to, kind }], plus `replacing` for a reconnect: what the validator would be asked
-model.can({ kind: "connect", from, to });
+r.missing;                               // [{ ends, kind }], plus `replacing` for a reconnect: what the validator would be asked
+model.can({ kind: "connect", ends: [first, second] });
 // { available: false, rejection: { code: "pending-validation", message, entities } }
 
 await model.verifyConnections(r.missing);   // asks for the missing answers, resolves when all settled
-model.connect(from, to);                    // now accepted, or rejected with the validator's rejection
+model.connect(first, second);               // now accepted, or rejected with the validator's rejection
 ```
 
 - **A reconnect names the wire it replaces.** When a wire end is moved, the proposal has
@@ -639,7 +639,7 @@ sequenceDiagram
   participant A as Local adapter
   participant E as Events
   participant H as History
-  C->>P: model.connect(from, to)  (= execute a "connect" command)
+  C->>P: model.connect(first, second)  (= execute a "connect" command)
   P->>P: ask the connection policy, allocate IDs
   P-->>C: rejected, or a patch ("Connect")
   C->>A: submit(patch, operationId, baseRevision)

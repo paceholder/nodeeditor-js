@@ -65,7 +65,7 @@ export function mount(root: HTMLElement): () => void {
   const model = createGraphModel();
   const port = (direction: "input" | "output", label: string): PortSpec => ({
     direction,
-    typeKey: "data",
+    type: "data",
     label,
   });
   // Card geometry: a 28-unit title bar, then one 24-unit row per port on each side.
@@ -115,8 +115,8 @@ export function mount(root: HTMLElement): () => void {
     if (!found) throw new Error(`no port ${label}`);
     return { node: id, port: found.id };
   };
-  const wire = (from: Endpoint, to: Endpoint, connectionKind: string) =>
-    seed({ kind: "connect", from, to, connectionKind });
+  const wire = (first: Endpoint, second: Endpoint, connectionKind: string) =>
+    seed({ kind: "connect", ends: [first, second], connectionKind });
   const input = node("input", "Input", 0, 112);
   const splitter = node("splitter", "Splitter", 200, 100);
   const left = node("stage", "Left", 420, 20);

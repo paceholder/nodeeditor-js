@@ -20,7 +20,7 @@ const created = (id: string, x = 300) => ({
   type: "box",
   position: { x, y: 50 },
   size: { width: 40, height: 20 },
-  ports: [{ id: `${id}.p`, direction: "undirected", typeKey: "k" }],
+  ports: [{ id: `${id}.p`, direction: "undirected", type: "k" }],
   payload: null,
 });
 

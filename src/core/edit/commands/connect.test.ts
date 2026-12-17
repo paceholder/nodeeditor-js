@@ -12,8 +12,8 @@ describe("failed reconnect keeps the original", () => {
     model.connect(end(a), end(b));
     const id = firstConnection(model);
     const before = model.reader.getConnection(id);
-    // Moving the "from" end to another output works; to an input is a direction error.
-    const bad = model.reconnect(id, "from", end(b));
+    // Moving the first end (the output) to another output works; to an input is a direction error.
+    const bad = model.reconnect(id, "first", end(b));
     expect(bad.status).toBe("rejected");
     expect(model.reader.getConnection(id)).toEqual(before);
     expect(model.reader.connections()).toHaveLength(1);
@@ -21,7 +21,7 @@ describe("failed reconnect keeps the original", () => {
       model.can({
         kind: "reconnect",
         connection: id,
-        end: "from",
+        end: "first",
         target: end(other),
       }).available,
     ).toBe(true);
@@ -39,7 +39,7 @@ describe("reconnect is an update on the same ID", () => {
     const plan = model.plan({
       kind: "reconnect",
       connection: id,
-      end: "from",
+      end: "first",
       target: end(other),
     });
     expect(plan.kind).toBe("ready");
@@ -49,11 +49,11 @@ describe("reconnect is an update on the same ID", () => {
       ]);
       expect(plan.effects.updated.connections).toEqual([id]);
     }
-    expect(model.reconnect(id, "from", end(other)).status).toBe("accepted");
-    expect(model.reader.getConnection(id)?.from).toEqual(end(other));
+    expect(model.reconnect(id, "first", end(other)).status).toBe("accepted");
+    expect(model.reader.getConnection(id)?.ends[0]).toEqual(end(other));
     expect(model.reader.connections()).toHaveLength(1);
     expect(model.undo().status).toBe("accepted");
-    expect(model.reader.getConnection(id)?.from).toEqual(end(a));
+    expect(model.reader.getConnection(id)?.ends[0]).toEqual(end(a));
   });
 
   it("reconnecting to the same occupied input is allowed because the old binding is replaced", () => {
@@ -65,7 +65,7 @@ describe("reconnect is an update on the same ID", () => {
     const plan = model.plan({
       kind: "reconnect",
       connection: id,
-      end: "to",
+      end: "second",
       target: end(b),
     });
     expect(plan).toMatchObject({ kind: "ready", patch: { ops: [] } });
@@ -79,8 +79,7 @@ describe("connect and disconnect plans", () => {
         evaluate: (p) => ({
           kind: "accept",
           plan: {
-            from: p.from,
-            to: p.to,
+            ends: p.ends,
             connectionKind: "special",
             auxiliary: [],
           },

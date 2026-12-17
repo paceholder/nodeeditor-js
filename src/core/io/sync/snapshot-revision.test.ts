@@ -80,8 +80,10 @@ describe("revisioned snapshot push, an incremental external change", () => {
     const bad = backendSnapshot((s) => {
       s.connections.push({
         id: "dangling",
-        from: { node: "A", port: "A.out" },
-        to: { node: "B", port: "missing" },
+        ends: [
+          { node: "A", port: "A.out" },
+          { node: "B", port: "missing" },
+        ],
       });
     });
     expect(adapter.syncGraph(bad, 9).status).toBe("refused");

@@ -262,7 +262,7 @@ sequenceDiagram
   Note over X,H: pending: shortcuts off, Escape / new press / removal / dispose cancel
   H-->>X: "key of option 2"
   X->>X: token current, not aborted
-  X->>M: commit connect {from, to, connectionKind, choice}
+  X->>M: commit connect {ends, connectionKind, choice}
   M->>M: plan via policy (choice key), validate, submit
   M-->>U: one history entry
   X-->>U: preview cleared
@@ -776,7 +776,7 @@ auto-pan for) and `involved(state)`: the IDs of the nodes, ports and connections
 in that state reads or will write, so the router can cancel it when one of them is removed
 or changed. The tool context is read-only: `pick`, `reader`, `scene`, `selection`,
 `viewport`, `zoom`, `zoomRange`, `can(action, id)`, `sizeLimits(id)`,
-`evaluateConnection(from, to)`, `evaluateReconnect(connection, end, target)`,
+`evaluateConnection(first, second)`, `evaluateReconnect(connection, end, target)`,
 `canDetach(connection)`, `options`, and a few fields the built-in tools need
 (`chooserInstalled`, `verdictsInstalled`, `routeEditors`, `reroute`). Commit at most one
 command per gesture and always return to idle on commit or cancel; the router cancels for

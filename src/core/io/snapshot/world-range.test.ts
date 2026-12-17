@@ -38,14 +38,16 @@ describe("records stay inside the supported world range", () => {
       nodes: [
         {
           ...node("n1", 0),
-          ports: [{ id: "p1", direction: "undirected", typeKey: "k" }],
+          ports: [{ id: "p1", direction: "undirected", type: "k" }],
         },
       ],
       connections: [
         {
           id: "c1",
-          from: { node: "n1", port: "p1" },
-          to: { node: "n1", port: "p1" },
+          ends: [
+            { node: "n1", port: "p1" },
+            { node: "n1", port: "p1" },
+          ],
           route: [{ kind: "segment", orientation: "vertical", at: 5e7 }],
         },
       ],

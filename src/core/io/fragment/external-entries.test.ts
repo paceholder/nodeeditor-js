@@ -8,8 +8,8 @@ const node = (id: string, port: string, x = 0) => ({
   position: { x, y: 0 },
   size: { width: 40, height: 20 },
   ports: [
-    { id: port, direction: "undirected", typeKey: "hydraulic" },
-    { id: `${port}b`, direction: "undirected", typeKey: "hydraulic" },
+    { id: port, direction: "undirected", type: "hydraulic" },
+    { id: `${port}b`, direction: "undirected", type: "hydraulic" },
   ],
   payload: null,
 });
@@ -29,10 +29,12 @@ const envelope = (
   external,
 });
 
-const ext = (from: [string, string], to: [string, string]) => ({
+const ext = (first: [string, string], second: [string, string]) => ({
   id: "c9",
-  from: { node: from[0], port: from[1] },
-  to: { node: to[0], port: to[1] },
+  ends: [
+    { node: first[0], port: first[1] },
+    { node: second[0], port: second[1] },
+  ],
 });
 
 const errors = (value: unknown) => {
@@ -59,7 +61,7 @@ describe("fragment external entries have exactly one inside end", () => {
 
   it("rejects an inside end whose port belongs to another fragment node", () => {
     expect(errors(envelope([ext(["n1", "p2"], ["n7", "p7"])]))).toEqual([
-      ["port-node-mismatch", "external[0].from"],
+      ["port-node-mismatch", "external[0].ends[0]"],
     ]);
   });
 

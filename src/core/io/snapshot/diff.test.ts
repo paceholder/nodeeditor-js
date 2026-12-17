@@ -54,7 +54,7 @@ describe("snapshot diff against the read model", () => {
           type: "pipe",
           position: { x: 1, y: 1 },
           size: { width: 1, height: 1 },
-          ports: [{ id: "p9", direction: "undirected", typeKey: "hydraulic" }],
+          ports: [{ id: "p9", direction: "undirected", type: "hydraulic" }],
           payload: { a: 1 },
         });
       }),
@@ -134,8 +134,8 @@ function chain(): Record<string, unknown> {
     position: { x, y: 0 },
     size: { width: 40, height: 20 },
     ports: [
-      { id: `${id}a`, direction: "undirected", typeKey: "hydraulic" },
-      { id: `${id}b`, direction: "undirected", typeKey: "hydraulic" },
+      { id: `${id}a`, direction: "undirected", type: "hydraulic" },
+      { id: `${id}b`, direction: "undirected", type: "hydraulic" },
     ],
     payload: null,
   });
@@ -146,13 +146,17 @@ function chain(): Record<string, unknown> {
     connections: [
       {
         id: "c1",
-        from: { node: "n1", port: "n1b" },
-        to: { node: "n2", port: "n2a" },
+        ends: [
+          { node: "n1", port: "n1b" },
+          { node: "n2", port: "n2a" },
+        ],
       },
       {
         id: "c2",
-        from: { node: "n2", port: "n2b" },
-        to: { node: "n3", port: "n3a" },
+        ends: [
+          { node: "n2", port: "n2b" },
+          { node: "n3", port: "n3a" },
+        ],
       },
     ],
   };

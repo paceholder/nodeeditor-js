@@ -150,8 +150,8 @@ export function validatePortRecord(
   }
   if (!DIRECTIONS.has(o.direction))
     return reject("malformed-record", "Unknown port direction", [id]);
-  if (typeof o.typeKey !== "string")
-    return reject("malformed-record", "Port typeKey must be a string", [id]);
+  if (typeof o.type !== "string")
+    return reject("malformed-record", "Port type must be a string", [id]);
   const limit = o.limit;
   const limitOk =
     limit === "unlimited" ||
@@ -178,7 +178,7 @@ export function validatePortRecord(
     id: o.id,
     node: o.node,
     direction: o.direction,
-    typeKey: o.typeKey,
+    type: o.type,
     limit,
     ...(o.label === undefined ? {} : { label: o.label }),
     ...(pl
@@ -232,7 +232,13 @@ export function validateConnectionRecord(
     return reject("malformed-id", "Connection ID is malformed", [id]);
   if (typeof o.kind !== "string")
     return reject("malformed-record", "Connection kind must be a string", [id]);
-  if (!endpointShape(o.from) || !endpointShape(o.to)) {
+  const ends = o.ends;
+  if (
+    !Array.isArray(ends) ||
+    ends.length !== 2 ||
+    !endpointShape(ends[0]) ||
+    !endpointShape(ends[1])
+  ) {
     return reject("malformed-id", "Connection endpoint IDs are malformed", [
       id,
     ]);
@@ -259,15 +265,14 @@ export function validateConnectionRecord(
       [id],
     );
   }
-  const end = (e: unknown): ConnectionRecord["from"] => {
-    const v = e as ConnectionRecord["from"];
+  const end = (e: unknown): ConnectionRecord["ends"][0] => {
+    const v = e as ConnectionRecord["ends"][0];
     return { node: v.node, port: v.port };
   };
   return ok({
     id: o.id,
     kind: o.kind,
-    from: end(o.from),
-    to: end(o.to),
+    ends: [end(ends[0]), end(ends[1])],
     ...(route
       ? {
           route: route.map((c) => ({
@@ -305,7 +310,7 @@ export function checkConnectionEndpoints(
   connection: ConnectionRecord,
   lookup: RecordLookup,
 ): Result<true, Rejection> {
-  for (const end of [connection.from, connection.to]) {
+  for (const end of connection.ends) {
     if (!lookup.getNode(end.node)) {
       return reject("dangling-endpoint", `Node ${end.node} does not exist`, [
         connection.id,

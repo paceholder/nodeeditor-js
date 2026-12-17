@@ -17,7 +17,7 @@ const STEPS = 96;
 
 export interface GrabZone {
   /** The end the zone belongs to, which a press there pulls off. */
-  readonly end: "from" | "to";
+  readonly end: "first" | "second";
 }
 
 /** Length along the path up to each of the samples. */
@@ -36,7 +36,7 @@ function measure(path: PathGeometry): number[] {
 
 /**
  * The grab zone holding the point at path parameter `t`: the one of the nearer end along
- * the path (the `to` end in the exact middle), or undefined outside both. Where the zones
+ * the path (the second end in the exact middle), or undefined outside both. Where the zones
  * would overlap, the nearer end still wins.
  */
 export function grabZoneAt(
@@ -54,5 +54,5 @@ export function grabZoneAt(
   const zone = Math.max(length * GRAB_ZONE_FRACTION, GRAB_ZONE_MIN_PX / zoom);
   // A thousandth of a unit of slack keeps the zone's own boundary inside it.
   if (Math.min(before, after) > zone + 1e-3) return undefined;
-  return { end: before < after - 1e-3 ? "from" : "to" };
+  return { end: before < after - 1e-3 ? "first" : "second" };
 }

@@ -39,7 +39,7 @@ describe("headless reads", () => {
       if (n) tx.putNode({ ...n, ports: [portId("p1"), portId("p2")] });
     });
     expect(reader.portsOf(nodeId("n1")).map((p) => p.id)).toEqual(["p1", "p2"]);
-    expect(reader.getConnection(connectionId("c1"))?.from.port).toBe("p1");
+    expect(reader.getConnection(connectionId("c1"))?.ends[0].port).toBe("p1");
   });
 
   it("portsOf follows the node's presentation order", () => {

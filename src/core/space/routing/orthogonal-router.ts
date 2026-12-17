@@ -8,7 +8,7 @@
  * clear of its endpoint nodes only: unrelated nodes are not checked.
  *
  * The ends are put in a canonical order before routing and the result is reversed back,
- * so swapping `from` and `to` yields exactly the same vertices in reverse (the escape direction fallback rule,
+ * so swapping the first and second end yields exactly the same vertices in reverse (the escape direction fallback rule,
  * The deterministic and stable routing rule), which an undirected connection relies on.
  *
  * With route constraints (pinned segments) the candidate families are not used: the route
@@ -133,11 +133,16 @@ export function createOrthogonalRouter(
     body,
   });
   return {
-    route({ from, to, constraints }: RouteInput): ConnectionRoute {
-      const a = end(from.position, from.normal, from.body, to.position);
-      const b = end(to.position, to.normal, to.body, from.position);
+    route({ first, second, constraints }: RouteInput): ConnectionRoute {
+      const a = end(first.position, first.normal, first.body, second.position);
+      const b = end(
+        second.position,
+        second.normal,
+        second.body,
+        first.position,
+      );
       const swap = compareEnds(a, b) > 0;
-      // Pins are listed from `from` to `to`; the canonical walk goes the other way.
+      // Pins are listed from the first end to the second; the canonical walk goes the other way.
       const pins = swap ? [...constraints].reverse() : constraints;
       const routed = swap
         ? routeOrdered(b, a, clearance, radius, pins)

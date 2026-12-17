@@ -25,7 +25,7 @@ const port = (over: Record<string, unknown> = {}): unknown => ({
   id: "p1",
   node: "n1",
   direction: "input",
-  typeKey: "k",
+  type: "k",
   limit: 1,
   ...over,
 });
@@ -40,8 +40,10 @@ describe("structural validation", () => {
       validateConnectionRecord({
         id: "c1",
         kind: "default",
-        from: { node: "n1", port: "p1" },
-        to: { node: "n2", port: "p2" },
+        ends: [
+          { node: "n1", port: "p1" },
+          { node: "n2", port: "p2" },
+        ],
       }).ok,
     ).toBe(true);
   });
@@ -117,8 +119,10 @@ describe("structural validation", () => {
     const conn: ConnectionRecord = {
       id: connectionId("c1"),
       kind: "default",
-      from: { node: nodeId("n1"), port: portId("p1") },
-      to: { node: nodeId("n1"), port: portId("p404") },
+      ends: [
+        { node: nodeId("n1"), port: portId("p1") },
+        { node: nodeId("n1"), port: portId("p404") },
+      ],
     };
     const r = checkConnectionEndpoints(conn, lookup);
     expect(r.ok).toBe(false);
@@ -126,7 +130,10 @@ describe("structural validation", () => {
       expect(r.rejection.code).toBe("dangling-endpoint");
       expect(r.rejection.entities).toContain("p404");
     }
-    const bad = { ...conn, to: { node: nodeId("n2"), port: portId("p1") } };
+    const bad = {
+      ...conn,
+      ends: [conn.ends[0], { node: nodeId("n2"), port: portId("p1") }],
+    } as const;
     expect(code(checkConnectionEndpoints(bad, lookup))).toBe(
       "dangling-endpoint",
     );
@@ -147,7 +154,7 @@ describe("never throws", () => {
     Symbol("s"),
     () => 1,
     { id: "p1", node: "n1", direction: 3 },
-    { id: "c1", kind: "k", from: null, to: 7 },
+    { id: "c1", kind: "k", ends: [null, 7] },
   ];
   it("returns a failed Result for arbitrary input", () => {
     for (const input of inputs) {
@@ -160,6 +167,6 @@ describe("never throws", () => {
 
 describe("structural versus application validity", () => {
   it("does not judge application rules such as type keys", () => {
-    expect(validatePortRecord(port({ typeKey: "" })).ok).toBe(true);
+    expect(validatePortRecord(port({ type: "" })).ok).toBe(true);
   });
 });

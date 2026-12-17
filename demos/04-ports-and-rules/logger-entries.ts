@@ -17,7 +17,7 @@ export const MAX_ENTRIES = 6;
 /** One Logger input. Unlike an ordinary input, it takes any number of connections. */
 export const entrySpec = (n: number): PortSpec => ({
   direction: "input",
-  typeKey: "event",
+  type: "event",
   limit: "unlimited",
   label: `entry ${n}`,
 });
@@ -47,7 +47,7 @@ export function changeEntries(
   const desired: PortEdit[] = keep.map((p) => ({
     id: p.id,
     direction: p.direction,
-    typeKey: p.typeKey,
+    type: p.type,
     limit: p.limit,
     ...(p.label === undefined ? {} : { label: p.label }),
   }));

@@ -18,12 +18,11 @@ import type { ConnectionPlan } from "./types.js";
 export type VerdictKey = string;
 
 export function verdictKey(
-  plan: Pick<ConnectionPlan, "from" | "to" | "connectionKind" | "replacing">,
+  plan: Pick<ConnectionPlan, "ends" | "connectionKind" | "replacing">,
 ): VerdictKey {
+  const [a, b] = plan.ends;
   const [first, second] =
-    plan.from.port <= plan.to.port
-      ? [plan.from.port, plan.to.port]
-      : [plan.to.port, plan.from.port];
+    a.port <= b.port ? [a.port, b.port] : [b.port, a.port];
   const base = `${first} ${second} ${plan.connectionKind}`;
   return plan.replacing === undefined ? base : `${base} ${plan.replacing}`;
 }

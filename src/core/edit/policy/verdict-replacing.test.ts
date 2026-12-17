@@ -25,7 +25,7 @@ async function connected() {
   const dst = make(world.model, "sink");
   const other = make(world.model, "sink");
   const pending = world.policy.evaluate(
-    { from: end(src), to: end(dst) },
+    { ends: [end(src), end(dst)] },
     world.model.reader,
   );
   if (pending.kind !== "pending" || !pending.plan) throw new Error("no plan");
@@ -42,7 +42,7 @@ describe("the validator sees the replaced connection", () => {
     const { asked, cache, policy, model, src, dst, existing } =
       await connected();
     const outcome = policy.evaluate(
-      { from: end(src), to: end(dst), replacing: existing.id },
+      { ends: [end(src), end(dst)], replacing: existing.id },
       model.reader,
     );
     if (outcome.kind !== "pending" || !outcome.plan) throw new Error("no plan");
@@ -54,7 +54,7 @@ describe("the validator sees the replaced connection", () => {
   it("a new connection carries no replaced connection", async () => {
     const { asked, cache, policy, model, src, other } = await connected();
     const outcome = policy.evaluate(
-      { from: end(src), to: end(other) },
+      { ends: [end(src), end(other)] },
       model.reader,
     );
     if (outcome.kind !== "pending" || !outcome.plan) throw new Error("no plan");
@@ -66,7 +66,7 @@ describe("the validator sees the replaced connection", () => {
   it("a verdict for a reconnect is never used for a plan without the replaced connection", async () => {
     const { cache, policy, model, src, other, existing } = await connected();
     const moved = policy.evaluate(
-      { from: end(src), to: end(other), replacing: existing.id },
+      { ends: [end(src), end(other)], replacing: existing.id },
       model.reader,
     );
     if (moved.kind !== "pending" || !moved.plan) throw new Error("no plan");
@@ -80,7 +80,7 @@ describe("the validator sees the replaced connection", () => {
     const { asked, cache, policy, model, src, other, existing } =
       await connected();
     const outcome = policy.evaluate(
-      { from: end(src), to: end(other), replacing: existing.id },
+      { ends: [end(src), end(other)], replacing: existing.id },
       model.reader,
     );
     if (outcome.kind !== "pending" || !outcome.plan) throw new Error("no plan");
@@ -89,12 +89,12 @@ describe("the validator sees the replaced connection", () => {
     const plan = model.plan({
       kind: "reconnect",
       connection: existing.id,
-      end: "to",
+      end: "second",
       target: end(other),
     });
     if (plan.kind !== "ready") throw new Error(`not ready: ${plan.kind}`);
     expect(model.submit(plan.patch).status).toBe("accepted");
-    expect(model.reader.getConnection(existing.id)?.to.node).toBe(
+    expect(model.reader.getConnection(existing.id)?.ends[1].node).toBe(
       end(other).node,
     );
     expect(asked).toHaveLength(1);

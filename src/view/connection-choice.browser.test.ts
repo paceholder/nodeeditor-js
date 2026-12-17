@@ -25,7 +25,8 @@ function twoKindsIntoB(): ConnectionPolicy {
   return {
     evaluate(proposal, graph) {
       const outcome = base.evaluate(proposal, graph);
-      if (outcome.kind !== "accept" || proposal.to.node !== "b") return outcome;
+      if (outcome.kind !== "accept" || proposal.ends[1].node !== "b")
+        return outcome;
       const kind = proposal.choice ?? proposal.kind;
       if (kind !== undefined) {
         return {
@@ -149,8 +150,10 @@ describe("connection chooser in the view", () => {
     // Another edit fills b.bL's only slot while the app is choosing.
     const other = model.execute({
       kind: "connect",
-      from: { node: nodeId("c"), port: portId("cR") },
-      to: { node: nodeId("b"), port: portId("bL") },
+      ends: [
+        { node: nodeId("c"), port: portId("cR") },
+        { node: nodeId("b"), port: portId("bL") },
+      ],
       choice: "fast",
     });
     expect(other.status).toBe("accepted");

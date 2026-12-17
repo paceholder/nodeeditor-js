@@ -6,8 +6,10 @@ import { createVerdictCache } from "./verdict-cache.js";
 import type { ConnectionVerdict, VerdictRequest } from "./verdict-types.js";
 
 const plan = (a: string, b: string, kind = "default"): ConnectionPlan => ({
-  from: { node: nodeId(`n-${a}`), port: portId(a) },
-  to: { node: nodeId(`n-${b}`), port: portId(b) },
+  ends: [
+    { node: nodeId(`n-${a}`), port: portId(a) },
+    { node: nodeId(`n-${b}`), port: portId(b) },
+  ],
   connectionKind: kind,
   auxiliary: [],
 });
@@ -77,8 +79,10 @@ describe("verdict cache requests", () => {
     const { cache, calls } = setup();
     void cache.request(plan("a", "b", "flow"));
     expect(calls[0]?.request.proposal).toEqual({
-      from: { node: "n-a", port: "a" },
-      to: { node: "n-b", port: "b" },
+      ends: [
+        { node: "n-a", port: "a" },
+        { node: "n-b", port: "b" },
+      ],
       kind: "flow",
     });
     expect(calls[0]?.request.revision).toBe(1);

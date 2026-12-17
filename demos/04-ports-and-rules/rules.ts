@@ -51,7 +51,7 @@ function inWords(
         ? "An undirected port joins only undirected ports"
         : `Both are ${a.direction}s; join an output to an input`;
     case "type-mismatch":
-      return `Types differ: ${withArticle(a.typeKey)} port cannot join ${withArticle(b.typeKey)} port`;
+      return `Types differ: ${withArticle(a.type)} port cannot join ${withArticle(b.type)} port`;
     case "capacity-exhausted": {
       const full = rejection.entities[0] === a.id ? a : b;
       const n =
@@ -75,17 +75,18 @@ export function createRulesPolicy(): ConnectionPolicy {
     evaluate(proposal, graph) {
       const outcome = base.evaluate(proposal, graph);
       if (outcome.kind === "reject") {
-        const a = graph.getPort(proposal.from.port);
-        const b = graph.getPort(proposal.to.port);
+        const a = graph.getPort(proposal.ends[0].port);
+        const b = graph.getPort(proposal.ends[1].port);
         const message = inWords(outcome.rejection, a, b, graph);
         return { kind: "reject", rejection: { ...outcome.rejection, message } };
       }
       if (outcome.kind !== "accept") return outcome;
-      const { from, to } = outcome.plan;
+      // The base policy puts the output end first.
+      const [from, to] = outcome.plan.ends;
       const fromType = graph.getNode(from.node)?.type;
       const toType = graph.getNode(to.node)?.type;
       if (fromType !== "sensor" || toType !== "controller") return outcome;
-      if (graph.getPort(to.port)?.typeKey !== "number") return outcome;
+      if (graph.getPort(to.port)?.type !== "number") return outcome;
       // A named choice, or the stored kind when the commit is validated again.
       const named = proposal.choice ?? proposal.kind;
       const kind = KINDS.find((k) => k.key === named);
@@ -134,9 +135,9 @@ export function createBackendValidator(
       const timer = setTimeout(() => {
         answered = true;
         const graph = reader();
-        const target = graph?.getNode(proposal.to.node);
+        const target = graph?.getNode(proposal.ends[1].node);
         const link = graph
-          ? `${portName(graph, proposal.from.port)} → ${portName(graph, proposal.to.port)}`
+          ? `${portName(graph, proposal.ends[0].port)} → ${portName(graph, proposal.ends[1].port)}`
           : "a link";
         const after = `${Math.round(performance.now() - asked)} ms`;
         if (service.refuseLogger && target?.type === "logger") {
@@ -146,7 +147,7 @@ export function createBackendValidator(
             rejection: rejectionOf(
               "backend-rejected",
               "The backend accepts no new links into the Logger",
-              [proposal.to.port],
+              [proposal.ends[1].port],
             ),
           });
           return;

@@ -29,7 +29,7 @@ export function portRecord(
     id,
     node,
     direction: spec.direction,
-    typeKey: spec.typeKey,
+    type: spec.type,
     limit: spec.limit ?? defaultLimit(spec.direction),
     ...(spec.label === undefined ? {} : { label: spec.label }),
     ...(spec.placement === undefined ? {} : { placement: spec.placement }),

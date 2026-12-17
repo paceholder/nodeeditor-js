@@ -33,8 +33,7 @@ describe("connection refusals are reported, never changed", () => {
     const { model, observed, seen } = setup();
     const result = observed.execute({
       kind: "connect",
-      from: port("a", "aR"),
-      to: port("a", "aL"),
+      ends: [port("a", "aR"), port("a", "aL")],
     });
     expect(result.status).toBe("rejected");
     expect(seen).toHaveLength(1);
@@ -46,8 +45,7 @@ describe("connection refusals are reported, never changed", () => {
     const { observed, seen } = setup();
     const ok = observed.execute({
       kind: "connect",
-      from: port("a", "aR"),
-      to: port("b", "bL"),
+      ends: [port("a", "aR"), port("b", "bL")],
     });
     expect(ok.status).toBe("accepted");
     const refused = observed.execute({
@@ -63,9 +61,7 @@ describe("connection refusals are reported, never changed", () => {
     const fake: ExecuteResult = {
       status: "unverified",
       reason: "Waiting for the backend",
-      missing: [
-        { from: port("a", "aR"), to: port("b", "bL"), kind: "default" },
-      ],
+      missing: [{ ends: [port("a", "aR"), port("b", "bL")], kind: "default" }],
     };
     const wrapped = observeConnectionRejections(
       Object.assign(Object.create(observed), { execute: () => fake }),

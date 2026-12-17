@@ -136,9 +136,8 @@ export function checkReferences(parts: ShapeParts, sink: ErrorSink): void {
   }
   for (const { path, value: c } of parts.connections) {
     claim(c.id, path);
-    for (const side of ["from", "to"] as const) {
-      const end = c[side];
-      const at = `${path}.${side}`;
+    for (const [i, end] of c.ends.entries()) {
+      const at = `${path}.ends[${i}]`;
       if (!nodeIds.has(end.node)) {
         if (!parts.skipped.has(end.node) && !parts.nodesUnread) {
           sink.add(

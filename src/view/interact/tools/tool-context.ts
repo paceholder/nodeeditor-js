@@ -113,8 +113,8 @@ export function createToolContext(deps: ToolContextDeps): ToolContextProvider {
   let cache = new Map<string, ConnectionEvaluation>();
   let cacheRevision = deps.reader.revision();
   const evaluateConnection = (
-    from: Endpoint,
-    to: Endpoint,
+    first: Endpoint,
+    second: Endpoint,
   ): ConnectionEvaluation => {
     const plan = deps.plan;
     if (!plan) return NO_MODEL_EVALUATION;
@@ -123,17 +123,21 @@ export function createToolContext(deps: ToolContextDeps): ToolContextProvider {
       cache = new Map();
       cacheRevision = revision;
     }
-    const key = `${from.port}>${to.port}`;
+    const key = `${first.port}>${second.port}`;
     let hit = cache.get(key);
     if (!hit) {
-      hit = evaluationOf(plan({ kind: "connect", from, to }), to, deps.reader);
+      hit = evaluationOf(
+        plan({ kind: "connect", ends: [first, second] }),
+        second,
+        deps.reader,
+      );
       cache.set(key, hit);
     }
     return hit;
   };
   const evaluateReconnect = (
     connection: ConnectionId,
-    end: "from" | "to",
+    end: "first" | "second",
     target: Endpoint,
   ): ConnectionEvaluation => {
     const plan = deps.plan;

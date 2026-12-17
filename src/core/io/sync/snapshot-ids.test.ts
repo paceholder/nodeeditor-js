@@ -49,7 +49,7 @@ function withC(connections: readonly Record<string, unknown>[] = []) {
       type: "box",
       position: { x: 0, y: 100 },
       size: { width: 40, height: 20 },
-      ports: [{ id: "C.p", direction: "undirected", typeKey: "k" }],
+      ports: [{ id: "C.p", direction: "undirected", type: "k" }],
       payload: null,
     });
     s.connections.push(...connections);
@@ -59,10 +59,10 @@ function withC(connections: readonly Record<string, unknown>[] = []) {
 /** Connect two ports and return the connection ID the client issued. */
 function connectFrom(
   model: ReturnType<typeof seededModel>["model"],
-  from: Endpoint,
-  to: Endpoint,
+  first: Endpoint,
+  second: Endpoint,
 ): ConnectionId {
-  const result = model.connect(from, to);
+  const result = model.connect(first, second);
   if (result.status !== "pending") throw new Error(`got ${result.status}`);
   const id = model.reader.connections().at(-1)?.id;
   if (!id) throw new Error("no connection");
@@ -85,7 +85,7 @@ describe("client-issued connection IDs", () => {
     await flush();
     const seen = watch(model);
     const pushed = model.syncGraph(
-      withC([{ id, from: at("A", "A.out"), to: at("C", "C.p") }]),
+      withC([{ id, ends: [at("A", "A.out"), at("C", "C.p")] }]),
     );
     // No change event, so nothing a gesture or the selection listens to happened.
     expect(pushed).toMatchObject({ status: "applied", operations: 0 });
@@ -146,8 +146,8 @@ describe("globally unique IDs for a backend-owned document", () => {
       });
     await flush();
     const shared = withC([
-      { id: first, from: at("A", "A.out"), to: at("C", "C.p") },
-      { id: second, from: at("B", "B.in"), to: at("C", "C.p") },
+      { id: first, ends: [at("A", "A.out"), at("C", "C.p")] },
+      { id: second, ends: [at("B", "B.in"), at("C", "C.p")] },
     ]);
     for (const { model } of [one, two]) {
       expect(model.syncGraph(shared).status).toBe("applied");

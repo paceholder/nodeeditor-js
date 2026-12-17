@@ -80,18 +80,21 @@ export function planExternal(
   const stage = createStagedState(ctx.reader);
   for (const op of pasted) applyOp(stage, op);
   for (const c of external) {
-    const from = side(c.from, maps, ctx);
-    const to = side(c.to, maps, ctx);
-    if (from.kind === "outside" && to.kind === "outside") {
+    const first = side(c.ends[0], maps, ctx);
+    const second = side(c.ends[1], maps, ctx);
+    if (first.kind === "outside" && second.kind === "outside") {
       exclude(c, "external");
       continue;
     }
-    if (!from.end || !to.end) {
+    if (!first.end || !second.end) {
       exclude(c, "endpoint-missing");
       continue;
     }
     const outcome = ctx.policy.evaluate(
-      { from: from.end, to: to.end, ...(c.kind ? { kind: c.kind } : {}) },
+      {
+        ends: [first.end, second.end],
+        ...(c.kind ? { kind: c.kind } : {}),
+      },
       stage,
     );
     if (outcome.kind !== "accept") {
@@ -105,8 +108,7 @@ export function planExternal(
       record: {
         id: ctx.ids.connection(),
         kind: plan.connectionKind,
-        from: plan.from,
-        to: plan.to,
+        ends: plan.ends,
       },
     };
     const these = [...plan.auxiliary, add];

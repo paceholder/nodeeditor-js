@@ -118,7 +118,7 @@ export type ToolPreview =
       readonly kind: "reconnect";
       readonly connection: ConnectionId;
       /** The end being moved. */
-      readonly end: "from" | "to";
+      readonly end: "first" | "second";
       /** The fixed end. */
       readonly source: Endpoint;
       readonly pointer: Point<"world">;

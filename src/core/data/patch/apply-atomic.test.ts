@@ -95,8 +95,8 @@ describe("consistent commit", () => {
     expect(r.ok).toBe(true);
     // After the call every cross-reference resolves.
     for (const c of reader.connections()) {
-      expect(reader.getPort(c.from.port)?.node).toBe(c.from.node);
-      expect(reader.getPort(c.to.port)?.node).toBe(c.to.node);
+      expect(reader.getPort(c.ends[0].port)?.node).toBe(c.ends[0].node);
+      expect(reader.getPort(c.ends[1].port)?.node).toBe(c.ends[1].node);
     }
     for (const n of reader.nodes())
       for (const p of n.ports) expect(reader.getPort(p)?.node).toBe(n.id);

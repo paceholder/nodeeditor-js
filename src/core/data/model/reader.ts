@@ -110,7 +110,7 @@ export function createGraphReader(structure: GraphStructure): GraphReader {
             (id, from) => {
               const c = structure.connections.get(id);
               if (!c) return undefined;
-              return c.from.node === from ? c.to.node : c.from.node;
+              return c.ends[0].node === from ? c.ends[1].node : c.ends[0].node;
             },
             (id) => structure.nodes.seqOf(id),
           )

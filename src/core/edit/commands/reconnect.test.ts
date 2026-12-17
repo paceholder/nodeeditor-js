@@ -17,12 +17,14 @@ describe("reconnecting parallel connections", () => {
     model.connect(end(s1), end(s2));
     const [first, second] = model.reader.connections();
     if (!first || !second) throw new Error("two connections expected");
-    expect(model.reconnect(second.id, "to", end(s3)).status).toBe("accepted");
+    expect(model.reconnect(second.id, "second", end(s3)).status).toBe(
+      "accepted",
+    );
     const after = model.reader.connections();
     expect(after.map((c) => c.id)).toEqual([first.id, second.id]);
     expect(model.reader.getConnection(first.id)).toEqual(first);
-    expect(model.reader.getConnection(second.id)?.to).toEqual(end(s3));
-    expect(model.reader.getConnection(second.id)?.from).toEqual(end(s1));
+    expect(model.reader.getConnection(second.id)?.ends[1]).toEqual(end(s3));
+    expect(model.reader.getConnection(second.id)?.ends[0]).toEqual(end(s1));
   });
 });
 
@@ -37,7 +39,7 @@ describe("a rejected reconnect", () => {
     if (!before) throw new Error("connection expected");
     const undoBefore = model.historyState().undoLabel;
     // A source's output cannot become the target of a sink-to-sink join.
-    const bad = model.reconnect(before.id, "from", end(other));
+    const bad = model.reconnect(before.id, "first", end(other));
     expect(bad.status).toBe("rejected");
     expect(model.reader.getConnection(before.id)).toEqual(before);
     expect(model.historyState().undoLabel).toBe(undoBefore);
@@ -53,8 +55,10 @@ describe("a reconnect in history", () => {
     model.connect(end(a), end(b));
     const original = model.reader.connections()[0];
     if (!original) throw new Error("connection expected");
-    expect(model.reconnect(original.id, "to", end(c)).status).toBe("accepted");
-    expect(model.reader.getConnection(original.id)?.to).toEqual(end(c));
+    expect(model.reconnect(original.id, "second", end(c)).status).toBe(
+      "accepted",
+    );
+    expect(model.reader.getConnection(original.id)?.ends[1]).toEqual(end(c));
     expect(model.undo().status).toBe("accepted");
     expect(model.reader.getConnection(original.id)).toEqual(original);
     // The undo undid the reconnect, not the connect before it.

@@ -10,7 +10,7 @@ import {
 
 const port = (direction: "input" | "output", label: string): PortSpec => ({
   direction,
-  typeKey: "data",
+  type: "data",
   label,
 });
 
@@ -38,13 +38,13 @@ export function createDemoModel(): GraphModel {
     ports: () => [
       {
         direction: "input",
-        typeKey: "data",
+        type: "data",
         label: "in",
         placement: { x: 0, y: 0.55 },
       },
       {
         direction: "output",
-        typeKey: "data",
+        type: "data",
         label: "out",
         placement: { x: 1, y: 0.225 },
       },
@@ -83,9 +83,9 @@ export function createDemoModel(): GraphModel {
   const inputB = node("input", "Input B", 0, 140);
   const scale = node("scale", "Scale", 210, 0);
   const sum = node("sum", "Sum", 420, 50);
-  seed({ kind: "connect", from: end(inputA, "out"), to: end(scale, "in") });
-  seed({ kind: "connect", from: end(scale, "out"), to: end(sum, "a") });
-  seed({ kind: "connect", from: end(inputB, "out"), to: end(sum, "b") });
+  seed({ kind: "connect", ends: [end(inputA, "out"), end(scale, "in")] });
+  seed({ kind: "connect", ends: [end(scale, "out"), end(sum, "a")] });
+  seed({ kind: "connect", ends: [end(inputB, "out"), end(sum, "b")] });
   const pumpNode = seed({
     kind: "createNode",
     type: PUMP_TYPE,
@@ -94,6 +94,6 @@ export function createDemoModel(): GraphModel {
     payload: { asset: "pump" },
   }).nodes[0];
   if (pumpNode === undefined) throw new Error("the pump was not created");
-  seed({ kind: "connect", from: end(sum, "out"), to: end(pumpNode, "in") });
+  seed({ kind: "connect", ends: [end(sum, "out"), end(pumpNode, "in")] });
   return model;
 }

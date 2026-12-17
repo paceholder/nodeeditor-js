@@ -5,8 +5,8 @@ import { createRouteRegistry } from "./route-registry.js";
 import { end, LEFT, RIGHT, w } from "./test-kit.js";
 
 const INPUT = {
-  from: end(w(0, 0), RIGHT),
-  to: end(w(200, 80), LEFT),
+  first: end(w(0, 0), RIGHT),
+  second: end(w(200, 80), LEFT),
   constraints: [],
 };
 
