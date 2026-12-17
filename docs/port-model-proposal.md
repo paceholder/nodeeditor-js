@@ -276,7 +276,7 @@ The rules, including a reduced port that connects to a full one:
 ```ts
 const shared = (a: Pin, b: Pin) => a.vars.filter((v) => b.vars.includes(v));
 
-createDefaultConnectionPolicy({
+const policy = createDefaultConnectionPolicy({
   compatible: (a, b) => {
     const x = pinOf(a), y = pinOf(b);
     if (!x || !y)               return "a port has no description";
@@ -287,6 +287,8 @@ createDefaultConnectionPolicy({
   },
   kindOf: (a, b) => pinOf(a)?.domain ?? "default",     // wire colour by domain
 });
+
+const model = createGraphModel({ registry, connectionPolicy: policy });
 
 theme.typeOverrides = { electrical: { stroke: "#b33" }, thermal: { stroke: "#e80" } };
 ```
