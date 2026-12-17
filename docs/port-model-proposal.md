@@ -214,8 +214,8 @@ for (const w of model.reader.connectionsOfPort(out.port)) {
   // evaluate next.node
 }
 
-dataflow.inputsOf(model.reader, nodeId);    // a node's input ports, in order
-dataflow.outputsOf(model.reader, nodeId);   // its output ports, in order
+const ins  = dataflow.inputsOf(model.reader, nodeId);    // a node's input ports, in order
+const outs = dataflow.outputsOf(model.reader, nodeId);   // its output ports, in order
 ```
 
 ### Reproducing today's editor
