@@ -2,7 +2,7 @@
 
 Status: proposal, nothing is built (2026-12-17). It is the OpenSpec change `port-signature`
 (branch `port-signature`, not yet merged). This page collects the research behind it so a consumer
-can judge it before the work starts. Names marked *(proposed)* are not final.
+can judge it before the work starts. Names marked *(proposed)* are not final. The OpenSpec change on branch `port-signature` matches this page (2026-12-17).
 
 The consumer questions are in [section 12](#12-what-we-ask-the-consumer). The short version:
 **the core stops knowing "input" and "output"; a port gets a free description that the app owns;
@@ -33,7 +33,7 @@ For schematics, diagrams and 1D physical models this is the wrong vocabulary:
 // a port
 { id, node,
   type: "electrical",                             // a plain string the library reads (was typeKey)
-  name: "plus",                                   // optional pin name, unique within the node (proposed)
+  name: "plus",                                   // optional pin name, unique within the node
   signature: { end: "plus", flow: "i" },          // any JSON; the library never reads it
   limit: "unlimited",                             // the default when omitted
   placement: { x: 0, y: 0.5, orientation: 180 } } // a point on the node and the direction in degrees
@@ -91,7 +91,7 @@ signature:
    pitch below the title bar, so stretching a card never moves ports relative to each other; top
    and bottom spread along the edge. A port the rule leaves out follows the default.
 8. **A port can have a name.** One optional string, unique within its node, found with
-   `findPort(reader, node, name)` *(proposed names)*. The id stays the identity.
+   `findPort(reader, node, name)`. The id stays the identity.
 9. **A signature change rebuilds the node's geometry**, so a placement rule that reads the
    signature takes effect at once.
 10. **No data on a connection.** With one end fixed, the other end reads that port's signature.
@@ -459,7 +459,7 @@ Please judge the proposal against the real model. Short answers are enough.
    change in how they pair acceptable?
 8. **Migration.** Is a one-time rename plus file-format bump acceptable? Do you have stored
    version 1 documents that need a migration?
-9. **Names.** The words `signature` and `name`, and the dataflow helper names (`inputPort`, `outputPort`, `outputOf`, `inputOf`) are open.
+9. **Names.** `type`, `name` and `signature` are settled in the draft. The dataflow helper names (`inputPort`, `outputPort`, `policy`, `card`, `outputOf`, `inputOf`, `inputsOf`, `outputsOf`) are still open.
 
 ## 13. Plan
 
