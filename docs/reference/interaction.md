@@ -729,9 +729,12 @@ uses y, a vertical one x, and a port without a direction uses both. A thin line 
 grow with the graph. Levelling is geometric: it does not ask the connection policy, so any two ports level.
 
 `portSnapping` is a separate option, `false` by default, and works with every mode including `"off"`:
-`{ radiusPx: 12 }` (a partial object keeps the defaults of the fields it omits) pulls a moved port onto a
+`{ radiusPx: 12, directions: ["opposite", "perpendicular"] }` (a partial object keeps the defaults of the fields it omits) pulls a moved port onto a
 port of another node that comes within the radius, on both axes, and rings the pair while it is held.
-Every port of another node is a target, unless a node above its own covers it (that goes for
+`directions` is the set of pairs that may snap, by the way their wires leave: `"opposite"` (right
+and left), `"perpendicular"` (top and left) and `"co-directional"` (right and right, off by
+default). A port without a direction snaps with any, and levelling ignores the set. Otherwise every port of another
+node is a target, unless a node above its own covers it (that goes for
 levelling too), whatever the connection policy would say, and nothing is
 connected: the release only moves the node. When the geometry of the two nodes makes more than one pair
 coincide, each pair is ringed. The three behaviours have a fixed priority: port snapping where it
