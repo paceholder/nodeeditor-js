@@ -41,6 +41,7 @@ export interface ToolContextDeps {
   readonly scene: Pick<
     GeometryScene,
     | "queryRect"
+    | "portCovered"
     | "node"
     | "connection"
     | "pick"
@@ -62,6 +63,8 @@ export interface ToolContextDeps {
    * then skip ports, so a press there selects, moves or pans. Omitted: ports always count.
    */
   readonly hidePortsBelow?: () => number;
+  /** The theme's `portRadius` in CSS pixels; omitted: 4. */
+  readonly portRadius?: () => number;
   /** The view's zoom range; omitted: the absolute bounds. */
   readonly zoomRange?: { readonly min: number; readonly max: number };
   /** Whether an app connection chooser is installed; omitted: none. */
@@ -189,6 +192,8 @@ export function createToolContext(deps: ToolContextDeps): ToolContextProvider {
       viewport,
       zoom: viewport.zoom,
       zoomRange: deps.zoomRange ?? { min: MIN_ZOOM, max: MAX_ZOOM },
+      portsVisible: ports,
+      portRadiusPx: deps.portRadius?.() ?? 4,
       can: deps.can,
       sizeLimits,
       evaluateConnection,

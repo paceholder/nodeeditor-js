@@ -357,6 +357,7 @@ export function mountView(
     routeEditors,
     routes,
     hidePortsBelow: () => themeCtl.current().lodHidePortsBelow,
+    portRadius: () => themeCtl.current().portRadius,
     zoomLimits,
     locked: options.locked === true,
     ...(options.verdicts ? { verdicts: options.verdicts } : {}),

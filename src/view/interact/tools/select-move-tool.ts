@@ -15,13 +15,14 @@
 
 import type { NodeId, Point, Vec2 } from "../../../core/index.js";
 import { deepFreeze } from "../../platform/deep-freeze.js";
+import type { SnapGuide } from "../../render/paint/previews/preview-types.js";
 import { nodesToMove } from "../selection/moved-nodes.js";
 import {
   applySelectionChange,
   type SelectionChange,
   type SelectionKey,
 } from "../selection/selection-model.js";
-import { snapMove } from "../snapping/snap-move.js";
+import { type SnapMemory, snapMove } from "../snapping/snap-move.js";
 import { type GroupDrop, groupDrop } from "./group-drop.js";
 import { type MoveOrigin, partitionMovable } from "./move-offset.js";
 import {
@@ -70,6 +71,10 @@ export type SelectMoveState =
       readonly locked: readonly NodeId[];
       readonly anchor: MoveOrigin | undefined;
       readonly offset: Vec2;
+      /** The levels the last step chose, for hysteresis. */
+      readonly memory: SnapMemory;
+      /** Guides of the last step, for the preview. */
+      readonly guides: readonly SnapGuide[];
       /** Last pointer position and whether the primary modifier is down. */
       readonly pointer: Point<"world">;
       readonly mod: boolean;
@@ -137,6 +142,8 @@ function startDrag(
     locked,
     anchor: movable.find((m) => m.id === pressedId) ?? movable[0],
     offset: { x: 0, y: 0 },
+    memory: {},
+    guides: [],
     pointer: state.startWorld,
     mod: false,
     drop: { membership: [], frames: [] },
@@ -148,15 +155,30 @@ function drag(
   input: PointerMoveInput,
   ctx: ToolContext,
 ): Transition<SelectMoveState> {
-  const { offset } = snapMove({
+  const snapped = snapMove({
     start: state.startWorld,
     current: input.world,
     anchor: state.anchor,
     options: ctx.options,
     suppress: input.modifiers.alt,
+    ports: {
+      scene: ctx.scene,
+      moved: state.movable.map((m) => m.id),
+      zoom: ctx.zoom,
+      portsVisible: ctx.portsVisible,
+      portRadiusPx: ctx.portRadiusPx,
+      memory: state.memory,
+    },
   });
   return preview(
-    { ...state, offset, pointer: input.world, mod: input.modifiers.mod },
+    {
+      ...state,
+      offset: snapped.offset,
+      memory: snapped.memory,
+      guides: snapped.guides,
+      pointer: input.world,
+      mod: input.modifiers.mod,
+    },
     ctx,
   );
 }
@@ -187,6 +209,7 @@ function preview(
           moving,
           locked: state.locked,
           ...(drop.frames.length > 0 ? { groups: drop.frames } : {}),
+          ...(state.guides.length > 0 ? { guides: state.guides } : {}),
         },
       },
     ],

@@ -59,6 +59,13 @@ export interface GroupFramePreview {
 }
 
 /** A gesture preview, drawn on the interaction layer only; never serialized. */
+/** A line between two ports levelled on `axis`. */
+export interface SnapGuide {
+  readonly axis: "x" | "y";
+  readonly from: Vec2;
+  readonly to: Vec2;
+}
+
 export type ToolPreview =
   | {
       readonly kind: "marquee";
@@ -80,6 +87,11 @@ export type ToolPreview =
        * to, leaves or joins, with the members it will then have. Omitted: none.
        */
       readonly groups?: readonly GroupFramePreview[];
+      /**
+       * Lines between ports the move levels with other nodes' ports, drawn in the alignment
+       * guide colour. Omitted: none.
+       */
+      readonly guides?: readonly SnapGuide[];
     }
   /** A node at a preview size, with `fixed` held in place. */
   | {

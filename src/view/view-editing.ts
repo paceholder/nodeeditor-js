@@ -150,6 +150,7 @@ export interface EditingDeps {
   readonly routes: Pick<RouteRegistry, "get">;
   /** Current port-hiding zoom of the theme. */
   readonly hidePortsBelow: () => number;
+  readonly portRadius: () => number;
   /** The view's zoom range, read on every use because it can change at runtime. */
   readonly zoomLimits: ResolvedZoomLimits;
   /** Start locked. */
@@ -385,6 +386,7 @@ export function attachEditing(deps: EditingDeps): Editing {
         : {}),
       options: () => toolOptions,
       hidePortsBelow: deps.hidePortsBelow,
+      portRadius: deps.portRadius,
       zoomRange: deps.zoomLimits,
       chooserInstalled: () => choices?.installed() === true,
       verdictsInstalled: () => verdicts !== undefined,

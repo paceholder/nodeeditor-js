@@ -2,9 +2,10 @@
 
 /**
  * `off`: pointer gestures never snap. `grid`: they snap to `gridStep` when one is set.
- * Later modes join this union and exclude the grid.
+ * `alignment`: a moved node levels its ports with other nodes' ports and never snaps to the
+ * grid.
  */
-export type SnapMode = "off" | "grid";
+export type SnapMode = "off" | "grid" | "alignment";
 
 /** The slice of the tool options the snapping decision reads. */
 export interface SnapOptions {
