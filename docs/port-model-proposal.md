@@ -138,7 +138,11 @@ registry.register({
 
 // 2. the model: an output joins an input, from either drag direction
 const policy = createDefaultConnectionPolicy({
-  compatible: (a, b) => (sigOf(a) !== sigOf(b) ? true : "an output joins an input"),
+  // compatible replaces the equal-type check, so the rule checks the type itself
+  compatible: (a, b) =>
+    a.type !== b.type ? "the types differ"
+    : sigOf(a) === sigOf(b) ? "an output joins an input"
+    : true,
 });
 const model = createGraphModel({ registry, connectionPolicy: policy });
 
@@ -153,19 +157,26 @@ geometry.register("mixer", card);
 Common operations:
 
 ```ts
-const m1 = model.createNode("mixer", { x: 0, y: 0 });
-const m2 = model.createNode("mixer", { x: 300, y: 0 });
+const must = <T>(x: T | undefined): T => { if (!x) throw new Error("not found"); return x; };
+
+// create three nodes and keep their ids
+const [n1, n2, n3] = [0, 300, 600].map((x) => {
+  const made = model.createNode("mixer", { x, y: 0 });
+  if (made.status !== "accepted") throw new Error("the node was not created");
+  return made.changed.nodes[0];
+});
 
 // find pins by name, not by index
-const sum = findPort(model.reader, m1Id, "sum");
-const a   = findPort(model.reader, m2Id, "a");
+const sum = must(findPort(model.reader, n1, "sum"));
+const a   = must(findPort(model.reader, n2, "a"));
 
 // connect: same call as today; the order of the two ends means nothing
-model.connect({ node: m1Id, port: sum.id }, { node: m2Id, port: a.id });   // accepted
-model.connect({ node: m2Id, port: a.id }, { node: m1Id, port: sum.id });   // also accepted
+model.connect({ node: n1, port: sum.id }, { node: n2, port: a.id });   // accepted
+model.connect({ node: n2, port: a.id }, { node: n1, port: sum.id });   // also accepted
 
 // a second wire into the full input: rejected, as today
-const r = model.connect({ node: m3Id, port: out3 }, { node: m2Id, port: a.id });
+const out3 = must(findPort(model.reader, n3, "sum"));
+const r = model.connect({ node: n3, port: out3.id }, { node: n2, port: a.id });
 r.status === "rejected" && r.rejection.code;      // "capacity-exhausted"
 
 // two outputs: rejected with the app's reason
@@ -185,7 +196,7 @@ const registry = createNodeTypeRegistry();
 registry.register({
   type: "mixer", label: "Mixer", defaultSize: { width: 140, height: 80 },
   ports: () => [
-    dataflow.inputPort("number",  { name: "a",   label: "a" }),                  // signature "input", limit 1
+    dataflow.inputPort("number",  { name: "a",   label: "a" }),                  // signature { flow: "input" }, limit 1
     dataflow.inputPort("number",  { name: "b",   label: "b" }),
     dataflow.outputPort("number", { name: "sum", label: "sum" }),
   ],
@@ -284,12 +295,14 @@ const policy = createDefaultConnectionPolicy({
     if (shared(x, y).length < 2) return "the ports share too few variables";
     return true;                 // symmetric: nothing depends on the order
   },
-  kindOf: (a, b) => pinOf(a)?.domain ?? "default",     // wire colour by domain
+  kindOf: kindFromSharedType,                          // wire kind = the shared domain
 });
 
 const model = createGraphModel({ registry, connectionPolicy: policy });
 
-theme.typeOverrides = { electrical: { stroke: "#b33" }, thermal: { stroke: "#e80" } };
+const theme: ThemeInput = {
+  typeOverrides: { electrical: { connectionColor: "#b33" }, thermal: { connectionColor: "#e80" } },
+};
 ```
 
 - The library never computes the variables. The solver reads the shared variables from the two
@@ -362,6 +375,28 @@ const around = (deg: number) => {               // angles clockwise, 0 to the ri
 
 Size of the work in the library: about 65 source files for `from` and `to`, about 20 for
 `typeKey` and 40 demo and benchmark lines, about 8 guide and reference pages, the demos.
+
+### Behaviour that changes and is easy to miss
+
+- **`compatible` replaces the type check.** A rule that only compares signatures accepts ports of
+  different types. Write the type test into the rule (the snippets do).
+- **`kindOf` and a backend validator must answer the same for both drag orders.** The kind is part
+  of the key under which a verdict is cached, and one verdict serves both orders.
+- **The request to the backend validator names two ports with no order.** A rule such as "nothing
+  links into this component" can no longer read `proposal.to`; it checks both ports.
+- **Edits replace the whole port.** An edit of a port that leaves out `limit`, `name` or
+  `signature` resets that field. Today the same holds for `limit` (an omitted limit becomes the
+  default of the direction).
+- **Default sides depend on the order of ports.** A node whose output is listed first, or that has
+  only outputs, no longer matches today's look unless the app or the dataflow card sets the sides.
+- **Snapping of diagonal ports follows the difference rule.** Two ports that face the same
+  diagonal no longer snap by default, as two ports that face the same horizontal way do not today.
+  Today any exactly diagonal port snaps with any other.
+- **A pushed snapshot is not re-checked.** If the backend changes a signature in a snapshot, the
+  stored connections are not validated against `compatible`; the backend is the authority. An undo
+  that later restores a wire can be refused if the new signatures no longer allow it.
+- **Only snapshots of format version 2 are accepted** by `loadSnapshot` and `sync`. A migration
+  can be registered for documents only.
 
 ## 9. Benefits, costs and risks
 
