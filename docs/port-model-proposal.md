@@ -137,18 +137,17 @@ registry.register({
 });
 
 // 2. the model: an output joins an input, from either drag direction
-const model = createGraphModel({
-  registry,
-  connectionPolicy: createDefaultConnectionPolicy({
-    compatible: (a, b) => (sigOf(a) !== sigOf(b) ? true : "an output joins an input"),
-  }),
+const policy = createDefaultConnectionPolicy({
+  compatible: (a, b) => (sigOf(a) !== sigOf(b) ? true : "an output joins an input"),
 });
+const model = createGraphModel({ registry, connectionPolicy: policy });
 
 // 3. the look: inputs on the left, outputs on the right (any of the four sides works)
-const geometry = createGeometryRegistry();
-geometry.register("mixer", createCardGeometry({
+const card = createCardGeometry({
   sideOf: (p) => (sigOf(p) === "in" ? "left" : "right"),
-}));
+});
+const geometry = createGeometryRegistry();
+geometry.register("mixer", card);
 ```
 
 Common operations:
