@@ -2,7 +2,7 @@
 import { createElement } from "react";
 import { afterEach, describe, expect, it } from "vitest";
 import { buildModel, twoPortNode } from "../core/space/scene/scene-fixtures.js";
-import { frames } from "../view/browser-support.js";
+import { frames, selNode } from "../view/browser-support.js";
 import type { MinimapOptions, ViewHandle } from "../view/index.js";
 import { NodeEditor } from "./index.js";
 import { type Rendered, renderReact } from "./test-support/render-harness.js";
@@ -88,6 +88,24 @@ describe("the minimap prop", () => {
     expect(box(r)?.getBoundingClientRect().width).toBe(200);
     expect(seen.view).toBe(first);
     expect(first?.disposed).toBe(false);
+  });
+
+  it("keeps the viewport and the selection when the prop changes", async () => {
+    const { r, seen, element } = await mount({ placement: "top-left" });
+    const view = seen.view;
+    view?.viewport.set({ zoom: 1.5, panX: -40, panY: 25 });
+    view?.selection.replace([selNode("a")]);
+    await r.rerender(element({ placement: "bottom-left", width: 120 }));
+    await frames();
+    expect(seen.view?.viewport.get()).toEqual({
+      zoom: 1.5,
+      panX: -40,
+      panY: 25,
+    });
+    expect(seen.view?.selection.has(selNode("a"))).toBe(true);
+    expect(box(r)?.getBoundingClientRect().width).toBe(120);
+    // The frame follows the kept viewport.
+    expect(r.container.querySelector("[data-minimap-frame]")).not.toBeNull();
   });
 
   it("under Strict Mode leaves one minimap box in the page", async () => {

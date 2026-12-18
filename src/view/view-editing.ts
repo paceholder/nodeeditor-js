@@ -15,6 +15,7 @@ import {
   type RouteRegistry,
   rejectionOf,
   type VerdictService,
+  type Viewport,
 } from "../core/index.js";
 import { choiceVerification } from "./interact/choice/choice-verification.js";
 import {
@@ -189,6 +190,8 @@ export interface Editing {
   ): void;
   /** Fit all content once with the given padding and cap. */
   fitAll(opts: FitOptions): ViewCommandOutcome;
+  /** Ease the viewport to a target (jumps with reduced motion). */
+  easeTo(target: Viewport): void;
   /** True while something on the interaction layer is drawn in world space. */
   interactionFollowsViewport(): boolean;
   dispose(): void;
@@ -616,6 +619,7 @@ export function attachEditing(deps: EditingDeps): Editing {
       grips?.optionsChanged();
     },
     fitAll: (opts) => fitWith(opts).fitAll(),
+    easeTo: (target) => animator.animateTo(target),
     interactionFollowsViewport: () =>
       handles?.visible() === true || grips?.visible() === true,
     dispose() {

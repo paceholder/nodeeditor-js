@@ -305,6 +305,8 @@ thresholds) are set in code only. A custom property cannot say "for pump nodes".
 | `--nodeeditor-alignment-guide-color` | `alignmentGuideColor` | color | `#3ea6ff` | The guide lines between ports that a dragged node levels with other nodes' ports (alignment mode). |
 | `--nodeeditor-minimap-fill` | `minimapFill` | color | `rgba(30, 32, 36, 0.9)` | The background of the minimap's box. |
 | `--nodeeditor-minimap-stroke` | `minimapStroke` | color | `#454c59` | The border of the minimap's box. |
+| `--nodeeditor-minimap-frame-fill` | `minimapFrameFill` | color | `rgba(62, 166, 255, 0.16)` | The fill of the minimap's frame, the area the main view shows. |
+| `--nodeeditor-minimap-frame-stroke` | `minimapFrameStroke` | color | `#3ea6ff` | The border of the minimap's frame. |
 | `--nodeeditor-error-color` | `errorColor` | color | `#ef5350` | Error states and badges. |
 | `--nodeeditor-warning-color` | `warningColor` | color | `#f2b84b` | Warning states and badges. |
 | `--nodeeditor-group-fill` | `groupFill` | color | `rgba(138, 148, 166, 0.10)` | The inside of a group frame. |

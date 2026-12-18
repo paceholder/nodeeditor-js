@@ -345,7 +345,7 @@ export function mountView(
       // The only viewport-only scene reason: the next frame may reuse the bitmap.
       bitmap?.viewportChanged();
       scheduler.markDirty("background", "scene");
-      repaintMinimap();
+      minimap.follow();
       // Presence, the resize handle and the grab cue are in world space: they follow the viewport.
       if (presence.active || editing.interactionFollowsViewport())
         scheduler.markDirty("interaction");
@@ -359,6 +359,9 @@ export function mountView(
     parent: stack.root,
     canvas: stack.canvases.minimap,
     viewport: () => viewport.get(),
+    setViewport: (next) => void viewport.set(next),
+    ease: (target) => editing.easeTo(target),
+    bounds: () => scene?.contentBounds(),
     size: () => (metrics.isMeasurable() ? metrics.size() : undefined),
     dpr: () => backing.dpr,
     theme: themeCtl.current,
