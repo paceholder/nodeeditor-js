@@ -26,9 +26,14 @@ context: |
     on the outline, rotate/mirror) as primary; card node as secondary.
   - Assets: view-layer asset service; SVG and raster loaded via the app's resolver, rasterized into
     zoom-bucketed ImageBitmap caches with LRU eviction. SVG->Path2D conversion is a later option.
-  - Ports carry a direction field supplied by the model: input | output | undirected. The
-    connection policy (replaceable by the app) decides validity; default preset supports directed and
-    undirected same-type connections.
+  - Ports have no direction. A port has a `type` (read by the library: default match, port look,
+    wire kind), an optional `name` unique within its node, a free `signature` (any JSON the
+    library stores and never reads), a `limit` (unlimited when omitted) and a `placement` (a point
+    with an orientation in degrees). A connection has two neutral `ends` in the order drawn. The
+    connection policy (replaceable by the app) decides validity; the default policy is generic
+    (equal types, no self-loop, no duplicate in either order, limits) and its `compatible(a, b)`
+    option replaces the type check. Input, output and one wire per input belong to an optional
+    later dataflow layer built on these foundations.
   - IDs: opaque strings. Pluggable generator; default per-document counter with type prefix
     (n1, p1, c1) and a persisted high-water mark so deleted IDs are never reused.
   - Edits: the patch is the core primitive (+add / -remove / ~update with old and new values;
@@ -52,7 +57,7 @@ context: |
     benchmark suite (F-SMALL, F-TYPICAL, F-LARGE, F-LIVE).
     Group collapse stays SHOULD, hierarchy stays MAY.
   - Kept in R1: composite ports, provided values, identifiable junctions, docking, orthogonal
-    routing, undirected ports.
+    routing, ports without a direction.
   - Support matrix: current and previous stable Chromium, Firefox, Safari; React 19; ES2022;
     Node 20+.
   - Tests: Vitest for headless tests; Vitest browser mode (Playwright provider) for real-browser

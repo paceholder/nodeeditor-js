@@ -3,7 +3,7 @@
 ## Purpose
 
 Defines how proposed connections are validated: the replaceable connection policy, the
-default preset for directed and undirected ports, structured outcomes, commit-time
+generic default policy and its compatibility function, structured outcomes, commit-time
 revalidation, and the guarantee that every input route uses the same policy.
 
 ## Requirements

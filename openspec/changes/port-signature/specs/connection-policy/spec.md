@@ -157,6 +157,25 @@ A connection's identity SHALL be independent of its path, paint style, labels an
 - **WHEN** a connection's style is changed from solid to dashed and its route is edited
 - **THEN** it keeps the same ID and ends and no remove/add pair appears in the patch
 
+### Requirement: Commit-time revalidation
+A connection SHALL be revalidated at commit against current entity revisions and permissions. A preview accepted earlier SHALL NOT guarantee acceptance at commit. Commit revalidation SHALL be synchronous and use the verdict cache; a proposal whose current verdict is missing or pending at commit SHALL be rejected with the pending-validation reason, except for undo and redo, which restore a state that was accepted before and SHALL NOT be rejected for a missing verdict (a cached rejection still applies).
+
+#### Scenario: Target filled during gesture
+- **WHEN** a target port reaches its limit through another edit after the preview showed it compatible
+- **THEN** the commit is rejected with an exhausted-capacity reason and no connection is created
+
+#### Scenario: Programmatic connect without a verdict
+- **WHEN** a program submits a connect command for a proposal the validator has not answered
+- **THEN** the command is not accepted, the result is the unverified outcome, and no connection is created
+
+#### Scenario: Paste without verdicts
+- **WHEN** a fragment with two connections is pasted and the validator has answered neither
+- **THEN** the result is the unverified outcome listing both proposals and nothing is pasted
+
+#### Scenario: Undo restores a connection
+- **WHEN** a deleted connection is restored by undo after its cache entry was evicted
+- **THEN** the undo is not rejected for the missing verdict
+
 ## REMOVED Requirements
 
 ### Requirement: Refusal reasons in words

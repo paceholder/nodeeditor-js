@@ -77,11 +77,13 @@ A box in the graph, with a type, a position, a size and an ordered list of ports
 
 ### Port
 
-A point on a node where connections attach (`PortRecord`). It has a type that the
-connection policy compares, a limit (unlimited when omitted), and optionally a name unique
-within its node and a signature: any JSON value the app chooses and the library never
-reads. A port has no direction; input and output are a meaning the app gives (an optional
-dataflow layer for this is planned). See
+A point on a node where connections attach (`PortRecord`). It has a `type`, a plain string
+that the default connection policy compares and that picks the port's look, and a `limit`
+(unlimited when omitted). It may have a `name` unique within its node, a `label` shown next
+to it, a `signature` (any JSON value the app chooses and the library never reads) and a
+`placement` (a point on the node with an [orientation](#orientation)). A port has no
+direction; input and output are a meaning the app gives (an optional dataflow layer for
+this is planned). See
 [what the model stores](concepts/architecture.md#3-what-the-model-stores).
 
 ### Orientation
@@ -96,8 +98,9 @@ orientation; without one the port faces outward from the nearest edge. See
 
 ### Connection
 
-A wire between two ports (`ConnectionRecord`, with its two endpoints in `ends`, in the order drawn). It has
-its own ID, so it is never addressed by its two ports. See
+A wire between two ports (`ConnectionRecord`). Its two ends, each a node and a port, are in
+`ends` in the order they were drawn; the order has no meaning, and nothing turns a
+connection round. It has its own ID, so it is never addressed by its two ports. See
 [connecting](guides/using-the-model.md#3-connecting-and-what-a-rejection-looks-like).
 
 ### Group

@@ -140,17 +140,18 @@ routes.register("inheritance", createOrthogonalRouter());
 
 ## Port snapping
 
-Port snapping keeps working, and it gets simpler. The anchor carries its orientation in whole
-degrees (0 to 359, in world space, after rotation and mirroring; a stored value such as -45 is
-read as 315) next to the unit vector that the router and painters use. Snapping compares the
+Port snapping keeps working, and it gets simpler. The anchor carries its orientation in degrees
+(in world space, after rotation and mirroring) next to the unit vector that the router and
+painters use. A stored angle can be any finite number; it is normalized to the range from 0 up
+to 360 (a stored -45 is read as 315). Snapping compares the
 degrees: two ports may snap when the angle between their orientations, the smaller way round
 from 0 to 180, is at least `minAngle`. The default is 45, so ports that face the same way
 (0 apart, or less than 45) do not snap, and opposite (180), perpendicular (90) and diagonal pairs
 (45 or 135) do. `minAngle: 0` lets every pair snap. The option replaces the set
 `directions` (opposite, perpendicular, co-directional) that is not released yet; one number is
 simpler to explain and covers the diagonal case. A port without an orientation pairs with any.
-Rotation is in quarter turns and mirroring flips an angle, so all of it is exact whole-number
-arithmetic, with no sine or cosine in the decision. Levelling ports along an axis is unchanged.
+Rotation is in quarter turns and mirroring flips an angle, so all of it is adding 90 or flipping
+the stored angle, with no sine or cosine in the decision. Levelling ports along an axis is unchanged.
 One change follows for diagonal pins: today an exactly diagonal pin snaps with any pin, and now
 two pins that face the same diagonal do not snap by default.
 
