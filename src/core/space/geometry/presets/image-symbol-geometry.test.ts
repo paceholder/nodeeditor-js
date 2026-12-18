@@ -69,7 +69,7 @@ describe("image-symbol port placement", () => {
     const ports = [
       mkPort("a", "n1", { placement: { x: 1, y: 1 } }),
       mkPort("b", "n1"),
-      mkPort("c", "n1", { direction: "output" }),
+      mkPort("c", "n1"),
     ];
     const v: NodeView = {
       node: mkNode("n1", { size: { width: 20, height: 20 } }),
@@ -82,7 +82,8 @@ describe("image-symbol port placement", () => {
     expect(a.map((x) => x.portId)).toEqual(["a", "b", "c"]);
     expect(a[0]?.position).toEqual({ x: 10, y: 10 });
     expect(a[1]?.position).toEqual({ x: -10, y: -10 });
-    expect(a[2]?.position).toEqual({ x: 10, y: 0 });
+    // The only port without a placement goes to the first side.
+    expect(a[2]?.position).toEqual({ x: -10, y: 0 });
   });
 
   it("mirrored anchor normal: a right-facing port faces left after mirroring", () => {

@@ -26,9 +26,9 @@ afterEach(() => vi.restoreAllMocks());
 function setup(zoom = 1) {
   const model = createGraphModel();
   const ports = [
-    mkPort("in1", "card", { direction: "input", label: "in A" }),
-    mkPort("in2", "card", { direction: "input", label: "in B" }),
-    mkPort("out", "card", { direction: "output", label: "result" }),
+    mkPort("in1", "card", { label: "in A" }),
+    mkPort("in2", "card", { label: "in B" }),
+    mkPort("out", "card", { label: "result" }),
   ];
   const r = model.submit({
     ops: [

@@ -7,19 +7,15 @@ import { createCardGeometry } from "./card-geometry.js";
 
 const card: NodeView = {
   node: mkNode("n1", { size: { width: 100, height: 80 } }),
-  ports: [
-    mkPort("in1", "n1", { direction: "input" }),
-    mkPort("out1", "n1", { direction: "output" }),
-    mkPort("in2", "n1", { direction: "input" }),
-  ],
+  ports: [mkPort("p1", "n1"), mkPort("p2", "n1"), mkPort("p3", "n1")],
 };
 
 describe("card port rows", () => {
-  it("horizontal rows: inputs left, outputs right, model order, below the title", () => {
+  it("unplaced ports alternate: the first and third on the left, the second on the right, below the title", () => {
     const a = createCardGeometry({ titleHeight: 30, rowPitch: 20 }).anchors(
       card,
     );
-    expect(a.map((x) => x.portId)).toEqual(["in1", "out1", "in2"]);
+    expect(a.map((x) => x.portId)).toEqual(["p1", "p2", "p3"]);
     expect(a[0]?.position).toEqual({ x: -50, y: -40 + 30 + 10 });
     expect(a[2]?.position).toEqual({ x: -50, y: -40 + 30 + 30 });
     expect(a[1]?.position).toEqual({ x: 50, y: -40 + 30 + 10 });
@@ -27,7 +23,7 @@ describe("card port rows", () => {
     expect(a[1]?.normal).toEqual({ x: 1, y: 0 });
   });
 
-  it("vertical layout puts inputs on top and outputs on the bottom", () => {
+  it("vertical layout alternates the ports between the top and the bottom", () => {
     const a = createCardGeometry({ layout: "vertical" }).anchors(card);
     expect(a[0]?.position.x).toBeCloseTo(-50 + 100 / 3, 9);
     expect(a[0]?.position.y).toBe(-40);
@@ -42,10 +38,10 @@ describe("card port rows", () => {
       ...card,
       node: mkNode("n1", { size: { width: 100, height } }),
     });
-    // Tall enough for both input rows (title + 2 rows = 70): rows keep their offsets.
+    // Tall enough for both left rows (title + 2 rows = 70): rows keep their offsets.
     const tall = g.anchors(sized(120)).map((x) => x.position.y + 60);
     expect([tall[0], tall[2]]).toEqual([40, 60]);
-    // Shorter than the rows: the second input stacks on the bottom corner.
+    // Shorter than the rows: the second left port stacks on the bottom corner.
     const short = g.anchors(sized(50));
     expect(short[0]?.position).toEqual({ x: -50, y: -25 + 30 + 10 });
     expect(short[2]?.position).toEqual({ x: -50, y: 25 });

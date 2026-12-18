@@ -12,9 +12,8 @@ export interface SymbolType {
 }
 
 // A port's `placement` is a fraction of the box: (0.5, 0) is the middle of the top edge.
-// The side it sits on gives its direction, which decides what it lines up with.
+// The side it sits on gives the way it faces, which decides what it lines up with.
 const port = (x: number, y: number): PortSpec => ({
-  direction: "undirected",
   type: "pipe",
   placement: { x, y },
 });

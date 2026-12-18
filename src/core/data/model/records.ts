@@ -21,8 +21,6 @@ export type Payload =
   | readonly Payload[]
   | { readonly [key: string]: Payload };
 
-export type PortDirection = "input" | "output" | "undirected";
-
 /** Maximum simultaneous attachments for a port: an integer >= 0 or "unlimited". */
 export type AttachmentLimit = number | "unlimited";
 
@@ -88,7 +86,6 @@ export interface PortPlacement {
 export interface PortRecord {
   readonly id: PortId;
   readonly node: NodeId;
-  readonly direction: PortDirection;
   readonly type: string;
   readonly limit: AttachmentLimit;
   readonly label?: string;

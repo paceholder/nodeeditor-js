@@ -22,8 +22,8 @@ export function sampleSnapshot(): Record<string, unknown> {
         size: { width: 40, height: 20 },
         title: "A",
         ports: [
-          { id: "p1", direction: "undirected", type: "hydraulic" },
-          { id: "p2", direction: "undirected", type: "hydraulic" },
+          { id: "p1", type: "hydraulic" },
+          { id: "p2", type: "hydraulic" },
         ],
         payload: { length: 2, tags: ["x"] },
       },
@@ -34,7 +34,7 @@ export function sampleSnapshot(): Record<string, unknown> {
         size: { width: 40, height: 20 },
         z: 1,
         rotation: 1,
-        ports: [{ id: "p3", direction: "undirected", type: "hydraulic" }],
+        ports: [{ id: "p3", type: "hydraulic" }],
         payload: null,
       },
     ],
@@ -109,7 +109,7 @@ export function rng(seed: number): () => number {
   };
 }
 
-/** A random graph that passes the default connection policy (undirected, one type). */
+/** A random graph that passes the default connection policy (one type). */
 export function randomGraph(next: () => number): GraphSnapshot {
   const int = (n: number) => Math.floor(next() * n);
   const pool = ["n1", "n2", "n3", "n4", "n5", "n6"].filter(() => next() < 0.7);
@@ -126,7 +126,6 @@ export function randomGraph(next: () => number): GraphSnapshot {
       .filter(() => next() < 0.9)
       .map((k) => ({
         id: `${id}p${k}`,
-        direction: "undirected" as const,
         type: "t",
       }))
       .sort(() => next() - 0.5),

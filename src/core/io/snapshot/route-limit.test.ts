@@ -22,8 +22,8 @@ const snapshotWithRoute = (route: unknown) => ({
       position: { x: 0, y: 0 },
       size: { width: 40, height: 20 },
       ports: [
-        { id: "p1", direction: "undirected", type: "k" },
-        { id: "p2", direction: "undirected", type: "k" },
+        { id: "p1", type: "k" },
+        { id: "p2", type: "k" },
       ],
       payload: null,
     },

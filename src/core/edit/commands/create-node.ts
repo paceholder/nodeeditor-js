@@ -15,7 +15,6 @@ import type {
   NodeTypeDefinition,
   PortSpec,
 } from "../../data/node-types/definition.js";
-import { defaultLimit } from "../../data/node-types/definition.js";
 import type { PatchOp } from "../../data/patch/types.js";
 import { ready, rejected, rejectedWith } from "./ops.js";
 import type { PlanContext, PlannerFor } from "./types.js";
@@ -29,9 +28,8 @@ export function portRecord(
   return {
     id,
     node,
-    direction: spec.direction,
     type: spec.type,
-    limit: spec.limit ?? defaultLimit(spec.direction),
+    limit: spec.limit ?? "unlimited",
     ...(spec.label === undefined ? {} : { label: spec.label }),
     ...(spec.name === undefined ? {} : { name: spec.name }),
     ...(spec.signature === undefined ? {} : { signature: spec.signature }),

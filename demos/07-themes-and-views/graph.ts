@@ -1,18 +1,23 @@
 // The one model both views show: three node types and a small seeded graph.
 import {
   type Command,
+  createDefaultConnectionPolicy,
   createGraphModel,
   type Endpoint,
   type GraphModel,
   type NodeId,
   type PortSpec,
 } from "@paceholder/nodeeditor-js";
+import {
+  type Flow,
+  flowPort,
+  inputPort,
+  outputPort,
+  outputToInput,
+} from "../shared/dataflow-ports.js";
 
-const port = (direction: "input" | "output", label: string): PortSpec => ({
-  direction,
-  type: "data",
-  label,
-});
+const port = (flow: Flow, label: string): PortSpec =>
+  flowPort(flow, "data", { label });
 
 /** The pump is a symbol node: an SVG picture that takes the theme's icon tint. */
 export const PUMP_TYPE = "pump";
@@ -30,24 +35,18 @@ export const NODE_TYPES = [
 ] as const;
 
 export function createDemoModel(): GraphModel {
-  const model = createGraphModel();
+  const model = createGraphModel({
+    connectionPolicy: createDefaultConnectionPolicy({
+      compatible: outputToInput,
+    }),
+  });
   model.registry.register({
     type: PUMP_TYPE,
     label: "Pump",
     defaultSize: { width: 80, height: 80 },
     ports: () => [
-      {
-        direction: "input",
-        type: "data",
-        label: "in",
-        placement: { x: 0, y: 0.55 },
-      },
-      {
-        direction: "output",
-        type: "data",
-        label: "out",
-        placement: { x: 1, y: 0.225 },
-      },
+      inputPort("data", { label: "in", placement: { x: 0, y: 0.55 } }),
+      outputPort("data", { label: "out", placement: { x: 1, y: 0.225 } }),
     ],
   });
   for (const [type, label, height, ports] of NODE_TYPES) {

@@ -3,6 +3,7 @@
 import {
   type Command,
   createCardGeometry,
+  createDefaultConnectionPolicy,
   createGeometryRegistry,
   createGraphModel,
   type GeometryRegistry,
@@ -17,6 +18,11 @@ import {
   createPortGlyphPainter,
   type PainterRegistries,
 } from "@paceholder/nodeeditor-js/view";
+import {
+  inputPort,
+  outputPort,
+  outputToInput,
+} from "../shared/dataflow-ports.js";
 
 /** The number a Value node holds, read from its payload. */
 export function nodeValue(node: NodeRecord | undefined): number {
@@ -53,13 +59,17 @@ export interface Demo {
 }
 
 export function createDemo(): Demo {
-  const model = createGraphModel();
+  const model = createGraphModel({
+    connectionPolicy: createDefaultConnectionPolicy({
+      compatible: outputToInput,
+    }),
+  });
   model.registry.register({
     type: "value",
     label: "Value",
     // Room under the title for the slider that React draws over the body.
     defaultSize: { width: 180, height: 84 },
-    ports: () => [{ direction: "output", type: "data", label: "out" }],
+    ports: () => [outputPort("data", { label: "out" })],
   });
   model.registry.register({
     type: "colour",
@@ -67,9 +77,9 @@ export function createDemo(): Demo {
     // Room for the React readout: one 24-unit row per input, then the swatch.
     defaultSize: { width: 240, height: 148 },
     ports: () => [
-      { direction: "input", type: "data", label: "r" },
-      { direction: "input", type: "data", label: "g" },
-      { direction: "input", type: "data", label: "b" },
+      inputPort("data", { label: "r" }),
+      inputPort("data", { label: "g" }),
+      inputPort("data", { label: "b" }),
     ],
   });
 

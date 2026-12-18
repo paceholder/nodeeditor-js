@@ -59,10 +59,10 @@ describe("convenience methods equal commands", () => {
   it("a rejected method and its command reject with the same reason", () => {
     const m = makeModel();
     const c = makeModel();
-    const a = make(m, "source");
-    const b = make(m, "source");
-    make(c, "source");
-    make(c, "source");
+    const a = make(m, "shaft");
+    const b = make(m, "pipe");
+    make(c, "shaft");
+    make(c, "pipe");
     const viaMethod = m.connect(end(a), end(b));
     const viaCommand = c.execute({ kind: "connect", ends: [end(a), end(b)] });
     expect(viaMethod.status).toBe("rejected");

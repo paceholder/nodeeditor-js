@@ -1,10 +1,13 @@
 import { describe, expect, it } from "vitest";
 import {
+  createDefaultConnectionPolicy,
   createGeometryScene,
   createGraphModel,
   createNodeTypeRegistry,
   DEFAULT_SIZE_LIMITS,
   type NodeId,
+  type Payload,
+  type PortRecord,
 } from "../../../core/index.js";
 import { createSelectionModel } from "../selection/selection-model.js";
 import { capabilityProbe, createToolContext } from "./tool-context.js";
@@ -105,13 +108,13 @@ describe("evaluating a reconnect", () => {
       type: "source",
       label: "Source",
       defaultSize: A,
-      ports: () => [{ direction: "output", type: "signal" }],
+      ports: () => [{ type: "signal" }],
     });
     registry.register({
       type: "sink",
       label: "Sink",
       defaultSize: A,
-      ports: () => [{ direction: "input", type: "signal" }],
+      ports: () => [{ type: "signal", limit: 1 }],
     });
     const model = createGraphModel({ registry, ...opts });
     const make = (type: string) => {
@@ -134,7 +137,7 @@ describe("evaluating a reconnect", () => {
     return { model, make, context };
   }
 
-  it("a port occupied only by the connection being moved is compatible, not occupied (endpoint reconnection gesture, default directed preset)", () => {
+  it("a port occupied only by the connection being moved is compatible, not occupied (endpoint reconnection gesture)", () => {
     const { model, make, context } = wired();
     const src = make("source");
     const dst = make("sink");
@@ -142,8 +145,8 @@ describe("evaluating a reconnect", () => {
     const id = model.reader.connections()[0]?.id;
     if (!id) throw new Error("connection expected");
     const ctx = context();
-    // The input takes one connection and it is taken by this very one: any other output
-    // meets an occupied port.
+    // The sink's port takes one connection and it is taken by this very one: any other
+    // source meets an occupied port.
     expect(ctx.evaluateConnection(make("source"), dst).state).toBe("occupied");
     expect(ctx.evaluateReconnect(id, "second", dst).state).toBe("compatible");
   });
@@ -163,6 +166,61 @@ describe("evaluating a reconnect", () => {
     expect(ctx.evaluateReconnect(c1.id, "second", d1).state).toBe("compatible");
     expect(ctx.evaluateReconnect(c2.id, "second", d1).state).toBe("occupied");
     expect(ctx.evaluateReconnect(c1.id, "second", d1).state).toBe("compatible");
+  });
+
+  it("large signature while connecting: each candidate is judged well within a frame", () => {
+    // A signature of a few thousand entries, as a generated symbol library might carry.
+    const big = (end: string): Payload => ({
+      end,
+      table: Array.from({ length: 4000 }, (_, i) => ({ i, name: `v${i}` })),
+    });
+    const endOf = (p: PortRecord): unknown =>
+      (p.signature as { end?: unknown } | undefined)?.end;
+    const registry = createNodeTypeRegistry();
+    for (const end of ["plus", "minus"]) {
+      registry.register({
+        type: end,
+        label: end,
+        defaultSize: SIZE,
+        ports: () => [{ type: "electrical", signature: big(end) }],
+      });
+    }
+    const model = createGraphModel({
+      registry,
+      connectionPolicy: createDefaultConnectionPolicy({
+        compatible: (a, b) =>
+          endOf(a) === endOf(b) ? "a plus joins a minus" : true,
+      }),
+    });
+    const make = (type: string) => {
+      model.createNode(type, { x: 0, y: 0 });
+      const n = model.reader.nodes().at(-1);
+      const port = n?.ports[0];
+      if (!n || !port) throw new Error("node expected");
+      return { node: n.id, port };
+    };
+    const from = make("plus");
+    const targets = Array.from({ length: 40 }, (_, i) =>
+      make(i % 2 === 0 ? "minus" : "plus"),
+    );
+    const context = createToolContext({
+      reader: model.reader,
+      scene: createGeometryScene(model),
+      selection: createSelectionModel(),
+      viewport: () => ({ zoom: 1, panX: 0, panY: 0 }),
+      can: capabilityProbe(model),
+      plan: model.plan,
+    });
+    let slowest = 0;
+    const states: string[] = [];
+    for (const target of targets) {
+      context.invalidate();
+      const start = performance.now();
+      states.push(context().evaluateConnection(from, target).state);
+      slowest = Math.max(slowest, performance.now() - start);
+    }
+    expect(states.slice(0, 2)).toEqual(["compatible", "incompatible"]);
+    expect(slowest).toBeLessThan(16);
   });
 
   it("an evaluation is cached until the model changes or the verdict cache notifies", () => {

@@ -2,9 +2,9 @@
  * Card geometry preset.
  *
  * A title bar of `titleHeight` sits at the top of the body. In horizontal layout, ports
- * occupy rows below it: inputs on the left edge, outputs on the right, undirected ports
- * alternating (left first), each side in model port order. Vertical layout puts the two
- * groups on the top and bottom edges, evenly spaced. Painted bounds add `labelMargin`
+ * occupy rows below it, alternating between the left and right edges in model order (left
+ * first), each side in model port order. Vertical layout alternates them between the top
+ * and bottom edges, evenly spaced. Painted bounds add `labelMargin`
  * because core does no text measurement; the hit shape is the body only.
  */
 import {

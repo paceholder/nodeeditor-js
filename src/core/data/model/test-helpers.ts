@@ -30,7 +30,6 @@ export function mkPort(
   return {
     id: portId(id),
     node: nodeId(node),
-    direction: "undirected",
     type: "k",
     limit: "unlimited",
     ...over,

@@ -102,7 +102,6 @@ export function planDelegatedFragment(
       ...(n.group === undefined ? {} : { group: key(groupKeys, n.group) }),
       ports: n.ports.map((p) => ({
         key: key(keys.ports, p.id),
-        direction: p.direction,
         type: p.type,
         ...(p.limit === undefined || p.limit === "unlimited"
           ? {}

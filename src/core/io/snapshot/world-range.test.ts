@@ -38,7 +38,7 @@ describe("records stay inside the supported world range", () => {
       nodes: [
         {
           ...node("n1", 0),
-          ports: [{ id: "p1", direction: "undirected", type: "k" }],
+          ports: [{ id: "p1", type: "k" }],
         },
       ],
       connections: [

@@ -26,11 +26,6 @@ const ACTIONS: ReadonlySet<string> = new Set<CapabilityAction>([
   "disconnect",
   "delete",
 ]);
-export const DIRECTIONS: ReadonlySet<unknown> = new Set([
-  "input",
-  "output",
-  "undirected",
-]);
 
 /** Reports unknown keys (a silent drop would lose data) and returns whether all are known. */
 export function onlyKeys(

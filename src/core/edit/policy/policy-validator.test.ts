@@ -7,8 +7,8 @@ import type { ConnectionPolicy, PolicyOutcome } from "./types.js";
 describe("one policy for all input routes", () => {
   it("rejects a raw patch adding an invalid connection with the policy's reason", () => {
     const model = makeModel();
-    const a = make(model, "source");
-    const b = make(model, "source");
+    const a = make(model, "shaft");
+    const b = make(model, "pipe");
     const viaCommand = model.connect(end(a), end(b));
     const viaPatch = model.submit({
       ops: [
@@ -25,13 +25,13 @@ describe("one policy for all input routes", () => {
     });
     expect(viaPatch.status).toBe("rejected");
     if (viaPatch.status === "rejected" && viaCommand.status === "rejected") {
-      expect(viaPatch.rejection.code).toBe("direction-mismatch");
+      expect(viaPatch.rejection.code).toBe("type-mismatch");
       expect(viaPatch.rejection.code).toBe(viaCommand.rejection.code);
     }
     expect(model.reader.connections()).toEqual([]);
   });
 
-  it("rejects a raw connection that is not in normalized orientation", () => {
+  it("accepts a raw connection in either order of its ends", () => {
     const model = makeModel();
     const src = make(model, "source");
     const dst = make(model, "sink");
@@ -48,7 +48,8 @@ describe("one policy for all input routes", () => {
         },
       ],
     });
-    expect(result.status).toBe("rejected");
+    expect(result.status).toBe("accepted");
+    expect(model.reader.connections()[0]?.ends[0]).toEqual(end(dst));
   });
 
   it("revalidates connections when a port type changes", () => {

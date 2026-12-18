@@ -7,6 +7,7 @@
 import {
   type Command,
   createCardGeometry,
+  createDefaultConnectionPolicy,
   createGeometryRegistry,
   createGraphModel,
   createImageSymbolGeometry,
@@ -41,6 +42,12 @@ import {
   createLampPainter,
   createTankPainter,
 } from "../05-node-content/painters.js";
+import {
+  type Flow,
+  flowOf,
+  flowPort,
+  outputToInput,
+} from "../shared/dataflow-ports.js";
 import { createDemoPage } from "../shared/page.js";
 
 const PICTURES: Readonly<Record<string, string>> = {
@@ -63,18 +70,17 @@ async function resolvePicture(ref: string) {
 const LEVEL_COLOUR = "#3d8bd9";
 
 const port = (
-  direction: "input" | "output",
+  kind: Flow,
   type: string,
   label?: string,
   placement?: { x: number; y: number },
-): PortSpec => ({
-  direction,
-  type,
-  ...(label === undefined ? {} : { label }),
-  ...(placement === undefined ? {} : { placement }),
-});
-const flow = (direction: "input" | "output", x: number, y: number) =>
-  port(direction, "flow", undefined, { x, y });
+): PortSpec =>
+  flowPort(kind, type, {
+    ...(label === undefined ? {} : { label }),
+    ...(placement === undefined ? {} : { placement }),
+  });
+const flow = (kind: Flow, x: number, y: number) =>
+  port(kind, "flow", undefined, { x, y });
 
 // [type, label, width, height, ports, symbol]
 const TYPES = [
@@ -135,7 +141,11 @@ export function mount(root: HTMLElement): () => void {
       "controls in one graph. Each piece has its own demo.",
   });
 
-  const model = createGraphModel();
+  const model = createGraphModel({
+    connectionPolicy: createDefaultConnectionPolicy({
+      compatible: outputToInput,
+    }),
+  });
   for (const [type, label, width, height, ports] of TYPES)
     model.registry.register({
       type,
@@ -173,10 +183,10 @@ export function mount(root: HTMLElement): () => void {
   const wire = (from: NodeId, to: NodeId, type = "flow") => {
     const out = model.reader
       .portsOf(from)
-      .find((p) => p.direction === "output" && p.type === type);
+      .find((p) => flowOf(p) === "output" && p.type === type);
     const into = model.reader
       .portsOf(to)
-      .find((p) => p.direction === "input" && p.type === type);
+      .find((p) => flowOf(p) === "input" && p.type === type);
     if (!out || !into) throw new Error("no ports to wire");
     seed({
       kind: "connect",
@@ -212,9 +222,13 @@ export function mount(root: HTMLElement): () => void {
   const inputOf = (target: NodeId, type: string) =>
     model.reader
       .portsOf(target)
-      .filter((p) => p.direction === "input" && p.type === type)
-      .flatMap((p) => model.reader.connectionsOfPort(p.id))
-      .map((c) => model.reader.getNode(c.ends[0].node))[0];
+      .filter((p) => flowOf(p) === "input" && p.type === type)
+      .flatMap((p) =>
+        model.reader
+          .connectionsOfPort(p.id)
+          .map((c) => (c.ends[0].port === p.id ? c.ends[1] : c.ends[0])),
+      )
+      .map((end) => model.reader.getNode(end.node))[0];
   const productLevel = () => {
     if (!isOn(inputOf(pump, "signal"))) return 0;
     const s = levelValue(inputOf(pump, "level"));

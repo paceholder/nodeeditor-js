@@ -20,7 +20,6 @@ import {
 import type { PlannerFor } from "./types.js";
 
 const PORT_KEYS = [
-  "direction",
   "type",
   "limit",
   "label",
@@ -48,7 +47,7 @@ function diff(old: PortRecord, next: PortRecord): PortFieldChanges {
  * listed are removed. Each entry is the whole port: a field it leaves out (`limit`,
  * `label`, `name`, `signature`, `placement`) is reset, not kept. Two entries with the same
  * name are rejected. Connections on removed ports, and connections the policy no longer
- * accepts after a change of type, direction or signature, are removed or cause a
+ * accepts after a change of type or signature, are removed or cause a
  * rejection according to `affected`; the plan's effects list them before anything is
  * committed.
  */
@@ -111,8 +110,7 @@ export const planSetPorts: PlannerFor<"setPorts"> = (command, ctx) => {
   }
   for (const op of updates) {
     if (op.op !== "update" || op.entity !== "port") continue;
-    if (!op.fields.type && !op.fields.direction && !op.fields.signature)
-      continue;
+    if (!op.fields.type && !op.fields.signature) continue;
     for (const c of reader.connectionsOfPort(op.id)) {
       if (revalidate(ctx.policy, stage, c)) affected.add(c.id);
     }

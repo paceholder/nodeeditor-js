@@ -118,9 +118,10 @@ classDiagram
   class PortRecord {
     id: PortId
     node: NodeId
-    direction: input|output|undirected
     type: string
     limit: number|unlimited
+    name?: string
+    signature?: Payload
   }
   class ConnectionRecord {
     id: ConnectionId

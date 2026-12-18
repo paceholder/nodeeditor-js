@@ -52,9 +52,9 @@ describe("duplicate", () => {
       node: a.node,
       affected: "reject",
       ports: [
-        { id: p2, direction: "undirected", type: "hydraulic" },
-        { direction: "undirected", type: "hydraulic", label: "tap" },
-        { id: p1, direction: "undirected", type: "hydraulic" },
+        { id: p2, type: "hydraulic" },
+        { type: "hydraulic", label: "tap" },
+        { id: p1, type: "hydraulic" },
       ],
     });
     model.execute({

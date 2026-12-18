@@ -4,7 +4,7 @@
  * The body is a rectangle of the stored size centered on the node origin. The hit shape is
  * that rectangle unless the type supplies an outline polygon. Port anchors resolve in
  * order: the port's durable placement; then the type-level placement; then even
- * distribution along the sides implied by direction. Without an explicit normal, the normal
+ * distribution along two sides, the ports alternating in model order. Without an explicit normal, the normal
  * points out of the nearest body edge.
  */
 import type { PortPlacement, PortRecord } from "../../../data/model/records.js";

@@ -30,14 +30,14 @@ function setup(answer: ConnectionVerdict = { valid: true }) {
 describe("validated policy", () => {
   it("returns a base rejection without asking the validator or the cache", () => {
     const { policy, model, src, calls } = setup();
-    const other = make(model, "source");
+    const other = make(model, "pipe");
     const outcome = policy.evaluate(
       { ends: [end(src), end(other)] },
       model.reader,
     );
     expect(outcome).toMatchObject({
       kind: "reject",
-      rejection: { code: "direction-mismatch" },
+      rejection: { code: "type-mismatch" },
     });
     expect(calls()).toBe(0);
   });

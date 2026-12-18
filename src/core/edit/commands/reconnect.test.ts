@@ -33,12 +33,12 @@ describe("a rejected reconnect", () => {
     const model = makeModel();
     const a = make(model, "source");
     const b = make(model, "sink");
-    const other = make(model, "sink");
+    const other = make(model, "pipe");
     model.connect(end(a), end(b));
     const before = model.reader.connections()[0];
     if (!before) throw new Error("connection expected");
     const undoBefore = model.historyState().undoLabel;
-    // A source's output cannot become the target of a sink-to-sink join.
+    // Moving the first end to a hydraulic port would join two different types.
     const bad = model.reconnect(before.id, "first", end(other));
     expect(bad.status).toBe("rejected");
     expect(model.reader.getConnection(before.id)).toEqual(before);

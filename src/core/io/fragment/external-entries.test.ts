@@ -8,8 +8,8 @@ const node = (id: string, port: string, x = 0) => ({
   position: { x, y: 0 },
   size: { width: 40, height: 20 },
   ports: [
-    { id: port, direction: "undirected", type: "hydraulic" },
-    { id: `${port}b`, direction: "undirected", type: "hydraulic" },
+    { id: port, type: "hydraulic" },
+    { id: `${port}b`, type: "hydraulic" },
   ],
   payload: null,
 });

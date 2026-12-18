@@ -34,7 +34,7 @@ export function backendRegistry(): NodeTypeRegistry {
 
 const portOf = (pin: StoredPin) => ({
   id: pin.id,
-  direction: pin.dir === "in" ? ("input" as const) : ("output" as const),
+  signature: pin.dir,
   type: "flow",
 });
 

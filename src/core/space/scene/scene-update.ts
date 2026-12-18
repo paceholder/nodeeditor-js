@@ -39,7 +39,7 @@ const NODE_GEOMETRY_FIELDS = [
   "type",
   "ports",
 ];
-const PORT_GEOMETRY_FIELDS = ["direction", "signature", "placement"];
+const PORT_GEOMETRY_FIELDS = ["signature", "placement"];
 
 const touches = (fields: object, names: readonly string[]): boolean =>
   names.some((n) => n in fields);

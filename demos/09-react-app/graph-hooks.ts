@@ -3,6 +3,7 @@
 // useSyncExternalStore over the model's change events: the model is the store.
 import type { GraphModel, NodeId } from "@paceholder/nodeeditor-js";
 import { useRef, useSyncExternalStore } from "react";
+import { flowOf } from "../shared/dataflow-ports.js";
 
 /** Re-read `read` after every committed change; the result is kept while its key is equal. */
 function useModelValue<T>(
@@ -55,11 +56,13 @@ export function useWiredSources(
   return useModelValue(model, () => {
     const inputs = model.reader
       .portsOf(node)
-      .filter((p) => p.direction === "input")
-      .map((p) => ({
-        label: p.label ?? "in",
-        source: model.reader.connectionsOfPort(p.id)[0]?.ends[0].node,
-      }));
+      .filter((p) => flowOf(p) === "input")
+      .map((p) => {
+        // The wire's other end, whichever end was drawn first.
+        const ends = model.reader.connectionsOfPort(p.id)[0]?.ends;
+        const other = ends?.[0].port === p.id ? ends[1] : ends?.[0];
+        return { label: p.label ?? "in", source: other?.node };
+      });
     return {
       key: inputs.map((i) => `${i.label}:${i.source ?? ""}`).join(","),
       value: inputs,

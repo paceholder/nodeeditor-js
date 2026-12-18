@@ -145,7 +145,7 @@ rejection:
 
 | Case | Answer with code |
 | --- | --- |
-| A connection between the same two ports already exists: in either order for an undirected kind, in the same order for a directed one | `duplicate-connection` |
+| A connection between the same two ports already exists, in either order | `duplicate-connection` |
 | The ID is already used by another connection or another entity | `connection-id-claimed` |
 
 A retry of the same ID with the same two ports must be safe: it is the same connection,

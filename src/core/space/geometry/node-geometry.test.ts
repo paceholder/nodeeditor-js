@@ -8,10 +8,8 @@ import type { NodeView } from "./node-geometry.js";
 import { createImageSymbolGeometry } from "./presets/image-symbol-geometry.js";
 import { shapeBounds, shapeContains } from "./shapes.js";
 
-const view = (nPorts: number, dirs: ("input" | "output")[] = []): NodeView => {
-  const ports = Array.from({ length: nPorts }, (_, i) =>
-    mkPort(`p${i}`, "n1", { direction: dirs[i] ?? "input" }),
-  );
+const view = (nPorts: number): NodeView => {
+  const ports = Array.from({ length: nPorts }, (_, i) => mkPort(`p${i}`, "n1"));
   return {
     node: mkNode("n1", {
       size: { width: 25, height: 49 },
@@ -36,7 +34,7 @@ describe("node geometry contract", () => {
     expect(registry.has("mystery")).toBe(false);
     const g = registry.get("mystery");
     expect(g).toBe(placeholderGeometry);
-    const v = view(3, ["input", "input", "output"]);
+    const v = view(3);
     expect(shapeBounds(g.hitShape(v))).toEqual({
       x: -12.5,
       y: -24.5,
@@ -45,12 +43,13 @@ describe("node geometry contract", () => {
     });
     const anchors = g.anchors(v);
     expect(anchors.map((a) => a.portId)).toEqual(["p0", "p1", "p2"]);
-    // Two inputs share the left edge, evenly spaced; the output sits mid right edge.
+    // Ports alternate in model order: the first and third share the left edge, evenly
+    // spaced; the second sits mid right edge.
     expect(anchors[0]?.position).toEqual({ x: -12.5, y: -24.5 + 49 / 3 });
-    expect(anchors[1]?.position.y).toBeCloseTo(-24.5 + (49 * 2) / 3, 9);
+    expect(anchors[2]?.position.y).toBeCloseTo(-24.5 + (49 * 2) / 3, 9);
     expect(anchors[0]?.normal).toEqual({ x: -1, y: 0 });
-    expect(anchors[2]?.position).toEqual({ x: 12.5, y: 0 });
-    expect(anchors[2]?.normal).toEqual({ x: 1, y: 0 });
+    expect(anchors[1]?.position).toEqual({ x: 12.5, y: 0 });
+    expect(anchors[1]?.normal).toEqual({ x: 1, y: 0 });
   });
 
   it("geometry independent of painter: registration involves geometry only", () => {

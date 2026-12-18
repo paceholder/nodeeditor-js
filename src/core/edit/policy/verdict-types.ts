@@ -57,6 +57,12 @@ export type ConnectionVerdict =
   | { readonly valid: true }
   | { readonly valid: false; readonly rejection: Rejection };
 
+/**
+ * The app's asynchronous check of a connection proposal, usually a question to the backend.
+ * It must give the same answer for the two ports in either order: the verdict is cached
+ * under a key that does not depend on the order, so one answer serves a drag started from
+ * either port and the revalidation of the stored connection.
+ */
 export type ConnectionValidator = (
   request: VerdictRequest,
 ) => Promise<ConnectionVerdict>;

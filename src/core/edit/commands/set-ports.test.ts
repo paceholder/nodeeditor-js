@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { end, make, makeModel } from "./test-kit.js";
 
-const hyd = { direction: "undirected", type: "hydraulic" } as const;
+const hyd = { type: "hydraulic" } as const;
 
 describe("stable port identity", () => {
   it("insert and reorder keep attachments", () => {
@@ -79,7 +79,7 @@ describe("preview lists affected connections", () => {
       kind: "setPorts",
       node: p.node,
       ports: [
-        { id: p0, direction: "undirected", type: "thermal" },
+        { id: p0, type: "thermal" },
         { id: p1, ...hyd },
       ],
       affected: "remove",
@@ -96,7 +96,7 @@ describe("preview lists affected connections", () => {
         kind: "setPorts",
         node: p.node,
         ports: [
-          { id: p0, direction: "undirected", type: "thermal" },
+          { id: p0, type: "thermal" },
           { id: p1, ...hyd },
         ],
         affected: "reject",

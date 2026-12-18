@@ -30,8 +30,8 @@ export function startingDocument(): GraphSnapshot {
     position: { x: i * 200, y: (i % 2) * 60 },
     size: { width: 140, height: 64 },
     ports: [
-      { id: next(), direction: "input", type: "flow", label: "in" },
-      { id: next(), direction: "output", type: "flow", label: "out" },
+      { id: next(), type: "flow", label: "in", signature: { flow: "input" } },
+      { id: next(), type: "flow", label: "out", signature: { flow: "output" } },
     ],
     payload: FIXED.has(title) ? { fixed: true } : null,
   }));

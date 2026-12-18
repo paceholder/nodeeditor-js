@@ -54,7 +54,7 @@ describe("snapshot diff against the read model", () => {
           type: "pipe",
           position: { x: 1, y: 1 },
           size: { width: 1, height: 1 },
-          ports: [{ id: "p9", direction: "undirected", type: "hydraulic" }],
+          ports: [{ id: "p9", type: "hydraulic" }],
           payload: { a: 1 },
         });
       }),
@@ -134,8 +134,8 @@ function chain(): Record<string, unknown> {
     position: { x, y: 0 },
     size: { width: 40, height: 20 },
     ports: [
-      { id: `${id}a`, direction: "undirected", type: "hydraulic" },
-      { id: `${id}b`, direction: "undirected", type: "hydraulic" },
+      { id: `${id}a`, type: "hydraulic" },
+      { id: `${id}b`, type: "hydraulic" },
     ],
     payload: null,
   });

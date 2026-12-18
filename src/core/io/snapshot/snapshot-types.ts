@@ -11,7 +11,6 @@ import type { Rejection } from "../../base/result.js";
 import type {
   AttachmentLimit,
   CapabilityOverrides,
-  PortDirection,
   PortPlacement,
   RouteConstraint,
 } from "../../data/model/records.js";
@@ -25,7 +24,6 @@ export const DOCUMENT_FORMAT = "@paceholder/nodeeditor-js/document";
 
 export interface PortSnapshot {
   readonly id: string;
-  readonly direction: PortDirection;
   readonly type: string;
   readonly limit?: AttachmentLimit;
   readonly label?: string;

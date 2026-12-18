@@ -29,8 +29,8 @@ This section answers which fields a snapshot has and which rules they follow.
       "size": { "width": 40, "height": 20 },
       "title": "Inlet",
       "ports": [
-        { "id": "p1", "direction": "undirected", "type": "hydraulic" },
-        { "id": "p2", "direction": "undirected", "type": "hydraulic" }
+        { "id": "p1", "type": "hydraulic", "name": "a" },
+        { "id": "p2", "type": "hydraulic", "name": "b", "signature": { "end": "plus" } }
       ],
       "payload": { "length": 2 }
     }
@@ -50,7 +50,7 @@ do not repeat their `node` field.
 | --- | --- | --- |
 | snapshot | `format`, `version`, `nodes`, `connections` | `idCounters`, `groups` (omitted when empty); reserved `assemblies`, `references`, `routes` |
 | node | `id`, `type`, `position`, `size`, `ports`, `payload` | `rotation` (0), `mirrored` (false), `z` (0), `title`, `status`, `capabilities`, `group` |
-| port | `id`, `direction`, `type` | `limit` ("unlimited"), `label`, `placement` |
+| port | `id`, `type` | `limit` ("unlimited"), `label`, `name`, `signature`, `placement` |
 | connection | `id`, `ends` (two endpoints, in the order drawn) | `kind` ("default"), `route` (omitted when empty) |
 | group | `id`, `title` | `locked` (false), `pinned` (false), `style` |
 
@@ -63,6 +63,10 @@ Rules:
 - Positions lie in the supported world range: each coordinate within plus or minus 1e7,
   each node width and height at most 2e7. Anything outside fails with `out-of-range`.
 - `payload` is application data. It must be plain JSON (see section 5). Use `null` for none.
+- A port's `signature` is any plain JSON value the app chooses and is checked like a
+  payload (depth, plain data). A port's `name` is a non-empty string; two ports of one
+  node with the same name fail with `duplicate-id` at that node's `ports`. A port has no
+  `direction`: an entry that still has one fails as an unknown field.
 - Unknown fields are rejected, not dropped, so no data is silently lost.
 - The reserved sections must be absent or empty. A non-empty one fails with
   `unsupported-section`.

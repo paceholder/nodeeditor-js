@@ -51,8 +51,8 @@ model.registry.register({
   label: "Step",
   defaultSize: { width: 140, height: 70 },
   ports: () => [
-    { direction: "input", type: "flow", label: "in" },
-    { direction: "output", type: "flow", label: "out" },
+    { type: "flow", label: "in", limit: 1 },
+    { type: "flow", label: "out" },
   ],
 });
 model.createNode("step", { x: 0, y: 0 }, { title: "First" });

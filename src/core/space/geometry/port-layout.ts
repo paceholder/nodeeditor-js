@@ -1,9 +1,9 @@
 /**
  * Port placement helpers shared by the presets and the placeholder geometry.
  *
- * Side assignment: input -> left (top when vertical), output -> right (bottom when
- * vertical), undirected ports alternate between the two sides in model order, starting
- * with left/top. Ports on one side keep model order.
+ * Side assignment comes from model order alone: ports alternate between the two sides,
+ * starting with the first (left, or top when vertical). Ports on one side keep model order.
+ * Nothing here reads a port's signature.
  */
 import type { PortPlacement, PortRecord } from "../../data/model/records.js";
 import type { Vec2 } from "../../data/model/values.js";
@@ -29,22 +29,16 @@ export function sideNormal(side: Side): Point<L> {
   }
 }
 
-/** Group ports by side in model order. Returns `[first, second]` side lists. */
+/** Alternate ports between the two sides in model order, starting with the first. */
 export function assignSides(ports: readonly PortRecord[]): {
   readonly first: PortRecord[];
   readonly second: PortRecord[];
 } {
   const first: PortRecord[] = [];
   const second: PortRecord[] = [];
-  let flip = false;
-  for (const port of ports) {
-    if (port.direction === "input") first.push(port);
-    else if (port.direction === "output") second.push(port);
-    else {
-      (flip ? second : first).push(port);
-      flip = !flip;
-    }
-  }
+  ports.forEach((port, i) => {
+    (i % 2 === 0 ? first : second).push(port);
+  });
   return { first, second };
 }
 
@@ -104,7 +98,7 @@ export function anchorFromPlacement(
   };
 }
 
-/** Evenly spaced anchors along the two sides implied by direction. */
+/** Evenly spaced anchors along the two sides, the ports alternating in model order. */
 export function evenAnchors(
   ports: readonly PortRecord[],
   body: Rect<L>,

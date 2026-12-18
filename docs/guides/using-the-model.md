@@ -55,15 +55,15 @@ registry.register({
   label: "Pump",
   defaultSize: { width: 80, height: 40 },
   ports: () => [
-    { direction: "input", type: "hydraulic", label: "in" },
-    { direction: "output", type: "hydraulic", label: "out" },
+    { type: "hydraulic", label: "in", name: "in", limit: 1 },
+    { type: "hydraulic", label: "out", name: "out" },
   ],
 });
 registry.register({
   type: "sensor",
   label: "Sensor",
   defaultSize: { width: 40, height: 40 },
-  ports: () => [{ direction: "input", type: "signal", label: "in" }],
+  ports: () => [{ type: "signal", label: "in", limit: 1 }],
 });
 
 const model = createGraphModel({ registry });
@@ -82,14 +82,41 @@ const lenient = createGraphModel({
 });
 ```
 
-The default policy connects an output to an input (or undirected to undirected), requires
-equal types, and respects each port's attachment limit (inputs take one connection
-by default). See the doc comment on `createDefaultConnectionPolicy` for the full rule list.
+A port has a `type` (a plain string the library compares), an optional `limit` (how many
+connections it takes; unlimited when omitted), an optional `name` (unique within its node,
+so `findPort(model.reader, node, "out")` finds it) and an optional `signature`: any JSON
+value the app chooses, such as `"plus"` or `{ end: "plus", domain: "electrical" }`. The
+library stores, copies and restores a signature and never reads inside it. A port has no
+direction: input and output are a meaning the app gives, for example in the signature, and
+an optional dataflow layer that sets this up is planned for later.
+
+The default policy connects two different ports with equal types, refuses a self-loop and a
+second connection between the same two ports (in either order), and respects each port's
+attachment limit. It never reads a signature and keeps the order in which the ends were
+drawn. See the doc comment on `createDefaultConnectionPolicy` for the full rule list.
+
+To decide from the ports which ones may meet, give it `compatible(first, second)`. It
+receives the two port records and returns `true`, or the reason they may not meet. It
+replaces the equal-type check (so it checks the type itself when that matters); the other
+checks still apply. A reason becomes a rejection with the code `incompatible` and the reason
+as its message. The user may drag from either port, so the function must give the same
+answer for both orders, and it runs while the pointer moves, so it must be pure and fast.
+
+```ts
+// Ports whose signature is "plus" join ports whose signature is "minus".
+const policy = createDefaultConnectionPolicy({
+  compatible: (a, b) =>
+    a.type !== b.type ? "the types differ"
+    : a.signature === b.signature ? "a plus joins a minus"
+    : true,
+});
+```
 
 Every connection has a *kind*, a string that a theme can style (colour, width, dash). It is
 `default` unless the connection is made with another kind, or the policy names one. To name
 it from the ports, give the default policy a `kindOf(first, second)`: it gets the two ports in the
-order of the connection's ends (the output first, for directed ports) and is asked only when the proposal names no kind.
+order of the connection's ends and is asked only when the proposal names no kind. It must answer
+the same for both orders.
 `kindFromSharedType` is a ready-made one: the shared `type`, or `default` when the two
 types differ.
 
@@ -98,7 +125,7 @@ createGraphModel({
   registry,
   connectionPolicy: createDefaultConnectionPolicy({ kindOf: kindFromSharedType }),
 });
-// An output and an input of type "signal" now make a connection of kind "signal".
+// Two ports of type "signal" now make a connection of kind "signal".
 ```
 
 Without `kindOf` every connection has the kind `default` and all wires look the same. A
@@ -125,8 +152,8 @@ if (made.status === "accepted") {
 
 const [a, b, s] = model.reader.nodes();   // creation order
 model.reader.portsOf(a.id);
-// [{ id: "p1", node: "n1", direction: "input",  type: "hydraulic", limit: 1,           label: "in" },
-//  { id: "p2", node: "n1", direction: "output", type: "hydraulic", limit: "unlimited", label: "out" }]
+// [{ id: "p1", node: "n1", type: "hydraulic", limit: 1,           label: "in",  name: "in" },
+//  { id: "p2", node: "n1", type: "hydraulic", limit: "unlimited", label: "out", name: "out" }]
 ```
 
 IDs (`n1`, `p1`, ...) are opaque strings minted by the model and never reused, even after
@@ -155,20 +182,20 @@ Anything that can fail for an expected reason returns an object instead of throw
 connection the policy refuses comes back like this:
 
 ```ts
-// A hydraulic output into a signal input
+// A hydraulic port into a signal port
 const bad = model.connect({ node: b.id, port: bOut }, { node: s.id, port: sIn });
 
 bad.status;   // "rejected"
 if (bad.status === "rejected") {
   bad.ok;               // false
   bad.rejection.code;       // "type-mismatch"
-  bad.rejection.message;    // 'Port types differ: "hydraulic" and "signal"'
+  bad.rejection.message;    // '"out" of pump carries "hydraulic" and "in" of sensor carries "signal"'
   bad.rejection.entities;   // ["p4", "p5"], the ports involved
 }
 ```
 
 Nothing changed in the model, and no history entry was made. Other codes you will meet
-are `direction-mismatch` (for example, input to input), `capacity-exhausted`,
+are `incompatible` (your `compatible` function said no), `capacity-exhausted`,
 `self-loop`, and `duplicate-connection`. All `Rejection` values have the same
 `{ code, message, entities }` shape.
 
@@ -270,6 +297,11 @@ const model = createGraphModel({
 });
 ```
 
+The validator must give the same answer for the two ports in either order: the user may drag
+from either port, and one cached answer serves both orders and the later check of the stored
+connection. Read the two ends as a pair, not as a source and a target (unless your app gives
+the order a meaning through the ports' signatures).
+
 The validator is asked about the connection plan the base policy produced (the two ports and
 the connection kind), once per plan: answers are kept in a cache the policy only **reads**,
 which is `model.verdicts`. Evaluating a connection, asking `model.can(...)` (a toolbar does
@@ -343,6 +375,13 @@ model.reader.connections();                // []
 `payload` is your own JSON-compatible data attached to a node; the library stores it and
 never interprets it. There are also `rotateNodes`, `mirrorNodes`, `resizeNode`,
 `reorderNodes`, `reconnect`, `disconnect` and `setPorts`; see `ConvenienceMethods`.
+
+`setPorts(node, ports, affected)` states the whole list of a node's ports: an entry with an
+`id` updates that port, one without adds a port, and a port left out is removed. Each entry
+is the whole port, so a `limit`, `label`, `name`, `signature` or `placement` it leaves out is
+reset, not kept. A change of type or signature re-checks the port's connections with the
+policy; `affected: "remove"` removes the ones that no longer pass, `"reject"` refuses the
+edit, and `model.plan` lists them first. Two ports of one node may not share a name.
 
 ### Rotating and mirroring
 

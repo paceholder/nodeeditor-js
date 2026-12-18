@@ -19,13 +19,11 @@ import {
 import { fragmentOf } from "./io/fragment/test-kit.js";
 
 const plus: PortSpec = {
-  direction: "undirected",
   type: "electrical",
   name: "plus",
   signature: { end: "plus", domain: "electrical" },
 };
 const minus: PortSpec = {
-  direction: "undirected",
   type: "electrical",
   name: "minus",
   signature: { end: "minus", domain: "electrical" },
@@ -80,7 +78,6 @@ function create(model: GraphModel, x = 0): NodeId {
 
 const edit = (p: PortRecord): PortSpec & { id: PortRecord["id"] } => ({
   id: p.id,
-  direction: p.direction,
   type: p.type,
   ...(p.name === undefined ? {} : { name: p.name }),
   ...(p.signature === undefined ? {} : { signature: p.signature }),
@@ -125,7 +122,7 @@ describe("setPorts takes the whole port", () => {
     if (!a || !b) throw new Error("setup");
     const result = model.setPorts(
       node,
-      [{ id: a.id, direction: "undirected", type: "electrical" }, edit(b)],
+      [{ id: a.id, type: "electrical" }, edit(b)],
       "reject",
     );
     expect(result.status).toBe("accepted");
@@ -245,7 +242,7 @@ describe("a port's signature is kept as given", () => {
   });
 
   it("port without a signature: the port reports no signature", () => {
-    const { model } = setup([{ direction: "undirected", type: "mechanical" }]);
+    const { model } = setup([{ type: "mechanical" }]);
     const node = create(model);
     const [port] = model.reader.portsOf(node);
     expect(port && "signature" in port).toBe(false);
@@ -315,13 +312,12 @@ describe("a port's signature is kept as given", () => {
       [
         {
           id: p0,
-          direction: "undirected",
           type: "hydraulic",
           name: "a",
           signature: { end: "plus" },
           limit: 2,
         },
-        { id: p1, direction: "undirected", type: "hydraulic" },
+        { id: p1, type: "hydraulic" },
       ],
       "remove",
     );

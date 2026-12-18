@@ -18,7 +18,7 @@ const created = (id: string) => ({
   type: "box",
   position: { x: 300, y: 50 },
   size: { width: 40, height: 20 },
-  ports: [{ id: `${id}.p`, direction: "undirected", type: "k" }],
+  ports: [{ id: `${id}.p`, type: "k" }],
   payload: null,
 });
 

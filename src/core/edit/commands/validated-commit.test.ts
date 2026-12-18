@@ -77,14 +77,14 @@ describe("commit after the tool obtained a verdict", () => {
     expect(model.reader.connections()).toHaveLength(1);
   });
 
-  it("commits a connect drawn from the input side", async () => {
+  it("commits a connect drawn in either order, keeping the order drawn", async () => {
     const { model, obtain } = setup();
     const src = make(model, "source");
     const dst = make(model, "sink");
     await obtain({ ends: [end(dst), end(src)] });
     expect(model.connect(end(dst), end(src)).status).toBe("accepted");
     const [stored] = model.reader.connections();
-    expect(stored?.ends[0].port).toBe(end(src).port);
+    expect(stored?.ends[0].port).toBe(end(dst).port);
   });
 
   it("commits a reconnect that names the connection it replaces", async () => {

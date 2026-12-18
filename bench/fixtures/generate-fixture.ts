@@ -4,8 +4,9 @@
  * an identical snapshot; every list is built in generation order.
  *
  * Layout: nodes on a jittered grid, row by row. Image-symbol nodes (3-5 ports, random
- * quarter-turn rotation and mirroring) and cards (2-6 ports) share one mix of undirected
- * and directed ports over four type keys. Connections mostly join nearby cells; a small
+ * quarter-turn rotation and mirroring) and cards (2-6 ports) share one mix of plain ports
+ * and ports whose signature names an input or output flow, over four type keys. A flow
+ * pair is joined output to input, as a dataflow app would. Connections mostly join nearby cells; a small
  * fraction join random cells so some paths cross the viewport with both ends off-screen.
  */
 import type {
@@ -27,12 +28,15 @@ export const CARD_TYPE_KEY = "bench-card";
 export const PORT_TYPE_KEYS = ["fluid", "signal", "power", "data"] as const;
 
 const NEIGHBOURHOOD = 3;
-const UNDIRECTED_SHARE = 0.6;
+/** Share of plain ports, without a flow in their signature. */
+const PLAIN_SHARE = 0.6;
 const JITTER = 0.12;
+
+type Flow = "input" | "output" | undefined;
 
 interface PortInfo {
   readonly id: string;
-  readonly direction: PortSnapshot["direction"];
+  readonly flow: Flow;
   readonly type: string;
 }
 
@@ -54,21 +58,23 @@ function buildNode(
   const ports: PortInfo[] = [];
   const portSnapshots: PortSnapshot[] = [];
   for (let k = 0; k < portCount; k++) {
-    const direction: PortSnapshot["direction"] = prng.chance(UNDIRECTED_SHARE)
-      ? "undirected"
+    // The same random draws as before signatures replaced the port direction, so a seed
+    // still gives the same graph.
+    const flow: Flow = prng.chance(PLAIN_SHARE)
+      ? undefined
       : prng.chance(0.5)
         ? "input"
         : "output";
     const info: PortInfo = {
       id: `p${nextPort()}`,
-      direction,
+      flow,
       type: prng.pick(PORT_TYPE_KEYS),
     };
     ports.push(info);
     portSnapshots.push({
       id: info.id,
-      direction: info.direction,
       type: info.type,
+      ...(flow === undefined ? {} : { signature: { flow } }),
     });
   }
   const id = fixtureNodeId(index);
@@ -109,10 +115,9 @@ function orient(
   b: PortInfo,
 ): readonly [PortInfo, PortInfo] | undefined {
   if (a.type !== b.type) return undefined;
-  if (a.direction === "undirected" && b.direction === "undirected")
-    return [a, b];
-  if (a.direction === "output" && b.direction === "input") return [a, b];
-  if (a.direction === "input" && b.direction === "output") return [b, a];
+  if (a.flow === undefined && b.flow === undefined) return [a, b];
+  if (a.flow === "output" && b.flow === "input") return [a, b];
+  if (a.flow === "input" && b.flow === "output") return [b, a];
   return undefined;
 }
 
@@ -169,7 +174,7 @@ export function generateFixture(
     const key = from.id < to.id ? `${from.id}|${to.id}` : `${to.id}|${from.id}`;
     if (joined.has(key)) continue;
     joined.add(key);
-    if (to.direction === "input") usedInputs.add(to.id);
+    if (to.flow === "input") usedInputs.add(to.id);
     const fromNode = from === pa ? a : b;
     const toNode = from === pa ? b : a;
     connections.push({

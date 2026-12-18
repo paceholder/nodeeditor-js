@@ -1,6 +1,7 @@
-// Demo 4: ports and rules. A port has a direction (input, output or undirected), a type key
-// and a limit; the connection policy decides what may connect and says why not; a
-// validator can ask a backend and answer later; and a node's ports can change at run time.
+// Demo 4: ports and rules. A port has a type, a limit and a signature the app reads (here
+// an input or output flow, or none for the bus); the connection policy decides what may
+// connect and says why not; a validator can ask a backend and answer later; and a node's
+// ports can change at run time.
 import {
   type Command,
   createCardGeometry,
@@ -27,6 +28,7 @@ import {
   addSlider,
   swatch,
 } from "../shared/controls.js";
+import { type Flow, flowPort } from "../shared/dataflow-ports.js";
 import { createDemoPage } from "../shared/page.js";
 import { choicePicker } from "./choice-picker.js";
 import {
@@ -55,7 +57,7 @@ export function mount(root: HTMLElement): () => void {
     title: "Ports and rules",
     dir: "04-ports-and-rules",
     description:
-      "A port has a direction, a type and a limit. Rules decide what may connect and " +
+      "A port has a type, a limit and a signature. Rules decide what may connect and " +
       "say why not; a backend can also answer later.",
     tryThis: [
       "Drag Sensor B's alarm to Controller B's value: a cross and the reason.",
@@ -80,12 +82,9 @@ export function mount(root: HTMLElement): () => void {
   const graph = model;
 
   // 2. Node types. Inputs take one connection unless their spec says otherwise; outputs
-  // and undirected ports take any number.
-  const port = (
-    direction: PortSpec["direction"],
-    type: string,
-    label: string,
-  ): PortSpec => ({ direction, type, label });
+  // and the bus take any number. The bus has no flow: either end may start the link.
+  const port = (flow: Flow, type: string, label: string): PortSpec =>
+    flowPort(flow, type, { label });
   const types = [
     [
       "sensor",
@@ -100,7 +99,7 @@ export function mount(root: HTMLElement): () => void {
       [
         port("input", "number", "value"),
         port("input", "event", "alarm"),
-        port("undirected", "bus", "bus"),
+        { type: "bus", label: "bus" },
         port("output", "number", "command"),
       ],
     ],
@@ -278,7 +277,7 @@ export function mount(root: HTMLElement): () => void {
   addLegend(legend, "Ports", [
     [swatch("round", NUMBER_COLOUR, "number"), ""],
     [swatch("square", EVENT_COLOUR, "event"), ""],
-    [swatch("round", BUS_COLOUR, "bus"), "undirected"],
+    [swatch("round", BUS_COLOUR, "bus"), "no flow"],
   ]);
   addLegend(legend, "Targets while dragging", [
     [badge("compatible", ""), "may connect"],

@@ -42,9 +42,9 @@ describe("fragment extraction", () => {
       node: a.node,
       affected: "reject",
       ports: [
-        { id: p2, direction: "undirected", type: "hydraulic" },
-        { direction: "output", type: "signal", label: "extra" },
-        { id: p1, direction: "undirected", type: "hydraulic" },
+        { id: p2, type: "hydraulic" },
+        { type: "signal", label: "extra", signature: "out" },
+        { id: p1, type: "hydraulic" },
       ],
     });
     const r = extractFragment(model.reader, { nodes: [a.node] });
@@ -52,7 +52,7 @@ describe("fragment extraction", () => {
     expect(ports?.map((p) => p.id)).toEqual(
       model.reader.getNode(a.node)?.ports,
     );
-    expect(ports?.[1]).toMatchObject({ direction: "output", label: "extra" });
+    expect(ports?.[1]).toMatchObject({ signature: "out", label: "extra" });
   });
 
   it("rejects a selection without nodes as empty-fragment", () => {

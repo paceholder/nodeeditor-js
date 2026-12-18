@@ -1,7 +1,7 @@
 /**
  * The policy wrapper that reads the verdict cache.
  *
- * The base policy keeps the cheap structural rules (direction, capacity, types) and answers
+ * The base policy keeps the cheap structural rules (types, duplicates, capacity) and answers
  * first. Only a structurally acceptable plan reaches the cache: a current valid verdict
  * returns the base outcome, a current invalid one rejects with the validator's reason, and
  * anything else is `pending`. Reading is all this does. It never starts a request, so

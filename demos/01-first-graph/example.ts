@@ -4,6 +4,7 @@
 import {
   type Command,
   createCardGeometry,
+  createDefaultConnectionPolicy,
   createGeometryRegistry,
   createGraphModel,
   type Endpoint,
@@ -26,6 +27,11 @@ import {
   addLegend,
   swatch,
 } from "../shared/controls.js";
+import {
+  type Flow,
+  flowPort,
+  outputToInput,
+} from "../shared/dataflow-ports.js";
 import { createDemoPage } from "../shared/page.js";
 import { installContextMenu } from "./context-menu.js";
 import { followUndoStack, renderUndoStack } from "./undo-stack.js";
@@ -52,19 +58,17 @@ export function mount(root: HTMLElement): () => void {
     ],
   });
 
-  // 1. The model. A node type says which ports a new node gets; the type key of a port
-  // decides what it may connect to (the default policy wants equal keys).
-  const model = createGraphModel();
-  const data = (direction: "input" | "output", label: string): PortSpec => ({
-    direction,
-    type: "data",
-    label,
+  // 1. The model. A node type says which ports a new node gets; the type of a port and the
+  // rule of the policy decide what it may connect to (here equal types, output to input).
+  const model = createGraphModel({
+    connectionPolicy: createDefaultConnectionPolicy({
+      compatible: outputToInput,
+    }),
   });
-  const control = (direction: "input" | "output", label: string): PortSpec => ({
-    direction,
-    type: "control",
-    label,
-  });
+  const data = (flow: Flow, label: string): PortSpec =>
+    flowPort(flow, "data", { label });
+  const control = (flow: Flow, label: string): PortSpec =>
+    flowPort(flow, "control", { label });
   // Card geometry: a 28-unit title bar, then one 24-unit row per port on each side.
   const types = [
     [

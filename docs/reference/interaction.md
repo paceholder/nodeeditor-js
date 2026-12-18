@@ -122,7 +122,7 @@ glyph, so the state never depends on color alone:
 | State | Glyph | Meaning |
 | ----- | ----- | ------- |
 | compatible | check | The policy accepts. A small dot on the badge marks a port that already has connections its limit still allows. |
-| incompatible | cross | The policy rejects (type, direction, self-loop, duplicate...), or the connection validator refused (for example with `backend-rejected`, a backend's own reason). The reason is printed beside the hovered port. |
+| incompatible | cross | The policy rejects (type, the app's `compatible` rule, self-loop, duplicate...), or the connection validator refused (for example with `backend-rejected`, a backend's own reason). The reason is printed beside the hovered port. |
 | occupied | ring | The port's attachment limit is used up. |
 | unavailable | padlock | A capability denies connecting. |
 | pending | hourglass | The policy has not decided yet: the connection validator has not answered (section 4c). |
