@@ -1,8 +1,11 @@
 # A neutral port model: proposal for consumer review
 
-Status: proposal, nothing is built (2026-12-17). It is the OpenSpec change `port-signature`
-(branch `port-signature`, not yet merged). This page collects the research behind it so a consumer
-can judge it before the work starts. Names marked *(proposed)* are not final. The OpenSpec change on branch `port-signature` matches this page (2026-12-17).
+Status: built and in review as one pull request (2026-12-18). It carries the OpenSpec changes
+`port-signature` and `add-dataflow-entry`. The page below is the proposal and the research behind
+it; where the built API differs, the section "State of the port model" at the end of the
+[consumer findings](consumer-integration-findings.md#state-of-the-port-model-and-what-to-check-2026-12-18-later)
+lists the differences. Names marked *(proposed)* were settled as written, apart from what that
+section says.
 
 The consumer questions are in [section 12](#12-what-we-ask-the-consumer). The short version:
 **the core stops knowing "input" and "output"; a port gets a free description that the app owns;

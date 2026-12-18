@@ -303,100 +303,23 @@ format version 2. None of this is released.
 
 ### Arrowheads
 
-Your request for an arrowhead at the input end of a signal wire is built and comes with the next
-version. The work is split in three:
+This one changes since the answer above. Your request for an arrowhead at the input end of a signal
+wire is not in the first release of the port model. Ends of a connection now carry no order, and
+what an arrow is and who says which end gets it is a larger question (it touches node badges and
+labels on a wire too), so it is a separate discussion: the OpenSpec change
+`consolidate-decorations`. The design with `at` and `draw` that this section described before is
+kept on a branch and may be adopted, changed or dropped there.
 
-- The view draws the design of a wire's end. An arrowhead is one design; a dot, a bar or anything
-  else is another. Such a design is a **decoration**: an object with `at(connection, reader)`, which
-  names the end or ends of a wire that get it (`"first"`, `"second"`, `"both"` or nothing), and
-  `draw(ctx, end, style)`. Decorations are a painter option and are stored nowhere.
-- `arrowDecoration(at)` is the built-in arrow. `at` is an end name, or a function
-  `(connection, reader) => "first" | "second" | undefined`. With `arrowhead: true` the arrow stays on
-  the second end, as today.
-- You register a painter per wire kind and pass your function. The function reads your own
-  signatures, so you do not need the dataflow helpers:
+What works now: `createConnectionPainter({ arrowhead: true })` draws an arrow on the second end of
+a wire (`ends[1]`). Because the library does not order the ends, that is the end drawn last. Options
+until the discussion ends:
 
-```ts
-const arrowAtInput = (wire, reader) => {
-  const [a, b] = wire.ends.map((e) => reader.getPort(e.port)?.signature as { end?: string } | undefined);
-  return a?.end === "in" ? "first" : b?.end === "in" ? "second" : undefined;
-};
-painters.connections.replace(
-  "signal",
-  createConnectionPainter({ decorations: [arrowDecoration(arrowAtInput)] }),
-);
-```
-
-The function runs on every frame, so keep it fast. Other designs need no direction: an app writes a
-decoration with its own `draw`. More built-in shapes and a theme-driven choice per kind are still
-only an idea.
-
-### Angles
-
-One rule for everything that crosses the API: degrees, clockwise as seen on screen, 0 to the right
-and 90 down. Node rotation already counts quarter turns clockwise. The consumer asks that the library
-writes the rule once in its glossary and pins it with a test.
-
-### Requests
-
-- `compatible(a, b, graph)`: the reader as a third argument (answer 3).
-- Arrowhead at the input end of a signal wire, later (answer 6).
-
-### Open: order and placement of ports
-
-The consumer must not care in which order ports are added. Today that holds for the schematic, because
-every port has its own placement. The library still uses the order of the ports in two places:
-
-- The card preset spreads the ports of one side along that edge in model order.
-- A port with no placement alternates between left and right in model order.
-
-Addressing is by id, by name (`findPort`) or by a filter over `portsOf`. The model has no query by side,
-because the side belongs to the geometry. To decide: should the order inside a side follow a sort key
-(for example the name, or an optional number) and not the insertion order, and should the model offer
-a way to find the ports of one side?
-
-## Answer to the consumer answers on the port model (2026-12-18)
-
-The proposal is the change `port-signature`. The first two parts are built and in review: the port
-field `typeKey` is now `type`, and a connection stores `ends` (a pair, in the order drawn) instead of
-`from` and `to`. The rest follows in order: `signature` and `name`, the generic policy with
-`compatible`, orientation in degrees and the card's `sideOf`, snapping with `minAngle`, then the file
-format version 2. None of this is released.
-
-| # | Your answer or request | Our reply |
-| - | ---------------------- | --------- |
-| 1 | Fractions of the icon are enough; eight sides map to `orientation` in multiples of 45 | Agreed. A placement is a point in the bounding box of the body and an `orientation` in degrees. |
-| 2 | A signature changes while the model lives | The geometry of the node is rebuilt after a signature change, so a rule that reads the signature takes effect at once. |
-| 3 | `compatible(a, b, graph)` | Not refused, put off. The function is called as `compatible(a, b)` first. Until the graph argument exists, copy the one fact about the component that the rule needs (for example that it has no causality) into the signature of each of its ports; your backend already sends every signature. If that proves awkward, the argument comes as an optional third parameter, a context object (`compatible(a, b, { graph })`), so adding it breaks nobody. Tell us if you hit it. |
-| 4 | The solver derives the variables | Agreed. A wire stores no variables. |
-| 5 | Direction of a wire | Agreed: a wire has two neutral ends with no order. A signal wire gets its direction from the two signatures, as you do. The optional dataflow layer will ship `outputOf` and `inputOf` for this; you do not need them. |
-| 6 | Hover popup now, an arrowhead at the input end later | The `hover` event for a port already carries the pickable square of the port (`rect`, in client pixels, released with the next version). The arrowhead is queued as a decoration of the path painter, per kind and end. Which end is the input end must come from the signatures, so it follows the dataflow layer. |
-| 7 | Snapping with orientations in multiples of 45 | This one changes. Port snapping now compares the angle between two orientations (the smaller way round, 0 to 180) with `minAngle`, 45 by default. Two pins that face the same direction, 0 apart, do not snap, which was already true for 0 and 90 but not for diagonals: today a diagonal pin snaps with any pin. A pin at 45 still snaps to a pin at 90 or at 225. Set `minAngle` to 0 to let every pair snap. The option `directions` is replaced by `minAngle`; it was never released. |
-| 8 | No migration | Agreed. The library accepts format version 2 only, in documents and in pushed snapshots. |
-| 9 | Names; unique names | A duplicate name within a node is rejected in a snapshot, as you expect. A pushed snapshot is not checked again against `compatible`: the backend is the authority. A later undo that restores a wire can be refused if the new signatures no longer allow it. |
-
-### Arrowheads
-
-Your request for an arrowhead at the input end of a signal wire is built in the same change set and
-comes with the next version. The work is split in three:
-
-- The view draws the arrowhead. It does not know which end gets it.
-- A function says which end: `(connection, reader) => "first" | "second" | undefined`. It is the
-  `arrowhead` option of the preset connection painter. With `arrowhead: true` the arrow stays on the
-  second end, as today.
-- You register a painter per wire kind and pass your function. The function reads your own
-  signatures, so you do not need the dataflow helpers:
-
-```ts
-const arrowAtInput = (wire, reader) => {
-  const [a, b] = wire.ends.map((e) => reader.getPort(e.port)?.signature as { end?: string } | undefined);
-  return a?.end === "in" ? "first" : b?.end === "in" ? "second" : undefined;
-};
-painters.connections.replace("signal", createConnectionPainter({ arrowhead: arrowAtInput }));
-```
-
-The function runs on every frame, so keep it fast. Markers of other shapes, at both ends, driven by
-the theme, are still only an idea.
+1. **Order the ends yourself.** Your backend keeps the order it stores. For a signal wire, send
+   `[output, input]` in your snapshot and store a wire that the user draws from the input in that
+   order too (a small step in your backend). The arrow then sits on the input.
+2. **Your own connection painter** for the signal kind. It is a registration per kind already, and
+   it can read your signatures to find the input end.
+3. **Wait** for the decision.
 
 ### Angles
 
@@ -465,3 +388,65 @@ so that we build what you need.
 3. Do you show two views of one document anywhere (a preview next to an editor, a side-by-side
    comparison)? Today each view builds its own geometry data, and we plan to share it; a real case helps
    us check the cost.
+
+## State of the port model, and what to check (2026-12-18, later)
+
+The port model and the optional dataflow entry are built and in review as one pull request (#96),
+in 13 commits on `main`. The checks of the repository pass, including both browser suites and the
+install check. It is not merged and not released. Version 0.8.0 will carry it.
+
+### How to try it
+
+Depend on the commit, not on a branch (the repository's installing guide says why):
+
+```json
+"@paceholder/nodeeditor-js": "git+https://github.com/paceholder/nodeeditor-js.git#014a51151605f8f4a6acc705cf5370f2012a43c0"
+```
+
+The install builds `dist/` itself (it needs network access for the build tools and takes a minute or
+two). The commit stays fetchable after the merge.
+
+### What is different from the proposal page
+
+- `compatible(first, second)` has no graph argument yet, as agreed. It returns `true` or the reason,
+  and a refusal has the code `incompatible`. It replaces the equal-type check, so the rule must test
+  the types itself.
+- A placement is `{ x, y, orientation? }`, with `x` and `y` between 0 and 1 and the orientation in
+  degrees. The card takes `sideOf(port, index)`. Port snapping takes `minAngle` (default 45) and the
+  option `directions` is gone.
+- A port has `type`, `name` (unique within its node, found with `findPort`), `label`, `signature`
+  and `limit` (unlimited when omitted).
+- A connection has `ends`. The format is version 2 and the clipboard version 2. A snapshot with an
+  old key (`direction`, `typeKey`, `normal`, `from`, `to`) is refused with a message that names the
+  replacement. There is no migration.
+- The type that named the two layouts of a card is now `CardLayout` (it was `Orientation`).
+- The dataflow entry exports `inputPort`, `outputPort`, `policy`, `card`, `compatible`, `outputOf`,
+  `inputOf`, `inputsOf`, `outputsOf` and `flowOf`. You do not need it for the schematic.
+- Wire decorations are not in this set (see Arrowheads above).
+
+### The risky parts, for you to check first
+
+1. **Your connection validator.** Its request now holds the two ports in `ends`, with no order, and it
+   must answer the same for both orders. Code that reads `proposal.to` breaks. You said yours passes
+   the pair on, so it should be fine.
+2. **Signatures that change at run time.** A change you make locally re-checks the port's wires with
+   `compatible`, and an answer your backend already gave is not asked again. A signature changed by a
+   pushed snapshot is not checked against `compatible` at all: your backend stays the authority. An
+   undo that later restores a wire can be refused if the new signatures no longer allow it.
+3. **`setPorts` replaces the whole port.** An edit that leaves out `limit`, `name` or `signature`
+   resets that field.
+4. **Limits.** A port without `limit` is unlimited. You said your backend sends `limit` for every port,
+   so a signal input gets 1.
+5. **Names.** A snapshot with two equal names in one node is refused.
+6. **Snapping.** With orientations in multiples of 45, two pins that face the same diagonal do not
+   snap by default, and a pin at 45 still snaps to one at 90 or 225. Please say how it feels; the
+   default of `minAngle` is 45.
+7. **File format.** Old files and old clipboard text are refused. You build a snapshot on every load,
+   so only your two files need the rename.
+8. **The arrow.** See Arrowheads above.
+
+### Questions to you
+
+1. Can you run your schematic against that commit and tell us what breaks or looks wrong?
+2. Which interim do you prefer for the arrow on a signal wire: ordering the ends in your backend, your
+   own connection painter, or waiting?
