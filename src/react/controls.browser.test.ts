@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { rejectionOf } from "../core/index.js";
 import { buildModel, twoPortNode } from "../core/space/scene/scene-fixtures.js";
 import { frames, selNode } from "../view/browser-support.js";
-import type { ViewHandle } from "../view/index.js";
+import { mountViewControls, type ViewHandle } from "../view/index.js";
 import {
   ControlsButton,
   EditorProvider,
@@ -59,7 +59,18 @@ async function mount(
     const el = button(name);
     if (!el) throw new Error(`no ${name} button`);
     await act(async () => el.click());
-    await frames();
+    await settled();
+  };
+  // The zoom and fit buttons ease the viewport: wait until it has stopped moving.
+  const settled = async () => {
+    let still = 0;
+    let last = JSON.stringify(view.viewport.get());
+    for (let i = 0; i < 240 && still < 4; i++) {
+      await frames(1);
+      const now = JSON.stringify(view.viewport.get());
+      still = now === last ? still + 1 : 0;
+      last = now;
+    }
   };
   return { view, model, button, press };
 }
@@ -75,6 +86,14 @@ describe("view controls", () => {
     for (const name of ["zoom-in", "zoom-out", "fit", "lock"]) {
       expect(button(name)?.tagName).toBe("BUTTON");
     }
+  });
+
+  it("a corner of none shows no panel", async () => {
+    const { view, button } = await mount({ corner: "none" });
+    expect(button("fit")).toBeNull();
+    expect(
+      view.overlayElement.querySelector(".nodeeditor-controls"),
+    ).toBeNull();
   });
 
   it("a button can be left out and the corner moved", async () => {
@@ -149,13 +168,50 @@ describe("view controls", () => {
     expect(button("zoom-in")?.title).toBe("Already at the maximum zoom");
     expect(button("zoom-out")?.disabled).toBe(false);
     await press("zoom-out");
-    expect(view.viewport.get().zoom).toBeCloseTo(1.6, 9);
+    // One press is a step of 1.4.
+    expect(view.viewport.get().zoom).toBeCloseTo(2 / 1.4, 6);
     expect(button("zoom-in")?.disabled).toBe(false);
     await act(
       async () => void view.commands.run("view.zoomOut", { factor: 100 }),
     );
     await frames();
     expect(button("zoom-out")?.disabled).toBe(true);
+  });
+
+  it("one zoom press is the step 1.4 by default, and zoomFactor changes it", async () => {
+    const first = await mount();
+    await first.press("zoom-in");
+    expect(first.view.viewport.get().zoom).toBeCloseTo(1.4, 6);
+    await first.press("zoom-in");
+    expect(first.view.viewport.get().zoom).toBeCloseTo(1.4 ** 2, 6);
+    const second = await mount({ zoomFactor: 2 });
+    await second.press("zoom-in");
+    expect(second.view.viewport.get().zoom).toBeCloseTo(2, 6);
+  });
+
+  it("shows the same buttons, names and states as the plain panel", async () => {
+    const react = await mount({ labels: { fit: "Show all" } });
+    const plain = mountViewControls(react.view, {
+      corner: "top-left",
+      labels: { fit: "Show all" },
+    });
+    const summary = (root: ParentNode) =>
+      [...root.querySelectorAll("button")].map((b) => [
+        b.className,
+        b.getAttribute("aria-label"),
+        b.getAttribute("aria-pressed"),
+        b.disabled,
+        b.querySelector("svg path")?.getAttribute("d"),
+      ]);
+    const panels = react.view.overlayElement.querySelectorAll(
+      ".nodeeditor-controls",
+    );
+    expect(panels).toHaveLength(2);
+    expect(summary(panels[0] as Element)).toEqual(summary(plain.element));
+    await act(async () => react.view.setLocked(true));
+    await frames();
+    expect(summary(panels[0] as Element)).toEqual(summary(plain.element));
+    plain.dispose();
   });
 
   it("the zoom buttons work while the view is locked", async () => {

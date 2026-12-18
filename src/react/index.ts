@@ -18,10 +18,7 @@ export { useSelection } from "./use-selection.js";
 export { useViewLocked } from "./use-view-locked.js";
 export { useViewport } from "./use-viewport.js";
 export type {
-  ControlsButtonName,
   ControlsButtonProps,
-  ControlsCorner,
-  ControlsIcon,
   ViewControlsProps,
 } from "./view-controls.js";
 export { ControlsButton, ViewControls } from "./view-controls.js";
