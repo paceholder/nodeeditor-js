@@ -42,7 +42,7 @@ export const DEMOS: readonly DemoInfo[] = [
     dir: "04-ports-and-rules",
     title: "Ports and rules",
     summary:
-      "Typed, undirected and dynamic ports, port limits, refusals with a reason, an " +
+      "Typed ports with a signature, dynamic ports, port limits, refusals with a reason, an " +
       "asynchronous backend validator and a choice of connection kind.",
     load: () => import("./04-ports-and-rules/example.js"),
   },

@@ -17,7 +17,6 @@ import type {
 import type {
   AttachmentLimit,
   Payload,
-  PortDirection,
   RouteConstraint,
 } from "../../data/model/records.js";
 import type { Vec2 } from "../../data/model/values.js";
@@ -35,7 +34,6 @@ export interface DelegatedCreateNode {
 /** A port of a fragment node, by a key local to the fragment (unique in the fragment). */
 export interface FragmentPortIntent {
   readonly key: string;
-  readonly direction: PortDirection;
   readonly type: string;
   /** Omitted when unlimited. */
   readonly limit?: AttachmentLimit;

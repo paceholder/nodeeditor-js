@@ -1,18 +1,18 @@
 /**
  * Default connection policy.
  *
- * Checks, in order:
+ * Generic checks, in order:
  * 1. Both ports exist, belong to their nodes, and are different ports.
- * 2. Direction: two undirected ports are allowed; an output and an input are accepted
- *    and normalized so the output is the first end; anything else is a direction mismatch.
- * 3. Equal `type`.
- * 4. No self-loop on one node, unless `selfLoops` is enabled.
- * 5. No duplicate: ordered pairs when directed, unordered when undirected, unless
- *    `parallel` is enabled.
- * 6. Attachment limit at each port, ignoring the connection being replaced.
+ * 2. The ports may meet: equal `type`, or, when the app gives `compatible`, whatever that
+ *    function answers (it replaces the type check; a reason it returns becomes an
+ *    `incompatible` rejection).
+ * 3. No self-loop on one node, unless `selfLoops` is enabled.
+ * 4. No duplicate, whatever the order of the two ports, unless `parallel` is enabled.
+ * 5. Attachment limit at each port, ignoring the connection being replaced.
  *
- * The kind of the plan is the proposal's kind, else `kindOf(first, second)` when the app gives one,
- * else `default`.
+ * The policy never reads a port's signature and never turns a connection round: the plan's
+ * ends are the proposed order. The kind of the plan is the proposal's kind, else
+ * `kindOf(first, second)` when the app gives one, else `default`.
  *
  * Cycles through different nodes are never checked, so they are allowed. Apps replace
  * the policy object, or wrap this one and delegate to it.
@@ -36,8 +36,20 @@ export interface DefaultPolicyOptions {
   /** Allow several connections between the same two ports. Default false. */
   readonly parallel?: boolean;
   /**
+   * Whether two ports may meet, given in the order proposed: `true`, or the reason they
+   * may not, which becomes the message of an `incompatible` rejection. When given it
+   * replaces the check for equal types; the other checks still apply. It must give the
+   * same answer for both orders, because the user may drag from either port, and it must be
+   * pure and fast, because the connect gesture calls it while the pointer moves.
+   */
+  readonly compatible?: (
+    first: PortRecord,
+    second: PortRecord,
+  ) => true | string;
+  /**
    * The kind of an accepted connection, from its two ports in the plan's order. Asked
-   * only when the proposal names no kind. Unset: the kind is `default`. See
+   * only when the proposal names no kind. Unset: the kind is `default`. It must answer the
+   * same for both orders, since the kind is part of the verdict key. See
    * `kindFromSharedType`.
    */
   readonly kindOf?: (first: PortRecord, second: PortRecord) => string;
@@ -66,10 +78,6 @@ function portName(graph: GraphReader, port: PortRecord): string {
     : `port ${port.id} of ${owner}`;
 }
 
-/** The direction word in front of a port name: `input "in" of Mixer`. */
-const directed = (graph: GraphReader, port: PortRecord) =>
-  `${port.direction} ${portName(graph, port)}`;
-
 const capitalized = (text: string) =>
   text.charAt(0).toUpperCase() + text.slice(1);
 
@@ -85,11 +93,11 @@ function occupied(
   return used >= port.limit;
 }
 
+/** Whether another connection already joins the two ports, in either order. */
 function isDuplicate(
   graph: GraphReader,
   first: PortId,
   second: PortId,
-  unordered: boolean,
   proposal: ConnectionProposal,
 ): boolean {
   return graph.connectionsOfPort(first).some((c) => {
@@ -97,9 +105,30 @@ function isDuplicate(
     return (
       c.id !== proposal.replacing &&
       ((a.port === first && b.port === second) ||
-        (unordered && a.port === second && b.port === first))
+        (a.port === second && b.port === first))
     );
   });
+}
+
+/** Why two ports may not meet, or undefined when they may. */
+function mismatch(
+  graph: GraphReader,
+  a: PortRecord,
+  b: PortRecord,
+  compatible: DefaultPolicyOptions["compatible"],
+): PolicyOutcome | undefined {
+  if (compatible) {
+    const answer = compatible(a, b);
+    return answer === true
+      ? undefined
+      : refuse("incompatible", answer, [a.id, b.id]);
+  }
+  if (a.type === b.type) return undefined;
+  return refuse(
+    "type-mismatch",
+    `${capitalized(portName(graph, a))} carries "${a.type}" and ${portName(graph, b)} carries "${b.type}"`,
+    [a.id, b.id],
+  );
 }
 
 export function createDefaultConnectionPolicy(
@@ -107,7 +136,7 @@ export function createDefaultConnectionPolicy(
 ): ConnectionPolicy {
   const selfLoops = options.selfLoops ?? false;
   const parallel = options.parallel ?? false;
-  const { kindOf } = options;
+  const { kindOf, compatible } = options;
   return {
     evaluate(proposal, graph) {
       const [first, second] = proposal.ends;
@@ -129,25 +158,8 @@ export function createDefaultConnectionPolicy(
       if (a.id === b.id) {
         return refuse("same-port", "A port cannot connect to itself", [a.id]);
       }
-
-      const undirected =
-        a.direction === "undirected" && b.direction === "undirected";
-      const forward = a.direction === "output" && b.direction === "input";
-      const backward = a.direction === "input" && b.direction === "output";
-      if (!undirected && !forward && !backward) {
-        return refuse(
-          "direction-mismatch",
-          `Cannot connect ${directed(graph, a)} to ${directed(graph, b)}`,
-          [a.id, b.id],
-        );
-      }
-      if (a.type !== b.type) {
-        return refuse(
-          "type-mismatch",
-          `Port types differ: "${a.type}" and "${b.type}"`,
-          [a.id, b.id],
-        );
-      }
+      const refused = mismatch(graph, a, b, compatible);
+      if (refused) return refused;
       if (!selfLoops && a.node === b.node) {
         return refuse(
           "self-loop",
@@ -155,23 +167,18 @@ export function createDefaultConnectionPolicy(
           [a.node],
         );
       }
-      const swap = backward;
-      const [src, dst] = swap ? [b, a] : [a, b];
-      if (
-        !parallel &&
-        isDuplicate(graph, src.id, dst.id, undirected, proposal)
-      ) {
+      if (!parallel && isDuplicate(graph, a.id, b.id, proposal)) {
         return refuse(
           "duplicate-connection",
-          `${capitalized(portName(graph, src))} and ${portName(graph, dst)} are already connected`,
-          [src.id, dst.id],
+          `${capitalized(portName(graph, a))} and ${portName(graph, b)} are already connected`,
+          [a.id, b.id],
         );
       }
-      for (const port of [src, dst]) {
+      for (const port of [a, b]) {
         if (occupied(graph, port, proposal)) {
           return refuse(
             "capacity-exhausted",
-            `${capitalized(directed(graph, port))} is full`,
+            `${capitalized(portName(graph, port))} is full`,
             [port.id],
           );
         }
@@ -179,8 +186,8 @@ export function createDefaultConnectionPolicy(
       return {
         kind: "accept",
         plan: {
-          ends: swap ? [second, first] : [first, second],
-          connectionKind: proposal.kind ?? kindOf?.(src, dst) ?? "default",
+          ends: [first, second],
+          connectionKind: proposal.kind ?? kindOf?.(a, b) ?? "default",
           auxiliary: [],
         },
       };

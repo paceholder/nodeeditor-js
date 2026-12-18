@@ -40,7 +40,6 @@ export type {
   GroupRecord,
   NodeRecord,
   Payload,
-  PortDirection,
   PortPlacement,
   PortRecord,
   RouteConstraint,
@@ -142,12 +141,12 @@ export type { DelegatedIntent } from "./edit/intents/delegated-types.js";
 export type { Intent, IntentKind } from "./edit/intents/intent-types.js";
 export type { DefaultPolicyOptions } from "./edit/policy/default-policy.js";
 /**
- * Default connection policy rules, checked in order: both ports exist and differ;
- * directed ports connect output to input (orientation is normalized), undirected ports
- * connect to undirected ports, nothing else; type keys are equal; no self-loop unless
- * `selfLoops`; no duplicate (unordered for undirected pairs) unless `parallel`; each
- * port's attachment limit is respected (inputs default to 1, others unlimited). Cycles
- * are allowed.
+ * Default connection policy rules, checked in order: both ports exist and differ; the
+ * types are equal, or the app's `compatible` rule accepts the pair (it replaces the type
+ * check, and its reason becomes an `incompatible` rejection); no self-loop unless
+ * `selfLoops`; no duplicate in either order unless `parallel`; each port's attachment
+ * limit is respected (a port without a limit is unlimited). The policy never reads a
+ * signature and keeps the proposed order of the ends. Cycles are allowed.
  */
 export { createDefaultConnectionPolicy } from "./edit/policy/default-policy.js";
 /** A ready-made `kindOf`: the shared port type, or `default` when the types differ. */

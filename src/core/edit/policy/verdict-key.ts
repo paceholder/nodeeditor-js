@@ -9,8 +9,8 @@
  * the same two ports are a duplicate for a new connection and not for a reconnect of the
  * wire that already joins them.
  *
- * The ports are ordered, so an undirected pair has one key in either drawn order. A
- * directed pair is always normalized by the policy, so the order loses nothing. IDs
+ * The ports are sorted, so a pair has one key in either drawn order; the validator must
+ * therefore answer the same for both orders. IDs
  * contain no whitespace, which makes a space an unambiguous separator.
  */
 import type { ConnectionPlan } from "./types.js";

@@ -1,22 +1,25 @@
 // The two places the app decides whether a connection is allowed.
 //
-// 1. The policy: synchronous, sees only the graph. Here it is the default policy (an
-//    output joins an input of the same type, undirected ports join undirected ports of
-//    the same type, each port keeps its limit), with two additions: its refusals are put
-//    in words with the port names, and a number link from a sensor to a controller can be
-//    one of two kinds, so the user is asked which.
+// 1. The policy: synchronous, sees only the graph. Here it is the default policy with the
+//    app's `compatible` rule (an output joins an input of the same type, and two bus ports
+//    without a flow join each other; each port keeps its limit), with two additions: its
+//    refusals are put in words with the port names, and a number link from a sensor to a
+//    controller can be one of two kinds, so the user is asked which.
 // 2. The validator: asynchronous, stands in for a backend. It answers after a delay and,
-//    when the backend says so, refuses links into the Logger.
+//    when the backend says so, refuses links into the Logger. Like the rule, it answers
+//    the same whichever end the user dragged from.
 import {
   type ConnectionPolicy,
   type ConnectionValidator,
   createDefaultConnectionPolicy,
+  type Endpoint,
   type GraphReader,
   type PortId,
   type PortRecord,
   type Rejection,
   rejectionOf,
 } from "@paceholder/nodeeditor-js";
+import { flowOf, outputToInput } from "../shared/dataflow-ports.js";
 
 /** The connection kinds a sensor-to-controller number link can have. */
 export const KINDS = [
@@ -36,7 +39,19 @@ export function portName(graph: GraphReader, id: PortId): string {
 const withArticle = (word: string) =>
   `${/^[aeiou]/i.test(word) ? "an" : "a"} ${word}`;
 
-/** The default policy's reasons name port IDs; the app can say the same in words. */
+/**
+ * Which ports may meet: equal types, and an output with an input. Ports without a flow
+ * (the bus) join each other. The answer is the same for both orders.
+ */
+function portsMeet(a: PortRecord, b: PortRecord): true | string {
+  if (a.type !== b.type) {
+    return `Types differ: ${withArticle(a.type)} port cannot join ${withArticle(b.type)} port`;
+  }
+  if (flowOf(a) === undefined && flowOf(b) === undefined) return true;
+  return outputToInput(a, b);
+}
+
+/** The default policy names ports in plain words; the app can say more. */
 function inWords(
   rejection: Rejection,
   a: PortRecord | undefined,
@@ -46,12 +61,6 @@ function inWords(
   if (!a || !b) return rejection.message;
   const name = (p: PortRecord) => portName(graph, p.id);
   switch (rejection.code) {
-    case "direction-mismatch":
-      return a.direction === "undirected" || b.direction === "undirected"
-        ? "An undirected port joins only undirected ports"
-        : `Both are ${a.direction}s; join an output to an input`;
-    case "type-mismatch":
-      return `Types differ: ${withArticle(a.type)} port cannot join ${withArticle(b.type)} port`;
     case "capacity-exhausted": {
       const full = rejection.entities[0] === a.id ? a : b;
       const n =
@@ -70,7 +79,7 @@ function inWords(
 }
 
 export function createRulesPolicy(): ConnectionPolicy {
-  const base = createDefaultConnectionPolicy();
+  const base = createDefaultConnectionPolicy({ compatible: portsMeet });
   return {
     evaluate(proposal, graph) {
       const outcome = base.evaluate(proposal, graph);
@@ -81,8 +90,8 @@ export function createRulesPolicy(): ConnectionPolicy {
         return { kind: "reject", rejection: { ...outcome.rejection, message } };
       }
       if (outcome.kind !== "accept") return outcome;
-      // The base policy puts the output end first.
-      const [from, to] = outcome.plan.ends;
+      // The ends keep the order drawn; the output end is the source.
+      const [from, to] = sourceFirst(graph, outcome.plan.ends);
       const fromType = graph.getNode(from.node)?.type;
       const toType = graph.getNode(to.node)?.type;
       if (fromType !== "sensor" || toType !== "controller") return outcome;
@@ -107,6 +116,15 @@ export function createRulesPolicy(): ConnectionPolicy {
       };
     },
   };
+}
+
+/** The two ends with the output first, whichever was drawn first. */
+function sourceFirst(
+  graph: GraphReader,
+  ends: readonly [Endpoint, Endpoint],
+): readonly [Endpoint, Endpoint] {
+  const first = graph.getPort(ends[0].port);
+  return first && flowOf(first) === "input" ? [ends[1], ends[0]] : ends;
 }
 
 /** What the page can change while the demo runs. */
@@ -135,19 +153,23 @@ export function createBackendValidator(
       const timer = setTimeout(() => {
         answered = true;
         const graph = reader();
-        const target = graph?.getNode(proposal.ends[1].node);
+        // Either end may be the Logger's: a drag can start at the Logger.
+        const ends = graph ? sourceFirst(graph, proposal.ends) : proposal.ends;
+        const into = ends.find(
+          (e) => graph?.getNode(e.node)?.type === "logger",
+        );
         const link = graph
-          ? `${portName(graph, proposal.ends[0].port)} → ${portName(graph, proposal.ends[1].port)}`
+          ? `${portName(graph, ends[0].port)} → ${portName(graph, ends[1].port)}`
           : "a link";
         const after = `${Math.round(performance.now() - asked)} ms`;
-        if (service.refuseLogger && target?.type === "logger") {
+        if (service.refuseLogger && into) {
           service.onVerdict?.(`Backend refused ${link} after ${after}`);
           resolve({
             valid: false,
             rejection: rejectionOf(
               "backend-rejected",
               "The backend accepts no new links into the Logger",
-              [proposal.ends[1].port],
+              [into.port],
             ),
           });
           return;

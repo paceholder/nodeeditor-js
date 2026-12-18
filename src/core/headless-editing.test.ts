@@ -14,8 +14,8 @@ describe("headless editing in plain Node", () => {
       label: "Gain",
       defaultSize: { width: 60, height: 30 },
       ports: () => [
-        { direction: "input", type: "signal", label: "in" },
-        { direction: "output", type: "signal", label: "out" },
+        { type: "signal", label: "in", limit: 1 },
+        { type: "signal", label: "out" },
       ],
     });
     const model = createGraphModel({
@@ -33,16 +33,16 @@ describe("headless editing in plain Node", () => {
     const [bIn] = b.ports;
     if (!aIn || !aOut || !bIn) throw new Error("setup");
 
-    // Drawn from the input side on purpose: the plan normalizes it to output -> input.
+    // The connection keeps the order it was drawn in.
     const connected = model.connect(
       { node: b.id, port: bIn },
       { node: a.id, port: aOut },
     );
     expect(connected.status).toBe("accepted");
     expect(model.reader.neighbors(a.id).map((n) => n.id)).toEqual([b.id]);
-    expect(model.reader.connections()[0]?.ends[0].port).toBe(aOut);
+    expect(model.reader.connections()[0]?.ends[0].port).toBe(bIn);
 
-    // Direction errors come back as Results, not exceptions.
+    // A refusal (here a full port) comes back as a Result, not an exception.
     const bad = model.connect(
       { node: a.id, port: aIn },
       { node: b.id, port: bIn },

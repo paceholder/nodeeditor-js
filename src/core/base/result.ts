@@ -44,8 +44,9 @@ export type RejectionCode =
   | "clipboard-unavailable"
   // Connection policy
   | "same-port"
-  | "direction-mismatch"
   | "type-mismatch"
+  /** The app's `compatible` rule refused the two ports; the message is its reason. */
+  | "incompatible"
   | "self-loop"
   | "duplicate-connection"
   | "capacity-exhausted"

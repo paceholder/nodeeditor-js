@@ -12,16 +12,14 @@ import type {
   AttachmentLimit,
   CapabilityOverrides,
   Payload,
-  PortDirection,
   PortPlacement,
 } from "../model/records.js";
 import type { Size, Vec2 } from "../model/values.js";
 
 /** Description of one port to create. */
 export interface PortSpec {
-  readonly direction: PortDirection;
   readonly type: string;
-  /** Defaults to `defaultLimit(direction)`. */
+  /** Unlimited when omitted. */
   readonly limit?: AttachmentLimit;
   readonly label?: string;
   /** The pin's name, unique among the ports of the node. */
@@ -61,9 +59,4 @@ export interface NodeTypeDefinition {
   readonly ports?: (payload: Payload) => readonly PortSpec[];
   /** Type-level capability defaults; per-record overrides win. */
   readonly capabilities?: CapabilityOverrides;
-}
-
-/** Default attachment limit: inputs take one connection, others are unlimited. */
-export function defaultLimit(direction: PortDirection): AttachmentLimit {
-  return direction === "input" ? 1 : "unlimited";
 }

@@ -113,7 +113,7 @@ const failure = (code: Failure["code"], message: string): Failure => ({
 
 const samePin = (x: PinRef, y: PinRef) => x.node === y.node && x.pin === y.pin;
 
-/** Links join the same pins; both orders count, which matters for undirected links. */
+/** Links join the same pins; both orders count, since the order of the ends has no meaning. */
 const sameEnds = (link: StoredLink, a: PinRef, b: PinRef) =>
   (samePin(link.a, a) && samePin(link.b, b)) ||
   (samePin(link.a, b) && samePin(link.b, a));

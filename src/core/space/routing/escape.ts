@@ -5,7 +5,7 @@
  * non-finite normal uses the outward direction of the body side nearest the anchor (ties
  * in the order right, bottom, left, top); without a body, or with the anchor at the body
  * centre, the dominant axis toward the other end (horizontal on a tie, +x when the ends
- * coincide). Port direction (input, output, undirected) is never read.
+ * coincide). A port's signature is never read.
  */
 import type { Point, Rect } from "../geometry/spaces.js";
 

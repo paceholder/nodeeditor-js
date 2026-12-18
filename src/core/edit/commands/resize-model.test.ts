@@ -17,8 +17,8 @@ function tankModel(options: GraphModelOptions = {}) {
     capabilities: { resize: true },
     sizeLimits: { min: { width: 20, height: 10 } },
     ports: () => [
-      { direction: "undirected", type: "k", placement: { x: 1, y: 0.5 } },
-      { direction: "undirected", type: "k", placement: { x: 0, y: 0.5 } },
+      { type: "k", placement: { x: 1, y: 0.5 } },
+      { type: "k", placement: { x: 0, y: 0.5 } },
     ],
   });
   const model = createGraphModel({ ...options, registry });

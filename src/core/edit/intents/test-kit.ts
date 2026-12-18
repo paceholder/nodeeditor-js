@@ -15,10 +15,7 @@ export function intentModel(): GraphModel {
     label: "Tank",
     defaultSize: { width: 40, height: 20 },
     capabilities: { resize: true },
-    ports: () => [
-      { direction: "undirected", type: "hydraulic" },
-      { direction: "undirected", type: "hydraulic" },
-    ],
+    ports: () => [{ type: "hydraulic" }, { type: "hydraulic" }],
   });
   return model;
 }

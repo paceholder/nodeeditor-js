@@ -82,7 +82,7 @@ export function buildModel(
   return model;
 }
 
-/** A node with one undirected port on its right edge and one on its left edge. */
+/** A node with one port on its right edge and one on its left edge. */
 export function twoPortNode(
   id: string,
   x: number,

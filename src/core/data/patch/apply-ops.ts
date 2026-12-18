@@ -50,7 +50,6 @@ const NODE_FIELDS: Record<keyof NodeFieldChanges, true> = {
   group: true,
 };
 const PORT_FIELDS: Record<keyof PortFieldChanges, true> = {
-  direction: true,
   type: true,
   limit: true,
   label: true,

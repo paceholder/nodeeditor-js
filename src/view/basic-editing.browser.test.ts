@@ -38,8 +38,8 @@ async function setup() {
       label: type,
       defaultSize: size,
       ports: () => [
-        { direction: "input", placement: left, type: "pipe" },
-        { direction: "output", placement: right, type: "pipe" },
+        { placement: left, type: "pipe", limit: 1 },
+        { placement: right, type: "pipe" },
       ],
     });
   }
@@ -47,7 +47,7 @@ async function setup() {
     type: "controller",
     label: "Controller",
     defaultSize: { width: 150, height: 110 },
-    ports: () => [{ direction: "input", type: "pipe", label: "feed" }],
+    ports: () => [{ type: "pipe", label: "feed", limit: 1 }],
   });
   model.createNode(
     "pump",
@@ -87,13 +87,12 @@ async function setup() {
   cleanup(() => view.dispose());
   const scene = createGeometryScene(model, { registry: geometry });
   cleanup(() => scene.dispose());
-  const anchor = (title: string, direction: "input" | "output") => {
+  /** The port placed on the left or the right edge of a symbol. */
+  const anchor = (title: string, side: "left" | "right") => {
     const n = byTitle(title);
-    const port = model.reader
-      .portsOf(n.id)
-      .find((p) => p.direction === direction);
+    const port = model.reader.portsOf(n.id)[side === "left" ? 0 : 1];
     const a = scene.node(n.id)?.anchors.find((x) => x.portId === port?.id);
-    if (!a) throw new Error(`${title} ${direction}`);
+    if (!a) throw new Error(`${title} ${side}`);
     return [a.position.x, a.position.y] as const;
   };
   await until(() => view.assets.stats().rasterizations >= 1);
@@ -150,7 +149,7 @@ describe("basic editing", () => {
     expect(model.historyState().undoLabel).toMatch(/move/i);
 
     // Connect pump output to valve input: one more change.
-    pointer.drag(anchor("Pump", "output"), anchor("Valve", "input"), {}, 8);
+    pointer.drag(anchor("Pump", "right"), anchor("Valve", "left"), {}, 8);
     expect(changes).toHaveLength(2);
     expect(model.reader.connections()).toHaveLength(1);
     expect(model.historyState().undoLabel).toBe("Connect");
@@ -178,7 +177,7 @@ describe("basic editing", () => {
 
   it("delete removes the selection and its connections in one entry", async () => {
     const { model, view, byTitle, anchor, pointer } = await setup();
-    pointer.drag(anchor("Pump", "output"), anchor("Valve", "input"), {}, 8);
+    pointer.drag(anchor("Pump", "right"), anchor("Valve", "left"), {}, 8);
     expect(model.reader.connections()).toHaveLength(1);
     let changes = 0;
     model.on("change", () => changes++);

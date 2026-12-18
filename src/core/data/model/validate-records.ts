@@ -42,12 +42,6 @@ function describeId(value: unknown): string {
   return typeof value === "string" ? value : "";
 }
 
-const DIRECTIONS: ReadonlySet<unknown> = new Set([
-  "input",
-  "output",
-  "undirected",
-]);
-
 const optionalText = (value: unknown): boolean =>
   value === undefined || typeof value === "string";
 
@@ -148,8 +142,6 @@ export function validatePortRecord(
       describeId(o.node),
     ]);
   }
-  if (!DIRECTIONS.has(o.direction))
-    return reject("malformed-record", "Unknown port direction", [id]);
   if (typeof o.type !== "string")
     return reject("malformed-record", "Port type must be a string", [id]);
   const limit = o.limit;
@@ -179,7 +171,6 @@ export function validatePortRecord(
   return ok({
     id: o.id,
     node: o.node,
-    direction: o.direction,
     type: o.type,
     limit,
     ...(o.label === undefined ? {} : { label: o.label }),

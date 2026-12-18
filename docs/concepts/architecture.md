@@ -352,7 +352,7 @@ Four kinds of records, all plain immutable objects (`src/core/data/model/records
 NodeRecord        id, type, position, size, rotation (quarter turns), mirrored, z,
                   ports (ordered list of PortIds), title?, status?, payload, capabilities?,
                   group?
-PortRecord        id, node, direction, type, limit, label?, placement?
+PortRecord        id, node, type, limit, label?, name?, signature?, placement?
 ConnectionRecord  id, kind, ends [{node, port}, {node, port}], route?
 GroupRecord       id, title, locked, pinned, style?
 ```
@@ -361,6 +361,11 @@ GroupRecord       id, title, locked, pinned, style?
   It must be JSON-compatible.
 - **`type`** is what the default connection policy compares, for example `"hydraulic"`
   or `"signal"`.
+- **`signature`** on a port is the app's description of it: any JSON value, such as
+  `"plus"` or `{ "end": "plus", "domain": "electrical" }`. The library stores, copies and
+  restores it and never reads inside; the app's rules (`compatible` on the default policy,
+  a geometry of its own) read it. A port has no direction, and a port without a limit is
+  unlimited. **`name`** names a pin within its node (`findPort` looks it up).
 - **`ports` on the node** is the order in which ports are shown. Reordering ports changes
   this list only; connections still point at the same port IDs.
 - **`route`** holds the segments a user pinned on an orthogonal wire; without it the

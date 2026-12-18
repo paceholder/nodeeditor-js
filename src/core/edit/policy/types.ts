@@ -29,7 +29,7 @@ export interface ConnectionProposal {
 
 /** What an accepted proposal turns into. */
 export interface ConnectionPlan {
-  /** The two ends; for directed ports the default policy puts the output first. */
+  /** The two ends, in the order proposed; the default policy keeps that order. */
   readonly ends: readonly [Endpoint, Endpoint];
   readonly connectionKind: string;
   /**

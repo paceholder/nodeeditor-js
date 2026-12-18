@@ -17,7 +17,6 @@ import type { QuarterTurns } from "../../data/model/values.js";
 import { checkJson, type JsonValue } from "./json-value.js";
 import {
   capabilities,
-  DIRECTIONS,
   isObj,
   num,
   onlyKeys,
@@ -32,7 +31,6 @@ import type { NodeSnapshot, PortSnapshot } from "./snapshot-types.js";
 
 const PORT_KEYS = [
   "id",
-  "direction",
   "type",
   "limit",
   "label",
@@ -57,13 +55,6 @@ export function parsePort(
   const id = reqStr(raw, "id", path, sink);
   if (id !== undefined && !isWellFormedId(id)) {
     sink.add("malformed-id", "Port ID is malformed", `${path}.id`, [id]);
-  }
-  if (!DIRECTIONS.has(raw.direction)) {
-    sink.add(
-      "invalid-shape",
-      "direction must be input, output or undirected",
-      `${path}.direction`,
-    );
   }
   const type = reqStr(raw, "type", path, sink);
   const limit = raw.limit;
@@ -103,7 +94,6 @@ export function parsePort(
     return undefined;
   const port: PortSnapshot = {
     id,
-    direction: raw.direction as PortSnapshot["direction"],
     type,
     ...(limit === undefined ? {} : { limit: limit as AttachmentLimit }),
     ...(label === undefined ? {} : { label }),

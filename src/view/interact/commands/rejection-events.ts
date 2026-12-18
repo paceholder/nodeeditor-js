@@ -25,8 +25,8 @@ const CONNECTING: ReadonlySet<Command["kind"]> = new Set([
 /** Codes the connection policy and the connection validator produce. */
 const POLICY_CODES: ReadonlySet<RejectionCode> = new Set([
   "same-port",
-  "direction-mismatch",
   "type-mismatch",
+  "incompatible",
   "self-loop",
   "duplicate-connection",
   "capacity-exhausted",

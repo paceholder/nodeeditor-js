@@ -90,7 +90,6 @@ const NODE_KEYS = [
   "payload",
 ] as const;
 const PORT_KEYS = [
-  "direction",
   "type",
   "limit",
   "label",

@@ -56,15 +56,19 @@ describe("seeded fixtures", () => {
     expect(avg).toBeLessThanOrEqual(4.5);
   });
 
-  it("mixes node types, rotations, mirroring and port directions", () => {
+  it("mixes node types, rotations, mirroring and port signatures", () => {
     const snap = generateFixture(F_TYPICAL, DEFAULT_SEED);
     expect(new Set(snap.nodes.map((n) => n.type)).size).toBe(2);
     expect(snap.nodes.some((n) => n.rotation === 3)).toBe(true);
     expect(snap.nodes.some((n) => n.mirrored === true)).toBe(true);
-    const directions = new Set(
-      snap.nodes.flatMap((n) => n.ports.map((p) => p.direction)),
+    const signatures = new Set(
+      snap.nodes.flatMap((n) =>
+        n.ports.map((p) => JSON.stringify(p.signature)),
+      ),
     );
-    expect(directions).toEqual(new Set(["input", "output", "undirected"]));
+    expect(signatures).toEqual(
+      new Set([undefined, '{"flow":"input"}', '{"flow":"output"}']),
+    );
   });
 
   it("declares F-LIVE load without running it", () => {

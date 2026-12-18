@@ -27,7 +27,6 @@ export function portToRecord(port: PortSnapshot, owner: string): PortRecord {
   return {
     id: portId(port.id),
     node: nodeId(owner),
-    direction: port.direction,
     type: port.type,
     limit: port.limit ?? "unlimited",
     ...(port.label === undefined ? {} : { label: port.label }),
@@ -108,7 +107,6 @@ export function connectionToRecord(c: ConnectionSnapshot): ConnectionRecord {
 export function portToSnapshot(port: PortRecord): PortSnapshot {
   return {
     id: port.id,
-    direction: port.direction,
     type: port.type,
     ...(port.limit === "unlimited" ? {} : { limit: port.limit }),
     ...(port.label === undefined ? {} : { label: port.label }),

@@ -58,15 +58,15 @@ describe("one field name for refusals", () => {
 
   it("the policy's reject outcome uses rejection", () => {
     const model = makeModel();
-    const a = make(model, "source");
-    const b = make(model, "source", 100, 0);
+    const a = make(model, "shaft");
+    const b = make(model, "pipe", 100, 0);
     const outcome = createDefaultConnectionPolicy().evaluate(
       { ends: [end(a), end(b)] },
       model.reader,
     );
     expect(outcome.kind).toBe("reject");
     const r = refusalOf(outcome);
-    expect(code(r.rejection)).toBe("direction-mismatch");
+    expect(code(r.rejection)).toBe("type-mismatch");
     expect(r.others).toEqual([]);
   });
 

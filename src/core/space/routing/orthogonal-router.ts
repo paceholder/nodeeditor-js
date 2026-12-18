@@ -9,7 +9,7 @@
  *
  * The ends are put in a canonical order before routing and the result is reversed back,
  * so swapping the first and second end yields exactly the same vertices in reverse (the escape direction fallback rule,
- * The deterministic and stable routing rule), which an undirected connection relies on.
+ * The deterministic and stable routing rule), so the stored order of the ends never changes the route.
  *
  * With route constraints (pinned segments) the candidate families are not used: the route
  * is built by `orthogonal-pins.ts` and `realized` reports the segment of each pin.

@@ -396,7 +396,7 @@ describe("port snapping: ports facing the same way", () => {
     expect(snap(bottom("m", 0, 0), bottom("t", 3, 3))).toBeUndefined();
   });
 
-  it("opposite, perpendicular and undirected ports snap", () => {
+  it("opposite and perpendicular ports, and a port facing no way, snap", () => {
     expect(snap(right("m", 0, 0), left("t", 3, 3))).toBe("t");
     expect(snap(bottom("m", 0, 0), top("t", 3, 3))).toBe("t");
     expect(snap(top("m", 0, 0), left("t", 3, 3))).toBe("t");

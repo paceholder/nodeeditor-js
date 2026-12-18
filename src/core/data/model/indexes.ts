@@ -2,7 +2,7 @@
  * Incidence, attachment and neighbor indexes.
  *
  * Every connection is indexed under both of its endpoint nodes and both of its ports, so
- * undirected connections are found from either side. Buckets are arrays kept sorted by
+ * a connection is found from either end. Buckets are arrays kept sorted by
  * `seq`, so queries return deterministic order and cost O(entries for that key), never
  * O(all connections). Internal to the structure.
  */

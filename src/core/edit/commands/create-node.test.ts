@@ -18,9 +18,9 @@ describe("create node at a position", () => {
     expect(second?.title).toBe("P");
     expect(second?.z).toBe((first?.z ?? 0) + 1);
     const ports = model.reader.portsOf(second?.id ?? ("" as never));
-    expect(ports.map((p) => [p.direction, p.type, p.limit])).toEqual([
-      ["undirected", "hydraulic", "unlimited"],
-      ["undirected", "hydraulic", "unlimited"],
+    expect(ports.map((p) => [p.type, p.limit])).toEqual([
+      ["hydraulic", "unlimited"],
+      ["hydraulic", "unlimited"],
     ]);
     expect(model.reader.portsOf(first?.id ?? ("" as never))[0]?.limit).toBe(
       "unlimited",
@@ -31,19 +31,19 @@ describe("create node at a position", () => {
     ).toBe(false);
   });
 
-  it("input ports default to a limit of 1; the payload factory receives the position", () => {
+  it("a port with no limit is unlimited; the payload factory receives the position", () => {
     const registry = createNodeTypeRegistry();
     registry.register({
       type: "t",
       label: "T",
       defaultSize: { width: 1, height: 1 },
       createPayload: ({ position }) => ok({ at: position.x }),
-      ports: () => [{ direction: "input", type: "k" }],
+      ports: () => [{ type: "k" }, { type: "k", limit: 1 }],
     });
     const model = createGraphModel({ registry });
     model.createNode("t", { x: 7, y: 0 });
     expect(model.reader.nodes()[0]?.payload).toEqual({ at: 7 });
-    expect(model.reader.ports()[0]?.limit).toBe(1);
+    expect(model.reader.ports().map((p) => p.limit)).toEqual(["unlimited", 1]);
   });
 
   it("rejects unknown and non-creatable types", () => {

@@ -3,6 +3,7 @@
 // stores but never reads. Plain library calls; nothing here draws.
 import {
   type Command,
+  createDefaultConnectionPolicy,
   createGraphModel,
   type GraphModel,
   type NodeId,
@@ -10,6 +11,12 @@ import {
   type Payload,
   type PortSpec,
 } from "@paceholder/nodeeditor-js";
+import {
+  type Flow,
+  flowOf,
+  flowPort,
+  outputToInput,
+} from "../shared/dataflow-ports.js";
 
 export const SWITCH = "switch";
 export const LAMP = "lamp";
@@ -53,9 +60,13 @@ export function levelValue(node: NodeRecord | undefined): number {
 function sourcesOf(model: GraphModel, node: NodeId): NodeRecord[] {
   return model.reader
     .portsOf(node)
-    .filter((p) => p.direction === "input")
-    .flatMap((p) => model.reader.connectionsOfPort(p.id))
-    .flatMap((c) => model.reader.getNode(c.ends[0].node) ?? []);
+    .filter((p) => flowOf(p) === "input")
+    .flatMap((p) =>
+      model.reader
+        .connectionsOfPort(p.id)
+        .map((c) => (c.ends[0].port === p.id ? c.ends[1] : c.ends[0])),
+    )
+    .flatMap((end) => model.reader.getNode(end.node) ?? []);
 }
 
 // The page's own computation. The library has no data flow: it stores nodes, ports and
@@ -75,12 +86,13 @@ export function tankLevel(model: GraphModel, tank: NodeId): number | undefined {
 }
 
 export function createDemoModel(): GraphModel {
-  const model = createGraphModel();
-  const port = (
-    direction: "input" | "output",
-    type: string,
-    label: string,
-  ): PortSpec => ({ direction, type, label });
+  const model = createGraphModel({
+    connectionPolicy: createDefaultConnectionPolicy({
+      compatible: outputToInput,
+    }),
+  });
+  const port = (flow: Flow, type: string, label: string): PortSpec =>
+    flowPort(flow, type, { label });
   // Sizes leave room for what is drawn in the body: the HTML control under the title bar of
   // a Switch or a Level, the bulb of a Lamp and the vessel of a Tank.
   const types = [

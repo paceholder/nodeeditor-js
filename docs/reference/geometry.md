@@ -132,11 +132,13 @@ Presets:
 
 - **Image-symbol**: rectangular body (or an outline polygon given as fractions of the
   body box). Port anchors resolve in order: the port's durable `placement`, then the
-  type-level `typePlacement`, then even distribution by direction (inputs left, outputs
-  right, undirected alternating). Without an explicit normal the normal points out of the
+  type-level `typePlacement`, then even distribution: the remaining ports alternate between
+  the left and right sides in model order, starting on the left. No preset reads a port's
+  signature. Without an explicit normal the normal points out of the
   nearest body edge.
 - **Card**: title bar, then port rows below it (horizontal) or ports along the top and
-  bottom edges (vertical); painted bounds add a label margin, the hit shape does not.
+  bottom edges (vertical); the ports alternate between the two sides in model order,
+  starting on the left (or top); painted bounds add a label margin, the hit shape does not.
 
 Anchors under resize: every preset computes anchors from the stored size, so a resize
 moves them. Image-symbol placements are fractions of the body box, so edge ports stay on
@@ -215,7 +217,7 @@ two ends, checked, and scored.
    horizontal on a tie (so a normal 30 degrees below +x leaves to the right). A zero or
    non-finite normal uses the outward side of the body box nearest the anchor (ties
    right, bottom, left, top); without a body, or with the anchor at the body centre, the
-   dominant axis toward the other end, and +x when the ends coincide. Port direction is
+   dominant axis toward the other end, and +x when the ends coincide. A port's signature is
    never read.
 2. **Escape points** `E = anchor + direction * clearance`.
 3. **Candidates**, in this family order:
@@ -257,7 +259,7 @@ flowchart LR
 
 The two ends are put in a canonical order before routing and the result is reversed back,
 so swapping the first and second end gives exactly the same vertices in reverse:
-an undirected connection does not change shape with the stored end order.
+a connection does not change shape with the stored end order.
 
 #### Pinned segments
 

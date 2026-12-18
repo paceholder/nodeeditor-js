@@ -24,7 +24,7 @@ function withC(connections: readonly Record<string, unknown>[] = []) {
       type: "box",
       position: { x: 0, y: 100 },
       size: { width: 40, height: 20 },
-      ports: [{ id: "C.p", direction: "undirected", type: "k" }],
+      ports: [{ id: "C.p", type: "k" }],
       payload: null,
     });
     s.connections.push(...connections);

@@ -30,7 +30,7 @@ describe("verdict key", () => {
     expect(verdictKey(drawnBackward)).toBe(verdictKey(drawnForward));
   });
 
-  it("is one key for an undirected pair in either drawn order", () => {
+  it("is one key for a pair of ports in either drawn order", () => {
     const model = makeModel();
     const policy = createDefaultConnectionPolicy();
     const a = make(model, "pipe");

@@ -5,6 +5,7 @@
 import {
   type Command,
   createCardGeometry,
+  createDefaultConnectionPolicy,
   createGeometryRegistry,
   createGraphModel,
   createOrthogonalRouter,
@@ -21,6 +22,12 @@ import {
   mountView,
   type ThemeInput,
 } from "@paceholder/nodeeditor-js/view";
+import {
+  type Flow,
+  flowOf,
+  flowPort,
+  outputToInput,
+} from "../shared/dataflow-ports.js";
 import { createDemoPage } from "../shared/page.js";
 
 /** Port types and the colour of their ports and wires. */
@@ -32,11 +39,8 @@ const COLOURS = {
 type Kind = keyof typeof COLOURS;
 const KINDS = Object.keys(COLOURS) as Kind[];
 
-const port = (
-  direction: "input" | "output",
-  type: Kind,
-  label: string,
-): PortSpec => ({ direction, type, label });
+const port = (flow: Flow, type: Kind, label: string): PortSpec =>
+  flowPort(flow, type, { label });
 
 // [type, ports]. Card geometry: a title bar, then one row per port on each side.
 const TYPES = [
@@ -82,7 +86,11 @@ export function mount(root: HTMLElement): () => void {
       "background of dots in the dark theme.",
   });
 
-  const model = createGraphModel();
+  const model = createGraphModel({
+    connectionPolicy: createDefaultConnectionPolicy({
+      compatible: outputToInput,
+    }),
+  });
   for (const [type, ports] of TYPES)
     model.registry.register({
       type,
@@ -94,8 +102,8 @@ export function mount(root: HTMLElement): () => void {
           36 +
           24 *
             Math.max(
-              ports.filter((p) => p.direction === "input").length,
-              ports.filter((p) => p.direction === "output").length,
+              ports.filter((p) => flowOf(p) === "input").length,
+              ports.filter((p) => flowOf(p) === "output").length,
             ),
       },
       ports: () => ports,
@@ -122,11 +130,11 @@ export function mount(root: HTMLElement): () => void {
   const end = (
     id: NodeId,
     label: string,
-    direction: "input" | "output",
+    flow: Flow,
   ): { endpoint: Endpoint; type: string } => {
     const found = model.reader
       .portsOf(id)
-      .find((p) => p.direction === direction && p.label === label);
+      .find((p) => flowOf(p) === flow && p.label === label);
     if (!found) throw new Error(`no port ${label}`);
     return { endpoint: { node: id, port: found.id }, type: found.type };
   };

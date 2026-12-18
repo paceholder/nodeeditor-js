@@ -12,7 +12,8 @@ describe("failed reconnect keeps the original", () => {
     model.connect(end(a), end(b));
     const id = firstConnection(model);
     const before = model.reader.getConnection(id);
-    // Moving the first end (the output) to another output works; to an input is a direction error.
+    // Moving the first end to another source works; onto the second end's port it would
+    // join a port to itself.
     const bad = model.reconnect(id, "first", end(b));
     expect(bad.status).toBe("rejected");
     expect(model.reader.getConnection(id)).toEqual(before);

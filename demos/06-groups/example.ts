@@ -4,6 +4,7 @@
 import {
   type Command,
   createCardGeometry,
+  createDefaultConnectionPolicy,
   createGeometryRegistry,
   createGraphModel,
   type Endpoint,
@@ -24,6 +25,11 @@ import {
   renderUndoStack,
 } from "../01-first-graph/undo-stack.js";
 import { addCheckbox, addLegend } from "../shared/controls.js";
+import {
+  type Flow,
+  flowPort,
+  outputToInput,
+} from "../shared/dataflow-ports.js";
 import { createDemoPage } from "../shared/page.js";
 import { padlockIcon, pinIcon } from "./icons.js";
 import { describeMembership, renderMembership } from "./membership.js";
@@ -48,12 +54,13 @@ export function mount(root: HTMLElement): () => void {
   });
 
   // 1. The model: one node type with an input and an output.
-  const model = createGraphModel();
-  const port = (direction: "input" | "output", label: string): PortSpec => ({
-    direction,
-    type: "data",
-    label,
+  const model = createGraphModel({
+    connectionPolicy: createDefaultConnectionPolicy({
+      compatible: outputToInput,
+    }),
   });
+  const port = (flow: Flow, label: string): PortSpec =>
+    flowPort(flow, "data", { label });
   // Card geometry: a 28-unit title bar, then one 24-unit row per port on each side.
   model.registry.register({
     type: "stage",

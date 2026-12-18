@@ -305,8 +305,8 @@ model.registry.register({
   label: "Tank",
   defaultSize: { width: 70, height: 110 },
   ports: () => [
-    { direction: "input", type: "pipe", placement: { x: 0, y: 0.25 } },
-    { direction: "output", type: "pipe", placement: { x: 1, y: 0.8 } },
+    { type: "pipe", name: "in", placement: { x: 0, y: 0.25 } },
+    { type: "pipe", name: "out", placement: { x: 1, y: 0.8 } },
   ],
 });
 model.createNode("tank", { x: 130, y: 250 }, {

@@ -24,7 +24,6 @@ const node = (over: Record<string, unknown> = {}): unknown => ({
 const port = (over: Record<string, unknown> = {}): unknown => ({
   id: "p1",
   node: "n1",
-  direction: "input",
   type: "k",
   limit: 1,
   ...over,
@@ -153,7 +152,7 @@ describe("never throws", () => {
     { id: "n1", type: "t", position: { x: 0, y: 0 }, size: null },
     Symbol("s"),
     () => 1,
-    { id: "p1", node: "n1", direction: 3 },
+    { id: "p1", node: "n1", type: 3 },
     { id: "c1", kind: "k", ends: [null, 7] },
   ];
   it("returns a failed Result for arbitrary input", () => {

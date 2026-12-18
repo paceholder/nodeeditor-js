@@ -86,6 +86,16 @@ describe("shape validation", () => {
     });
   });
 
+  it("old direction key: a port entry with direction fails at that port's direction path", () => {
+    const e = errorsOf(
+      withNode({ ports: [{ id: "p1", type: "k", direction: "input" }] }),
+    );
+    expect(e[0]).toMatchObject({
+      code: "invalid-shape",
+      path: "nodes[0].ports[0].direction",
+    });
+  });
+
   it("flags a malformed ID and an invalid port limit", () => {
     expect(
       errorsOf(withNode({ id: "has space" })).some(
@@ -93,7 +103,7 @@ describe("shape validation", () => {
       ),
     ).toBe(true);
     const s = withNode({
-      ports: [{ id: "p1", direction: "input", type: "k", limit: -1 }],
+      ports: [{ id: "p1", type: "k", limit: -1 }],
     });
     expect(errorsOf(s)[0]?.code).toBe("invalid-limit");
   });
