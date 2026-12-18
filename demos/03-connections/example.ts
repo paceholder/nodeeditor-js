@@ -6,8 +6,6 @@ import {
   type Command,
   type ConnectionRouter,
   createBezierRouter,
-  createCardGeometry,
-  createDefaultConnectionPolicy,
   createGeometryRegistry,
   createGraphModel,
   createOrthogonalRouter,
@@ -16,6 +14,7 @@ import {
   type NodeId,
   type PortSpec,
 } from "@paceholder/nodeeditor-js";
+import * as dataflow from "@paceholder/nodeeditor-js/dataflow";
 import {
   COMMAND_IDS,
   createCardPainter,
@@ -29,15 +28,11 @@ import {
   type ThemeInput,
 } from "@paceholder/nodeeditor-js/view";
 import { addCheckbox, addLegend } from "../shared/controls.js";
-import {
-  type Flow,
-  flowPort,
-  flowSideOf,
-  outputToInput,
-} from "../shared/dataflow-ports.js";
 import { createDemoPage } from "../shared/page.js";
 import { describeWireChange, routeText, wireName } from "./describe-wire.js";
 import { addRadios, lineSample } from "./panel-parts.js";
+
+type Flow = dataflow.DataflowSignature["flow"];
 
 // The three connection kinds. "default" is the kind the default policy gives a new wire.
 const KINDS = ["default", "control", "bus"] as const;
@@ -70,12 +65,12 @@ export function mount(root: HTMLElement): () => void {
   // 1. The model: one port type, so any output may feed any free input (an input takes
   // one wire, its limit).
   const model = createGraphModel({
-    connectionPolicy: createDefaultConnectionPolicy({
-      compatible: outputToInput,
-    }),
+    connectionPolicy: dataflow.policy(),
   });
   const port = (flow: Flow, label: string): PortSpec =>
-    flowPort(flow, "data", { label });
+    (flow === "input" ? dataflow.inputPort : dataflow.outputPort)("data", {
+      label,
+    });
   // Card geometry: a 28-unit title bar, then one 24-unit row per port on each side.
   const types = [
     ["input", "Input", 64, [port("output", "out")]],
@@ -145,7 +140,7 @@ export function mount(root: HTMLElement): () => void {
   const geometry = createGeometryRegistry();
   const painters = createPainterRegistries();
   for (const [type] of types) {
-    geometry.register(type, createCardGeometry({ sideOf: flowSideOf }));
+    geometry.register(type, dataflow.card());
     painters.nodes.register(type, createCardPainter());
   }
   painters.portGlyphs.replace(

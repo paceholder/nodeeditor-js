@@ -2,10 +2,8 @@
 // the body (the Lamp's bulb, the Tank's water); a plain HTML control in the view's overlay
 // sits on a node and follows it (the Switch's button, the Level's number field). The
 // controls edit the node's payload; the page reads the wires and the painters show it.
-import {
-  createCardGeometry,
-  createGeometryRegistry,
-} from "@paceholder/nodeeditor-js";
+import { createGeometryRegistry } from "@paceholder/nodeeditor-js";
+import * as dataflow from "@paceholder/nodeeditor-js/dataflow";
 import {
   createCardPainter,
   createPainterRegistries,
@@ -14,7 +12,6 @@ import {
   type ThemeInput,
 } from "@paceholder/nodeeditor-js/view";
 import { addCheckbox, addLegend, swatch } from "../shared/controls.js";
-import { flowSideOf } from "../shared/dataflow-ports.js";
 import { createDemoPage } from "../shared/page.js";
 import "./content.css";
 import {
@@ -60,7 +57,7 @@ export function mount(root: HTMLElement): () => void {
   const geometry = createGeometryRegistry();
   const painters = createPainterRegistries();
   for (const type of [SWITCH, LAMP, LEVEL, TANK])
-    geometry.register(type, createCardGeometry({ sideOf: flowSideOf }));
+    geometry.register(type, dataflow.card());
   painters.nodes.register(SWITCH, createCardPainter());
   painters.nodes.register(LEVEL, createCardPainter());
   painters.nodes.register(

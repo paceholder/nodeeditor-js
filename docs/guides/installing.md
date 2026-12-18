@@ -4,7 +4,7 @@ Audience: application developers who add the library to an application.
 
 This page answers how your application gets `@paceholder/nodeeditor-js`: what to depend on,
 what the install builds, which TypeScript and Node settings work, and how to keep one copy of
-React. The package is ESM only, ships its type declarations and has four entry points:
+React. The package is ESM only, ships its type declarations and has five entry points:
 
 | Entry point | What it holds |
 | --- | --- |
@@ -12,6 +12,7 @@ React. The package is ESM only, ships its type declarations and has four entry p
 | `@paceholder/nodeeditor-js/view` | what you need to show a model in the browser and customize it |
 | `@paceholder/nodeeditor-js/view/advanced` | the view's building blocks, for custom tools and painters |
 | `@paceholder/nodeeditor-js/react` | the React components and hooks |
+| `@paceholder/nodeeditor-js/dataflow` | optional: input and output ports, their connection rule and card sides ([guide](dataflow.md)); runs without a browser |
 
 The [architecture page](../concepts/architecture.md#1-the-big-picture) explains how they
 depend on each other.
@@ -68,7 +69,7 @@ packed tarball instead: run `npm ci`, `npm run build` and `npm pack` in a checko
 
 This section answers which compiler settings and Node versions work.
 
-TypeScript finds the types of the four entry points through the package's `exports` map. So
+TypeScript finds the types of the five entry points through the package's `exports` map. So
 `tsconfig.json` needs `"moduleResolution": "bundler"` (for code a bundler builds), or
 `"node16"` or `"nodenext"` (for code Node runs). The old `"node"` setting (also called
 `node10`) does not read `exports` and reports the entry points as not found.
@@ -96,15 +97,16 @@ This section answers how the repository proves that the package installs.
 `node scripts/install-check.mjs` in this repository builds, packs and installs the package
 into throwaway projects:
 
-- the tarball with React: all four entry points import, build with Vite and type-check with
+- the tarball with React: all five entry points import, build with Vite and type-check with
   `tsc`, and the bundle holds one React;
-- the tarball without React: the core and the view install, build and type-check;
+- the tarball without React: the core and the view install, build and type-check, and the
+  dataflow entry imports;
 - a linked folder: with the bundler's dedupe setting the bundle holds one React, and without
   it the check sees two (which shows the check can fail);
 - a git URL pinned to a commit, in an empty project: the install builds `dist/` with types,
-  and all four entry points import.
+  and all five entry points import.
 
 The check is not part of `npm test`, because it installs packages from the network; CI runs
 it as a separate job.
 
-Previous: [Architecture](../concepts/architecture.md) | Next: [The core model](core-model.md)
+Previous: [The rules of an app](../concepts/rules-together.md) | Next: [The core model](core-model.md)

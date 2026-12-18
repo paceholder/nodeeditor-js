@@ -4,9 +4,7 @@
 // also locks the view, makes nodes read-only, and saves and loads the document as JSON.
 import {
   type CapabilityAction,
-  createCardGeometry,
   createCounterIdGenerator,
-  createDefaultConnectionPolicy,
   createGeometryRegistry,
   createNodeTypeRegistry,
   createSyncedModel,
@@ -16,6 +14,7 @@ import {
   type Point,
   saveDocument,
 } from "@paceholder/nodeeditor-js";
+import * as dataflow from "@paceholder/nodeeditor-js/dataflow";
 import {
   COMMAND_IDS,
   createCardPainter,
@@ -31,12 +30,6 @@ import {
   addCheckbox,
   addLegend,
 } from "../shared/controls.js";
-import {
-  flowSideOf,
-  inputPort,
-  outputPort,
-  outputToInput,
-} from "../shared/dataflow-ports.js";
 import { createDemoPage } from "../shared/page.js";
 import { ADD_STEP, installContextMenu } from "./context-menu.js";
 import { type BackendSettings, createFakeBackend } from "./fake-backend.js";
@@ -106,16 +99,14 @@ export function mount(root: HTMLElement): () => void {
     label: "Step",
     defaultSize: { width: 140, height: 64 },
     ports: () => [
-      inputPort("flow", { label: "in" }),
-      outputPort("flow", { label: "out" }),
+      dataflow.inputPort("flow", { label: "in" }),
+      dataflow.outputPort("flow", { label: "out" }),
     ],
   });
   const backend = createFakeBackend(registry, () => settings, log);
   const model = createSyncedModel({
     registry,
-    connectionPolicy: createDefaultConnectionPolicy({
-      compatible: outputToInput,
-    }),
+    connectionPolicy: dataflow.policy(),
     idGenerator: createCounterIdGenerator(),
     onSubmit: backend.onSubmit,
     nodeCreation: "delegated",
@@ -136,7 +127,7 @@ export function mount(root: HTMLElement): () => void {
   // 2. The view, with a painter for the placeholders of creations the backend is deciding.
   const geometry = createGeometryRegistry();
   const painters = createPainterRegistries();
-  geometry.register("step", createCardGeometry({ sideOf: flowSideOf }));
+  geometry.register("step", dataflow.card());
   // A fixed step says so at the right end of its title bar.
   painters.nodes.register(
     "step",

@@ -3,7 +3,6 @@
 // stores but never reads. Plain library calls; nothing here draws.
 import {
   type Command,
-  createDefaultConnectionPolicy,
   createGraphModel,
   type GraphModel,
   type NodeId,
@@ -11,12 +10,9 @@ import {
   type Payload,
   type PortSpec,
 } from "@paceholder/nodeeditor-js";
-import {
-  type Flow,
-  flowOf,
-  flowPort,
-  outputToInput,
-} from "../shared/dataflow-ports.js";
+import * as dataflow from "@paceholder/nodeeditor-js/dataflow";
+
+type Flow = dataflow.DataflowSignature["flow"];
 
 export const SWITCH = "switch";
 export const LAMP = "lamp";
@@ -58,9 +54,8 @@ export function levelValue(node: NodeRecord | undefined): number {
 
 /** The nodes wired into the input ports of `node`, in port order. */
 function sourcesOf(model: GraphModel, node: NodeId): NodeRecord[] {
-  return model.reader
-    .portsOf(node)
-    .filter((p) => flowOf(p) === "input")
+  return dataflow
+    .inputsOf(model.reader, node)
     .flatMap((p) =>
       model.reader
         .connectionsOfPort(p.id)
@@ -87,12 +82,12 @@ export function tankLevel(model: GraphModel, tank: NodeId): number | undefined {
 
 export function createDemoModel(): GraphModel {
   const model = createGraphModel({
-    connectionPolicy: createDefaultConnectionPolicy({
-      compatible: outputToInput,
-    }),
+    connectionPolicy: dataflow.policy(),
   });
   const port = (flow: Flow, type: string, label: string): PortSpec =>
-    flowPort(flow, type, { label });
+    (flow === "input" ? dataflow.inputPort : dataflow.outputPort)(type, {
+      label,
+    });
   // Sizes leave room for what is drawn in the body: the HTML control under the title bar of
   // a Switch or a Level, the bulb of a Lamp and the vessel of a Tank.
   const types = [

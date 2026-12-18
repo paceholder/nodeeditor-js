@@ -80,11 +80,18 @@ A box in the graph, with a type, a position, a size and an ordered list of ports
 A point on a node where connections attach (`PortRecord`). It has a `type`, a plain string
 that the default connection policy compares and that picks the port's look, and a `limit`
 (unlimited when omitted). It may have a `name` unique within its node, a `label` shown next
-to it, a `signature` (any JSON value the app chooses and the library never reads) and a
-`placement` (a point on the node with an [orientation](#orientation)). A port has no
-direction; input and output are a meaning the app gives (an optional dataflow layer for
-this is planned). See
-[what the model stores](concepts/architecture.md#3-what-the-model-stores).
+to it, a [signature](#signature) and a `placement` (a point on the node with an
+[orientation](#orientation)). A port has no direction; input and output are a meaning that
+the app, or the optional [dataflow layer](#dataflow-layer), gives to a port. See
+[ports and connections](concepts/ports-and-connections.md).
+
+### Signature
+
+A port's own description, any JSON value the app chooses: a word such as `"plus"`, or an
+object such as `{ end: "plus", domain: "electrical" }`. The library stores, copies, compares
+and restores it and never reads inside; the app's rules read it (`compatible`, `sideOf`,
+`kindOf`). The [dataflow layer](#dataflow-layer) writes `{ flow: "input" }` or
+`{ flow: "output" }`. See [ports and connections](concepts/ports-and-connections.md).
 
 ### Orientation
 
@@ -112,6 +119,23 @@ connection round. It has its own ID, so it is never addressed by its two ports. 
 A frame around some nodes, with a title and a lock (`GroupRecord`). A node is in at most
 one group, and a group changes nothing about ports or connections. See
 [groups](guides/groups.md).
+
+## Input and output
+
+### Dataflow layer
+
+The optional entry point `@paceholder/nodeeditor-js/dataflow`. It gives the words input and
+output a meaning: port helpers that write a [flow](#flow) and give an input one wire, a
+connection policy that joins an output to an input, a card with inputs on one side and
+outputs on another, and readers that find the inputs and outputs of the graph. It is built
+from public core parts only, and core, view and react never import it. It never moves or
+computes values. See [the dataflow guide](guides/dataflow.md).
+
+### Flow
+
+The field of a port's [signature](#signature) that the [dataflow layer](#dataflow-layer)
+reads: `"input"` or `"output"`. A port without it has no flow, and the dataflow rule joins it
+only to another port without one. `flowOf(port)` reads it.
 
 ## Edits
 

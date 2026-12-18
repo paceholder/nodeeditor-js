@@ -1,7 +1,6 @@
 # The rules of an app, in one place
 
-Audience: everyone who writes rules for an editor. Draft for the change `port-signature`; it moves
-to `docs/concepts/` when the change is implemented.
+Audience: everyone who writes rules for an editor.
 
 An app puts its rules into the model as options of `createGraphModel`. Each rule is a separate
 hook, so you can use one and ignore the rest. Each hook gets whole records, so it can read a
@@ -18,7 +17,8 @@ port's signature or a node's payload.
 ## One rule at a time
 
 **Which ports may join.** The default policy does the generic checks; your function adds the
-meaning.
+meaning. For inputs and outputs, `dataflow.policy()` is this policy with the dataflow rule
+already in place.
 
 ```ts
 const connections = createDefaultConnectionPolicy({
@@ -100,4 +100,7 @@ const stopLimit = model.addValidator(limitNodes);   // returns a function that r
 
 - The drawing side has its own settings: how much detail to draw at a zoom level, themes and
   painters. They are options of the view and never decide what the model accepts.
-- Switches such as `selfLoops` and `parallel` are options of the default connection policy.
+- Switches such as `selfLoops` and `parallel` are options of the default connection policy,
+  and `dataflow.policy()` takes them too.
+
+Previous: [Applying it](applying-it.md) | Next: [Installing](../guides/installing.md)

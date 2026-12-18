@@ -34,32 +34,30 @@ npm install @paceholder/nodeeditor-js
 ## Model and view
 
 ```ts
-import {
-  createCardGeometry,
-  createGeometryRegistry,
-  createGraphModel,
-} from "@paceholder/nodeeditor-js";
+import { createGeometryRegistry, createGraphModel } from "@paceholder/nodeeditor-js";
+import * as dataflow from "@paceholder/nodeeditor-js/dataflow";
 import {
   createCardPainter,
   createPainterRegistries,
   mountView,
 } from "@paceholder/nodeeditor-js/view";
 
-const model = createGraphModel();
+// An output joins an input of the same type; an input takes one wire.
+const model = createGraphModel({ connectionPolicy: dataflow.policy() });
 model.registry.register({
   type: "step",
   label: "Step",
   defaultSize: { width: 140, height: 70 },
   ports: () => [
-    { type: "flow", label: "in", limit: 1 },
-    { type: "flow", label: "out" },
+    dataflow.inputPort("flow", { label: "in" }),
+    dataflow.outputPort("flow", { label: "out" }),
   ],
 });
 model.createNode("step", { x: 0, y: 0 }, { title: "First" });
 model.createNode("step", { x: 240, y: 0 }, { title: "Second" });
 
 const geometry = createGeometryRegistry();
-geometry.register("step", createCardGeometry());
+geometry.register("step", dataflow.card()); // inputs left, outputs right
 const painters = createPainterRegistries();
 painters.nodes.register("step", createCardPainter());
 
@@ -71,7 +69,9 @@ const view = mountView(container, { model, geometry, painters, initialFit: true 
 ```
 
 The model belongs to your application: edits go through it (`model.createNode`,
-`model.connect`, `model.undo`, ...) and the view only shows it.
+`model.connect`, `model.undo`, ...) and the view only shows it. The `dataflow` entry is
+optional: it gives ports the meaning input and output. Without it, ports have no direction:
+the default rule joins ports of equal type, and your app may give its own.
 
 ## React
 

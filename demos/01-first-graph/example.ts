@@ -3,14 +3,13 @@
 // the undo history, which the panel shows as a list.
 import {
   type Command,
-  createCardGeometry,
-  createDefaultConnectionPolicy,
   createGeometryRegistry,
   createGraphModel,
   type Endpoint,
   type NodeId,
   type PortSpec,
 } from "@paceholder/nodeeditor-js";
+import * as dataflow from "@paceholder/nodeeditor-js/dataflow";
 import {
   COMMAND_IDS,
   createCardPainter,
@@ -27,15 +26,11 @@ import {
   addLegend,
   swatch,
 } from "../shared/controls.js";
-import {
-  type Flow,
-  flowPort,
-  flowSideOf,
-  outputToInput,
-} from "../shared/dataflow-ports.js";
 import { createDemoPage } from "../shared/page.js";
 import { installContextMenu } from "./context-menu.js";
 import { followUndoStack, renderUndoStack } from "./undo-stack.js";
+
+type Flow = dataflow.DataflowSignature["flow"];
 
 const CONTROL_COLOUR = "#e0a030";
 const GRID_STEP = 20;
@@ -62,14 +57,16 @@ export function mount(root: HTMLElement): () => void {
   // 1. The model. A node type says which ports a new node gets; the type of a port and the
   // rule of the policy decide what it may connect to (here equal types, output to input).
   const model = createGraphModel({
-    connectionPolicy: createDefaultConnectionPolicy({
-      compatible: outputToInput,
-    }),
+    connectionPolicy: dataflow.policy(),
   });
   const data = (flow: Flow, label: string): PortSpec =>
-    flowPort(flow, "data", { label });
+    (flow === "input" ? dataflow.inputPort : dataflow.outputPort)("data", {
+      label,
+    });
   const control = (flow: Flow, label: string): PortSpec =>
-    flowPort(flow, "control", { label });
+    (flow === "input" ? dataflow.inputPort : dataflow.outputPort)("control", {
+      label,
+    });
   // Card geometry: a 28-unit title bar, then one 24-unit row per port on each side.
   const types = [
     [
@@ -136,7 +133,7 @@ export function mount(root: HTMLElement): () => void {
   const geometry = createGeometryRegistry();
   const painters = createPainterRegistries();
   for (const [type] of types) {
-    geometry.register(type, createCardGeometry({ sideOf: flowSideOf }));
+    geometry.register(type, dataflow.card());
     painters.nodes.register(type, createCardPainter());
   }
   const glyph = createPortGlyphPainter({

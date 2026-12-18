@@ -6,8 +6,6 @@
 // simulation, as an app would run one.
 import {
   type Command,
-  createCardGeometry,
-  createDefaultConnectionPolicy,
   createGeometryRegistry,
   createGraphModel,
   createImageSymbolGeometry,
@@ -28,6 +26,7 @@ import pumpUrl from "../02-icons-and-symbols/pictures/pump.svg?url";
 import tankUrl from "../02-icons-and-symbols/pictures/tank.svg?url";
 import valveUrl from "../02-icons-and-symbols/pictures/valve.svg?url";
 import "../05-node-content/content.css";
+import * as dataflow from "@paceholder/nodeeditor-js/dataflow";
 import {
   isOn,
   LAMP,
@@ -42,14 +41,9 @@ import {
   createLampPainter,
   createTankPainter,
 } from "../05-node-content/painters.js";
-import {
-  type Flow,
-  flowOf,
-  flowPort,
-  flowSideOf,
-  outputToInput,
-} from "../shared/dataflow-ports.js";
 import { createDemoPage } from "../shared/page.js";
+
+type Flow = dataflow.DataflowSignature["flow"];
 
 const PICTURES: Readonly<Record<string, string>> = {
   valve: valveUrl,
@@ -76,7 +70,7 @@ const port = (
   label?: string,
   placement?: { x: number; y: number },
 ): PortSpec =>
-  flowPort(kind, type, {
+  (kind === "input" ? dataflow.inputPort : dataflow.outputPort)(type, {
     ...(label === undefined ? {} : { label }),
     ...(placement === undefined ? {} : { placement }),
   });
@@ -143,9 +137,7 @@ export function mount(root: HTMLElement): () => void {
   });
 
   const model = createGraphModel({
-    connectionPolicy: createDefaultConnectionPolicy({
-      compatible: outputToInput,
-    }),
+    connectionPolicy: dataflow.policy(),
   });
   for (const [type, label, width, height, ports] of TYPES)
     model.registry.register({
@@ -184,10 +176,10 @@ export function mount(root: HTMLElement): () => void {
   const wire = (from: NodeId, to: NodeId, type = "flow") => {
     const out = model.reader
       .portsOf(from)
-      .find((p) => flowOf(p) === "output" && p.type === type);
+      .find((p) => dataflow.flowOf(p) === "output" && p.type === type);
     const into = model.reader
       .portsOf(to)
-      .find((p) => flowOf(p) === "input" && p.type === type);
+      .find((p) => dataflow.flowOf(p) === "input" && p.type === type);
     if (!out || !into) throw new Error("no ports to wire");
     seed({
       kind: "connect",
@@ -223,7 +215,7 @@ export function mount(root: HTMLElement): () => void {
   const inputOf = (target: NodeId, type: string) =>
     model.reader
       .portsOf(target)
-      .filter((p) => flowOf(p) === "input" && p.type === type)
+      .filter((p) => dataflow.flowOf(p) === "input" && p.type === type)
       .flatMap((p) =>
         model.reader
           .connectionsOfPort(p.id)
@@ -243,7 +235,7 @@ export function mount(root: HTMLElement): () => void {
     if (symbol) {
       geometry.register(type, createImageSymbolGeometry({ paintedMargin: 22 }));
       painters.nodes.register(type, createImageSymbolPainter());
-    } else geometry.register(type, createCardGeometry({ sideOf: flowSideOf }));
+    } else geometry.register(type, dataflow.card());
   }
   painters.nodes.register(SWITCH, createCardPainter());
   painters.nodes.register(LEVEL, createCardPainter());

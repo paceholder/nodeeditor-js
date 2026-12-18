@@ -5,13 +5,13 @@
 // mirroring turn the picture, its ports and the wire ends together.
 import {
   type Command,
-  createDefaultConnectionPolicy,
   createGeometryRegistry,
   createGraphModel,
   createImageSymbolGeometry,
   type NodeId,
   type PortSpec,
 } from "@paceholder/nodeeditor-js";
+import * as dataflow from "@paceholder/nodeeditor-js/dataflow";
 import {
   COMMAND_IDS,
   createImageSymbolPainter,
@@ -27,17 +27,13 @@ import {
   addLegend,
   swatch,
 } from "../shared/controls.js";
-import {
-  type Flow,
-  flowOf,
-  flowPort,
-  outputToInput,
-} from "../shared/dataflow-ports.js";
 import { createDemoPage } from "../shared/page.js";
 import gaugeUrl from "./pictures/gauge.png?url";
 import pumpUrl from "./pictures/pump.svg?url";
 import tankUrl from "./pictures/tank.svg?url";
 import valveUrl from "./pictures/valve.svg?url";
+
+type Flow = dataflow.DataflowSignature["flow"];
 
 // The only code that fetches. A reference the app does not know is a failed asset.
 const PICTURES: Readonly<Record<string, string>> = {
@@ -70,7 +66,9 @@ const TEAL = "#3fb6b0";
 // A port's `placement` is a fraction of the unrotated picture: (0, 0.5) is the middle of
 // its left edge. The fractions match where each SVG draws its pipe stubs.
 const flow = (kind: Flow, x: number, y: number): PortSpec =>
-  flowPort(kind, "flow", { placement: { x, y } });
+  (kind === "input" ? dataflow.inputPort : dataflow.outputPort)("flow", {
+    placement: { x, y },
+  });
 const SYMBOLS = [
   [
     "valve",
@@ -101,9 +99,7 @@ export function mount(root: HTMLElement): () => void {
 
   // 1. The model. Each symbol type says its size and where its ports sit on the picture.
   const model = createGraphModel({
-    connectionPolicy: createDefaultConnectionPolicy({
-      compatible: outputToInput,
-    }),
+    connectionPolicy: dataflow.policy(),
   });
   for (const [type, label, width, height, ports] of SYMBOLS) {
     model.registry.register({
@@ -142,8 +138,8 @@ export function mount(root: HTMLElement): () => void {
     return id;
   };
   const link = (from: NodeId, to: NodeId) => {
-    const out = model.reader.portsOf(from).find((p) => flowOf(p) === "output");
-    const into = model.reader.portsOf(to).find((p) => flowOf(p) === "input");
+    const [out] = dataflow.outputsOf(model.reader, from);
+    const [into] = dataflow.inputsOf(model.reader, to);
     if (!out || !into) throw new Error("no ports to link");
     seed({
       kind: "connect",

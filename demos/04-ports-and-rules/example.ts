@@ -1,10 +1,9 @@
-// Demo 4: ports and rules. A port has a type, a limit and a signature the app reads (here
-// an input or output flow, or none for the bus); the connection policy decides what may
-// connect and says why not; a validator can ask a backend and answer later; and a node's
-// ports can change at run time.
+// Demo 4: ports and rules. A port has a type, a limit and a signature (here an input or
+// output flow from the dataflow entry, or none for the bus); the connection policy decides
+// what may connect and says why not; a validator can ask a backend and answer later; and a
+// node's ports can change at run time.
 import {
   type Command,
-  createCardGeometry,
   createGeometryRegistry,
   createGraphModel,
   type Endpoint,
@@ -12,6 +11,7 @@ import {
   type NodeId,
   type PortSpec,
 } from "@paceholder/nodeeditor-js";
+import * as dataflow from "@paceholder/nodeeditor-js/dataflow";
 import {
   createCardPainter,
   createConnectionPainter,
@@ -28,7 +28,6 @@ import {
   addSlider,
   swatch,
 } from "../shared/controls.js";
-import { type Flow, flowPort, flowSideOf } from "../shared/dataflow-ports.js";
 import { createDemoPage } from "../shared/page.js";
 import { choicePicker } from "./choice-picker.js";
 import {
@@ -81,34 +80,32 @@ export function mount(root: HTMLElement): () => void {
   });
   const graph = model;
 
-  // 2. Node types. Inputs take one connection unless their spec says otherwise; outputs
-  // and the bus take any number. The bus has no flow: either end may start the link.
-  const port = (flow: Flow, type: string, label: string): PortSpec =>
-    flowPort(flow, type, { label });
+  // 2. Node types, from the dataflow entry's port helpers. An input takes one connection
+  // unless its options say otherwise; an output takes any number. The bus is a plain port
+  // with no flow and no limit: either end may start the link.
+  const input = (type: string, label: string): PortSpec =>
+    dataflow.inputPort(type, { label });
+  const output = (type: string, label: string): PortSpec =>
+    dataflow.outputPort(type, { label });
   const types = [
     [
       "sensor",
       "Sensor",
       2,
-      [port("output", "number", "value"), port("output", "event", "alarm")],
+      [output("number", "value"), output("event", "alarm")],
     ],
     [
       "controller",
       "Controller",
       3,
       [
-        port("input", "number", "value"),
-        port("input", "event", "alarm"),
+        input("number", "value"),
+        input("event", "alarm"),
         { type: "bus", label: "bus" },
-        port("output", "number", "command"),
+        output("number", "command"),
       ],
     ],
-    [
-      "display",
-      "Display",
-      1,
-      [{ ...port("input", "number", "value"), limit: 1 }],
-    ],
+    ["display", "Display", 1, [input("number", "value")]],
     ["logger", "Logger", 2, [entrySpec(1), entrySpec(2)]],
   ] as const;
   for (const [type, label, rows, ports] of types) {
@@ -186,7 +183,7 @@ export function mount(root: HTMLElement): () => void {
   const geometry = createGeometryRegistry();
   const painters = createPainterRegistries();
   for (const [type] of types) {
-    geometry.register(type, createCardGeometry({ sideOf: flowSideOf }));
+    geometry.register(type, dataflow.card());
     painters.nodes.register(type, createCardPainter());
   }
   const glyph = createPortGlyphPainter({

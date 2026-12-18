@@ -3,11 +3,11 @@
 // The model owns the graph and the undo history; each view owns its viewport, selection
 // and theme.
 import {
-  createCardGeometry,
   createGeometryRegistry,
   createImageSymbolGeometry,
   type GraphModel,
 } from "@paceholder/nodeeditor-js";
+import * as dataflow from "@paceholder/nodeeditor-js/dataflow";
 import {
   COMMAND_IDS,
   createCardPainter,
@@ -19,7 +19,6 @@ import {
   type ViewHandle,
 } from "@paceholder/nodeeditor-js/view";
 import { addButton, addButtonRow, addLegend } from "../shared/controls.js";
-import { flowSideOf } from "../shared/dataflow-ports.js";
 import { createDemoPage } from "../shared/page.js";
 import { createDemoModel, NODE_TYPES, PUMP_TYPE } from "./graph.js";
 import { addRadios, type Pane, splitEditor } from "./panel.js";
@@ -40,7 +39,7 @@ function applyTheme(pane: Pane, name: ThemeName): void {
 function createGeometry() {
   const geometry = createGeometryRegistry();
   for (const [type] of NODE_TYPES) {
-    geometry.register(type, createCardGeometry({ sideOf: flowSideOf }));
+    geometry.register(type, dataflow.card());
   }
   geometry.register(
     PUMP_TYPE,

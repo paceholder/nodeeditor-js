@@ -489,4 +489,4 @@ This section answers why picking a wire is cheap and the same at every zoom.
   that is cheaper than stroking paths, and the tolerance stays a number in CSS pixels
   (divided by the zoom), so a wire is as easy to hit at 10% zoom as at 400%.
 
-Previous: [Format](format.md) | Next: [Releasing](../contributing/releasing.md)
+Previous: [Format](format.md) | Next: [Design choices](../concepts/design-choices.md)

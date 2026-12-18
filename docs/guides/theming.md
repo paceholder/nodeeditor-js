@@ -356,4 +356,4 @@ Two behaviours are sharper: `setTheme({}, { replace: true })` returns to the def
 custom properties, and a token set to `undefined` in a patch takes your value away instead of
 setting the token to `undefined`.
 
-Previous: [The view](view.md) | Next: [React](react.md)
+Previous: [Dataflow](dataflow.md) | Next: [React](react.md)

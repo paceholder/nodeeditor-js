@@ -102,4 +102,4 @@ This section answers how to recover from a bad release.
   a fixed version and mark the bad one with `npm deprecate`.
 - A version number can never be published again once used, even after an unpublish.
 
-Previous: [Geometry](../reference/geometry.md)
+Previous: [Design choices](../concepts/design-choices.md)

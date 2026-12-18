@@ -1,9 +1,7 @@
 // Demo 12: the minimap and the controls panel, both built into the view. The minimap is a
 // view option: it shows the main view's area, scaled down, from the view's own scene.
-import {
-  createCardGeometry,
-  createGeometryRegistry,
-} from "@paceholder/nodeeditor-js";
+import { createGeometryRegistry } from "@paceholder/nodeeditor-js";
+import * as dataflow from "@paceholder/nodeeditor-js/dataflow";
 import {
   COMMAND_IDS,
   createCardPainter,
@@ -13,7 +11,6 @@ import {
   mountView,
   mountViewControls,
 } from "@paceholder/nodeeditor-js/view";
-import { flowSideOf } from "../shared/dataflow-ports.js";
 import { createDemoPage } from "../shared/page.js";
 import { CARD_COLOURS, CARD_TYPES, createMinimapModel } from "./graph.js";
 
@@ -69,7 +66,7 @@ export function mount(root: HTMLElement): () => void {
   const geometry = createGeometryRegistry();
   const painters = createPainterRegistries();
   for (const type of CARD_TYPES) {
-    geometry.register(type, createCardGeometry({ sideOf: flowSideOf }));
+    geometry.register(type, dataflow.card());
     painters.nodes.register(type, createCardPainter());
   }
   painters.portGlyphs.replace("data", createPortGlyphPainter());
