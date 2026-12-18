@@ -81,7 +81,7 @@ rule in words; known limits written down.
   `pointerType` pen and touch in Chrome, including the existing cancellations (`pinch` for a
   second touch, `button-released`, `context-menu`); real WebView runs are manual and
   recorded. Trackpad pinch and pan values are checked on a physical device in
-  `close-archive-gaps`, not here.
+  a separate backlog item, not here.
 - D14 External drop range: a drop position converted by `clientToWorld` is a world point;
   `createNode` refuses a position outside plus or minus 1e7 with `out-of-range` like any
   other edit, so the example needs no clamp of its own and reports the refusal.

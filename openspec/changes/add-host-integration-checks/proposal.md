@@ -118,7 +118,7 @@ Requirements implemented or refined, each named by its rule:
   scope is recorded as a known limit. Keyboard navigation and announcements are the
   separate planned change `add-keyboard-navigation`, which needs the owner's approval to
   widen that scope.
-- Trackpad tuning on a physical device (see `close-archive-gaps`).
+- Trackpad tuning on a physical device (see the backlog).
 - Packaging, git install, Node baseline and the tag (see `add-consumable-package`), registry
   publication and release automation.
 - Safari/Firefox engine runs and real device WebView testing beyond what is available locally;
