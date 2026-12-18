@@ -1,0 +1,15 @@
+/**
+ * `@paceholder/nodeeditor-js/dataflow`: the optional layer that gives the words input and
+ * output a meaning. Built only from the core entry; core, view and react never import it.
+ * It never moves or computes values.
+ */
+export type { DataflowCardOptions } from "./card.js";
+export { card } from "./card.js";
+export type { DataflowPolicyOptions } from "./policy.js";
+export { policy } from "./policy.js";
+export type { DataflowPortOptions } from "./ports.js";
+export { inputPort, outputPort } from "./ports.js";
+export { inputOf, inputsOf, outputOf, outputsOf } from "./readers.js";
+export { compatible } from "./rule.js";
+export type { DataflowSignature } from "./signature.js";
+export { flowOf } from "./signature.js";

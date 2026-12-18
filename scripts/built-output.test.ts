@@ -1,7 +1,7 @@
 import { execFileSync } from "node:child_process";
 import { mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { dirname, join, normalize } from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 /** Builds the JavaScript (no declarations) into a throwaway folder and inspects it. */
@@ -18,7 +18,13 @@ afterAll(() => {
   if (out) rmSync(out, { recursive: true, force: true });
 });
 
-const entries = ["core/index", "view/index", "view/advanced", "react/index"];
+const entries = [
+  "core/index",
+  "view/index",
+  "view/advanced",
+  "react/index",
+  "dataflow/index",
+];
 
 function jsFiles(dir: string): string[] {
   return readdirSync(dir, { recursive: true, encoding: "utf8" })
@@ -26,7 +32,38 @@ function jsFiles(dir: string): string[] {
     .map((f) => join(dir, f));
 }
 
+/** A built file and every file it imports, following relative static imports. */
+function reachable(file: string): string[] {
+  const seen = new Set<string>();
+  const visit = (path: string): void => {
+    if (seen.has(path)) return;
+    seen.add(path);
+    const text = readFileSync(path, "utf8");
+    for (const m of text.matchAll(/(?:from|import)\s*"(\.{1,2}\/[^"]+)"/g))
+      visit(normalize(join(dirname(path), m[1] ?? "")));
+  };
+  visit(join(out, file));
+  return [...seen];
+}
+
+// A phrase only the dataflow rule writes.
+const DATAFLOW_MARKER = "does not join an";
+
 describe("built output", () => {
+  it("built core has no dataflow code: no other entry reaches the dataflow rule, and the dataflow entry does", () => {
+    for (const entry of entries.filter((e) => e !== "dataflow/index")) {
+      const holding = reachable(`${entry}.js`).filter((f) =>
+        readFileSync(f, "utf8").includes(DATAFLOW_MARKER),
+      );
+      expect(holding, entry).toEqual([]);
+    }
+    expect(
+      reachable("dataflow/index.js").some((f) =>
+        readFileSync(f, "utf8").includes(DATAFLOW_MARKER),
+      ),
+    ).toBe(true);
+  });
+
   it("only the React entry starts with the client directive", () => {
     for (const entry of entries) {
       const first = readFileSync(join(out, `${entry}.js`), "utf8").split(

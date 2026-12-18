@@ -43,6 +43,10 @@
       "types": "./dist/react/index.d.ts",
       "import": "./dist/react/index.js"
     },
+    "./dataflow": {
+      "types": "./dist/dataflow/index.d.ts",
+      "import": "./dist/dataflow/index.js"
+    },
     "./package.json": "./package.json"
   },
   "files": [

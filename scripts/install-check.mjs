@@ -2,9 +2,9 @@
 // fresh projects the way an app would use it. Not part of `npm test`; run it with
 //   node scripts/install-check.mjs
 // Scenarios, each in a throwaway project under the system temp folder:
-//   1. packed tarball with React: imports all four entry points, vite build, tsc --noEmit,
+//   1. packed tarball with React: imports all five entry points, vite build, tsc --noEmit,
 //      a core-only bundle without view or react code, one React runtime in a bundle
-//   2. packed tarball without React: core and view install, import and build
+//   2. packed tarball without React: core, view and dataflow install, import and build
 //   3. linked folder with the app's dedupe setting: one React runtime; without the setting
 //      two copies appear (a control that shows the check can fail)
 //   4. git URL pinned to a commit into an empty project: the install-time build produces
@@ -98,6 +98,7 @@ const entryNames = {
   "@paceholder/nodeeditor-js/view": "mountView",
   "@paceholder/nodeeditor-js/view/advanced": "createFrameScheduler",
   "@paceholder/nodeeditor-js/react": "NodeEditor",
+  "@paceholder/nodeeditor-js/dataflow": "policy",
 };
 const withoutReact = Object.fromEntries(
   Object.entries(entryNames).filter(
@@ -128,6 +129,7 @@ function checkEntryTypes(dir) {
     "view/index",
     "view/advanced",
     "react/index",
+    "dataflow/index",
   ]) {
     if (
       !existsSync(join(base, `${file}.js`)) ||
@@ -175,7 +177,7 @@ try {
     ...reactVersions,
   });
   install(withReact);
-  check("all four entry points import", () =>
+  check("all five entry points import", () =>
     importProbe(withReact, entryNames),
   );
   check("types ship for every entry point", () => checkEntryTypes(withReact));
@@ -210,7 +212,7 @@ try {
     ...toolVersions,
   });
   install(noReact);
-  check("core and view entry points import", () =>
+  check("core, view and dataflow entry points import", () =>
     importProbe(noReact, withoutReact),
   );
   check("tsc --noEmit", () =>
@@ -289,7 +291,7 @@ try {
   check("install-time build produced dist with types", () =>
     checkEntryTypes(fromGit),
   );
-  check("all four entry points import", () => importProbe(fromGit, entryNames));
+  check("all five entry points import", () => importProbe(fromGit, entryNames));
 } finally {
   if (process.env.SMOKE_KEEP === "1") console.log(`kept ${work}`);
   else rmSync(work, { recursive: true, force: true });

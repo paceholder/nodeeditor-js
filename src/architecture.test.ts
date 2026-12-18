@@ -1,7 +1,8 @@
 /**
  * Import-direction check: parses every import in `src` and fails
  * on an edge that breaks the layer order below, on a runtime import cycle between files,
- * and on view or react code reaching core other than through `src/core/index.ts`.
+ * on view, react or dataflow code reaching core other than through `src/core/index.ts`,
+ * and on core, view or react importing the optional dataflow entry.
  */
 import { readdirSync, readFileSync } from "node:fs";
 import { dirname, join, posix, resolve } from "node:path";
@@ -40,9 +41,12 @@ const LAYERS: readonly { layer: string; rank: number; path: string }[] = [
   { layer: "view/mount", rank: 8, path: "src/view/index.ts" },
   { layer: "view/mount", rank: 8, path: "src/view/advanced.ts" },
   { layer: "react", rank: 9, path: "src/react/" },
+  // The optional dataflow entry: above the core facade; no other layer imports it (checked
+  // by its own test below, since view and react rank higher).
+  { layer: "dataflow", rank: 5, path: "src/dataflow/" },
 ];
 
-/** The only file outside core that view and react may import from core. */
+/** The only file outside core that view, react and dataflow may import from core. */
 const CORE_ENTRY = "src/core/index.ts";
 
 /**
@@ -246,7 +250,21 @@ describe("import directions", () => {
     );
   });
 
-  it("reaches core from view and react only through src/core/index.ts", () => {
+  it("core, view and react never import the dataflow entry", () => {
+    const broken = EDGES.filter(
+      (e) =>
+        !e.from.startsWith("src/dataflow/") && e.to.startsWith("src/dataflow/"),
+    ).map(describeEdge);
+    expect(broken).toEqual([]);
+    expect(layerProblem("src/core/index.ts", "src/dataflow/index.ts")).toBe(
+      "core/facade imports higher dataflow",
+    );
+    expect(
+      layerProblem("src/dataflow/policy.ts", "src/core/index.ts"),
+    ).toBeUndefined();
+  });
+
+  it("reaches core from view, react and dataflow only through src/core/index.ts", () => {
     const broken = EDGES.filter(
       (e) =>
         !e.from.startsWith("src/core/") &&

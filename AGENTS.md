@@ -76,7 +76,7 @@ reformats the spec.
 
 ## Architecture
 
-Single ESM package (no monorepo split required) with four entry points, layered
+Single ESM package (no monorepo split required) with five entry points, layered
 strictly downward:
 
 | Entry                          | Source                 | May depend on                                 |
@@ -85,11 +85,13 @@ strictly downward:
 | `@paceholder/nodeeditor-js/view`           | `src/view/index.ts`    | core + DOM/Canvas (only after explicit mount) |
 | `@paceholder/nodeeditor-js/view/advanced`  | `src/view/advanced.ts` | same as view                                  |
 | `@paceholder/nodeeditor-js/react`          | `src/react`            | view + React (peer dependency)                |
+| `@paceholder/nodeeditor-js/dataflow`       | `src/dataflow`         | core only (optional; no other entry imports it) |
 
 `view` exports what app code needs to mount and customize an editor; `view/advanced`
 exports the building blocks (frame scheduler, DOM input, tool router, layer painters,
-fallbacks). Each public name has exactly one entry point, and `view` does not re-export
-core (checked by `src/view/entry-points.test.ts`).
+fallbacks). `dataflow` gives the words input and output a meaning (port helpers, a policy,
+a card, readers) from public core names only. Each public name has exactly one entry point,
+and neither `view` nor `dataflow` re-exports core (checked by `src/view/entry-points.test.ts`).
 
 Inside each entry the folders are layers, lowest first. A module imports from its own
 layer or a lower one, never from above:
@@ -106,17 +108,19 @@ layer or a lower one, never from above:
 | view/interact (7)     | `src/view/interact/`: selection, tools, input, commands, overlay |
 | view/mount (8)        | `src/view/{view-types,view-editing,mount-view,index,advanced}.ts` |
 | react (9)             | `src/react/`                                                    |
+| dataflow (5)          | `src/dataflow/`: signature, ports, rule, policy, card, readers (reaches core only through `src/core/index.ts`; core, view and react never import it) |
 
 `src/architecture.test.ts` holds this table and fails on a wrong-way import, a runtime
-import cycle between files, view or react reaching core other than through
-`src/core/index.ts`, or a file that matches no layer. Test-support files (fixtures,
+import cycle between files, view, react or dataflow reaching core other than through
+`src/core/index.ts`, an import of dataflow from core, view or react, or a file that
+matches no layer. Test-support files (fixtures,
 harnesses) are listed there and may reach anywhere. A new folder must be added to the
 table deliberately.
 
 Layering rules that are release gates in the spec:
 
 - **Core is headless**: no DOM types, browser globals,
-  Canvas/Path2D, or React imports. `tsconfig.core.json` typechecks `src/core` with
+  Canvas/Path2D, or React imports. `tsconfig.core.json` typechecks `src/core` and `src/dataflow` with
   `lib: ["ES2022"]` and no `@types`, so a DOM reference there fails `npm run typecheck`.
 - **No side effects at import time**: view/react modules must be
   importable during SSR; browser setup happens on mount. `sideEffects: false`.

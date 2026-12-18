@@ -2,12 +2,12 @@
 
 ## 1. Entry point
 
-- [ ] 1.1 `src/dataflow/` with the signature reader `flowOf`, the port helpers `inputPort` and `outputPort`, the rule `compatible` and `policy`, `card`, and the readers `outputOf`, `inputOf`, `inputsOf`, `outputsOf`, in small files; verify `src/dataflow/*.test.ts` with tests named after the scenarios of the `dataflow` spec
-- [ ] 1.2 Package export `./dataflow`, the build entry in `tsup.config.ts`, and the source aliases for tests, demos and benchmarks; verify `npm run build` writes `dist/dataflow/index.js` and `.d.ts`, and `npm run typecheck`
-- [ ] 1.3 A layer row for `src/dataflow/` in `src/architecture.test.ts`: it reaches core only through `src/core/index.ts`, and core, view and react never import it; verify a test named "core, view and react never import the dataflow entry"
-- [ ] 1.4 The entry-point checks list the new entry: one import path per name (`src/view/entry-points.test.ts`), the export ceilings with their reason (`scripts/public-surface.test.ts`), the built output, the install check and the bundle-size report; verify `npm test`
-- [ ] 1.5 The old behaviours on a small model: inputs left and outputs right, a second wire into an input refused as `capacity-exhausted`, an output joins an input drawn from either end and two outputs are refused as `incompatible`, a port without a flow does not join a port with one; verify a test named "the dataflow policy and card reproduce the old editor"
-- [ ] 1.6 The built core entry holds no dataflow code; verify a test named after "Built core has no dataflow code"
+- [x] 1.1 `src/dataflow/` with the signature reader `flowOf`, the port helpers `inputPort` and `outputPort`, the rule `compatible` and `policy`, `card`, and the readers `outputOf`, `inputOf`, `inputsOf`, `outputsOf`, in small files; verify `src/dataflow/*.test.ts` with tests named after the scenarios of the `dataflow` spec
+- [x] 1.2 Package export `./dataflow`, the build entry in `tsup.config.ts`, and the source aliases for tests, demos and benchmarks; verify `npm run build` writes `dist/dataflow/index.js` and `.d.ts`, and `npm run typecheck`
+- [x] 1.3 A layer row for `src/dataflow/` in `src/architecture.test.ts`: it reaches core only through `src/core/index.ts`, and core, view and react never import it; verify a test named "core, view and react never import the dataflow entry"
+- [x] 1.4 The entry-point checks list the new entry: one import path per name (`src/view/entry-points.test.ts`), the export ceilings with their reason (`scripts/public-surface.test.ts`), the built output, the install check and the bundle-size report; verify `npm test`
+- [x] 1.5 The old behaviours on a small model: inputs left and outputs right, a second wire into an input refused as `capacity-exhausted`, an output joins an input drawn from either end and two outputs are refused as `incompatible`, a port without a flow does not join a port with one; verify a test named "the dataflow policy and card reproduce the old editor"
+- [x] 1.6 The built core entry holds no dataflow code; verify a test named after "Built core has no dataflow code"
 
 ## 2. Demos and docs
 

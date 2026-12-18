@@ -32,6 +32,10 @@ export default defineConfig({
   resolve: {
     alias: [
       {
+        find: /^@paceholder\/nodeeditor-js\/dataflow$/,
+        replacement: src("dataflow/index.ts"),
+      },
+      {
         find: /^@paceholder\/nodeeditor-js\/react$/,
         replacement: src("react/index.ts"),
       },
