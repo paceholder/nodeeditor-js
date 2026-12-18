@@ -178,6 +178,35 @@ describe("endpoint reconnection in a mounted view", () => {
     expect(cueAt()).toBe(0);
   });
 
+  it("the grab cue follows the wire when the view pans under a resting pointer", async () => {
+    const { view } = await setup();
+    const m = mouse(view);
+    const cueAt = (x: number) => pixelAt(view.canvases.interaction, x, 250)[3];
+    m.move(340, 250);
+    await frames();
+    // The wire's end b.L is at x = 380: past the port's outline nothing is faded.
+    expect(cueAt(400)).toBe(0);
+    // The wire moves 40 px right; the resting pointer is now 80 px from the port, so the
+    // faded part reaches from the grab point under the pointer to the port at x = 420.
+    view.viewport.panBy(40, 0);
+    await frames();
+    expect(cueAt(340)).toBeGreaterThan(0);
+    expect(cueAt(400)).toBeGreaterThan(0);
+  });
+
+  it("the grab cue goes when the view zooms and the resting pointer is no longer near the wire", async () => {
+    const { view } = await setup();
+    const m = mouse(view);
+    const cueAt = () => pixelAt(view.canvases.interaction, 340, 250)[3];
+    m.move(340, 250);
+    await frames();
+    expect(cueAt()).toBeGreaterThan(0);
+    // Zoomed about the corner, the pointer rests over world (170, 125), far from the wire.
+    view.viewport.zoomAt({ x: 0, y: 0 }, 2);
+    await frames();
+    expect(cueAt()).toBe(0);
+  });
+
   it("a route-edit drag of a selected wire's handle still works", async () => {
     const { model, view } = await setup();
     view.selection.replace([selConn(W)]);

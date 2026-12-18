@@ -64,5 +64,10 @@ export interface DomInput {
   cancelGesture(reason: CancelReason): boolean;
   /** World position of the pointer while it is over the root, else undefined. */
   pointerWorld(): Point<"world"> | undefined;
+  /**
+   * The view moved under a resting mouse (zoom, pan): its cursor and `hoverCursor` are
+   * worked out again at the next frame, for the world point now under it.
+   */
+  viewMoved(): void;
   dispose(): void;
 }
