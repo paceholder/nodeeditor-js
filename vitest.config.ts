@@ -22,6 +22,10 @@ function browserProject(
           replacement: src("react/index.ts"),
         },
         {
+          find: /^@paceholder\/nodeeditor-js\/dataflow$/,
+          replacement: src("dataflow/index.ts"),
+        },
+        {
           find: /^@paceholder\/nodeeditor-js\/view\/advanced$/,
           replacement: src("view/advanced.ts"),
         },
@@ -70,6 +74,10 @@ export default defineConfig({
       {
         resolve: {
           alias: [
+            {
+              find: /^@paceholder\/nodeeditor-js\/dataflow$/,
+              replacement: src("dataflow/index.ts"),
+            },
             { find: /^@paceholder\/nodeeditor-js$/, replacement: coreSource },
           ],
         },

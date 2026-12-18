@@ -14,6 +14,7 @@ const ENTRIES = [
   { entry: "view", path: "src/view/index.ts" },
   { entry: "advanced", path: "src/view/advanced.ts" },
   { entry: "react", path: "src/react/index.ts" },
+  { entry: "dataflow", path: "src/dataflow/index.ts" },
 ];
 
 /** @param {string} path */

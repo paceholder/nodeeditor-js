@@ -18,6 +18,7 @@ const ENTRIES = {
   view: { source: "src/view/index.ts", built: "view/index.js" },
   advanced: { source: "src/view/advanced.ts", built: "view/advanced.js" },
   react: { source: "src/react/index.ts", built: "react/index.js" },
+  dataflow: { source: "src/dataflow/index.ts", built: "dataflow/index.js" },
 } as const;
 type Entry = keyof typeof ENTRIES;
 
@@ -87,18 +88,25 @@ type Entry = keyof typeof ENTRIES;
  * `CardSideOf` (the type of the card's `sideOf` option) and `CardLayout` (the card layout,
  * once `Orientation`); removed `Orientation` (renamed) and the port direction type (ports
  * have no direction).
+ * The optional dataflow entry starts at fourteen names and ten values: the port helpers
+ * (`inputPort`, `outputPort`), the policy and its rule (`policy`, `compatible`), the card
+ * (`card`), the readers (`outputOf`, `inputOf`, `inputsOf`, `outputsOf`, `flowOf`), the
+ * signature they write (`DataflowSignature`) and the option types an app passes
+ * (`DataflowPortOptions`, `DataflowPolicyOptions`, `DataflowCardOptions`).
  */
 const MAX_NAMES: Record<Entry, number> = {
   core: 327,
   view: 159,
   advanced: 108,
   react: 26,
+  dataflow: 14,
 };
 const MAX_VALUES: Record<Entry, number> = {
   core: 118,
   view: 21,
   advanced: 56,
   react: 16,
+  dataflow: 10,
 };
 
 /** Removed as internal: low-level math, record checks, reserved ID kinds, tool internals.
@@ -184,6 +192,7 @@ const REMOVED: Record<Entry, string[]> = {
     "updateArm",
   ],
   react: [],
+  dataflow: [],
 };
 
 /** Every exported name of each entry, values and types, as the compiler sees them. */

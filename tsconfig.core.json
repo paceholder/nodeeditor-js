@@ -4,6 +4,10 @@
     "lib": ["ES2022"],
     "types": []
   },
-  "include": ["src/core"],
-  "exclude": ["src/core/**/*.test.ts", "src/core/test-support"]
+  "include": ["src/core", "src/dataflow"],
+  "exclude": [
+    "src/core/**/*.test.ts",
+    "src/core/test-support",
+    "src/dataflow/**/*.test.ts"
+  ]
 }

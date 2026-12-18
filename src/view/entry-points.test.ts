@@ -1,7 +1,8 @@
 /**
  * Public entry points: each public name has exactly one import path. The view
  * entry holds what app code needs to mount and customize an editor, `view/advanced` holds
- * the building blocks, and neither re-exports core.
+ * the building blocks, and neither re-exports core. The optional dataflow entry holds only
+ * its own names too.
  */
 import { readdirSync, readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
@@ -15,6 +16,7 @@ const ENTRIES = {
   view: "src/view/index.ts",
   advanced: "src/view/advanced.ts",
   react: "src/react/index.ts",
+  dataflow: "src/dataflow/index.ts",
 } as const;
 type Entry = keyof typeof ENTRIES;
 
@@ -132,6 +134,15 @@ describe("the react entry holds only its own names", () => {
     expect(shared(NAMES.core, NAMES.react)).toEqual([]);
     expect(shared(NAMES.view, NAMES.react)).toEqual([]);
     expect(shared(NAMES.advanced, NAMES.react)).toEqual([]);
+  });
+});
+
+describe("the dataflow entry holds only its own names", () => {
+  it("re-exports no name of core, view, view/advanced or react", () => {
+    expect(NAMES.dataflow.size).toBeGreaterThan(0);
+    for (const other of ["core", "view", "advanced", "react"] as const) {
+      expect(shared(NAMES[other], NAMES.dataflow), other).toEqual([]);
+    }
   });
 });
 
