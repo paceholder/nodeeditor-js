@@ -361,7 +361,7 @@ content and a lock toggle. It sits in the bottom-left corner of the view by defa
 carries no stylesheet. Buttons have stable class names (`nodeeditor-controls`,
 `nodeeditor-controls__zoom-in`, and so on) for styling, and inline SVG icons that follow
 `currentColor`; the lock icon is open or closed to match the state. The zoom and fit
-buttons run the view's commands (`view.zoomIn`, `view.zoomOut`, `view.fitAll`), so zoom in
+buttons run the view's commands (`view.zoomIn`, `view.zoomOut`, `view.fitAll`) eased, so zoom in
 is disabled at the maximum zoom and zoom out at the minimum, with the reason as tooltip.
 
 ```tsx
@@ -370,9 +370,9 @@ is disabled at the maximum zoom and zoom out at the minimum, with the reason as 
 
 | Prop | Meaning |
 | --- | --- |
-| `corner` | `"bottom-left"` (default), `"bottom-right"`, `"top-left"` or `"top-right"`. |
+| `corner` | `"bottom-left"` (default), `"bottom-right"`, `"top-left"`, `"top-right"` or `"none"` for no panel. |
 | `buttons` | Set `zoomIn`, `zoomOut`, `fit` or `lock` to `false` to leave a button out. |
-| `zoomFactor` | Zoom factor of one press. Default 1.25. |
+| `zoomFactor` | Zoom factor of one press. Default 1.4. |
 | `labels` | Accessible names and tooltips, for localization. |
 | `icons` | Replace an icon: `zoomIn`, `zoomOut`, `fit`, `locked` or `unlocked`, each any React element. |
 | `children` | Buttons of your own, after the built-in ones (see below). |
@@ -391,9 +391,16 @@ with the panel's class, an accessible `label`, `disabled`, `title` and, for a to
 </ViewControls>
 ```
 
-An app that wants entirely different controls builds them with `useCommand`
+The panel only draws the view's controls controller, the same one the plain `mountViewControls`
+uses, so the two behave alike. The types `ControlsCorner`, `ControlsButtonName` and
+`ControlsIcon` come from `@paceholder/nodeeditor-js/view`. An app that wants entirely different controls builds them with `useCommand`
 (`useCommand("view.zoomIn")` gives `{ available, rejection, run }`), `useViewLocked` and
 `view.setLocked`.
+
+The editor's `minimap` prop turns on the minimap (`<NodeEditor model={model} minimap={{ placement: "top-right" }} />`).
+The prop describes the whole minimap: changing its corner, `width`, `inset` or `theme` applies
+without remounting the view, a field you drop returns to its default, and `false` or no prop
+hides it.
 
 ## 7. Testing components
 
