@@ -44,7 +44,11 @@ export type Placement =
 /** External connections of a fragment: dropped (default) or re-created. */
 export type ExternalHandling = "exclude" | "preserve";
 
-/** Desired state of one port in `setPorts`. An `id` updates that port; none adds one. */
+/**
+ * Desired state of one port in `setPorts`. An `id` updates that port; none adds one. The
+ * entry is the whole port: an omitted `limit`, `label`, `name`, `signature` or
+ * `placement` is reset, not kept from the current port.
+ */
 export interface PortEdit extends PortSpec {
   readonly id?: PortId;
 }

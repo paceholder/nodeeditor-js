@@ -9,6 +9,7 @@
 
 import type { NodeId, PortId } from "../../base/ids/ids.js";
 import { err, ok, type Result, rejectionOf } from "../../base/result.js";
+import { duplicatePortName } from "../../data/model/port-names.js";
 import type { Payload, PortRecord } from "../../data/model/records.js";
 import type {
   NodeTypeDefinition,
@@ -32,6 +33,8 @@ export function portRecord(
     type: spec.type,
     limit: spec.limit ?? defaultLimit(spec.direction),
     ...(spec.label === undefined ? {} : { label: spec.label }),
+    ...(spec.name === undefined ? {} : { name: spec.name }),
+    ...(spec.signature === undefined ? {} : { signature: spec.signature }),
     ...(spec.placement === undefined ? {} : { placement: spec.placement }),
   };
 }
@@ -139,6 +142,8 @@ export const planCreateNode: PlannerFor<"createNode"> = (command, ctx) => {
   const ports = made.value.specs.map((spec) =>
     portRecord(ctx.ids.port(), id, spec),
   );
+  const named = duplicatePortName(id, ports);
+  if (named) return rejectedWith(named);
   const ops: PatchOp[] = [
     {
       op: "add",

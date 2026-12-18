@@ -92,6 +92,13 @@ export interface PortRecord {
   readonly type: string;
   readonly limit: AttachmentLimit;
   readonly label?: string;
+  /** The pin's name, unique among the ports of its node; not an identity. */
+  readonly name?: string;
+  /**
+   * Any JSON value the app chooses. The library stores, compares, copies and restores it
+   * and never reads inside. Two signatures are equal when their JSON is deeply equal.
+   */
+  readonly signature?: Payload;
   readonly placement?: PortPlacement;
 }
 

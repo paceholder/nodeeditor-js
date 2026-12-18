@@ -1,8 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { nodeId } from "../../base/ids/ids.js";
+import { nodeId, portId } from "../../base/ids/ids.js";
+import { mkNode, mkPort } from "../../data/model/test-helpers.js";
 import { createGeometryRegistry } from "../geometry/geometry-registry.js";
 import type { NodeGeometry, NodeView } from "../geometry/node-geometry.js";
-import { rect } from "../geometry/spaces.js";
+import { point, rect } from "../geometry/spaces.js";
 import { createGeometryScene } from "./geometry-scene.js";
 import { buildModel } from "./scene-fixtures.js";
 
@@ -74,5 +75,82 @@ describe("geometry may declare content dependencies", () => {
     retitle(model, "abcdef");
     expect(scene.stats().nodeRebuilds).toBe(before);
     expect(scene.node(nodeId("a"))?.record.title).toBe("abcdef");
+  });
+});
+
+/** An app geometry that puts a port on the left when its signature is `in`. */
+const bySignature: NodeGeometry = {
+  bodyBounds: () => rect<"local">(-20, -10, 40, 20),
+  hitShape: () => ({ kind: "rect", bounds: rect<"local">(-20, -10, 40, 20) }),
+  paintedBounds: () => rect<"local">(-20, -10, 40, 20),
+  anchors: (view) =>
+    view.ports.map((p) => {
+      const left = p.signature === "in";
+      return {
+        portId: p.id,
+        position: point<"local">(left ? -20 : 20, 0),
+        normal: point<"local">(left ? -1 : 1, 0),
+        captureRadiusPx: 6,
+      };
+    }),
+};
+
+function withPort(geometry: NodeGeometry) {
+  const model = buildModel([]);
+  model.submit({
+    ops: [
+      {
+        op: "add",
+        entity: "node",
+        record: mkNode("a", { type: "pin", ports: [portId("p")] }),
+      },
+      {
+        op: "add",
+        entity: "port",
+        record: mkPort("p", "a", { signature: "in" }),
+      },
+    ],
+  });
+  const registry = createGeometryRegistry();
+  registry.register("pin", geometry);
+  const scene = createGeometryScene(model, { registry });
+  const resign = () =>
+    model.submit({
+      ops: [
+        {
+          op: "update",
+          entity: "port",
+          id: portId("p"),
+          fields: { signature: { old: "in", new: "out" } },
+        },
+      ],
+    });
+  const anchorX = () => scene.node(nodeId("a"))?.anchors[0]?.position.x;
+  return { scene, resign, anchorX };
+}
+
+describe("a signature change rebuilds the node's geometry", () => {
+  it("a signature change re-places the port when the app's rule reads it", () => {
+    const { resign, anchorX } = withPort(bySignature);
+    expect(anchorX()).toBe(-20);
+    resign();
+    expect(anchorX()).toBe(20);
+  });
+
+  it("a signature change does not move an anchor when no rule reads it", () => {
+    const fixed: NodeGeometry = {
+      ...bySignature,
+      anchors: (view) =>
+        view.ports.map((p) => ({
+          portId: p.id,
+          position: point<"local">(-20, 0),
+          normal: point<"local">(-1, 0),
+          captureRadiusPx: 6,
+        })),
+    };
+    const { resign, anchorX } = withPort(fixed);
+    const before = anchorX();
+    resign();
+    expect(anchorX()).toBe(before);
   });
 });

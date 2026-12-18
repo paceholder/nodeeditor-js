@@ -7,13 +7,14 @@
  * exactly the rules a patch obeys.
  */
 import { isWellFormedId } from "../../base/ids/ids.js";
+import { duplicatePortName } from "../../data/model/port-names.js";
 import type { AttachmentLimit } from "../../data/model/records.js";
 import {
   validateNodeRecord,
   validatePortRecord,
 } from "../../data/model/validate-records.js";
 import type { QuarterTurns } from "../../data/model/values.js";
-import { checkJson } from "./json-value.js";
+import { checkJson, type JsonValue } from "./json-value.js";
 import {
   capabilities,
   DIRECTIONS,
@@ -29,12 +30,22 @@ import { nodeToRecord, portToRecord } from "./records.js";
 import type { ErrorSink, SnapshotLimits } from "./snapshot-errors.js";
 import type { NodeSnapshot, PortSnapshot } from "./snapshot-types.js";
 
-const PORT_KEYS = ["id", "direction", "type", "limit", "label", "placement"];
+const PORT_KEYS = [
+  "id",
+  "direction",
+  "type",
+  "limit",
+  "label",
+  "name",
+  "signature",
+  "placement",
+];
 
 export function parsePort(
   raw: unknown,
   path: string,
   owner: string,
+  limits: SnapshotLimits,
   sink: ErrorSink,
 ): PortSnapshot | undefined {
   if (!isObj(raw)) {
@@ -68,6 +79,22 @@ export function parsePort(
     );
   }
   const label = optStr(raw, "label", path, sink);
+  const name = optStr(raw, "name", path, sink);
+  if (raw.signature !== undefined) {
+    const problem = checkJson(
+      raw.signature,
+      `${path}.signature`,
+      limits.maxPayloadDepth,
+    );
+    if (problem) {
+      sink.add(
+        problem.kind === "depth" ? "limit-exceeded" : "non-json-payload",
+        problem.reason,
+        problem.path,
+        id === undefined ? [] : [id],
+      );
+    }
+  }
   const place =
     raw.placement === undefined
       ? undefined
@@ -80,6 +107,10 @@ export function parsePort(
     type,
     ...(limit === undefined ? {} : { limit: limit as AttachmentLimit }),
     ...(label === undefined ? {} : { label }),
+    ...(name === undefined ? {} : { name }),
+    ...(raw.signature === undefined
+      ? {}
+      : { signature: raw.signature as JsonValue }),
     ...(place ? { placement: place } : {}),
   };
   if (!isWellFormedId(owner)) return port;
@@ -188,9 +219,12 @@ export function parseNode(
     );
   } else {
     raw.ports.forEach((p: unknown, j: number) => {
-      const port = parsePort(p, `${path}.ports[${j}]`, id ?? "", sink);
+      const port = parsePort(p, `${path}.ports[${j}]`, id ?? "", limits, sink);
       if (port) ports.push(port);
     });
+    const named = duplicatePortName(id ?? "", ports);
+    if (named)
+      sink.add(named.code, named.message, `${path}.ports`, named.entities);
   }
   if (
     sink.count() > before ||

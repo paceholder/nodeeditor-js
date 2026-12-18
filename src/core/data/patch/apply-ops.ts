@@ -54,6 +54,8 @@ const PORT_FIELDS: Record<keyof PortFieldChanges, true> = {
   type: true,
   limit: true,
   label: true,
+  name: true,
+  signature: true,
   placement: true,
 };
 const CONNECTION_FIELDS: Record<keyof ConnectionFieldChanges, true> = {

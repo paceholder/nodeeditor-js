@@ -4,11 +4,13 @@
  * Only entities the patch touched are checked, so state that was already odd but safe
  * (for example an over-limit attachment) is left alone. A violation is reported as
  * `dangling-reference` (or the endpoint codes for connections). Groups add two rules: a
- * node names only an existing group, and a group always has at least one member.
+ * node names only an existing group, and a group always has at least one member. Two
+ * ports of a touched node never share a name (`duplicate-id`).
  */
 
 import type { GroupId } from "../../base/ids/ids.js";
 import { type Rejection, rejectionOf } from "../../base/result.js";
+import { duplicatePortName } from "../model/port-names.js";
 import { checkConnectionEndpoints } from "../model/validate-records.js";
 import type { StagedState } from "./stage.js";
 import type { PatchOp } from "./types.js";
@@ -65,7 +67,12 @@ function checkOp(stage: StagedState, op: PatchOp): Rejection | undefined {
             dropped,
           ]);
         }
-        return undefined;
+        const relisted =
+          op.op === "add" ||
+          (op.op === "update" && op.fields.ports !== undefined);
+        return relisted
+          ? duplicatePortName(id, stage.portsOf(node.id))
+          : undefined;
       }
       const first = stage.connectionsOfNode(id)[0];
       if (first) {
@@ -95,7 +102,12 @@ function checkOp(stage: StagedState, op: PatchOp): Rejection | undefined {
             port.node,
           ]);
         }
-        return undefined;
+        const renamed =
+          op.op === "add" ||
+          (op.op === "update" && op.fields.name !== undefined);
+        return renamed
+          ? duplicatePortName(port.node, stage.portsOf(port.node))
+          : undefined;
       }
       const first = stage.connectionsOfPort(id)[0];
       if (first) {

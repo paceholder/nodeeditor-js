@@ -82,15 +82,17 @@ type Entry = keyof typeof ENTRIES;
  * component takes the same names from here). Advanced got eight names and four values for the controller every rendering of the panel shares (`createControlsController`, its state and target types, the icon paths, the default labels and zoom step).
  * The connection kind from the ports added one name and one value to core
  * (`kindFromSharedType`), the ready-made function for the default policy's `kindOf` option.
+ * Port names added one name and one value to core (`findPort`), the lookup of a node's port
+ * by its name, which app code uses to address a pin of a symbol.
  */
 const MAX_NAMES: Record<Entry, number> = {
-  core: 326,
+  core: 327,
   view: 159,
   advanced: 108,
   react: 26,
 };
 const MAX_VALUES: Record<Entry, number> = {
-  core: 117,
+  core: 118,
   view: 21,
   advanced: 56,
   react: 16,

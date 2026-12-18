@@ -89,7 +89,15 @@ const NODE_KEYS = [
   "ports",
   "payload",
 ] as const;
-const PORT_KEYS = ["direction", "type", "limit", "label", "placement"] as const;
+const PORT_KEYS = [
+  "direction",
+  "type",
+  "limit",
+  "label",
+  "name",
+  "signature",
+  "placement",
+] as const;
 const NODE_KEYS_BUT_PAYLOAD = NODE_KEYS.filter((k) => k !== "payload");
 const CONNECTION_KEYS = ["kind", "ends", "route"] as const;
 const GROUP_KEYS = ["title", "locked", "pinned", "style"] as const;

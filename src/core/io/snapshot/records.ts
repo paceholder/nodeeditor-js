@@ -31,6 +31,10 @@ export function portToRecord(port: PortSnapshot, owner: string): PortRecord {
     type: port.type,
     limit: port.limit ?? "unlimited",
     ...(port.label === undefined ? {} : { label: port.label }),
+    ...(port.name === undefined ? {} : { name: port.name }),
+    ...(port.signature === undefined
+      ? {}
+      : { signature: cloneJson(port.signature) }),
     ...(port.placement === undefined
       ? {}
       : { placement: cloneJson(port.placement) }),
@@ -108,6 +112,10 @@ export function portToSnapshot(port: PortRecord): PortSnapshot {
     type: port.type,
     ...(port.limit === "unlimited" ? {} : { limit: port.limit }),
     ...(port.label === undefined ? {} : { label: port.label }),
+    ...(port.name === undefined ? {} : { name: port.name }),
+    ...(port.signature === undefined
+      ? {}
+      : { signature: cloneJson(port.signature) }),
     ...(port.placement === undefined
       ? {}
       : {
