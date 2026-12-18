@@ -33,7 +33,7 @@ describe("shape validation", () => {
     expect(errorsOf({ ...sampleSnapshot(), format: "other" })[0]?.code).toBe(
       "unsupported-format",
     );
-    const v = errorsOf({ ...sampleSnapshot(), version: 2 });
+    const v = errorsOf({ ...sampleSnapshot(), version: 3 });
     expect(v).toHaveLength(1);
     expect(v[0]?.code).toBe("unsupported-version");
   });

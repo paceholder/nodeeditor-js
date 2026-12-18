@@ -8,18 +8,18 @@ describe("composed validator", () => {
     const hostile: unknown[] = [
       {
         format: "@paceholder/nodeeditor-js/graph",
-        version: 1,
+        version: 2,
         nodes: null,
         connections: 5,
       },
       {
         format: "@paceholder/nodeeditor-js/graph",
-        version: 1,
+        version: 2,
         nodes: [null, 1, "x", []],
         connections: [[]],
       },
       JSON.parse(
-        '{"format":"@paceholder/nodeeditor-js/graph","version":1,"nodes":[{"__proto__":1}],"connections":[]}',
+        '{"format":"@paceholder/nodeeditor-js/graph","version":2,"nodes":[{"__proto__":1}],"connections":[]}',
       ),
       Object.create(null),
       () => 1,

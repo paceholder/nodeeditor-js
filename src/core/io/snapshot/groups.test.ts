@@ -64,7 +64,7 @@ describe("groups in the snapshot", () => {
   it("a document saved before groups existed loads without error and has no groups", () => {
     const model = loadedModel(sampleSnapshot());
     expect(model.reader.groups()).toEqual([]);
-    const text = `{"format":"@paceholder/nodeeditor-js/document","version":1,"graph":${JSON.stringify(sampleSnapshot())}}`;
+    const text = `{"format":"@paceholder/nodeeditor-js/document","version":2,"graph":${JSON.stringify(sampleSnapshot())}}`;
     const fresh = makeTestModel();
     expect(loadDocument(fresh, text).ok).toBe(true);
     expect(fresh.reader.groups()).toEqual([]);
