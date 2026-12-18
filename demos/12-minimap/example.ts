@@ -1,5 +1,6 @@
 // Demo 12: the minimap and the controls panel, both built into the view. The minimap is a
-// view option: it shows the main view's area, scaled down, from the view's own scene.
+// view option: it shows the whole document with a frame for the area the main view shows,
+// and dragging the frame moves the main view.
 import { createGeometryRegistry } from "@paceholder/nodeeditor-js";
 import * as dataflow from "@paceholder/nodeeditor-js/dataflow";
 import {
@@ -51,10 +52,12 @@ export function mount(root: HTMLElement): () => void {
     title: "Minimap and controls",
     dir: "12-minimap",
     description:
-      "The view can show a small picture of what it shows, corner to corner, and a panel " +
-      "to zoom, fit and lock. Both are options of the view; neither builds data of its own.",
+      "The view can show the whole document in a small picture, with a frame for what the " +
+      "main view shows, and a panel to zoom, fit and lock. Both are options of the view.",
     tryThis: [
-      "Pan and zoom the main view; the minimap follows at once.",
+      "Drag the frame in the minimap: the main view follows.",
+      "Press the minimap outside the frame: the view centres there.",
+      "Pan and zoom the main view; the frame follows at once.",
       "Press + and -: the zoom eases, and quick presses add up.",
       "Press the fit button: the view zooms and pans to show every node.",
       "Press the lock: nodes no longer move, but you can still pan and zoom.",

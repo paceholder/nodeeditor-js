@@ -74,6 +74,10 @@ export interface ThemeTokens extends StyleTokens, GroupStyleTokens {
   readonly minimapFill: string;
   /** Border of the minimap's box. */
   readonly minimapStroke: string;
+  /** Fill of the minimap's frame, the area the main view shows. */
+  readonly minimapFrameFill: string;
+  /** Border of the minimap's frame. */
+  readonly minimapFrameStroke: string;
   readonly errorColor: string;
   readonly warningColor: string;
   /** Keep line widths constant on screen regardless of zoom. */
@@ -150,6 +154,8 @@ export const DEFAULT_THEME: ThemeTokens = deepFreeze({
   alignmentGuideColor: "#3ea6ff",
   minimapFill: "rgba(30, 32, 36, 0.9)",
   minimapStroke: "#454c59",
+  minimapFrameFill: "rgba(62, 166, 255, 0.16)",
+  minimapFrameStroke: "#3ea6ff",
   errorColor: "#ef5350",
   warningColor: "#f2b84b",
   screenSpaceLines: true,

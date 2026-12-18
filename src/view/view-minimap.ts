@@ -1,18 +1,25 @@
 /**
  * The view's minimap: placement, visibility and the picture it paints. It owns a small box
- * over a corner of the view, made when the minimap is first shown, and gives the layer
- * painter its own size, viewport and theme: the main view's viewport scaled down by the
- * box's width over the view's width (`mirrorViewport`), the overview level at every zoom, and
- * a state with no selection, hover or previews, so a node being dragged stays at rest until
- * the drag is committed. It never builds scene data of its own.
+ * over a corner of the view, made when the minimap is first shown. The picture is the whole
+ * document fitted into the box (`fitMinimap`) at the overview level at every zoom, with a
+ * state with no selection, hover or previews, so a node being dragged stays at rest until the
+ * drag is committed; the area the main view shows is a frame element placed over it, so
+ * moving the frame repaints no node. The nodes are painted again only when the picture's fit,
+ * the box's size, the theme or the model changes. It never builds scene data of its own and
+ * keeps no viewport of its own; its pointer input only moves the main view's viewport.
  */
-import type { Viewport } from "../core/index.js";
+import type { Rect, Viewport } from "../core/index.js";
 import {
   createMinimapBox,
   type MinimapBox,
   type MinimapCorner,
 } from "./platform/dom/minimap-box.js";
-import { mirrorViewport } from "./platform/minimap-viewport.js";
+import { attachMinimapInput } from "./platform/dom/minimap-input.js";
+import {
+  fitArea,
+  fitMinimap,
+  type MinimapFit,
+} from "./platform/minimap-fit.js";
 import {
   EMPTY_VIEW_STATE,
   type ViewState,
@@ -38,6 +45,12 @@ export interface MinimapEnv {
   /** The canvas the layer painter paints the minimap on. */
   readonly canvas: HTMLCanvasElement;
   readonly viewport: () => Viewport;
+  /** Move the main view's viewport at once. */
+  readonly setViewport: (viewport: Viewport) => void;
+  /** Ease the main view's viewport to a target (jumps with reduced motion). */
+  readonly ease: (viewport: Viewport) => void;
+  /** A box holding the whole document; undefined when the model is empty. */
+  readonly bounds: () => Rect<"world"> | undefined;
   /** CSS size of the view; undefined while it has none. */
   readonly size: () => { width: number; height: number } | undefined;
   readonly dpr: () => number;
@@ -59,6 +72,8 @@ export interface Minimap {
     | undefined;
   /** Whether a change of the view's viewport, size, theme or model needs a repaint of it. */
   readonly active: boolean;
+  /** The view's viewport moved: the frame follows, and the picture repaints if its fit changed. */
+  follow(): void;
   /** The view's theme changed: the box's colours follow. */
   themeChanged(): void;
   dispose(): void;
@@ -74,18 +89,55 @@ export function createMinimap(env: MinimapEnv): Minimap {
     : "none";
   let shown = true;
   let box: MinimapBox | undefined;
+  /** The fitted area held still while a drag runs. */
+  let held: Rect<"world"> | undefined;
+  let holding = false;
+  let detach: (() => void) | undefined;
+  /** The fit the nodes were last painted with. */
+  let painted: MinimapFit | undefined;
 
   const visible = (): boolean => shown && placement !== "none";
 
   const colours = (): void => {
     const theme = mergeTheme(env.theme(), patch);
     box?.paintBox(theme.minimapFill, theme.minimapStroke);
+    box?.paintFrame(theme.minimapFrameFill, theme.minimapFrameStroke);
   };
+  /** The picture as it is now. */
+  const layout = (): MinimapFit | undefined => {
+    const main = env.size();
+    if (!visible() || !box || !main) return undefined;
+    const view = env.viewport();
+    const area = holding && held ? held : fitArea(view, main, env.bounds());
+    return fitMinimap(view, main, width, area);
+  };
+  const sameFit = (a: MinimapFit, b: MinimapFit): boolean =>
+    a.width === b.width &&
+    a.height === b.height &&
+    a.viewport.zoom === b.viewport.zoom &&
+    a.viewport.panX === b.viewport.panX &&
+    a.viewport.panY === b.viewport.panY;
   /** Make the box when the minimap is first shown; hide it while it is not. */
   const sync = (): void => {
     if (visible()) {
       if (!box) {
         box = createMinimapBox(env.parent, env.canvas);
+        detach = attachMinimapInput({
+          element: box.element,
+          fit: layout,
+          hold(next) {
+            holding = next;
+            const main = env.size();
+            held =
+              next && main
+                ? fitArea(env.viewport(), main, env.bounds())
+                : undefined;
+            if (!next) followView();
+          },
+          viewport: { get: env.viewport, set: env.setViewport },
+          size: () => env.size() ?? { width: 0, height: 0 },
+          ease: env.ease,
+        });
         colours();
       }
       box.element.style.display = "";
@@ -96,6 +148,13 @@ export function createMinimap(env: MinimapEnv): Minimap {
     env.repaint();
   };
   sync();
+
+  function followView(): void {
+    const fit = layout();
+    if (!fit) return;
+    box?.setFrame(fit.frame, fit.width, fit.height);
+    if (!painted || !sameFit(painted, fit)) env.repaint();
+  }
 
   return {
     handle: {
@@ -122,15 +181,15 @@ export function createMinimap(env: MinimapEnv): Minimap {
       },
     },
     picture() {
-      const main = env.size();
-      if (!visible() || !box || !main) return undefined;
-      const mirror = mirrorViewport(env.viewport(), main, width);
-      if (!mirror) return undefined;
+      const fit = layout();
+      if (!fit || !box) return undefined;
       const dpr = env.dpr();
-      box.resize(mirror.width, mirror.height, dpr);
+      box.resize(fit.width, fit.height, dpr);
+      box.setFrame(fit.frame, fit.width, fit.height);
+      painted = fit;
       return {
-        size: { width: mirror.width, height: mirror.height, dpr },
-        viewport: mirror.viewport,
+        size: { width: fit.width, height: fit.height, dpr },
+        viewport: fit.viewport,
         // The overview level at every zoom: no painters, titles or ports.
         theme: {
           ...mergeTheme(env.theme(), patch),
@@ -139,11 +198,14 @@ export function createMinimap(env: MinimapEnv): Minimap {
         state: EMPTY_VIEW_STATE,
       };
     },
+    follow: followView,
     get active() {
       return visible();
     },
     themeChanged: colours,
     dispose() {
+      detach?.();
+      detach = undefined;
       box?.destroy();
       box = undefined;
     },
