@@ -1634,9 +1634,10 @@ mounts its second view this way.
 
 ### The minimap
 
-A minimap is a small picture in a corner of the view that shows exactly the area the view
-shows, with the same shape and every node in the same relative place. It is a view option, not a
-second view, so it needs no registries and builds no data of its own:
+A minimap is a small picture in a corner of the view that shows the whole document: every node
+and wire, scaled by one factor into a box that has the main view's shape, with a frame that marks
+the area the main view shows. It is a view option, not a second view, so it needs no registries and
+builds no data of its own:
 
 ```ts
 const view = mountView(el, {
@@ -1649,13 +1650,26 @@ view.minimap.setOptions({ placement: "top-left", width: 160 }); // replaces all 
 ```
 
 It paints from the view's own scene at the overview level: plain rectangles and wires, no
-titles, ports or node painters. It shows no selection or hover, takes no input (presses and the
-wheel pass through to the view), and a node being dragged stays at its old place in it until the
-drop. It paints only when the viewport, the size, the theme or the model changes. Its look
-follows the view's theme; `minimap.theme` overlays settings of the same kind for the minimap
-alone (a colour per node type, say), and the tokens `minimapFill` and `minimapStroke` colour its
-box. Keeping it clear of other things in the same corner is the app's business. A picture of the
-whole graph with a frame to drag is a different, larger design and is not built.
+titles, ports or node painters. It shows no selection or hover, and a node being dragged stays at
+its old place in it until the drop. The picture holds the document's bounds and the frame with a
+small margin, so the frame never leaves the box, and the box keeps its size when the document
+grows (the picture scales down instead). The frame is a DOM element over the picture, so panning
+inside the document moves only the frame; the nodes are painted again only when the model, the
+box's size, the theme or the fitted area changes (for example while the main view looks at empty
+space).
+
+The minimap takes pointer input, on the minimap only: drag the frame to pan the main view, or press
+anywhere else on the picture to centre the main view there (eased, or at once with reduced motion)
+and carry on dragging. During a drag the picture holds still, so the frame stays under the pointer,
+and it fits again on release. The input only moves the viewport: it never reaches the main view's
+tools and never changes the model, the selection or the history, and it works while the view is
+locked. The wheel over the minimap does nothing. It is a pointer shortcut for what the view offers
+from the keyboard (arrow panning, zoom and fit commands), so the box stays hidden from assistive
+technology; an app that wants a labelled control adds its own. Its look follows the view's theme;
+`minimap.theme` overlays settings of the same kind for the minimap alone (a colour per node type,
+say), and the tokens `minimapFill` and `minimapStroke` colour its box, `minimapFrameFill` and
+`minimapFrameStroke` its frame. Keeping it clear of other things in the same corner is the app's
+business.
 
 ### Smooth zoom and fit, and the controls panel
 

@@ -6,6 +6,8 @@ contain breaking changes.
 
 ## Unreleased
 
+- Changed (breaking): the minimap shows the whole document instead of the area the main view shows. Every node and wire is fitted into the box, which keeps the main view's shape and width, and a frame marks the area the main view shows. The minimap now takes pointer input: dragging the frame pans the main view, and pressing elsewhere on the picture centres the main view there (eased, or at once with reduced motion) and continues as a drag. It never changes the model, the selection or the history, and the wheel over it does nothing; presses over it no longer reach the view beneath. Moving the frame repaints no node. New theme tokens `minimapFrameFill` and `minimapFrameStroke` (`--nodeeditor-minimap-frame-fill`, `--nodeeditor-minimap-frame-stroke`) colour the frame. The geometry scene has `contentBounds()`, a box that holds every node, wire and group frame.
+
 ## 0.8.0
 
 - Added: `view.minimap.setOptions(options | false)` replaces the minimap's placement, inset, width and theme at run time (a field left out returns to its default). The React `minimap` prop now applies all of them without a remount, and `<ViewControls corner="none" />` shows no panel.
