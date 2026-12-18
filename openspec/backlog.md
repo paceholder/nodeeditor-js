@@ -12,7 +12,6 @@ change is proposed, reprioritized, finished or archived.
 | [`add-host-integration-checks`](changes/add-host-integration-checks/proposal.md) | 25 of 25 | Ready to start; rename it first |
 | [`cache-picking-polylines`](changes/cache-picking-polylines/proposal.md) | 9 of 9 | Owner decides the thresholds |
 | [`fix-safari-clipboard`](changes/fix-safari-clipboard/proposal.md) | 16 of 16 | Owner decides the scope; needs a real Safari (see the Safari item under Drawing and theming) |
-| [`close-archive-gaps`](changes/close-archive-gaps/proposal.md) | 19 of 19 | Needs a reference machine and memory ceiling |
 | [`add-keyboard-navigation`](changes/add-keyboard-navigation/proposal.md) | 15 of 15 | Owner approval (widens the accessibility decision, which is postponed) |
 
 ## Ideas
@@ -24,6 +23,8 @@ Ranked in groups; within a group roughly in order, as plain bullets so a move ne
 - Very long chains: a 20,000-node chain must not overflow the stack in diffing, route invalidation, change events, group nesting or undo; add tests with that size
 - Icon cache memory outside the budget (tinted variants make it larger)
 - Split the files over the size rule
+- Touch and pen safety: during a drag, a pointer that is not the second touch of a pinch is ignored (check what happens today)
+- Trackpad check on a physical device: pinch, Control-wheel and two-finger pan, so far tested only with synthetic events
 
 ### Schematic editing
 
@@ -109,8 +110,6 @@ Ranked in groups; within a group roughly in order, as plain bullets so a move ne
 
 ## Housekeeping
 
-- Repository settings: release environment reviewers, branch protection, private
-  vulnerability reporting.
 - Package setting on npm: disallow publishing with tokens, so only the release workflow can
   publish (0.4.0 already has provenance, so trusted publishing works).
 - Rename `add-host-integration-checks` before it is built (the word "host" is not used for the backend).

@@ -33,7 +33,7 @@ Add workloads, seeded and repeatable:
   radius of 8, 1000 picks at seeded points along connection paths (so every pick measures
   pieces), at zoom 1 and at the fit-all zoom.
 - **Dense crossings, headless:** the F-DENSE-like stress layout (high-degree nodes, parallel
-  connections, many crossings) if `close-archive-gaps` has added it, else a seeded local
+  connections, many crossings) if the benchmark fixtures have it, else a seeded local
   grid of 200 crossing orthogonal connections, with picks at the crossings.
 - **Browser:** the same routed fixture in the browser bench, pointer moved along a path for
   10 seconds, reporting pick time per frame.
