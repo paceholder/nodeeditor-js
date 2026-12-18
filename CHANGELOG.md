@@ -6,6 +6,8 @@ contain breaking changes.
 
 ## Unreleased
 
+## 0.8.0
+
 - Added: `view.minimap.setOptions(options | false)` replaces the minimap's placement, inset, width and theme at run time (a field left out returns to its default). The React `minimap` prop now applies all of them without a remount, and `<ViewControls corner="none" />` shows no panel.
 - Added: the controls panel for a plain view, `mountViewControls(view, options)` (zoom in, zoom out, fit and lock in a corner or `none`, left-out buttons, names, zoom step; plain buttons with stable class names, inline icons, no stylesheet), and the controller every rendering shares, `createControlsController` in `view/advanced`. The React `ViewControls` now only draws that controller, so both panels behave the same. Changed: one press of a zoom button is now a step of 1.4 (was 1.25; `zoomFactor` still sets it) and zoom and fit buttons ease the viewport. The types `ControlsCorner`, `ControlsButtonName` and `ControlsIcon` are exported from `@paceholder/nodeeditor-js/view` and no longer from the React entry.
 - Added: smooth zoom and fit. The commands `view.zoomIn`, `view.zoomOut`, `view.fitAll` and `view.fitSelection` take `smooth: true` and ease the viewport there over a few frames on the view's frame clock (zoom and centre together); quick presses add up, any other change of the viewport (a pan, the wheel, an app call) stops the movement where it is, and with reduced motion the viewport jumps. Without `smooth` they jump as before.
