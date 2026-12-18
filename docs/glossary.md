@@ -96,6 +96,10 @@ point on the node, as fractions of the body box between 0 and 1, with an optiona
 orientation; without one the port faces outward from the nearest edge. See
 [node geometry](reference/geometry.md#node-geometry).
 
+The `orientation` field of a route constraint is a different thing: the axis of a pinned
+segment, `horizontal` or `vertical`. The card layout (ports left and right, or top and
+bottom) is the type `CardLayout`.
+
 ### Connection
 
 A wire between two ports (`ConnectionRecord`). Its two ends, each a node and a port, are in

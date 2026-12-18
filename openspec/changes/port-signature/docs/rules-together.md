@@ -85,7 +85,10 @@ const stopLimit = model.addValidator(limitNodes);   // returns a function that r
    missing makes the command answer `unverified` and list what to request; the answer comes
    later, and the policy then uses it. A committed change drops every cached verdict that touches the proposal's two ports or their
    nodes, and a change elsewhere keeps them. A rule on the backend that looks at more than those
-   two ports and their nodes can therefore go stale.
+   two ports and their nodes can therefore go stale. When a port's signature changes, the policy
+   (with `compatible`) re-checks the port's connections at commit, but a verdict the backend
+   already gave for one of them is not asked for again: the backend is the authority, as for a
+   pushed snapshot.
 2. **Validating the patch.** The planned patch passes the validators in the order they were
    registered. The built-in ones come first: the capability check (read-only, your
    `capabilityPolicy`, the node's own settings, the type's, then `capabilityDefaults`; `undefined`

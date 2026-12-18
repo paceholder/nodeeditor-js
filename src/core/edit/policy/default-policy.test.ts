@@ -177,6 +177,20 @@ describe("app compatibility function", () => {
     expect(message(outcome)).toBe("both ends are plus");
   });
 
+  it("only true accepts: false, an empty string or another answer rejects with a plain message", () => {
+    const model = poles();
+    const a = make(model, "anode");
+    const b = make(model, "anode");
+    for (const answer of [false, "", undefined, 1, null]) {
+      const outcome = createDefaultConnectionPolicy({
+        // A plain-JS app may return anything; the type does not stop it.
+        compatible: () => answer as unknown as true,
+      }).evaluate({ ends: [end(a), end(b)] }, model.reader);
+      expect(code(outcome)).toBe("incompatible");
+      expect(message(outcome)).toBe("These ports do not fit");
+    }
+  });
+
   it("other checks remain: limit, duplicate and same port still apply when the function accepts", () => {
     const registry = poles(1).registry;
     const model = makeModel({
@@ -381,6 +395,25 @@ describe("refusal reasons name ports and nodes in words", () => {
     expect(message(outcome)).toBe(
       '"a" of Mixer carries "signal" and "line" of Output carries "audio"',
     );
+  });
+
+  it("a port without a label is named by its name, before its ID", () => {
+    const model = makeModel();
+    model.registry.register({
+      type: "named",
+      label: "Named",
+      defaultSize: { width: 1, height: 1 },
+      ports: () => [{ type: "signal", name: "gain", limit: 1 }],
+    });
+    const src = make(model, "source");
+    const dst = make(model, "named");
+    model.updateNode(dst.node, { title: "Amp" });
+    expect(model.connect(end(src), end(dst)).status).toBe("accepted");
+    const outcome = createDefaultConnectionPolicy().evaluate(
+      { ends: [end(make(model, "source")), end(dst)] },
+      model.reader,
+    );
+    expect(message(outcome)).toBe('"gain" of Amp is full');
   });
 
   it("a port without a label falls back to its ID and a node without a title to its type", () => {

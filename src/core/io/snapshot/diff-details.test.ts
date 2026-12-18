@@ -69,6 +69,37 @@ describe("diff details", () => {
     expect(model.reader.seqOf("c1" as never)).toBe(seq);
   });
 
+  it("a connection whose ends are swapped is not a change", () => {
+    const model = loadedModel();
+    const patch = diffSnapshot(
+      model.reader,
+      target((s) => {
+        const c = (s.connections as { ends: unknown[] }[])[0];
+        if (c) c.ends = [...c.ends].reverse();
+      }),
+    );
+    expect(patch.ops).toEqual([]);
+    expect(model.reader.getConnection("c1" as never)?.ends[0]?.port).toBe("p2");
+  });
+
+  it("a swapped pair with one end moved updates the ends", () => {
+    const model = loadedModel();
+    const patch = diffSnapshot(
+      model.reader,
+      target((s) => {
+        (s.connections as Record<string, unknown>[])[0] = {
+          id: "c1",
+          ends: [
+            { node: "n2", port: "p3" },
+            { node: "n1", port: "p1" },
+          ],
+        };
+      }),
+    );
+    expect(patch.ops).toHaveLength(1);
+    expect(model.submit(patch).status).toBe("accepted");
+  });
+
   it("handles removing the port a connection used, in one atomic patch", () => {
     const model = loadedModel();
     const patch = diffSnapshot(

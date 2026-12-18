@@ -3,6 +3,8 @@
  * two ends, and refuses envelope version 1, old keys and oversized signatures.
  */
 import { describe, expect, it } from "vitest";
+import { createGraphModel, createNodeTypeRegistry } from "../../index.js";
+import { extractFragment } from "./extract.js";
 import {
   fragmentToText,
   parseFragmentText,
@@ -133,5 +135,24 @@ describe("the clipboard envelope version 2", () => {
     expect(Object.getPrototypeOf(signature)).toBe(Object.prototype);
     expect(Object.keys(signature as object)).toEqual(["__proto__"]);
     expect(({} as { polluted?: boolean }).polluted).toBeUndefined();
+  });
+});
+
+describe("A signature that is too deep is refused when copying too", () => {
+  it("copying a node whose signature is nested deeper than the limit is refused", () => {
+    let deep: unknown = "end";
+    for (let i = 0; i < 80; i += 1) deep = { inner: deep };
+    const registry = createNodeTypeRegistry();
+    registry.register({
+      type: "pipe",
+      label: "Pipe",
+      defaultSize: { width: 40, height: 20 },
+      ports: () => [{ type: "k", signature: deep as never }],
+    });
+    const model = createGraphModel({ registry });
+    const made = model.createNode("pipe", { x: 0, y: 0 });
+    const id = made.status === "accepted" ? made.changed.nodes[0] : undefined;
+    const copied = extractFragment(model.reader, { nodes: id ? [id] : [] });
+    expect(!copied.ok && copied.rejection.code).toBe("limit-exceeded");
   });
 });

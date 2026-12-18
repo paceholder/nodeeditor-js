@@ -82,8 +82,11 @@ type Entry = keyof typeof ENTRIES;
  * component takes the same names from here). Advanced got eight names and four values for the controller every rendering of the panel shares (`createControlsController`, its state and target types, the icon paths, the default labels and zoom step).
  * The connection kind from the ports added one name and one value to core
  * (`kindFromSharedType`), the ready-made function for the default policy's `kindOf` option.
- * Port names added one name and one value to core (`findPort`), the lookup of a node's port
- * by its name, which app code uses to address a pin of a symbol.
+ * Port signatures changed core by a net one name and one value: added `findPort` (a value,
+ * the lookup of a node's port by its name, which app code uses to address a pin of a symbol),
+ * `CardSideOf` (the type of the card's `sideOf` option) and `CardLayout` (the card layout,
+ * once `Orientation`); removed `Orientation` (renamed) and the port direction type (ports
+ * have no direction).
  */
 const MAX_NAMES: Record<Entry, number> = {
   core: 327,
@@ -99,7 +102,8 @@ const MAX_VALUES: Record<Entry, number> = {
 };
 
 /** Removed as internal: low-level math, record checks, reserved ID kinds, tool internals.
- * `groupId` and `GroupId` left this list when groups became model entities. */
+ * `groupId` and `GroupId` left this list when groups became model entities. `Orientation`
+ * was renamed `CardLayout`, since an orientation is a port's angle in degrees. */
 const REMOVED: Record<Entry, string[]> = {
   core: [
     "checkDpr",
@@ -122,6 +126,7 @@ const REMOVED: Record<Entry, string[]> = {
     "memberKey",
     "MemberKey",
     "normalizeRoute",
+    "Orientation",
     "placeholderGeometry",
     "RecordLookup",
     "valueId",

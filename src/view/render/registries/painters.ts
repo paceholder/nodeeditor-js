@@ -1,7 +1,7 @@
 /**
  * Independent painter registries.
  *
- * Node painters are keyed by node type, port glyph painters by port type key, connection
+ * Node painters are keyed by node type, port glyph painters by port type, connection
  * painters by connection kind; the background painter and the group frame painter are
  * single slots. Lookups never
  * fail: an unregistered key returns the registry's fallback. Geometry lives in the core

@@ -15,7 +15,8 @@ import {
 import type { Point, Rect } from "./spaces.js";
 
 export type Side = "left" | "right" | "top" | "bottom";
-export type Orientation = "horizontal" | "vertical";
+/** How a card lays out its ports: on the left and right, or on the top and bottom. */
+export type CardLayout = "horizontal" | "vertical";
 
 type L = "local";
 
@@ -45,8 +46,8 @@ export function assignSides(ports: readonly PortRecord[]): {
   return { first, second };
 }
 
-export function sidesFor(orientation: Orientation): readonly [Side, Side] {
-  return orientation === "horizontal" ? ["left", "right"] : ["top", "bottom"];
+export function sidesFor(layout: CardLayout): readonly [Side, Side] {
+  return layout === "horizontal" ? ["left", "right"] : ["top", "bottom"];
 }
 
 /** Point on `side` of `body`; `fraction` in [0, 1] runs along the side. */
@@ -134,11 +135,11 @@ export function anchorFromPlacement(
 export function evenAnchors(
   ports: readonly PortRecord[],
   body: Rect<L>,
-  orientation: Orientation,
+  layout: CardLayout,
   captureRadiusPx: number = DEFAULT_CAPTURE_RADIUS_PX,
 ): Map<string, PortAnchor> {
   const { first, second } = assignSides(ports);
-  const [sideA, sideB] = sidesFor(orientation);
+  const [sideA, sideB] = sidesFor(layout);
   const out = new Map<string, PortAnchor>();
   const place = (list: PortRecord[], side: Side): void => {
     list.forEach((port, i) => {

@@ -39,7 +39,14 @@ const NODE_GEOMETRY_FIELDS = [
   "type",
   "ports",
 ];
-const PORT_GEOMETRY_FIELDS = ["signature", "placement"];
+/** Every port field a placement rule (`sideOf`, `typePlacement`) may read; not `limit`. */
+const PORT_GEOMETRY_FIELDS = [
+  "type",
+  "name",
+  "label",
+  "signature",
+  "placement",
+];
 
 const touches = (fields: object, names: readonly string[]): boolean =>
   names.some((n) => n in fields);

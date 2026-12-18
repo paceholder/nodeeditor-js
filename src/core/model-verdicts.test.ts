@@ -124,3 +124,51 @@ describe("the model owns the verdict cache", () => {
     });
   });
 });
+
+describe("a signature change keeps the backend's verdict", () => {
+  it("a local signature change rechecks the wire with the policy and does not ask the backend again", async () => {
+    const { validator, calls } = manual();
+    const model = makeModel({ connectionValidator: validator });
+    const src = make(model, "source");
+    const dst = make(model, "sink");
+    const answer = request(model, end(src), end(dst));
+    calls[0]?.answer({ valid: true });
+    await answer;
+    expect(model.connect(end(src), end(dst)).status).toBe("accepted");
+    const port = end(src).port;
+    const result = model.setPorts(
+      src.node,
+      [{ id: port, type: "signal", signature: "changed" }],
+      "reject",
+    );
+    expect(result.status).toBe("accepted");
+    expect(model.reader.getPort(port)?.signature).toBe("changed");
+    expect(model.reader.connections()).toHaveLength(1);
+    expect(calls).toHaveLength(1);
+  });
+
+  it("the policy still refuses the change when the new signature does not fit, whatever the backend said", async () => {
+    const { validator, calls } = manual();
+    const model = makeModel({
+      connectionValidator: validator,
+      connectionPolicy: createDefaultConnectionPolicy({
+        compatible: (a, b) =>
+          a.signature === "blocked" || b.signature === "blocked"
+            ? "blocked"
+            : true,
+      }),
+    });
+    const src = make(model, "source");
+    const dst = make(model, "sink");
+    const answer = request(model, end(src), end(dst));
+    calls[0]?.answer({ valid: true });
+    await answer;
+    expect(model.connect(end(src), end(dst)).status).toBe("accepted");
+    const port = end(src).port;
+    const blocked = [{ id: port, type: "signal", signature: "blocked" }];
+    expect(model.setPorts(src.node, blocked, "reject").status).toBe("rejected");
+    expect(model.setPorts(src.node, blocked, "remove").status).toBe("accepted");
+    expect(model.reader.connections()).toEqual([]);
+    expect(calls).toHaveLength(1);
+  });
+});

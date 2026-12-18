@@ -17,8 +17,8 @@
  * Cycles through different nodes are never checked, so they are allowed. Apps replace
  * the policy object, or wrap this one and delegate to it.
  *
- * Messages are for people (the connect preview shows them): ports by label and nodes by
- * title, an ID only when there is nothing else. Codes and entity IDs carry the facts.
+ * Messages are for people (the connect preview shows them): ports by label, else name, and
+ * nodes by title, an ID only when there is nothing else. Codes and entity IDs carry the facts.
  */
 import type { NodeId, PortId } from "../../base/ids/ids.js";
 import { rejectionOf } from "../../base/result.js";
@@ -37,7 +37,8 @@ export interface DefaultPolicyOptions {
   readonly parallel?: boolean;
   /**
    * Whether two ports may meet, given in the order proposed: `true`, or the reason they
-   * may not, which becomes the message of an `incompatible` rejection. When given it
+   * may not, which becomes the message of an `incompatible` rejection. Any other answer
+   * (`false`, an empty string) also rejects, with the message "These ports do not fit". When given it
    * replaces the check for equal types; the other checks still apply. It must give the
    * same answer for both orders, because the user may drag from either port, and it must be
    * pure and fast, because the connect gesture calls it while the pointer moves.
@@ -70,12 +71,14 @@ function nodeName(graph: GraphReader, id: NodeId): string {
   return node?.title ?? node?.type ?? id;
 }
 
-/** `"in" of Mixer`, or `port p3 of Mixer` for a port without a label. */
+/**
+ * A port in words: its label, else its name, else its ID. `"in" of Mixer`, or
+ * `port p3 of Mixer` for a port with neither label nor name.
+ */
 function portName(graph: GraphReader, port: PortRecord): string {
   const owner = nodeName(graph, port.node);
-  return port.label
-    ? `"${port.label}" of ${owner}`
-    : `port ${port.id} of ${owner}`;
+  const words = port.label || port.name;
+  return words ? `"${words}" of ${owner}` : `port ${port.id} of ${owner}`;
 }
 
 const capitalized = (text: string) =>
@@ -118,10 +121,14 @@ function mismatch(
   compatible: DefaultPolicyOptions["compatible"],
 ): PolicyOutcome | undefined {
   if (compatible) {
-    const answer = compatible(a, b);
-    return answer === true
-      ? undefined
-      : refuse("incompatible", answer, [a.id, b.id]);
+    // A plain-JS app may answer `false` or anything else: only `true` accepts.
+    const answer: unknown = compatible(a, b);
+    if (answer === true) return undefined;
+    const reason =
+      typeof answer === "string" && answer !== ""
+        ? answer
+        : "These ports do not fit";
+    return refuse("incompatible", reason, [a.id, b.id]);
   }
   if (a.type === b.type) return undefined;
   return refuse(

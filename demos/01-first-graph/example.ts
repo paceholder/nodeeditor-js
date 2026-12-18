@@ -132,7 +132,7 @@ export function mount(root: HTMLElement): () => void {
   seed({ kind: "connect", ends: [port(mixer, "out"), port(output, "in")] });
 
   // 3. Looks. Geometry (the shape, where ports sit) and painters (how it is drawn) are
-  // separate registrations. Port glyphs are chosen by the port's type key.
+  // separate registrations. Port glyphs are chosen by the port's type.
   const geometry = createGeometryRegistry();
   const painters = createPainterRegistries();
   for (const [type] of types) {

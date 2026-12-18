@@ -64,6 +64,20 @@ describe("a snapshot push is an incremental external change, not a reset", () =>
     expect(adapter.revision()).toBe(before);
   });
 
+  it("a connection whose ends are swapped is not a change: the push publishes nothing and the model keeps its order", () => {
+    const { adapter } = seeded();
+    const seen = watch(adapter);
+    const swapped = backendSnapshot((s) => {
+      const c = s.connections[0] as { ends: unknown[] };
+      c.ends = [...c.ends].reverse();
+    });
+    expect(applied(adapter.syncGraph(swapped)).operations).toBe(0);
+    expect(seen.events).toEqual([]);
+    expect(
+      adapter.reader.getConnection("AB" as never)?.ends.map((e) => e.port),
+    ).toEqual(["A.out", "B.in"]);
+  });
+
   it("pushed changes are not undo entries: they carry origin external and touch no history", () => {
     const { adapter } = seeded();
     const seen = watch(adapter);

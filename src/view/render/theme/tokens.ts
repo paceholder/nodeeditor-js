@@ -95,7 +95,7 @@ export interface ThemeTokens extends StyleTokens, GroupStyleTokens {
   readonly groupJoinColor: string;
   /** Named group styles: a group's `style` key selects one; unknown keys use the default. */
   readonly groupStyles: Readonly<Record<string, Partial<GroupStyleTokens>>>;
-  /** Overrides by node type, port type key, or connection kind. */
+  /** Overrides by node type, port type, or connection kind. */
   readonly typeOverrides: Readonly<Record<string, Partial<StyleTokens>>>;
   /** Overrides by entity ID; they win over type overrides. */
   readonly entityOverrides: Readonly<Record<string, Partial<StyleTokens>>>;

@@ -7,7 +7,9 @@
  * ports, update surviving nodes, ports and groups, update surviving connections in place
  * (they keep their ID), add connections. Membership travels as the node's `group` field.
  * Integrity is checked on the final staged state, so the order only has to keep removes
- * ahead of re-adds of the same ID. Removes carry the current record and `seq`.
+ * ahead of re-adds of the same ID. Removes carry the current record and `seq`. A
+ * connection's two ends carry no order, so a snapshot that only swaps them is not a
+ * change and the model keeps its order.
  *
  * `to` must be a validated snapshot (`validateSnapshot`). Added entities get fresh `seq`
  * values when the patch is applied, so they sort after existing ones; paint order is
@@ -26,6 +28,7 @@ import type {
 import { err, ok, type Result } from "../../base/result.js";
 import type { GraphReader } from "../../data/model/reader.js";
 import type { Payload } from "../../data/model/records.js";
+import { sameEnds } from "../../data/patch/moved-ends.js";
 import type {
   ConnectionFieldChanges,
   GroupFieldChanges,
@@ -98,7 +101,8 @@ const PORT_KEYS = [
   "placement",
 ] as const;
 const NODE_KEYS_BUT_PAYLOAD = NODE_KEYS.filter((k) => k !== "payload");
-const CONNECTION_KEYS = ["kind", "ends", "route"] as const;
+/** `ends` is compared as an unordered pair below: swapped ends are not a change. */
+const CONNECTION_KEYS = ["kind", "route"] as const;
 const GROUP_KEYS = ["title", "locked", "pinned", "style"] as const;
 
 export function diffSnapshot(
@@ -242,8 +246,11 @@ export function diffSnapshot(
       connectionAdds.push({ op: "add", entity: "connection", record: wanted });
       continue;
     }
-    const fields = diffFields(current, wanted, CONNECTION_KEYS);
-    if (fields) {
+    const fields: Changes = diffFields(current, wanted, CONNECTION_KEYS) ?? {};
+    if (!sameEnds(current.ends, wanted.ends)) {
+      fields.ends = { old: current.ends, new: cloneJson(wanted.ends) };
+    }
+    if (Object.keys(fields).length > 0) {
       connectionUpdates.push({
         op: "update",
         entity: "connection",

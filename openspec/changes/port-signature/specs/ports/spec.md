@@ -59,7 +59,8 @@ Before removing a connected port or incompatibly changing its type or signature,
 
 #### Scenario: Signature change rechecks connections
 - **WHEN** a port's signature changes to a value that the app's compatibility function rejects for one of its connections
-- **THEN** the change is previewed and committed or rejected like a type change, and no invalid connection is left behind
+- **THEN** the connection policy, with that function, re-checks the port's connections at commit; the change is previewed and committed or rejected like a type change, and no connection the policy rejects is left behind
+- **AND** a backend verdict that already exists for one of those connections is not asked for again: it is the backend's judgement, and the backend is the authority, as for a pushed snapshot
 
 ## REMOVED Requirements
 

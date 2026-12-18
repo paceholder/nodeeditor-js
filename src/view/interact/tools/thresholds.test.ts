@@ -29,3 +29,24 @@ describe("reconnect option", () => {
     );
   });
 });
+
+describe("the smallest snapping angle is a number from 0 to 180", () => {
+  it("accepts 0, 180 and the values between", () => {
+    for (const minAngle of [0, 45, 90, 180]) {
+      const { portSnapping } = resolveToolOptions({
+        portSnapping: { minAngle },
+      });
+      expect(portSnapping).toMatchObject({ minAngle });
+    }
+  });
+
+  it("throws for a negative, too large, non-finite or non-number angle (programmer misuse)", () => {
+    for (const minAngle of [-1, 181, Number.NaN, Infinity, "45"]) {
+      expect(() =>
+        resolveToolOptions({
+          portSnapping: { minAngle: minAngle as number },
+        }),
+      ).toThrow(RangeError);
+    }
+  });
+});
