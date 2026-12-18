@@ -106,12 +106,9 @@ describe("ports and connection ends in the clipboard envelope", () => {
     expect(Object.keys(signature as object)).toEqual(["__proto__"]);
     expect(({} as { polluted?: boolean }).polluted).toBeUndefined();
   });
-});
 
-describe("A signature that is too deep is refused when copying too", () => {
   it("copying a node whose signature is nested deeper than the limit is refused", () => {
-    let deep: unknown = "end";
-    for (let i = 0; i < 80; i += 1) deep = { inner: deep };
+    const deep = nested(80);
     const registry = createNodeTypeRegistry();
     registry.register({
       type: "pipe",

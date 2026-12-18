@@ -76,8 +76,8 @@ describe("Ports and connection ends in snapshots", () => {
     });
   });
 
-  it("an unknown key on a connection fails at its path as an unknown field", () => {
-    const errors = errorsOf(
+  it("an unknown key on a port or a connection fails at its path as an unknown field", () => {
+    const connection = errorsOf(
       withConnection({
         id: "c1",
         ends: [
@@ -87,36 +87,30 @@ describe("Ports and connection ends in snapshots", () => {
         bogus: 1,
       }),
     );
-    expect(errors).toHaveLength(1);
-    expect(errors[0]).toMatchObject({
+    expect(connection).toHaveLength(1);
+    expect(connection[0]).toMatchObject({
       code: "invalid-shape",
       path: "connections[0].bogus",
       message: 'Unknown field "bogus"',
     });
-  });
-
-  it("an unknown key on a port fails at its path as an unknown field", () => {
-    const errors = errorsOf(withPort({ id: "p1", type: "k", colour: "red" }));
-    expect(errors[0]).toMatchObject({
+    const port = errorsOf(withPort({ id: "p1", type: "k", colour: "red" }));
+    expect(port[0]).toMatchObject({
       path: "nodes[0].ports[0].colour",
       message: 'Unknown field "colour"',
     });
   });
 });
 
-describe("Signatures are checked on load", () => {
+describe("Signatures are checked", () => {
   const deep = () => withPort({ id: "p1", type: "k", signature: nested(80) });
 
-  it("a signature nested deeper than the limit fails at that signature's path in a snapshot", () => {
+  it("a signature nested deeper than the limit fails at its path, in a snapshot and in a document", () => {
     const errors = errorsOf(deep());
     expect(errors).toHaveLength(1);
     expect(errors[0]?.code).toBe("limit-exceeded");
     expect(errors[0]?.path.startsWith("nodes[0].ports[0].signature")).toBe(
       true,
     );
-  });
-
-  it("a signature nested deeper than the limit fails at its path in a document", () => {
     const r = loadDocument(makeTestModel(), documentText(deep()));
     expect(!r.ok && r.rejection[0]?.code).toBe("limit-exceeded");
     expect(
@@ -148,9 +142,7 @@ describe("Signatures are checked on load", () => {
     expect(Object.keys(signature as object)).toEqual(["__proto__"]);
     expect(({} as { polluted?: boolean }).polluted).toBeUndefined();
   });
-});
 
-describe("A signature that is too deep is refused when saving too", () => {
   it("saving a model whose signature is nested deeper than the limit fails at that signature's path", () => {
     const registry = createNodeTypeRegistry();
     registry.register({
