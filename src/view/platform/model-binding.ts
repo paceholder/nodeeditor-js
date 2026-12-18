@@ -63,6 +63,8 @@ export interface BindOptions {
   /** Nodes drawn and picked above the others: the selected ones. */
   readonly raised?: (id: string) => boolean;
   readonly markDirty: (...layers: readonly LayerName[]) => void;
+  /** Something the scene draws from changed: the model, or a geometry or route registration. */
+  readonly changed?: () => void;
   /** Use the scene of another view instead of building one; the registrations must be its own. */
   readonly share?: SceneShare;
 }
@@ -140,7 +142,10 @@ export function bindModel(
     release = built.release;
   }
   const scene = base.withRaised(options.raised);
-  const dirty = (): void => options.markDirty("scene");
+  const dirty = (): void => {
+    options.markDirty("scene");
+    options.changed?.();
+  };
   const offs = [
     model.on("change", dirty),
     model.on("reset", dirty),

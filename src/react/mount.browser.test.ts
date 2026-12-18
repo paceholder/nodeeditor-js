@@ -60,6 +60,11 @@ function tree(
   );
 }
 
+/** The canvases in the page: the minimap's is made but attached only while it is shown. */
+const attachedCanvases = (view: {
+  canvases: Record<string, HTMLCanvasElement>;
+}) => Object.values(view.canvases).filter((c) => c.isConnected).length;
+
 describe("mount component", () => {
   it("mounts one view and disposes it on unmount", async () => {
     const seen = { view: null as ViewHandle | null };
@@ -86,7 +91,7 @@ describe("mount component", () => {
     const oneView = live();
     expect(oneView).toBeGreaterThan(0);
     expect(r.container.querySelectorAll("canvas")).toHaveLength(
-      seen.view ? Object.keys(seen.view.canvases).length : -1,
+      seen.view ? attachedCanvases(seen.view) : -1,
     );
     await r.unmount();
     expect(live()).toBe(0);
@@ -130,7 +135,7 @@ describe("mount component", () => {
     expect(seen.view?.disposed).toBe(false);
     expect(live()).toBe(registrations);
     expect(r.container.querySelectorAll("canvas")).toHaveLength(
-      Object.keys(seen.view?.canvases ?? {}).length,
+      seen.view ? attachedCanvases(seen.view) : -1,
     );
   });
 

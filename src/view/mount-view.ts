@@ -62,6 +62,7 @@ import { createPainterRegistries } from "./render/registries/painters.js";
 import { createRouteEditorRegistry } from "./render/registries/route-editor-registry.js";
 import { createThemeController } from "./render/theme/theme-controller.js";
 import { attachEditing, type Editing } from "./view-editing.js";
+import { createMinimap } from "./view-minimap.js";
 import type { ViewHandle, ViewOptions } from "./view-types.js";
 
 export type { InputOptions, ViewHandle, ViewOptions } from "./view-types.js";
@@ -119,9 +120,15 @@ export function mountView(
     cssTheme: options.cssTheme !== false,
     changed: (next) => {
       markDirty("background", "scene", "interaction");
+      minimap.themeChanged();
+      repaintMinimap();
       editing.emit("theme", next);
     },
-    repaint: () => markDirty("background", "scene", "interaction"),
+    repaint: () => {
+      markDirty("background", "scene", "interaction");
+      minimap.themeChanged();
+      repaintMinimap();
+    },
   });
   // Opt-in gesture bitmap. Every scene mark except a viewport change forces
   // an exact repaint, so `markDirty` below is the path for all other sources.
@@ -138,6 +145,10 @@ export function mountView(
     if (bitmap && layers.includes("scene")) bitmap.invalidate();
     scheduler.markDirty(...layers);
   };
+  /** The minimap follows the viewport, the size, the theme and the model; nothing else. */
+  const repaintMinimap = (): void => {
+    if (minimap.active) scheduler.markDirty("minimap");
+  };
   const viewportNotifier = createViewportNotifier(
     () => viewport.get(),
     options.initialViewport ?? DEFAULT_VIEWPORT,
@@ -152,6 +163,7 @@ export function mountView(
         // Selected nodes stay on top, so a node just moved onto others can still be used.
         raised: (id) => viewState.isSelected(id),
         markDirty: (...layers) => markDirty(...layers),
+        changed: repaintMinimap,
         ...(sharing ? { share: sharing } : {}),
       })
     : undefined;
@@ -207,6 +219,7 @@ export function mountView(
     viewState,
     routeEditors,
     bound: () => (reader && scene ? { reader, scene } : undefined),
+    minimap: () => minimap.picture(),
     onError: (layer, error) => reportPaintError(layer, error),
   });
   // Painter errors go to `"paint-error"` listeners, else are rethrown outside the frame.
@@ -274,7 +287,10 @@ export function mountView(
           }
         : undefined,
   });
-  const dirtyAll = (): void => markDirty("background", "scene", "interaction");
+  const dirtyAll = (): void => {
+    markDirty("background", "scene", "interaction");
+    repaintMinimap();
+  };
 
   // An initial fit that found the model empty, waiting for the first nodes. A pan or a
   // zoom before they arrive cancels it.
@@ -329,6 +345,7 @@ export function mountView(
       // The only viewport-only scene reason: the next frame may reuse the bitmap.
       bitmap?.viewportChanged();
       scheduler.markDirty("background", "scene");
+      repaintMinimap();
       // Presence and the resize handle are in world space: they follow the viewport.
       if (presence.active || editing.interactionFollowsViewport())
         scheduler.markDirty("interaction");
@@ -336,6 +353,17 @@ export function mountView(
     options.initialViewport ?? DEFAULT_VIEWPORT,
     zoomLimits,
   );
+
+  const minimap = createMinimap({
+    options: options.minimap,
+    parent: stack.root,
+    canvas: stack.canvases.minimap,
+    viewport: () => viewport.get(),
+    size: () => (metrics.isMeasurable() ? metrics.size() : undefined),
+    dpr: () => backing.dpr,
+    theme: themeCtl.current,
+    repaint: () => scheduler.markDirty("minimap"),
+  });
 
   /** Whether the node with this ID is painted by a painter that draws hover. */
   const paintsHover = (id: string | undefined): boolean => {
@@ -566,6 +594,7 @@ export function mountView(
     noteInput: stats.noteInput,
     geometryStats: () => scene?.stats(),
     sceneShare: binding?.share,
+    minimap: minimap.handle,
     metrics: () => ({ ...backing }),
     element: stack.root,
     overlayElement: stack.overlay,
@@ -587,6 +616,7 @@ export function mountView(
       for (const off of offSelection) off();
       selection.dispose();
       previews.dispose();
+      minimap.dispose();
       binding?.dispose();
       scheduler.dispose();
       viewportNotifier.clear();
