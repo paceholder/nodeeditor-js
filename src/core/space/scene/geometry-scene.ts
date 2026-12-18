@@ -20,6 +20,7 @@ import {
   DEFAULT_GROUP_FRAME_METRICS,
   type GroupFrameMetrics,
 } from "../geometry/group-frame.js";
+import { unionRects } from "../geometry/rect.js";
 import type { Point, Rect } from "../geometry/spaces.js";
 import {
   createRouteRegistry,
@@ -114,6 +115,13 @@ export interface GeometryScene {
   /** Ordered candidates under `point`, topmost first; group frames come last. */
   pick(point: Point<"world">, options: PickOptions): HitCandidate[];
   stats(): SceneStats;
+  /**
+   * A box holding every node, connection piece and group frame, undefined when the scene is
+   * empty. It is the index's lazily kept union, so it may be a little larger than the tight
+   * one (by the index margin), never smaller; it costs no pass over the entries unless a
+   * removal touched the box's edge.
+   */
+  contentBounds(): Rect<"world"> | undefined;
   /**
    * A view of this same scene that raises nodes by `raised` (selected ones, say) instead of
    * by the scene's own option. It shares every cached entry and the spatial index, so views
@@ -330,6 +338,12 @@ export function createGeometryScene(
       for (const hit of groups.hitsAt(point, o.zoom, tolerance))
         hits.push({ kind: "group", ...hit });
       return hits;
+    },
+    contentBounds() {
+      let box = index.extent();
+      for (const g of groups.list())
+        box = box ? unionRects(box, g.frame) : g.frame;
+      return box;
     },
     stats: () => ({
       ...stats,
