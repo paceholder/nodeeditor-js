@@ -4,8 +4,6 @@
 // one idea, so it is not in the gallery list; each piece has its own demo.
 import {
   type Command,
-  createCardGeometry,
-  createDefaultConnectionPolicy,
   createGeometryRegistry,
   createGraphModel,
   createOrthogonalRouter,
@@ -14,6 +12,7 @@ import {
   type NodeId,
   type PortSpec,
 } from "@paceholder/nodeeditor-js";
+import * as dataflow from "@paceholder/nodeeditor-js/dataflow";
 import {
   createCardPainter,
   createConnectionPainter,
@@ -22,14 +21,9 @@ import {
   mountView,
   type ThemeInput,
 } from "@paceholder/nodeeditor-js/view";
-import {
-  type Flow,
-  flowOf,
-  flowPort,
-  flowSideOf,
-  outputToInput,
-} from "../shared/dataflow-ports.js";
 import { createDemoPage } from "../shared/page.js";
+
+type Flow = dataflow.DataflowSignature["flow"];
 
 /** Port types and the colour of their ports and wires. */
 const COLOURS = {
@@ -41,7 +35,9 @@ type Kind = keyof typeof COLOURS;
 const KINDS = Object.keys(COLOURS) as Kind[];
 
 const port = (flow: Flow, type: Kind, label: string): PortSpec =>
-  flowPort(flow, type, { label });
+  (flow === "input" ? dataflow.inputPort : dataflow.outputPort)(type, {
+    label,
+  });
 
 // [type, ports]. Card geometry: a title bar, then one row per port on each side.
 const TYPES = [
@@ -88,9 +84,7 @@ export function mount(root: HTMLElement): () => void {
   });
 
   const model = createGraphModel({
-    connectionPolicy: createDefaultConnectionPolicy({
-      compatible: outputToInput,
-    }),
+    connectionPolicy: dataflow.policy(),
   });
   for (const [type, ports] of TYPES)
     model.registry.register({
@@ -103,8 +97,8 @@ export function mount(root: HTMLElement): () => void {
           36 +
           24 *
             Math.max(
-              ports.filter((p) => flowOf(p) === "input").length,
-              ports.filter((p) => flowOf(p) === "output").length,
+              ports.filter((p) => dataflow.flowOf(p) === "input").length,
+              ports.filter((p) => dataflow.flowOf(p) === "output").length,
             ),
       },
       ports: () => ports,
@@ -135,7 +129,7 @@ export function mount(root: HTMLElement): () => void {
   ): { endpoint: Endpoint; type: string } => {
     const found = model.reader
       .portsOf(id)
-      .find((p) => flowOf(p) === flow && p.label === label);
+      .find((p) => dataflow.flowOf(p) === flow && p.label === label);
     if (!found) throw new Error(`no port ${label}`);
     return { endpoint: { node: id, port: found.id }, type: found.type };
   };
@@ -174,7 +168,7 @@ export function mount(root: HTMLElement): () => void {
   const geometry = createGeometryRegistry();
   const painters = createPainterRegistries();
   for (const [type] of TYPES) {
-    geometry.register(type, createCardGeometry({ sideOf: flowSideOf }));
+    geometry.register(type, dataflow.card());
     painters.nodes.register(type, createCardPainter());
   }
   const glyph = createPortGlyphPainter({

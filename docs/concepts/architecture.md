@@ -208,17 +208,21 @@ flowchart TB
   react["<b>@paceholder/nodeeditor-js/react</b><br/>provider, mount component, hooks, node overlay, view controls<br/><i>React peer dependency</i>"]
   view["<b>@paceholder/nodeeditor-js/view</b><br/>Canvas2D layers, painters, assets, overlays, tools, DOM input<br/>building blocks: <b>@paceholder/nodeeditor-js/view/advanced</b><br/><i>browser, only after mountView()</i>"]
   core["<b>@paceholder/nodeeditor-js</b> (core)<br/>records, IDs, patches, history, commands, policy,<br/>synced model, snapshot format, geometry, spatial index<br/><i>headless: runs in Node</i>"]
+  dataflow["<b>@paceholder/nodeeditor-js/dataflow</b> (optional)<br/>input and output ports, output-to-input policy,<br/>card sides, readers<br/><i>headless: runs in Node</i>"]
   react -- depends on --> view
   view -- depends on --> core
+  dataflow -- depends on --> core
 ```
 
-One npm package with four entry points: core, view, view/advanced (the view's building
-blocks) and react. Each public name has exactly one entry point. The rules that keep the
-layers apart are release gates, not style preferences:
+One npm package with five entry points: core, view, view/advanced (the view's building
+blocks), react and dataflow. Each public name has exactly one entry point. Dataflow is
+optional: it gives the words input and output a meaning (see
+[the layers](layers.md)), it depends on core only, and core, view and react never import it.
+The rules that keep the layers apart are release gates, not style preferences:
 
 - **Core is headless**. It never touches the DOM, `window`, Canvas, or React.
-  `npm run typecheck` compiles `src/core` with no DOM type definitions, so a stray
-  `document` reference fails the build.
+  `npm run typecheck` compiles `src/core` and `src/dataflow` with no DOM type definitions,
+  so a stray `document` reference fails the build.
 - **Nothing happens at import time**. Importing the view during server-side
   rendering is safe; browser work starts in `mountView()`.
 - **Views never own data.** Everything a [view](../glossary.md#view) shows is derived from
@@ -811,6 +815,8 @@ src/view/                                             (@paceholder/nodeeditor-js
   advanced.ts                    building blocks (@paceholder/nodeeditor-js/view/advanced)
 src/react/                       provider, mount component, hooks,
                                  node overlay, view controls
+src/dataflow/                    signature, port helpers, rule, policy, card,
+                                 readers (@paceholder/nodeeditor-js/dataflow)
 ```
 
 How the layers depend on each other. An arrow means "may be imported by", and the test
@@ -834,6 +840,7 @@ flowchart BT
     mount --> entries["index.ts (view)<br/>advanced.ts (view/advanced)"]
   end
   facade -- "only through src/core/index.ts" --> platform
+  facade -- "only through src/core/index.ts" --> dataflow["src/dataflow"]
   entries --> react["src/react"]
 ```
 
@@ -894,4 +901,4 @@ A reading order for the code itself: `base/result.ts` → `base/ids/ids.ts` →
 `data/model/reader.ts`. The [core-model guide](../guides/core-model.md) walks through them
 with examples.
 
-Previous: [Glossary](../glossary.md) | Next: [Installing](../guides/installing.md)
+Previous: [Glossary](../glossary.md) | Next: [The layers](layers.md)

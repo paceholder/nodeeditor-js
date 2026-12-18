@@ -3,7 +3,8 @@ schema: spec-driven
 context: |
   Project: nodeeditor-js — general-purpose node editor library (TypeScript, ESM, MIT).
   Entry points: core (headless, no DOM/React), view (Canvas2D, browser only after mount),
-  react (provider + hooks, React 19 peer dependency).
+  view/advanced (the view's building blocks), react (provider + hooks, React 19 peer
+  dependency), dataflow (optional input and output meaning, depends on core only).
 
   Source of truth: openspec/specs. The archived baseline (docs/archive/node-editor-library-design.md)
   is history, not a source to follow. Requirements have plain-English titles and stand alone, and
@@ -32,8 +33,9 @@ context: |
     with an orientation in degrees). A connection has two neutral `ends` in the order drawn. The
     connection policy (replaceable by the app) decides validity; the default policy is generic
     (equal types, no self-loop, no duplicate in either order, limits) and its `compatible(a, b)`
-    option replaces the type check. Input, output and one wire per input belong to an optional
-    later dataflow layer built on these foundations.
+    option replaces the type check. Input, output and one wire per input belong to the optional
+    entry point `@paceholder/nodeeditor-js/dataflow`, built on these foundations from public core
+    names only; core, view and react never import it.
   - IDs: opaque strings. Pluggable generator; default per-document counter with type prefix
     (n1, p1, c1) and a persisted high-water mark so deleted IDs are never reused.
   - Edits: the patch is the core primitive (+add / -remove / ~update with old and new values;

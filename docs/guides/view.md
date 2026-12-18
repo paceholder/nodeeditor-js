@@ -255,6 +255,10 @@ painters.connections.replace("default", createConnectionPainter({ arrowhead: tru
 const view = mountView(container, { model, geometry, painters });
 ```
 
+`createConnectionPainter({ arrowhead: true })` draws an arrowhead on the second end of every
+wire (`ends[1]`). The ends keep the order in which the wire was drawn, so which end is the
+input is up to the app; a way to name the end is planned.
+
 - **Geometry** (core, headless) gives the body bounds, hit shape, painted bounds and port
   anchors in node-local space. Picking and culling use it, so they work without a browser.
 - **Painters** (view) only draw. There are five slots: `nodes` keyed by node type,
@@ -1708,4 +1712,4 @@ them with live reload, and the site built from `main` is at
 smallest: a model, a view, a context menu and the undo history. Demo 12
 (`demos/12-minimap`) shows the minimap and the controls panel.
 
-Previous: [Using the model](using-the-model.md) | Next: [Theming](theming.md)
+Previous: [Using the model](using-the-model.md) | Next: [Dataflow](dataflow.md)

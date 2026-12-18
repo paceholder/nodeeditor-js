@@ -3,8 +3,6 @@
 // from the members, so every group edit is a patch with an undo step like any other.
 import {
   type Command,
-  createCardGeometry,
-  createDefaultConnectionPolicy,
   createGeometryRegistry,
   createGraphModel,
   type Endpoint,
@@ -12,6 +10,7 @@ import {
   type NodeId,
   type PortSpec,
 } from "@paceholder/nodeeditor-js";
+import * as dataflow from "@paceholder/nodeeditor-js/dataflow";
 import {
   COMMAND_IDS,
   createCardPainter,
@@ -25,15 +24,11 @@ import {
   renderUndoStack,
 } from "../01-first-graph/undo-stack.js";
 import { addCheckbox, addLegend } from "../shared/controls.js";
-import {
-  type Flow,
-  flowPort,
-  flowSideOf,
-  outputToInput,
-} from "../shared/dataflow-ports.js";
 import { createDemoPage } from "../shared/page.js";
 import { padlockIcon, pinIcon } from "./icons.js";
 import { describeMembership, renderMembership } from "./membership.js";
+
+type Flow = dataflow.DataflowSignature["flow"];
 
 export function mount(root: HTMLElement): () => void {
   const mod = /Mac|iPhone|iPad/.test(navigator.platform) ? "Cmd" : "Ctrl";
@@ -56,12 +51,12 @@ export function mount(root: HTMLElement): () => void {
 
   // 1. The model: one node type with an input and an output.
   const model = createGraphModel({
-    connectionPolicy: createDefaultConnectionPolicy({
-      compatible: outputToInput,
-    }),
+    connectionPolicy: dataflow.policy(),
   });
   const port = (flow: Flow, label: string): PortSpec =>
-    flowPort(flow, "data", { label });
+    (flow === "input" ? dataflow.inputPort : dataflow.outputPort)("data", {
+      label,
+    });
   // Card geometry: a 28-unit title bar, then one 24-unit row per port on each side.
   model.registry.register({
     type: "stage",
@@ -118,7 +113,7 @@ export function mount(root: HTMLElement): () => void {
   // one draws the title, the pin and the padlock. Its colours come from the theme.
   const geometry = createGeometryRegistry();
   const painters = createPainterRegistries();
-  geometry.register("stage", createCardGeometry({ sideOf: flowSideOf }));
+  geometry.register("stage", dataflow.card());
   painters.nodes.register("stage", createCardPainter());
   painters.portGlyphs.replace(
     "data",

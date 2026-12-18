@@ -1,7 +1,6 @@
 # Applying it to different problems
 
-Audience: everyone who picks the layers for an app. Draft for the change `port-signature`; it
-moves to `docs/concepts/` when the change is implemented.
+Audience: everyone who picks the layers for an app.
 
 The same four things describe every editor: the **type** of a port, its **signature**, the
 **kind** of a wire and the **rules** the app writes. Only the words change.
@@ -13,8 +12,10 @@ Nodes compute, wires carry values, inputs take one wire, outputs many.
 Use the optional dataflow layer. It sets the signature, the limit, the side and the rule for you.
 
 ```ts
+import { createGeometryRegistry, createGraphModel, createNodeTypeRegistry } from "@paceholder/nodeeditor-js";
 import * as dataflow from "@paceholder/nodeeditor-js/dataflow";
 
+const registry = createNodeTypeRegistry();
 registry.register({
   type: "mixer", label: "Mixer", defaultSize: { width: 140, height: 80 },
   ports: () => [
@@ -25,16 +26,19 @@ registry.register({
 });
 
 const model = createGraphModel({ registry, connectionPolicy: dataflow.policy() });
+const geometry = createGeometryRegistry();
 geometry.register("mixer", dataflow.card());     // inputs left, outputs right
 // inputs on top: dataflow.card({ inputs: "top", outputs: "right" })
 
 // reading the graph
-const out = dataflow.outputOf(model.reader, wire);   // the end the value comes from
-const inn = dataflow.inputOf(model.reader, wire);    // the end it goes to
+for (const wire of model.reader.connections()) {
+  const from = dataflow.outputOf(model.reader, wire);   // the end the value comes from
+  const to = dataflow.inputOf(model.reader, wire);      // the end it goes to
+}
 ```
 
 The library does not run the graph. Your code walks it with the readers above and keeps the
-values.
+values. The [dataflow guide](../guides/dataflow.md) has the details.
 
 ## 2. A schematic of physical components
 
@@ -95,11 +99,15 @@ const model = createGraphModel({ registry, connectionPolicy: policy });
 const theme: ThemeInput = {
   typeOverrides: { inheritance: { connectionColor: "#333" }, composition: { connectionColor: "#a33" } },
 };
+const routes = createRouteRegistry();
 routes.register("inheritance", createOrthogonalRouter());
 ```
 
 - Ports may have no signature at all, or one that says which end of the relation a port is.
-- Arrowheads, labels at the ends of a wire and a minimum number of connections are not offered yet.
+- `createConnectionPainter({ arrowhead: true })` draws an arrowhead on the second end of a wire
+  (`ends[1]`). The ends keep the order in which the wire was drawn, so which end is the input is
+  up to the app; a way to name the end is planned.
+- Labels at the ends of a wire and a minimum number of connections are not offered yet.
 
 ## 4. A workflow or a dependency graph
 
@@ -123,10 +131,16 @@ ports: () => [{ type: "step", label: "in" }, { type: "step", label: "out" }]
 | just boxes and links | the defaults |
 
 When more than one applies, mix them. The model has one connection policy, so write one
-`compatible` that sends each pair to the right rule:
+`compatible` that sends each pair to the right rule. Decide by both ports, so the answer
+stays the same for either order:
 
 ```ts
 const policy = createDefaultConnectionPolicy({
-  compatible: (a, b) => (isSignal(a) ? signalRule(a, b) : physicalRule(a, b)),
+  compatible: (a, b) =>
+    dataflow.flowOf(a) || dataflow.flowOf(b)
+      ? dataflow.compatible(a, b)      // inputs and outputs: the dataflow rule
+      : physicalRule(a, b),            // the rest: your own rule
 });
 ```
+
+Previous: [Ports and connections](ports-and-connections.md) | Next: [The rules of an app](rules-together.md)

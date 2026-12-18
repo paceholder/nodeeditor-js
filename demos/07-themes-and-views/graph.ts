@@ -1,23 +1,20 @@
 // The one model both views show: three node types and a small seeded graph.
 import {
   type Command,
-  createDefaultConnectionPolicy,
   createGraphModel,
   type Endpoint,
   type GraphModel,
   type NodeId,
   type PortSpec,
 } from "@paceholder/nodeeditor-js";
-import {
-  type Flow,
-  flowPort,
-  inputPort,
-  outputPort,
-  outputToInput,
-} from "../shared/dataflow-ports.js";
+import * as dataflow from "@paceholder/nodeeditor-js/dataflow";
+
+type Flow = dataflow.DataflowSignature["flow"];
 
 const port = (flow: Flow, label: string): PortSpec =>
-  flowPort(flow, "data", { label });
+  (flow === "input" ? dataflow.inputPort : dataflow.outputPort)("data", {
+    label,
+  });
 
 /** The pump is a symbol node: an SVG picture that takes the theme's icon tint. */
 export const PUMP_TYPE = "pump";
@@ -36,17 +33,18 @@ export const NODE_TYPES = [
 
 export function createDemoModel(): GraphModel {
   const model = createGraphModel({
-    connectionPolicy: createDefaultConnectionPolicy({
-      compatible: outputToInput,
-    }),
+    connectionPolicy: dataflow.policy(),
   });
   model.registry.register({
     type: PUMP_TYPE,
     label: "Pump",
     defaultSize: { width: 80, height: 80 },
     ports: () => [
-      inputPort("data", { label: "in", placement: { x: 0, y: 0.55 } }),
-      outputPort("data", { label: "out", placement: { x: 1, y: 0.225 } }),
+      dataflow.inputPort("data", { label: "in", placement: { x: 0, y: 0.55 } }),
+      dataflow.outputPort("data", {
+        label: "out",
+        placement: { x: 1, y: 0.225 },
+      }),
     ],
   });
   for (const [type, label, height, ports] of NODE_TYPES) {

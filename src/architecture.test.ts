@@ -250,7 +250,7 @@ describe("import directions", () => {
     );
   });
 
-  it("core, view and react never import the dataflow entry", () => {
+  it("dataflow stays optional: core, view and react never import the dataflow entry", () => {
     const broken = EDGES.filter(
       (e) =>
         !e.from.startsWith("src/dataflow/") && e.to.startsWith("src/dataflow/"),

@@ -87,8 +87,9 @@ connections it takes; unlimited when omitted), an optional `name` (unique within
 so `findPort(model.reader, node, "out")` finds it) and an optional `signature`: any JSON
 value the app chooses, such as `"plus"` or `{ end: "plus", domain: "electrical" }`. The
 library stores, copies and restores a signature and never reads inside it. A port has no
-direction: input and output are a meaning the app gives, for example in the signature, and
-an optional dataflow layer that sets this up is planned for later.
+direction: input and output are a meaning the app gives, for example in the signature. The
+optional [dataflow layer](dataflow.md) sets this up: input and output ports, a rule that
+joins an output to an input, and a card with inputs left and outputs right.
 
 The default policy connects two different ports with equal types, refuses a self-loop and a
 second connection between the same two ports (in either order), and respects each port's

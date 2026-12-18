@@ -1,7 +1,6 @@
 # Ports and connections
 
-Audience: everyone who defines node types or writes connection rules. Draft for the change
-`port-signature`; it moves to `docs/concepts/` when the change is implemented.
+Audience: everyone who defines node types or writes connection rules.
 
 ## A port
 
@@ -20,7 +19,9 @@ A port is a connection point on a node. The model stores these fields:
 }
 ```
 
-Only `type` is required. In a node type you write the same fields without `id` and `node`.
+Only `type` is required. In a node type you write the same fields without `id` and `node`;
+the [dataflow layer](../guides/dataflow.md) has helpers that write them for an input or an
+output.
 
 | Field | The question it answers | Who reads it |
 | --- | --- | --- |
@@ -70,6 +71,7 @@ const model = createGraphModel({ registry, connectionPolicy: policy });
 const card = createCardGeometry({
   sideOf: (port) => (isInput(port) ? "left" : "right"),                       // which side of a card?
 });
+const geometry = createGeometryRegistry();
 geometry.register("mixer", card);
 ```
 
@@ -77,7 +79,8 @@ geometry.register("mixer", card);
   the same answer for `(a, b)` and `(b, a)`, because a wire can be dragged from either port, and it
   must be pure and fast, because it runs while the pointer moves. It replaces only the equal-type
   check; self-loops, duplicates and limits are still checked by the library.
-- `kindOf` is asked only when the proposal names no kind.
+- `kindOf` is asked only when the proposal names no kind. It must also answer the same for
+  both orders; `kindFromSharedType` is a ready-made one that uses the shared `type`.
 - `sideOf(port, index)` receives a port record and its place in the node's port list. It answers
   `"left"`, `"right"`, `"top"` or `"bottom"` for that port, or nothing to use the default. Ports of
   one side keep model order.
@@ -89,6 +92,9 @@ its own registration uses, so one card serves all of them:
 const geometry = createGeometryRegistry(card);   // every node type uses this card
 geometry.register("clock", createImageSymbolGeometry({ paintedMargin: 6 }));   // except this one
 ```
+
+The dataflow layer's `card()` is such a card, with `sideOf` already written for inputs and
+outputs.
 
 ## Placement and orientation
 
@@ -121,10 +127,10 @@ ports: () => [
 
 - **Angles** are degrees, clockwise as seen on screen: 0 points right, 90 points down. Node
   rotation counts quarter turns the same way.
-- Without `orientation`, a port faces outward from the body at its point, away from the nearest
-  edge of the outline.
-- Port snapping compares orientations: two ports may snap when the angle between them, the
-  smaller way round (0 to 180), is at least `minAngle`, 45 by default. Ports that face the same
+- Without `orientation`, a port faces out of the edge of the body's box nearest its point.
+- Port snapping (the view's `portSnapping` option, off by default) compares orientations: two
+  ports may snap when the angle between them, the smaller way round (0 to 180), is at least
+  `minAngle`, 45 by default. Ports that face the same
   way do not snap; opposite, perpendicular and diagonal pairs do. `minAngle: 0` lets all pairs snap.
 - **Defaults and sides assume a card-like body.** A port without a placement alternates left and
   right in model order, and the card's `sideOf` names `left`, `right`, `top` or `bottom`. For any
@@ -135,3 +141,5 @@ ports: () => [
 The ports of a node are an ordered list, and the order is part of the data. Cards spread the ports
 of a side in that order. The model has no query by side, because the side belongs to the geometry.
 To find the ports of a side, filter the node's ports with your own `sideOf`.
+
+Previous: [The layers](layers.md) | Next: [Applying it](applying-it.md)

@@ -2,8 +2,8 @@
 // exist, which node is wired to each input, and the values arriving there. Each one is
 // useSyncExternalStore over the model's change events: the model is the store.
 import type { GraphModel, NodeId } from "@paceholder/nodeeditor-js";
+import * as dataflow from "@paceholder/nodeeditor-js/dataflow";
 import { useRef, useSyncExternalStore } from "react";
-import { flowOf } from "../shared/dataflow-ports.js";
 
 /** Re-read `read` after every committed change; the result is kept while its key is equal. */
 function useModelValue<T>(
@@ -54,15 +54,12 @@ export function useWiredSources(
   node: NodeId,
 ): readonly WiredInput[] {
   return useModelValue(model, () => {
-    const inputs = model.reader
-      .portsOf(node)
-      .filter((p) => flowOf(p) === "input")
-      .map((p) => {
-        // The wire's other end, whichever end was drawn first.
-        const ends = model.reader.connectionsOfPort(p.id)[0]?.ends;
-        const other = ends?.[0].port === p.id ? ends[1] : ends?.[0];
-        return { label: p.label ?? "in", source: other?.node };
-      });
+    const inputs = dataflow.inputsOf(model.reader, node).map((p) => {
+      // The wire's output end, whichever end was drawn first.
+      const wire = model.reader.connectionsOfPort(p.id)[0];
+      const source = wire && dataflow.outputOf(model.reader, wire);
+      return { label: p.label ?? "in", source: source?.node };
+    });
     return {
       key: inputs.map((i) => `${i.label}:${i.source ?? ""}`).join(","),
       value: inputs,

@@ -7,7 +7,7 @@ import type {
   PortEdit,
   PortSpec,
 } from "@paceholder/nodeeditor-js";
-import { inputPort } from "../shared/dataflow-ports.js";
+import * as dataflow from "@paceholder/nodeeditor-js/dataflow";
 
 /** The card geometry's defaults: a 28-unit title bar, then 24 units per port row. */
 const TITLE_BAR = 28;
@@ -16,10 +16,8 @@ export const MIN_ENTRIES = 1;
 export const MAX_ENTRIES = 6;
 
 /** One Logger input. Unlike an ordinary input, it takes any number of connections. */
-export const entrySpec = (n: number): PortSpec => ({
-  ...inputPort("event", { label: `entry ${n}` }),
-  limit: "unlimited",
-});
+export const entrySpec = (n: number): PortSpec =>
+  dataflow.inputPort("event", { label: `entry ${n}`, limit: "unlimited" });
 
 /** A card tall enough for `rows` port rows, with a little room below. */
 export const heightFor = (rows: number) => TITLE_BAR + ROW * rows + 14;

@@ -27,12 +27,12 @@
 
 ## 4. Docs and demos
 
-- [ ] 4.1 Demos, bench fixtures and README move to signatures, explicit limits and placements; verify `npm run typecheck` and the demo gallery browser test
+- [x] 4.1 Demos, bench fixtures and README move to signatures, explicit limits and placements; verify `npm run typecheck` and the demo gallery browser test
 - [x] 4.2 Glossary (the port entry; the record table in `architecture.md` and the entry table in `AGENTS.md` follow), `format.md`, `geometry.md`, the model guides and `architecture.md`; verify the docs checks in `npm test`
-- [ ] 4.2b Move the five drafts in `docs/` of this change to `docs/concepts/` once the dataflow entry exists (the pages describe the library as it is), add the Previous and Next lines that `docs-structure.test.ts` requires, and link them from `docs/index.md` (layers, ports and connections, applying it, the rules of an app, design choices); verify the docs checks in `npm test`
+- [x] 4.2b Move the five drafts in `docs/` of this change to `docs/concepts/` once the dataflow entry exists (the pages describe the library as it is), add the Previous and Next lines that `docs-structure.test.ts` requires, and link them from `docs/index.md` (layers, ports and connections, applying it, the rules of an app, design choices); verify the docs checks in `npm test`
 
 - [x] 4.3 Update the settled decision in `openspec/config.yaml` and the scenarios of other specs that name input, output or a normal (card preset, port levelling and snapping, routing, duplicate); verify `openspec validate --specs --strict`
-- [ ] 4.4 Rebuild the demo `04-ports-and-rules` (its backend validator reads `proposal.to`, its rule joins undirected ports, its edits drop fields) and the snapping demo on signatures; keep the random calls of the benchmark fixture generator in the same order, so graphs stay comparable with the baseline; they are the check that the new terms are short and clear
+- [x] 4.4 Rebuild the demo `04-ports-and-rules` (its backend validator reads `proposal.to`, its rule joins undirected ports, its edits drop fields) and the snapping demo on signatures; keep the random calls of the benchmark fixture generator in the same order, so graphs stay comparable with the baseline; they are the check that the new terms are short and clear
 
 ## 5. Finish
 
