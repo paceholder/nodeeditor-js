@@ -87,7 +87,7 @@ A port MAY carry a signature: any JSON value chosen by the app, such as a string
 A port MAY carry a name: a non-empty string chosen by the app that names the port within its node, such as `plus` or `in1`. Two ports of one node SHALL NOT share a name, and a change that would give two of them the same name SHALL be rejected. A name is not an identity: the port keeps its ID when its name changes. The library SHALL offer a lookup of a node's port by name.
 
 #### Scenario: Find a pin by name
-- **WHEN** a node's ports have the keys `plus` and `minus` and the app looks up `minus`
+- **WHEN** a node's ports have the names `plus` and `minus` and the app looks up `minus`
 - **THEN** the lookup returns the port with that name
 
 #### Scenario: Duplicate name
