@@ -60,6 +60,12 @@ Because the ends carry no order, the library cannot know the input. Options:
 Until this is decided, `arrowhead: true` draws on the second end, which is the end drawn last. The
 dataflow docs say so.
 
+Leaning (owner): what a port means is up to the application. The library offers only a hook that says
+which end of a wire gets a look, as a function of the connection and the graph, and does not read
+signatures itself. The dataflow entry may offer such a function, as one example. `arrowhead` is a
+stopgap and goes away when decorations land, so that there is one way to draw an arrow. The same hook
+would serve other directional looks, such as dashes that run along a wire.
+
 ### 5. Where it is injected
 
 In the shelved design a decoration is a strategy object passed to the view's preset connection
