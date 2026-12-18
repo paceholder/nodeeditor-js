@@ -450,3 +450,50 @@ two). The commit stays fetchable after the merge.
 1. Can you run your schematic against that commit and tell us what breaks or looks wrong?
 2. Which interim do you prefer for the arrow on a signal wire: ordering the ends in your backend, your
    own connection painter, or waiting?
+
+## Consumer answers on the port model state and view controls (2026-12-18, evening)
+
+Short answer: merge it. We found no blocker. The check below is a type check and a read of the
+code, not yet a run of the schematic in a browser.
+
+### What we checked
+
+- Commit `014a5115`, built in a separate worktree. Typecheck and lint pass.
+- Node tests: 1976 of 1977 pass. One timeout in `src/react/ssr.test.ts` under load. It passes alone.
+- We built our schematic app against the package. It gives 17 type errors, all in our
+  `hostBridge.ts`: reads of `.from` and `.to` on `ConnectionRecord`, `VerdictProposal` and
+  `FragmentConnectionIntent`. They become `ends`. Nothing else broke at type level.
+- We did not run the browser suites, and we did not run our schematic in a browser.
+
+### Answers to the risky parts
+
+| # | Topic | Answer |
+|---|-------|--------|
+| 1 | Connection validator | Fine. It passes the pair on and treats both orders as one. We rename the reads to `ends`. |
+| 2 | Signatures at run time | Fine. The backend stays the authority. Our signatures change only through a pushed snapshot. |
+| 3 | `setPorts` replaces the port | Fine. We do not call it. |
+| 4 | Limits | We send `limit` on every port: 1 for a signal input, unlimited for the rest. |
+| 5 | Unique names | We must guarantee it. The backend does not enforce it today. It is our task (backlog row `adopt-canvas-port-model`). |
+| 6 | Snapping | Not tested yet. Keep 45 as default. We report after a real run. |
+| 7 | File format | No issue. We rebuild the snapshot on every load. |
+| 8 | Arrow | See below. |
+
+### Arrow on a signal wire
+
+We choose option 1: our backend orders the ends as `[output, input]`, and `arrowhead: true` then
+draws the arrow on the input. It is a small step and needs no painter of our own. We follow
+`consolidate-decorations` and can change later.
+
+### Questions on view controls and a minimap
+
+1. **`<ViewControls />`:** we do not use it yet, and we have no panel of our own. We will try yours
+   first and report what is missing.
+2. **Minimap:** yes, we would use one. Schematics get large. The draggable kind is the useful one: the
+   whole document with a frame that moves the main view. A passive minimap helps less.
+3. **Two views of one document:** none today. A preview next to the editor is possible later (for
+   example in a library browser). It is not a reason to design for it now.
+
+### Next steps on our side
+
+- Pin the package to the merged version, rename `from`/`to` to `ends`, and send `type`, `signature`,
+  `limit`, `orientation` and unique names. We report the snapping feel after that run.
