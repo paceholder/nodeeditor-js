@@ -1601,6 +1601,79 @@ always agree. App code that assembles its own view from building blocks adds it 
 `createResizeHandlePainter(source)`, or wires selection, probe and preview in one call with
 `createResizeHandles(deps)`.
 
+### Two views of one model, and the shared scene
+
+Two views can show one model, each with its own viewport, theme and selection. What differs
+between them is the transformation and the styling; the geometry (node bounds, port positions,
+wire paths and the spatial index) is the same, so it is built once. Mount the second view with
+`shareSceneWith` and it reads the first view's scene instead of building its own:
+
+```ts
+const left = mountView(leftElement, { model, geometry, painters });
+const right = mountView(rightElement, {
+  model,
+  shareSceneWith: left,   // same model; geometry, routes and z-order come from `left`
+  painters,               // its own painters, theme and input
+  theme: darkTheme,
+});
+```
+
+Selection is view information, not model information, so each view keeps its own and the
+selected nodes are drawn on top in that view only. Passing `geometry`, `routes` or `zOrder`
+together with `shareSceneWith` throws, as does a different model or a view that is already
+disposed. The scene lives until the last view using it is disposed. `demos/07-themes-and-views`
+mounts its second view this way.
+
+### The minimap
+
+A minimap is a small picture in a corner of the view that shows exactly the area the view
+shows, with the same shape and every node in the same relative place. It is a view option, not a
+second view, so it needs no registries and builds no data of its own:
+
+```ts
+const view = mountView(el, {
+  model, geometry, painters,
+  minimap: { placement: "bottom-right", width: 200, inset: 12 },
+});
+view.minimap.setPlacement("top-left");   // or "none"
+view.minimap.setVisible(false);          // keeps its corner
+view.minimap.setOptions({ placement: "top-left", width: 160 }); // replaces all options; false removes it
+```
+
+It paints from the view's own scene at the overview level: plain rectangles and wires, no
+titles, ports or node painters. It shows no selection or hover, takes no input (presses and the
+wheel pass through to the view), and a node being dragged stays at its old place in it until the
+drop. It paints only when the viewport, the size, the theme or the model changes. Its look
+follows the view's theme; `minimap.theme` overlays settings of the same kind for the minimap
+alone (a colour per node type, say), and the tokens `minimapFill` and `minimapStroke` colour its
+box. Keeping it clear of other things in the same corner is the app's business. A picture of the
+whole graph with a frame to drag is a different, larger design and is not built.
+
+### Smooth zoom and fit, and the controls panel
+
+The commands `view.zoomIn`, `view.zoomOut`, `view.fitAll` and `view.fitSelection` take
+`smooth: true`, and the viewport eases there over a few frames, zoom and centre together:
+
+```ts
+view.commands.run("view.zoomIn", { factor: 1.4, smooth: true });
+view.commands.run("view.fitAll", { smooth: true });
+```
+
+Quick presses add up (three presses end at 1.4 cubed), any other change of the viewport (a
+pan, the wheel, your own call) stops the movement where it is, and with reduced motion set in
+the system the viewport jumps. Without `smooth` the commands jump as before.
+
+`mountViewControls(view, options)` adds the ready-made panel of zoom in, zoom out, fit and
+lock in a corner of the view. Its options are `corner` (a corner or `"none"`, default
+`"bottom-left"`), `buttons` (set one to `false` to leave it out), `zoomStep` (default 1.4) and
+`labels`; the handle it returns has `setOptions` and `dispose`. The buttons are plain, with
+stable class names (`nodeeditor-controls__zoom-in` and so on), inline icons and no stylesheet.
+Zoom and fit run the commands above, so a button is disabled with the command's reason exactly
+when the command is unavailable, and they work while the view is locked; the lock button follows
+the view's `"lock"` event. An app that draws its own panel uses `createControlsController`
+from `view/advanced`, which holds all of this behaviour (the React `ViewControls` is a thin
+renderer of it). `demos/12-minimap` shows the minimap and the panel together.
+
 ### Render statistics
 
 ```ts
@@ -1628,6 +1701,7 @@ This section answers where to find working code.
 The demos in `demos/` are complete, runnable pages, one idea each; `npm run demo` serves
 them with live reload, and the site built from `main` is at
 <https://paceholder.github.io/nodeeditor-js/>. Demo 1 (`demos/01-first-graph`) is the
-smallest: a model, a view, a context menu and the undo history.
+smallest: a model, a view, a context menu and the undo history. Demo 12
+(`demos/12-minimap`) shows the minimap and the controls panel.
 
 Previous: [Using the model](using-the-model.md) | Next: [Theming](theming.md)
