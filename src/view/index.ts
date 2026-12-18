@@ -65,6 +65,12 @@ export type {
   ViewEventMap,
 } from "./interact/context-menu/context-menu-types.js";
 export type {
+  ControlsButtonName,
+  ControlsCorner,
+  ControlsIcon,
+  ControlsOptions,
+} from "./interact/controls/controls-controller.js";
+export type {
   DropEvent,
   DropItem,
   DropResult,
@@ -198,3 +204,10 @@ export type {
   ThemeTokens,
 } from "./render/theme/tokens.js";
 export { DEFAULT_THEME, mergeTheme } from "./render/theme/tokens.js";
+export type { ViewControlsHandle } from "./view-controls.js";
+export { mountViewControls } from "./view-controls.js";
+export type {
+  MinimapHandle,
+  MinimapOptions,
+  MinimapPlacement,
+} from "./view-types.js";

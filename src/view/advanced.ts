@@ -31,6 +31,18 @@ export type {
 } from "./interact/context-menu/context-menu-input.js";
 export { attachContextMenuInput } from "./interact/context-menu/context-menu-input.js";
 export type {
+  ControlsButtonState,
+  ControlsController,
+  ControlsState,
+  ControlsTarget,
+} from "./interact/controls/controls-controller.js";
+export {
+  CONTROLS_ICON_PATHS,
+  createControlsController,
+  DEFAULT_CONTROLS_LABELS,
+  DEFAULT_CONTROLS_ZOOM_STEP,
+} from "./interact/controls/controls-controller.js";
+export type {
   AutoPanDriver,
   AutoPanDriverDeps,
   AutoPanHost,

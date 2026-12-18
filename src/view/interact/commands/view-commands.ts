@@ -19,13 +19,18 @@ import {
   unionRects,
   type Viewport,
 } from "../../../core/index.js";
+import type { ViewportAnimator } from "../../platform/viewport-animator.js";
 import {
   ABSOLUTE_ZOOM_LIMITS,
   type ResolvedZoomLimits,
 } from "../../platform/zoom-limits.js";
 import type { ReadonlySelection } from "../selection/selection-model.js";
 import { type FitOptions, fitViewport, revealViewport } from "./view-fit.js";
-import { createZoomCommands, type ZoomCommands } from "./zoom-commands.js";
+import {
+  createZoomCommands,
+  type MotionOptions,
+  type ZoomCommands,
+} from "./zoom-commands.js";
 
 /** `changed: false` is the successful no-op (empty graph, nothing selected, already visible). */
 export type ViewCommandOutcome = Result<
@@ -46,11 +51,14 @@ export interface ViewCommandDeps {
   readonly options?: FitOptions;
   /** The view's zoom range for the zoom commands, read on each call. Default: absolute. */
   readonly zoomLimits?: () => ResolvedZoomLimits;
+  /** Present when the view can ease its viewport; without it `smooth` is ignored. */
+  readonly animator?: Pick<ViewportAnimator, "animateTo" | "target">;
 }
 
 export interface ViewCommands extends ZoomCommands {
-  fitAll(): ViewCommandOutcome;
-  fitSelection(): ViewCommandOutcome;
+  /** Fit all content; with `smooth` the viewport eases there. */
+  fitAll(motion?: MotionOptions): ViewCommandOutcome;
+  fitSelection(motion?: MotionOptions): ViewCommandOutcome;
   resetView(): ViewCommandOutcome;
   /** Pan, and zoom out if needed, so the node or connection is fully visible. */
   reveal(id: NodeId | ConnectionId): ViewCommandOutcome;
@@ -72,7 +80,7 @@ export function createViewCommands(deps: ViewCommandDeps): ViewCommands {
     return acc;
   }
 
-  function apply(next: Viewport): ViewCommandOutcome {
+  function apply(next: Viewport, motion?: MotionOptions): ViewCommandOutcome {
     const cur = deps.viewport.get();
     if (
       Math.abs(next.zoom - cur.zoom) < 1e-12 &&
@@ -81,11 +89,18 @@ export function createViewCommands(deps: ViewCommandDeps): ViewCommands {
     ) {
       return NOOP;
     }
+    if (motion?.smooth === true && deps.animator) {
+      deps.animator.animateTo(next);
+      return ok({ changed: true });
+    }
     const set = deps.viewport.set(next);
     return set.ok ? ok({ changed: true }) : set;
   }
 
-  function fitTo(bounds: Rect<"world"> | undefined): ViewCommandOutcome {
+  function fitTo(
+    bounds: Rect<"world"> | undefined,
+    motion?: MotionOptions,
+  ): ViewCommandOutcome {
     if (!bounds) return NOOP;
     const size = deps.size();
     if (size.width <= 0 || size.height <= 0) {
@@ -93,7 +108,7 @@ export function createViewCommands(deps: ViewCommandDeps): ViewCommands {
         rejectionOf("out-of-range", "View is not measurable (zero size)"),
       );
     }
-    return apply(fitViewport(bounds, size, deps.options));
+    return apply(fitViewport(bounds, size, deps.options), motion);
   }
 
   return {
@@ -101,16 +116,18 @@ export function createViewCommands(deps: ViewCommandDeps): ViewCommands {
       viewport: deps.viewport,
       size: deps.size,
       limits: deps.zoomLimits ?? (() => ABSOLUTE_ZOOM_LIMITS),
+      ...(deps.animator ? { animator: deps.animator } : {}),
     }),
-    fitAll: () =>
+    fitAll: (motion) =>
       fitTo(
         union([
           ...deps.reader.nodes().map((n) => n.id),
           ...deps.reader.connections().map((c) => c.id),
         ]),
+        motion,
       ),
-    fitSelection: () =>
-      fitTo(union(deps.selection.keys().map((k) => k.slice(2)))),
+    fitSelection: (motion) =>
+      fitTo(union(deps.selection.keys().map((k) => k.slice(2))), motion),
     resetView: () => apply({ zoom: 1, panX: 0, panY: 0 }),
     reveal(id) {
       const bounds = boundsOf(id);

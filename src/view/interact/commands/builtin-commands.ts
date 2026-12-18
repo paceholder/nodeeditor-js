@@ -197,9 +197,33 @@ function simple(
   };
 }
 
-/** Arguments of the zoom commands: the factor of one step, 1.25 by default. */
+/** A fit command: it takes `FitArgs`, so it can ease the viewport there. */
+function fitCommand(
+  id: string,
+  availability: (ctx: CommandContext) => Availability,
+  which: "fitAll" | "fitSelection",
+): EditorCommand<FitArgs | undefined> {
+  return {
+    id,
+    labelKey: `command.${id}`,
+    allowWhenLocked: true,
+    availability: (_args, ctx) => availability(ctx),
+    run: (args, { view }) => view[which]({ smooth: args?.smooth === true }),
+  };
+}
+
+/**
+ * Arguments of the zoom commands: the factor of one step, 1.25 by default, and `smooth` to
+ * ease towards the target (quick presses add up) instead of jumping.
+ */
 export interface ZoomArgs {
   readonly factor?: number;
+  readonly smooth?: boolean;
+}
+
+/** Arguments of the fit commands: `smooth` eases the viewport there instead of jumping. */
+export interface FitArgs {
+  readonly smooth?: boolean;
 }
 
 /**
@@ -227,7 +251,8 @@ function zoomCommand(
               ? "Already at the maximum zoom"
               : "Already at the minimum zoom",
           ),
-    run: (args, { view }) => view.zoomBy(factorOf(args)),
+    run: (args, { view }) =>
+      view.zoomBy(factorOf(args), { smooth: args?.smooth === true }),
   };
 }
 
@@ -271,21 +296,15 @@ export function registerBuiltinCommands(
   registry.register(modelEdit<void>(COMMAND_IDS.resetRoute, planResetRoute));
   registerTransformCommands(registry);
   registerGroupCommands(registry);
-  registry.register(
-    simple(
-      COMMAND_IDS.fitAll,
-      () => OK,
-      ({ view }) => view.fitAll(),
-    ),
-  );
+  registry.register(fitCommand(COMMAND_IDS.fitAll, () => OK, "fitAll"));
   registry.register(zoomCommand(COMMAND_IDS.zoomIn, 1));
   registry.register(zoomCommand(COMMAND_IDS.zoomOut, -1));
   registry.register(
-    simple(
+    fitCommand(
       COMMAND_IDS.fitSelection,
       ({ selection }) =>
         selection.size > 0 ? OK : refusal("Nothing is selected"),
-      ({ view }) => view.fitSelection(),
+      "fitSelection",
     ),
   );
   registry.register(

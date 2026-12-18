@@ -75,19 +75,24 @@ type Entry = keyof typeof ENTRIES;
  * `DropEvent`), the shapes of `view.dropTarget` and of the `"drop"` event.
  * Background patterns added one type name to view (`GridPattern`), the type of the theme's
  * `gridPattern` token, like `PortShape` for `portShape`.
+ * The minimap and the controls panel added nine names and one value to view: the minimap's
+ * options, handle and placement (`MinimapOptions`, `MinimapHandle`, `MinimapPlacement`), the
+ * plain panel (`mountViewControls`, `ViewControlsHandle`) and the types of its options
+ * (`ControlsOptions`, `ControlsCorner`, `ControlsButtonName`, `ControlsIcon`; the React
+ * component takes the same names from here). Advanced got eight names and four values for the controller every rendering of the panel shares (`createControlsController`, its state and target types, the icon paths, the default labels and zoom step).
  * The connection kind from the ports added one name and one value to core
  * (`kindFromSharedType`), the ready-made function for the default policy's `kindOf` option.
  */
 const MAX_NAMES: Record<Entry, number> = {
   core: 326,
-  view: 150,
-  advanced: 100,
+  view: 159,
+  advanced: 108,
   react: 26,
 };
 const MAX_VALUES: Record<Entry, number> = {
   core: 117,
-  view: 20,
-  advanced: 52,
+  view: 21,
+  advanced: 56,
   react: 16,
 };
 

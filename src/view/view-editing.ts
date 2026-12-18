@@ -105,6 +105,7 @@ import {
 import type { FrameClock } from "./platform/frame-scheduler.js";
 import { removedIds, type ViewModel } from "./platform/model-binding.js";
 import type { ViewRect } from "./platform/view-rect.js";
+import { createViewportAnimator } from "./platform/viewport-animator.js";
 import type { ViewportState } from "./platform/viewport-state.js";
 import type { ResolvedZoomLimits } from "./platform/zoom-limits.js";
 import type { InteractionLayer } from "./render/paint/interaction-layer.js";
@@ -226,6 +227,17 @@ export function attachEditing(deps: EditingDeps): Editing {
         )
       : undefined;
   const reader: GraphReader | undefined = model?.reader;
+  // Smooth zoom and fit ease the viewport on the view's own frame clock; with reduced
+  // motion the person asked for, they jump.
+  const animator = createViewportAnimator({
+    viewport: { get: viewport.get, set: viewport.set },
+    size: deps.size,
+    clock: deps.clock,
+    reducedMotion: () =>
+      deps.root.ownerDocument.defaultView?.matchMedia?.(
+        "(prefers-reduced-motion: reduce)",
+      ).matches === true,
+  });
   // Fit stays inside the view's zoom limits.
   const zoomLimits = (): { min: number; max: number } => ({
     min: deps.zoomLimits.min,
@@ -240,6 +252,7 @@ export function attachEditing(deps: EditingDeps): Editing {
           viewport: { get: viewport.get, set: viewport.set },
           size: deps.size,
           zoomLimits,
+          animator,
           options: {
             ...opts,
             minZoom: deps.zoomLimits.min,
@@ -255,6 +268,7 @@ export function attachEditing(deps: EditingDeps): Editing {
             viewport: { get: viewport.get, set: viewport.set },
             size: deps.size,
             limits: zoomLimits,
+            animator,
           }),
         };
   // The fit commands carry the zoom range they were built with: rebuilt when it changes.
@@ -594,6 +608,7 @@ export function attachEditing(deps: EditingDeps): Editing {
     fitAll: (opts) => fitWith(opts).fitAll(),
     interactionFollowsViewport: () => handles?.visible() === true,
     dispose() {
+      animator.dispose();
       for (const off of offs.splice(0)) off();
       menu.dispose();
       titleEditor?.dispose();
