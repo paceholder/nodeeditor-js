@@ -35,7 +35,7 @@ describe("versioned document", () => {
     const parsed = JSON.parse(saved.value);
     expect(Object.keys(parsed)).toEqual(["format", "version", "graph"]);
     expect(parsed.format).toBe("@paceholder/nodeeditor-js/document");
-    expect(parsed.version).toBe(2);
+    expect(parsed.version).toBe(1);
     expect(parsed.graph).toEqual(
       JSON.parse(JSON.stringify(exportSnapshot(model))),
     );
@@ -102,7 +102,7 @@ describe("payload codecs", () => {
     expect(saveDocument(loadedModel(), { codecs }).ok).toBe(false);
     const text = JSON.stringify({
       format: "@paceholder/nodeeditor-js/document",
-      version: 2,
+      version: 1,
       graph: sampleSnapshot(),
     });
     const model = makeTestModel();
@@ -157,7 +157,7 @@ describe("loading", () => {
     const before = JSON.stringify(exportSnapshot(model));
     const text = JSON.stringify({
       format: "@paceholder/nodeeditor-js/document",
-      version: 3,
+      version: 2,
       graph: {},
     });
     const r = loadDocument(model, text);
@@ -173,10 +173,10 @@ describe("loading", () => {
     };
     expect(code("{")).toBe("invalid-shape");
     expect(code("[]")).toBe("invalid-shape");
-    expect(code('{"format":"x","version":2}')).toBe("unsupported-format");
+    expect(code('{"format":"x","version":1}')).toBe("unsupported-format");
     expect(
       code(
-        '{"format":"@paceholder/nodeeditor-js/document","version":2,"graph":{},"x":1}',
+        '{"format":"@paceholder/nodeeditor-js/document","version":1,"graph":{},"x":1}',
       ),
     ).toBe("invalid-shape");
     expect(code("{}".padEnd(50, " "), { maxDocumentChars: 10 })).toBe(
@@ -202,41 +202,25 @@ describe("loading", () => {
     expect(second.ok && second.value).toBe(first.value);
   });
 
-  it("a version 1 document loads through a migration that app code registers, and its warnings are returned", () => {
+  it("applies a migration from the app from an older version and returns its warnings", () => {
     const text = JSON.stringify({
       format: "@paceholder/nodeeditor-js/document",
-      version: 1,
+      version: 0,
       legacy: sampleSnapshot(),
     });
     const model = makeTestModel();
     const r = loadDocument(model, text, {
       migrations: {
-        1: (doc) =>
+        0: (doc) =>
           ok({
-            doc: { format: doc.format, version: 2, graph: doc.legacy },
+            doc: { format: doc.format, version: 1, graph: doc.legacy },
             warnings: ["renamed legacy"],
           }),
       },
     });
     expect(r.ok && r.value.warnings).toEqual(["renamed legacy"]);
     expect(model.reader.nodes()).toHaveLength(2);
-  });
-
-  it("a version 1 document without a migration fails as an unsupported version and the model is unchanged", () => {
-    const model = loadedModel();
-    const before = JSON.stringify(exportSnapshot(model));
-    const text = JSON.stringify({
-      format: "@paceholder/nodeeditor-js/document",
-      version: 1,
-      graph: { ...sampleSnapshot(), version: 1 },
-    });
-    const r = loadDocument(model, text);
-    expect(!r.ok && r.rejection[0]).toMatchObject({
-      code: "unsupported-version",
-      path: "version",
-    });
-    expect(!r.ok && r.rejection[0]?.message).toMatch(/reads version 2/);
-    expect(JSON.stringify(exportSnapshot(model))).toBe(before);
+    expect(loadDocument(model, text).ok).toBe(false);
   });
 });
 
@@ -257,7 +241,7 @@ describe("no network access on open", () => {
     };
     const text = JSON.stringify({
       format: "@paceholder/nodeeditor-js/document",
-      version: 2,
+      version: 1,
       graph: input,
     });
     const model = makeTestModel();
@@ -278,7 +262,7 @@ describe("route in documents", () => {
     conns[0] = { ...conns[0], route };
     const saved = saveDocument(loadedModel(input));
     if (!saved.ok) throw new Error("save failed");
-    expect(JSON.parse(saved.value).version).toBe(2);
+    expect(JSON.parse(saved.value).version).toBe(1);
     const fresh = makeTestModel();
     expect(loadDocument(fresh, saved.value).ok).toBe(true);
     expect(fresh.reader.connections()[0]?.route).toEqual(route);

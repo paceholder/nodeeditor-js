@@ -33,7 +33,7 @@ describe("shape validation", () => {
     expect(errorsOf({ ...sampleSnapshot(), format: "other" })[0]?.code).toBe(
       "unsupported-format",
     );
-    const v = errorsOf({ ...sampleSnapshot(), version: 3 });
+    const v = errorsOf({ ...sampleSnapshot(), version: 2 });
     expect(v).toHaveLength(1);
     expect(v[0]?.code).toBe("unsupported-version");
   });
@@ -83,16 +83,6 @@ describe("shape validation", () => {
     expect(e[0]).toMatchObject({
       code: "invalid-shape",
       path: "nodes[0].extra",
-    });
-  });
-
-  it("old direction key: a port entry with direction fails at that port's direction path", () => {
-    const e = errorsOf(
-      withNode({ ports: [{ id: "p1", type: "k", direction: "input" }] }),
-    );
-    expect(e[0]).toMatchObject({
-      code: "invalid-shape",
-      path: "nodes[0].ports[0].direction",
     });
   });
 

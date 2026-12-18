@@ -58,8 +58,7 @@ function buildNode(
   const ports: PortInfo[] = [];
   const portSnapshots: PortSnapshot[] = [];
   for (let k = 0; k < portCount; k++) {
-    // The same random draws as before signatures replaced the port direction, so a seed
-    // still gives the same graph.
+    // Each port draws its flow in a fixed order, so a seed always gives the same graph.
     const flow: Flow = prng.chance(PLAIN_SHARE)
       ? undefined
       : prng.chance(0.5)
@@ -188,7 +187,7 @@ export function generateFixture(
 
   return {
     format: "@paceholder/nodeeditor-js/graph",
-    version: 2,
+    version: 1,
     idCounters: { c: connections.length, n: nodes.length, p: portCounter },
     nodes,
     connections,

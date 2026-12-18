@@ -732,7 +732,7 @@ if (loaded.ok) {
 // Snapshot: just the graph, as a plain object.
 const snapshot = exportSnapshot(model);
 snapshot.format;   // "@paceholder/nodeeditor-js/graph"
-snapshot.version;  // 2
+snapshot.version;  // 1
 loadSnapshot(fresh, snapshot);
 ```
 

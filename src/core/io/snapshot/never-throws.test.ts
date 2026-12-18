@@ -8,7 +8,7 @@ import { validateSnapshot } from "./validate.js";
 
 const graph = (payload: unknown = null) => ({
   format: "@paceholder/nodeeditor-js/graph",
-  version: 2,
+  version: 1,
   nodes: [
     {
       id: "n1",
@@ -47,7 +47,7 @@ describe("loading never throws", () => {
   it("an input whose property getter throws is reported, not thrown", () => {
     const evil = {
       format: "@paceholder/nodeeditor-js/graph",
-      version: 2,
+      version: 1,
       connections: [],
       get nodes(): unknown {
         return boom();
@@ -58,7 +58,7 @@ describe("loading never throws", () => {
     expect(loadSnapshot(loadedModel(), evil).ok).toBe(false);
     const fragment = {
       format: "@paceholder/nodeeditor-js/fragment",
-      version: 2,
+      version: 1,
       get external(): unknown {
         return boom();
       },
@@ -77,7 +77,7 @@ describe("loading never throws", () => {
     const fragment = parseFragmentValue(
       {
         format: "@paceholder/nodeeditor-js/fragment",
-        version: 2,
+        version: 1,
         fragment: graph(),
       },
       { codecs },

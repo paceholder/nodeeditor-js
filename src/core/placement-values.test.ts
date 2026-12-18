@@ -70,16 +70,16 @@ describe("placement values are checked", () => {
     ]);
   });
 
-  it("a placement carrying the old normal vector fails at its path as an unknown field", () => {
+  it("an unknown key in a placement fails at its path as an unknown field", () => {
     const result = loadSnapshot(
       setup([]),
-      withPlacement({ x: 1, y: 0.5, normal: { x: 1, y: 0 } }),
+      withPlacement({ x: 1, y: 0.5, bogus: 1 }),
     );
     expect(!result.ok && result.rejection.map((e) => e.path)).toEqual([
-      "nodes[0].ports[0].placement.normal",
+      "nodes[0].ports[0].placement.bogus",
     ]);
     expect(!result.ok && result.rejection[0]?.message).toMatch(
-      /Unknown field "normal"/,
+      /Unknown field "bogus"/,
     );
   });
 

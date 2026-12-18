@@ -9,7 +9,7 @@ import * as core from "./index.js";
 
 describe("core entry", () => {
   it("is importable in Node without browser globals", () => {
-    expect(core.FORMAT_VERSION).toBe(2);
+    expect(core.FORMAT_VERSION).toBe(1);
   });
 
   it("exports the default generator and ID helpers", () => {
@@ -72,7 +72,7 @@ describe("core entry", () => {
 
 describe("snapshot API on the core entry", () => {
   it("exposes the snapshot functions and constants", () => {
-    expect(core.FORMAT_VERSION).toBe(2);
+    expect(core.FORMAT_VERSION).toBe(1);
     for (const fn of [
       core.validateSnapshot,
       core.exportSnapshot,
@@ -97,7 +97,7 @@ describe("clipboard fragment API on the core entry", () => {
       expect(typeof fn).toBe("function");
     }
     expect(core.FRAGMENT_FORMAT).toBe("@paceholder/nodeeditor-js/fragment");
-    expect(core.FRAGMENT_VERSION).toBe(2);
+    expect(core.FRAGMENT_VERSION).toBe(1);
     const placement: core.Placement = { kind: "offset", by: { x: 1, y: 1 } };
     const excluded: core.ExcludedReference[] = [];
     const fragment: core.ClipboardFragment | undefined = undefined;

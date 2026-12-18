@@ -8,7 +8,7 @@ const junk = (count: number) =>
   Array.from({ length: count }, () => ({ junk: 1 }));
 const graph = (nodes: unknown[]) => ({
   format: "@paceholder/nodeeditor-js/graph",
-  version: 2,
+  version: 1,
   nodes,
   connections: [],
 });
@@ -32,7 +32,7 @@ describe("error lists are bounded", () => {
   it("fragments and document selections are bounded too", () => {
     const fragment = parseFragmentValue({
       format: "@paceholder/nodeeditor-js/fragment",
-      version: 2,
+      version: 1,
       fragment: graph(junk(1000)),
       external: junk(1000),
     });
@@ -43,7 +43,7 @@ describe("error lists are bounded", () => {
       model,
       JSON.stringify({
         format: "@paceholder/nodeeditor-js/document",
-        version: 2,
+        version: 1,
         graph: graph([]),
         selection,
       }),

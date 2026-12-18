@@ -136,12 +136,6 @@ describe("validate before replace: a refused push changes nothing", () => {
     expect(seen.events).toEqual([]);
   });
 
-  it("a version 1 snapshot pushed by the backend is refused as an unsupported version", () => {
-    const { adapter } = seeded();
-    const pushed = adapter.syncGraph({ ...backendSnapshot(), version: 1 });
-    expect(refusedAt(pushed)).toEqual(["unsupported-version@version"]);
-  });
-
   it("a node outside the world range and a connection with more than 256 route constraints are refused at their paths", () => {
     const { adapter } = seeded();
     const far = adapter.syncGraph(

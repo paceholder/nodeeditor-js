@@ -131,10 +131,10 @@ describe("paste validation", () => {
         kind: "paste",
         fragment: {
           format: "@paceholder/nodeeditor-js/fragment",
-          version: 2,
+          version: 1,
           fragment: {
             format: "@paceholder/nodeeditor-js/graph",
-            version: 2,
+            version: 1,
             nodes: [{}, {}],
           },
         },
