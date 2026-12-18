@@ -1601,6 +1601,45 @@ always agree. App code that assembles its own view from building blocks adds it 
 `createResizeHandlePainter(source)`, or wires selection, probe and preview in one call with
 `createResizeHandles(deps)`.
 
+### A second view of the same model: a minimap
+
+Two views can show one model, each with its own viewport, theme and selection. A minimap is
+the plain use of that: a small view with no input that shows what the main view shows, scaled
+down. Nothing in the library is special for it; `demos/12-minimap` is the complete page.
+
+```ts
+const small = mountView(smallElement, {
+  model,                       // the same model as the main view
+  geometry, painters,          // its own registries, with the same node types registered
+  input: false,                // nothing to press, drag or type into
+  // Never draw titles, ports or painters: plain rectangles and wires only.
+  theme: { lodOverviewBelow: 1000, lodHidePortsBelow: 1000 },
+});
+
+// Screen position is world position * zoom + pan, so a picture `scale` times smaller
+// (small width / main width) has the zoom and the pan multiplied by `scale`.
+const follow = () => {
+  const box = main.element.getBoundingClientRect();
+  const scale = smallElement.clientWidth / box.width;
+  smallElement.style.height = `${box.height * scale}px`; // the main view's shape
+  const { zoom, panX, panY } = main.viewport.get();
+  small.viewport.set({ zoom: zoom * scale, panX: panX * scale, panY: panY * scale });
+};
+main.on("viewport", follow);   // also call it when the main view is resized
+```
+
+The small view shows the same area from corner to corner, so its nodes sit where the main
+view's do. Raising its own detail thresholds changes only that view's drawing: the main view
+keeps the thresholds of its own theme. Leave them alone and the small view picks its detail
+by its zoom, which is small, so it shows cards without ports or titles when the main view is
+near fit and more as the main view zooms in. A node dragged in the main view moves in the small
+one when the drag ends, because a move preview belongs to the view that runs it, and the
+selection is separate unless the app copies it across with `selection` and its `"selection"`
+event. Something that fits the whole graph and shows the main view's area as a frame to drag is
+a different, larger design; it is not built. Today each view builds its own geometry data (bounds,
+port positions, wire paths and the spatial index), so a second view costs that twice; sharing one
+scene between the views of a model is planned.
+
 ### Render statistics
 
 ```ts
@@ -1628,6 +1667,7 @@ This section answers where to find working code.
 The demos in `demos/` are complete, runnable pages, one idea each; `npm run demo` serves
 them with live reload, and the site built from `main` is at
 <https://paceholder.github.io/nodeeditor-js/>. Demo 1 (`demos/01-first-graph`) is the
-smallest: a model, a view, a context menu and the undo history.
+smallest: a model, a view, a context menu and the undo history. Demo 12
+(`demos/12-minimap`) shows a second, input-free view that follows the main one.
 
 Previous: [Using the model](using-the-model.md) | Next: [Theming](theming.md)
