@@ -736,6 +736,8 @@ port of another node that comes within the radius, on both axes, and rings the p
 of two ports that may snap, measured the smaller way round (0 to 180, so -45 and 135 are 180
 apart). With the default 45, ports that face the same way do not snap, while opposite (180),
 perpendicular (90) and diagonal pairs (45 or 135 apart) do; `minAngle: 0` lets every pair snap.
+Any other value than a finite number from 0 to 180 throws a `RangeError` at mount or in
+`setToolOptions`.
 The decision uses the anchors' orientations in degrees after rotation and mirroring. A port without
 an orientation snaps with any, and levelling ignores `minAngle`. Otherwise every port of another
 node is a target, unless a node above its own covers it (that goes for

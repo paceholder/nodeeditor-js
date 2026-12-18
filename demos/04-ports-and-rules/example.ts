@@ -181,7 +181,7 @@ export function mount(root: HTMLElement): () => void {
     service.onVerdict = (text) => log.add("verdict", text);
   };
 
-  // 4. Looks. Port glyphs and theme overrides are chosen by the port's type key; the two
+  // 4. Looks. Port glyphs and theme overrides are chosen by the port's type; the two
   // kinds a sensor-to-controller link can have get their own connection painters.
   const geometry = createGeometryRegistry();
   const painters = createPainterRegistries();

@@ -8,7 +8,7 @@ import type { GroupStyleTokens, StyleTokens, ThemeTokens } from "./tokens.js";
 export type ResolvedStyle = Readonly<StyleTokens>;
 
 export interface StyleKey {
-  /** Node type, port type key, or connection kind. */
+  /** Node type, port type, or connection kind. */
   readonly type: string;
   readonly id: string;
 }

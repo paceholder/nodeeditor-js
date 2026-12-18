@@ -50,10 +50,28 @@ export function revalidate(
   }
 }
 
-/** A connection to check, and whether the patch moves an end of an existing one. */
+/**
+ * Why a stored connection whose port changed type or signature is no longer acceptable. The
+ * connection policy re-checks it, but a missing backend verdict does not refuse it: the
+ * backend judged the wire when it was made and is the authority, so it is not asked again.
+ */
+export function revalidateKept(
+  policy: ConnectionPolicy,
+  graph: GraphReader,
+  connection: ConnectionRecord,
+): Rejection | undefined {
+  const refused = revalidate(policy, graph, connection);
+  return refused?.code === "pending-validation" ? undefined : refused;
+}
+
+/**
+ * A connection to check, whether the patch moves an end of an existing one, and whether it
+ * is an existing one checked only because a port of it changed type or signature.
+ */
 interface Checked {
   readonly connection: ConnectionRecord;
   readonly reconnected: boolean;
+  readonly kept: boolean;
 }
 
 function connectionsToCheck(
@@ -61,8 +79,13 @@ function connectionsToCheck(
   ops: readonly PatchOp[],
 ): readonly Checked[] {
   const found = new Map<ConnectionId, Checked>();
-  const take = (c: ConnectionRecord | undefined, reconnected = false) => {
-    if (c && !found.has(c.id)) found.set(c.id, { connection: c, reconnected });
+  const take = (
+    c: ConnectionRecord | undefined,
+    reconnected = false,
+    kept = false,
+  ) => {
+    if (c && !found.has(c.id))
+      found.set(c.id, { connection: c, reconnected, kept });
   };
   for (const op of ops) {
     if (op.entity === "connection") {
@@ -74,7 +97,7 @@ function connectionsToCheck(
       op.op === "update" &&
       (op.fields.type || op.fields.signature)
     ) {
-      for (const c of staged.connectionsOfPort(op.id)) take(c);
+      for (const c of staged.connectionsOfPort(op.id)) take(c, false, true);
     }
   }
   return [...found.values()];
@@ -92,10 +115,11 @@ export function proposalsAwaitingVerdict(
   ops: readonly PatchOp[],
 ): readonly VerdictProposal[] {
   const waiting: VerdictProposal[] = [];
-  for (const { connection: c, reconnected } of connectionsToCheck(
+  for (const { connection: c, reconnected, kept } of connectionsToCheck(
     staged,
     ops,
   )) {
+    if (kept) continue;
     const outcome = policy.evaluate(
       {
         ends: c.ends,
@@ -126,7 +150,7 @@ export function createPolicyValidator(
   return {
     validate(staged, patch, context) {
       if (context.origin === "external") return undefined;
-      for (const { connection: c, reconnected } of connectionsToCheck(
+      for (const { connection: c, reconnected, kept } of connectionsToCheck(
         staged,
         patch.ops,
       )) {
@@ -134,7 +158,9 @@ export function createPolicyValidator(
         if (!refused) continue;
         const restoring =
           context.origin === "undo" || context.origin === "redo";
-        if (restoring && refused.code === "pending-validation") continue;
+        // A missing verdict never refuses a restored wire, nor a kept wire whose port changed.
+        if ((restoring || kept) && refused.code === "pending-validation")
+          continue;
         return refused;
       }
       return undefined;

@@ -121,6 +121,78 @@ describe("API enforcement", () => {
   });
 });
 
+describe("a connection's ends carry no order", () => {
+  it("swapping the ends moves no end: no connect or disconnect right is needed", () => {
+    const model = makeModel();
+    const src = make(model, "source");
+    const dst = make(model, "sink");
+    expect(model.connect(end(src), end(dst)).status).toBe("accepted");
+    const conn = firstConnection(model);
+    const ends = model.reader.getConnection(conn)?.ends;
+    if (!ends) throw new Error("no connection");
+    for (const id of [src.node, dst.node]) {
+      model.submit({
+        ops: [
+          {
+            op: "update",
+            entity: "node",
+            id,
+            fields: {
+              capabilities: { new: { connect: false, disconnect: false } },
+            },
+          },
+        ],
+      });
+    }
+    const swapped = [ends[1], ends[0]] as const;
+    const result = model.submit({
+      ops: [
+        {
+          op: "update",
+          entity: "connection",
+          id: conn,
+          fields: { ends: { old: ends, new: swapped } },
+        },
+      ],
+    });
+    expect(result.status).toBe("accepted");
+  });
+
+  it("moving one end of a swapped pair needs the rights of that end only", () => {
+    const model = makeModel();
+    const src = make(model, "source");
+    const dst = make(model, "sink");
+    const other = make(model, "sink");
+    expect(model.connect(end(src), end(dst)).status).toBe("accepted");
+    const conn = firstConnection(model);
+    const ends = model.reader.getConnection(conn)?.ends;
+    if (!ends) throw new Error("no connection");
+    model.submit({
+      ops: [
+        {
+          op: "update",
+          entity: "node",
+          id: src.node,
+          fields: {
+            capabilities: { new: { connect: false, disconnect: false } },
+          },
+        },
+      ],
+    });
+    const result = model.submit({
+      ops: [
+        {
+          op: "update",
+          entity: "connection",
+          id: conn,
+          fields: { ends: { old: ends, new: [end(other), ends[0]] } },
+        },
+      ],
+    });
+    expect(result.status).toBe("accepted");
+  });
+});
+
 describe("read-only", () => {
   it("denies every edit while reads still work", () => {
     const model = makeModel({ readOnly: true });

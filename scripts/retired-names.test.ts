@@ -22,9 +22,10 @@ const RETIRED = [
 
 /**
  * Port and connection names of format version 1: the port direction type and its rejection
- * code, a direction word on a port, a connection's two named ends and a placement's normal
- * vector. Words like an undo direction, a zoom direction or an anchor's normal stay, so the
- * patterns match only the old shapes. Built from pieces so this file has none.
+ * code, a direction word on a port, a connection's two named ends, a placement's normal
+ * vector, the old name of the port field `type` and the snapping option that `minAngle`
+ * `minAngle`). Words like an undo direction, a zoom direction or an anchor's normal stay, so
+ * the patterns match only the old shapes. Built from pieces so this file has none.
  */
 const RETIRED_PORT_SHAPES = [
   `\\b${"Port"}${"Direction"}\\b`,
@@ -34,15 +35,23 @@ const RETIRED_PORT_SHAPES = [
   `\\b(${"from"}|${"to"})"?\\s*:\\s*\\{\\s*"?node\\b`,
   `placement\\??\\.${"normal"}\\b`,
   `"${"normal"}"\\s*:\\s*\\{\\s*"x"`,
+  `\\b${"type"}${"Key"}\\b`,
+  `\\b${"direction"}s"?\\??\\s*:`,
 ].map((source) => new RegExp(source));
 
 /** History keeps the names it used: the changelog, archived changes and the archived baseline. */
 const HISTORY =
   /^(CHANGELOG\.md|docs\/archive\/|openspec\/changes\/(archive|rename-host-model|port-signature)\/)/;
 
-/** Files that name the old port and connection keys on purpose: the errors for them and their tests. */
+/**
+ * Files that name the old port and connection keys on purpose: the errors for them and their
+ * tests, and the main connection-policy spec, which keeps the old port field until the
+ * port-signature change is archived into it.
+ */
 const OLD_KEY_ERRORS = new Set([
   "docs/reference/format.md",
+  "openspec/specs/connection-policy/spec.md",
+  "src/core/io/snapshot/parse-entries.ts",
   "src/core/io/snapshot/format-version.test.ts",
   "src/core/io/snapshot/validate-shape.test.ts",
   "src/core/io/fragment/fragment-version.test.ts",
@@ -79,7 +88,7 @@ describe("retired names", () => {
     expect(found).toEqual([]);
   });
 
-  it("no tracked file outside the history uses the port direction, its rejection code, a connection's from and to, or a placement's normal", () => {
+  it("no tracked file outside the history uses the port direction, its rejection code, a connection's from and to, a placement's normal, the old port type field or the old snapping directions", () => {
     const found: string[] = [];
     for (const file of trackedOutsideHistory()) {
       if (OLD_KEY_ERRORS.has(file)) continue;

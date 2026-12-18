@@ -4,7 +4,7 @@
 import "./ports.css";
 
 export interface PortTypeRow {
-  /** The type key. */
+  /** The port type. */
   readonly key: string;
   /** How its ports are drawn and which way they point, for the row heading. */
   readonly side: string;
@@ -12,7 +12,7 @@ export interface PortTypeRow {
 
 /**
  * A table of port types against port types. `allowed(a, b)` decides each cell; the demo
- * passes the default policy's rule (equal type keys), so the table and the editor agree.
+ * passes the default policy's rule (equal types), so the table and the editor agree.
  */
 export function rulesTable(
   rows: readonly PortTypeRow[],

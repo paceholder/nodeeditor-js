@@ -6,7 +6,7 @@ import { applyOp } from "../../data/patch/apply-ops.js";
 import { valuesEqual } from "../../data/patch/equal.js";
 import { createStagedState } from "../../data/patch/stage.js";
 import type { PatchOp, PortFieldChanges } from "../../data/patch/types.js";
-import { revalidate } from "../policy/validator.js";
+import { revalidateKept } from "../policy/validator.js";
 import { portRecord } from "./create-node.js";
 import {
   present,
@@ -112,7 +112,7 @@ export const planSetPorts: PlannerFor<"setPorts"> = (command, ctx) => {
     if (op.op !== "update" || op.entity !== "port") continue;
     if (!op.fields.type && !op.fields.signature) continue;
     for (const c of reader.connectionsOfPort(op.id)) {
-      if (revalidate(ctx.policy, stage, c)) affected.add(c.id);
+      if (revalidateKept(ctx.policy, stage, c)) affected.add(c.id);
     }
   }
   if (affected.size > 0 && command.affected === "reject") {

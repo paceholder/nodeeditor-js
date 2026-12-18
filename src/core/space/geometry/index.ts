@@ -49,7 +49,7 @@ export {
 } from "./path-geometry.js";
 export type { Polyline } from "./polyline.js";
 export { polylinePath, polylineVertices } from "./polyline.js";
-export type { Orientation, Side } from "./port-layout.js";
+export type { CardLayout, Side } from "./port-layout.js";
 export type { CardOptions, CardSideOf } from "./presets/card-geometry.js";
 export { createCardGeometry } from "./presets/card-geometry.js";
 export type { ImageSymbolOptions } from "./presets/image-symbol-geometry.js";

@@ -75,6 +75,24 @@ function encodeNode(
   options: ExtractOptions,
 ): Result<NodeSnapshot> {
   const snapshot = nodeToSnapshot(node, reader.portsOf(node.id));
+  const signatureDepth = resolveLimits(options.limits).maxPayloadDepth;
+  for (const [i, port] of snapshot.ports.entries()) {
+    if (port.signature === undefined) continue;
+    const bad = checkJson(
+      port.signature,
+      `ports[${i}].signature`,
+      signatureDepth,
+    );
+    if (bad) {
+      return err(
+        rejectionOf(
+          bad.kind === "depth" ? "limit-exceeded" : "non-json-payload",
+          `Signature of port ${port.id} cannot be copied: ${bad.reason}`,
+          [node.id, port.id],
+        ),
+      );
+    }
+  }
   const codec = options.codecs?.get(node.type);
   if (codec) {
     const encoded = codec.encode(node.payload);

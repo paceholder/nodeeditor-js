@@ -208,6 +208,14 @@ describe("basic editing", () => {
     expect(pos()).toEqual({ x: 226, y: 165 });
   });
 
+  it("a smallest snapping angle outside 0 to 180 throws at once and changes nothing", async () => {
+    const { view } = await setup();
+    expect(() =>
+      view.setToolOptions({ portSnapping: { minAngle: 200 } }),
+    ).toThrow(RangeError);
+    expect(view.toolOptions().portSnapping).toBe(false);
+  });
+
   it("the off snapping mode stops pointer snapping and keeps the grid step (snapping mode)", async () => {
     const { model, view, byTitle, pointer } = await setup();
     const pos = () => model.reader.getNode(byTitle("Pump").id)?.position;

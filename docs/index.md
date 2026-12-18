@@ -46,7 +46,7 @@ It edits and draws graphs. It does not give them a meaning:
 - It does not run a graph as a workflow.
 - It does not carry values along connections.
 - It does not schedule or order work between nodes.
-- It knows nothing about units; a port's type key is only a string the policy compares.
+- It knows nothing about units; a port's type is only a string the policy compares.
 - It has no nested graphs: a group is a frame around nodes, not a graph inside a node.
 
 ## Touch and pen

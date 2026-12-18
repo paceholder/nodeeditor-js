@@ -99,7 +99,8 @@ To decide from the ports which ones may meet, give it `compatible(first, second)
 receives the two port records and returns `true`, or the reason they may not meet. It
 replaces the equal-type check (so it checks the type itself when that matters); the other
 checks still apply. A reason becomes a rejection with the code `incompatible` and the reason
-as its message. The user may drag from either port, so the function must give the same
+as its message. Only `true` accepts: any other answer, `false` included, rejects with the
+message "These ports do not fit". The user may drag from either port, so the function must give the same
 answer for both orders, and it runs while the pointer moves, so it must be pure and fast.
 
 ```ts
@@ -338,9 +339,14 @@ model.connect(first, second);               // now accepted, or rejected with th
   first connection that lacks an answer even when a later one would be refused outright. The
   refusal shows once the answers are in and the command is repeated.
 - **Freshness.** An answer stays current while only other parts of the graph change. A change
-  that touches one of its ports or their nodes makes it stale. A late answer for a stale
-  request is dropped and asked for once more if the caller still wants it; a second time it
-  is refused with `validator-stale`.
+  that touches one of its ports or their nodes makes it stale, after that change commits. A
+  late answer for a stale request is dropped and asked for once more if the caller still wants
+  it; a second time it is refused with `validator-stale`.
+- **A signature change keeps the backend's answer.** When a port's type or signature changes
+  locally, the connection policy (with your `compatible`) re-checks the port's connections at
+  commit and the change is refused or previewed like a type change. The backend is not asked
+  again about those connections, and a missing answer does not refuse them: the backend judged
+  them when they were made and is the authority, as for a pushed snapshot.
 - **Failures.** A validator that throws, answers something that is not a verdict, or
   exceeds `timeoutMs` produces a rejection coded `validator-failed` or `validator-timeout`.
   A gesture keeps showing it while it runs; the next gesture asks again.

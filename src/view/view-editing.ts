@@ -283,6 +283,8 @@ export function attachEditing(deps: EditingDeps): Editing {
   // Group title editing: the built-in field, or an event for an app editor.
   let toolOptions: ToolOptionsInput =
     (deps.input !== false && deps.input?.toolOptions) || {};
+  // Resolve once now, so misused options throw at mount rather than in a gesture.
+  resolveToolOptions(toolOptions);
   const titleEditor: GroupTitleEditor | undefined =
     editable && reader && scene && deps.input !== false
       ? createGroupTitleEditor({
@@ -602,7 +604,9 @@ export function attachEditing(deps: EditingDeps): Editing {
     setConnectionChooser: (chooser) => choices?.setChooser(chooser),
     toolOptions: () => resolveToolOptions(toolOptions),
     setToolOptions(patch, opts) {
-      toolOptions = opts?.replace ? { ...patch } : { ...toolOptions, ...patch };
+      const next = opts?.replace ? { ...patch } : { ...toolOptions, ...patch };
+      resolveToolOptions(next); // throws for misuse before anything changes
+      toolOptions = next;
       grips?.optionsChanged();
     },
     fitAll: (opts) => fitWith(opts).fitAll(),

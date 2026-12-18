@@ -127,7 +127,7 @@ function withPort(geometry: NodeGeometry) {
       ],
     });
   const anchorX = () => scene.node(nodeId("a"))?.anchors[0]?.position.x;
-  return { scene, resign, anchorX };
+  return { model, scene, resign, anchorX };
 }
 
 describe("a signature change rebuilds the node's geometry", () => {
@@ -164,5 +164,54 @@ describe("a signature change rebuilds the node's geometry", () => {
     const before = anchorX();
     resign();
     expect(anchorX()).toBe(before);
+  });
+});
+
+describe("a change of any port field a placement rule reads rebuilds the node's geometry", () => {
+  const ruleReading = (
+    read: (p: { type: string; name?: string; label?: string }) => boolean,
+  ) => createCardGeometry({ sideOf: (p) => (read(p) ? "left" : "right") });
+
+  for (const [field, rule, edit] of [
+    ["type", ruleReading((p) => p.type === "a"), { type: "b" }],
+    ["name", ruleReading((p) => p.name === undefined), { name: "x" }],
+    ["label", ruleReading((p) => p.label === undefined), { label: "X" }],
+  ] as const) {
+    it(`a sideOf that reads the ${field} re-places the port after setPorts changes it`, () => {
+      const { model, anchorX } = withPort(rule);
+      expect(
+        model.setPorts(
+          nodeId("a"),
+          [{ id: portId("p"), type: "a", signature: "in" }],
+          "reject",
+        ).status,
+      ).toBe("accepted");
+      const before = anchorX() ?? 0;
+      expect(before).toBeLessThan(0);
+      expect(
+        model.setPorts(
+          nodeId("a"),
+          [{ id: portId("p"), type: "a", signature: "in", ...edit }],
+          "reject",
+        ).status,
+      ).toBe("accepted");
+      expect(anchorX()).toBe(-before);
+    });
+  }
+
+  it("a limit change does not rebuild the geometry", () => {
+    const { model, scene } = withPort(ruleReading(() => true));
+    const before = scene.stats().nodeRebuilds;
+    model.submit({
+      ops: [
+        {
+          op: "update",
+          entity: "port",
+          id: portId("p"),
+          fields: { limit: { new: 2 } },
+        },
+      ],
+    });
+    expect(scene.stats().nodeRebuilds).toBe(before);
   });
 });

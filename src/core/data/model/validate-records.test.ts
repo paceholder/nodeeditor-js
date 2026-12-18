@@ -165,7 +165,7 @@ describe("never throws", () => {
 });
 
 describe("structural versus application validity", () => {
-  it("does not judge application rules such as type keys", () => {
+  it("does not judge application rules such as an empty port type", () => {
     expect(validatePortRecord(port({ type: "" })).ok).toBe(true);
   });
 });

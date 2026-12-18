@@ -22,7 +22,7 @@ import {
 } from "../node-geometry.js";
 import {
   anchorFromPlacement,
-  type Orientation,
+  type CardLayout,
   pointOnSide,
   type Side,
   sideAnchor,
@@ -40,7 +40,7 @@ import { bodyOf } from "./image-symbol-geometry.js";
 export type CardSideOf = (port: PortRecord, index: number) => Side | undefined;
 
 export interface CardOptions {
-  readonly layout?: Orientation;
+  readonly layout?: CardLayout;
   readonly titleHeight?: number;
   readonly rowPitch?: number;
   readonly labelMargin?: number;

@@ -145,8 +145,21 @@ export type ToolOptionsInput = Partial<
   readonly portSnapping?: Partial<PortSnappingOptions> | false;
 };
 
+/**
+ * Fill in the defaults. Throws a `RangeError` for a `portSnapping.minAngle` that is not a
+ * finite number from 0 to 180 (programmer misuse, like unusable zoom limits).
+ */
 export function resolveToolOptions(over: ToolOptionsInput = {}): ToolOptions {
   const { groups, reconnect, portSnapping, ...rest } = over;
+  const minAngle = portSnapping ? portSnapping.minAngle : undefined;
+  if (
+    minAngle !== undefined &&
+    !(Number.isFinite(minAngle) && minAngle >= 0 && minAngle <= 180)
+  ) {
+    throw new RangeError(
+      `Invalid portSnapping.minAngle: ${minAngle} (a number from 0 to 180)`,
+    );
+  }
   return {
     ...DEFAULT_TOOL_OPTIONS,
     ...rest,

@@ -25,7 +25,7 @@ new need would not either.
 - **BREAKING** A port created without a limit is unlimited.
 - The default connection policy keeps the generic checks: different ports, equal types, no
   self-loop, no duplicate in either order, attachment limits, with the two existing switches.
-  A new option `compatible(from, to)` decides whether two ports may meet, from both port records;
+  A new option `compatible(first, second)` decides whether two ports may meet, from both port records;
   when given, it replaces the equal-type check. Its reason becomes the rejection message,
   under one generic code `incompatible`. `direction-mismatch` goes away.
 - **BREAKING** A connection has two ends, `ends: [first, second]`, in the order drawn. The order

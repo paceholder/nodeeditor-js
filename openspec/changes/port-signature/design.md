@@ -50,7 +50,7 @@ semantics only and never moves or computes data.
   library does read; the composite spec then refines this plain case. Nothing is renamed.
 - **`type` stays.** The library reads it (default match, port glyph and style, wire kind). If an
   app also puts a type inside the signature, that copy is the app's.
-- **`compatible(from, to)` replaces the type check.** Ports with different types must be able
+- **`compatible(first, second)` replaces the type check.** Ports with different types must be able
   to meet, such as a reduced port and a full one. The other generic checks stay: different ports,
   no self-loop, no duplicate in either order, limits. Self-loops and parallel wires stay off by
   default. A rejection has the code `incompatible` and the app's reason as its message.
@@ -69,7 +69,8 @@ semantics only and never moves or computes data.
   with wider needs writes its own geometry, as before.
 - **A signature change rebuilds the node's geometry**, like a placement change, so a rule that
   reads the signature takes effect at once. The scene rebuilds a node only for the port fields it
-  knows, so `signature` joins the list.
+  knows; since `sideOf` and `typePlacement` receive the whole port, the list is every field they
+  may read: `type`, `name`, `label`, `signature` and `placement` (not `limit`).
 - **The default look.** Without a placement or a rule, ports alternate left and right in model
   order. A node with one input listed first and one output looks as before. A node whose output is
   listed first, a node with only outputs, and a node with several inputs do not: the ports

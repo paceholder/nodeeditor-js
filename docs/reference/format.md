@@ -300,6 +300,11 @@ with `unsupported-version`, and for an older one the message says that a migrati
 needed. A migration is code the app passes in; code or expressions inside a document are
 never executed.
 
+When you migrate version 1 by hand, mind two changes of meaning. Dropping `direction` makes the
+former inputs unlimited, so give them `limit: 1` if they should keep one wire. And under a
+policy with `compatible`, a type mismatch is rejected with the code `incompatible`, not
+`type-mismatch`.
+
 ## 8. Snapshot diff
 
 This section answers how the patch between a model and a snapshot is computed.

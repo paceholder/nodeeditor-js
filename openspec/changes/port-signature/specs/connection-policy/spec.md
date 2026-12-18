@@ -16,7 +16,7 @@ The default connection policy SHALL accept a connection between two different po
 - **THEN** it is rejected as a duplicate
 
 ### Requirement: App compatibility function
-The default policy SHALL accept an optional function `compatible(from, to)`, called with the two port records in the order proposed, that answers whether the ports may meet and, when they may not, why. When it is given, it SHALL replace the check for equal types; the other generic checks SHALL still apply. A rejection SHALL carry the code `incompatible` and the reason as its message.
+The default policy SHALL accept an optional function `compatible(first, second)`, called with the two port records in the order proposed, that answers whether the ports may meet and, when they may not, why. When it is given, it SHALL replace the check for equal types; the other generic checks SHALL still apply. A rejection SHALL carry the code `incompatible` and the reason as its message. Only the answer `true` SHALL accept: any other answer (such as `false` from a plain-JavaScript app) SHALL reject with the code `incompatible`, with the answer as the message when it is a non-empty string and otherwise the message "These ports do not fit".
 
 #### Scenario: Different types accepted
 - **WHEN** the function accepts a `fluid-heat` port with a `fluid-heat-reduced` port that shares its flow and energy members
@@ -29,6 +29,10 @@ The default policy SHALL accept an optional function `compatible(from, to)`, cal
 #### Scenario: Other checks remain
 - **WHEN** the function accepts two ports and one of them has reached its attachment limit
 - **THEN** the proposal is rejected with an exhausted-capacity reason
+
+#### Scenario: Only true accepts
+- **WHEN** the function answers `false`, an empty string or any other value that is not `true` or a non-empty string
+- **THEN** the proposal is rejected with the code `incompatible` and the message "These ports do not fit"
 
 ### Requirement: The compatibility function is symmetric, pure and fast
 The compatibility function SHALL give the same answer for two ports in either order, because the user may drag from either port and revalidation uses the stored order. It SHALL be pure and fast, because the connect gesture calls it for candidate ports while the pointer moves and commit revalidation calls it again.
@@ -49,7 +53,7 @@ A connection SHALL join two ends, each a node and a port, stored as `ends` in th
 - **THEN** both models consider the connections equivalent for duplicate detection and policy checks
 
 ### Requirement: Refusal reasons name ports and nodes in words
-The default policy's rejection messages SHALL name a port by its label and the node it belongs to by its title, so the connect preview can show them to people. A port without a label SHALL fall back to its ID and a node without a title to its type. Rejection codes and the entity IDs SHALL be stable.
+The default policy's rejection messages SHALL name a port by its label, else by its name, else by its ID, and the node it belongs to by its title, else by its type, so the connect preview can show them to people. Rejection codes and the entity IDs SHALL be stable.
 
 #### Scenario: Full port
 - **WHEN** a port is dragged to the port labelled `in` of a node titled `Mixer` that already has its one connection
@@ -58,6 +62,10 @@ The default policy's rejection messages SHALL name a port by its label and the n
 #### Scenario: Type mismatch
 - **WHEN** a port labelled `a` of `Mixer` is dragged to a port labelled `in` of `Output` with another type
 - **THEN** the message names both ports and both nodes in words
+
+#### Scenario: Name before ID
+- **WHEN** the full port has no label but the name `gain`
+- **THEN** the message names it `gain`, not its ID
 
 ## MODIFIED Requirements
 
@@ -158,7 +166,7 @@ A connection's identity SHALL be independent of its path, paint style, labels an
 - **THEN** it keeps the same ID and ends and no remove/add pair appears in the patch
 
 ### Requirement: Commit-time revalidation
-A connection SHALL be revalidated at commit against current entity revisions and permissions. A preview accepted earlier SHALL NOT guarantee acceptance at commit. Commit revalidation SHALL be synchronous and use the verdict cache; a proposal whose current verdict is missing or pending at commit SHALL be rejected with the pending-validation reason, except for undo and redo, which restore a state that was accepted before and SHALL NOT be rejected for a missing verdict (a cached rejection still applies).
+A connection SHALL be revalidated at commit against current entity revisions and permissions. A preview accepted earlier SHALL NOT guarantee acceptance at commit. Commit revalidation SHALL be synchronous and use the verdict cache; a proposal whose current verdict is missing or pending at commit SHALL be rejected with the pending-validation reason, except for undo and redo, which restore a state that was accepted before and SHALL NOT be rejected for a missing verdict (a cached rejection still applies), and except for an existing connection that is re-checked only because one of its ports changed type or signature: the backend judged it when it was made, so a missing verdict SHALL NOT refuse it and the validator SHALL NOT be asked again.
 
 #### Scenario: Target filled during gesture
 - **WHEN** a target port reaches its limit through another edit after the preview showed it compatible
@@ -176,6 +184,10 @@ A connection SHALL be revalidated at commit against current entity revisions and
 - **WHEN** a deleted connection is restored by undo after its cache entry was evicted
 - **THEN** the undo is not rejected for the missing verdict
 
+#### Scenario: Port change keeps the backend's verdict
+- **WHEN** a port of a connection the backend accepted changes its signature to a value the policy still accepts
+- **THEN** the change is accepted, the connection stays and the validator is not asked again
+
 ## REMOVED Requirements
 
 ### Requirement: Refusal reasons in words
@@ -183,8 +195,8 @@ A connection SHALL be revalidated at commit against current entity revisions and
 **Migration**: None; the behaviour is the same.
 
 ### Requirement: Default directed preset
-**Reason**: Output-to-input matching is dataflow meaning; the library ships none for now and the core has no input or output.
-**Migration**: An app that wants it writes a signature for its ports and a `compatible` function.
+**Reason**: Output-to-input matching is dataflow meaning. The general policy has no direction rule and the core has no input or output; the optional dataflow entry (change `add-dataflow-entry`) provides the output-to-input rule.
+**Migration**: Use the dataflow entry's rule as the default policy's `compatible` option, or write a signature for the ports and an own `compatible` function.
 
 ### Requirement: Default undirected preset
 **Reason**: With no direction in the core, what this preset described is the generic default policy.

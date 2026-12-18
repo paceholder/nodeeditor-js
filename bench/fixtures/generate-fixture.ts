@@ -5,7 +5,7 @@
  *
  * Layout: nodes on a jittered grid, row by row. Image-symbol nodes (3-5 ports, random
  * quarter-turn rotation and mirroring) and cards (2-6 ports) share one mix of plain ports
- * and ports whose signature names an input or output flow, over four type keys. A flow
+ * and ports whose signature names an input or output flow, over four port types. A flow
  * pair is joined output to input, as a dataflow app would. Connections mostly join nearby cells; a small
  * fraction join random cells so some paths cross the viewport with both ends off-screen.
  */

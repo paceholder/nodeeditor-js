@@ -4,7 +4,8 @@
  * version 1 refused unless app code registers a migration.
  */
 import { describe, expect, it } from "vitest";
-import { loadDocument } from "./document.js";
+import { createGraphModel, createNodeTypeRegistry } from "../../index.js";
+import { loadDocument, saveDocument } from "./document.js";
 import { exportSnapshot } from "./export.js";
 import { loadSnapshot } from "./load.js";
 import { loadedModel, makeTestModel, sampleSnapshot } from "./test-kit.js";
@@ -173,5 +174,27 @@ describe("Signatures and old documents are checked on load", () => {
       path: "version",
     });
     expect(errors[0]?.message).toMatch(/reads version 2.*migration/);
+  });
+});
+
+describe("A signature that is too deep is refused when saving too", () => {
+  it("saving a model whose signature is nested deeper than the limit fails at that signature's path", () => {
+    const registry = createNodeTypeRegistry();
+    registry.register({
+      type: "pipe",
+      label: "Pipe",
+      defaultSize: { width: 40, height: 20 },
+      ports: () => [{ type: "k", signature: nested(80) as never }],
+    });
+    const model = createGraphModel({ registry });
+    model.createNode("pipe", { x: 0, y: 0 });
+    const saved = saveDocument(model);
+    expect(!saved.ok && saved.rejection[0]?.code).toBe("limit-exceeded");
+    expect(
+      !saved.ok &&
+        saved.rejection[0]?.path.startsWith(
+          "graph.nodes[0].ports[0].signature",
+        ),
+    ).toBe(true);
   });
 });

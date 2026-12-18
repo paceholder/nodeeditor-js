@@ -91,6 +91,24 @@ function encodePayloads(
     }
     return node;
   });
+  for (const [i, node] of snapshot.nodes.entries()) {
+    for (const [j, port] of node.ports.entries()) {
+      if (port.signature === undefined) continue;
+      const problem = checkJson(
+        port.signature,
+        `nodes[${i}].ports[${j}].signature`,
+        depth,
+      );
+      if (problem) {
+        errors.add(
+          problem.kind === "depth" ? "limit-exceeded" : "non-json-payload",
+          `Signature of port ${port.id} cannot be saved: ${problem.reason}`,
+          problem.path,
+          [port.id],
+        );
+      }
+    }
+  }
   return errors.count() > 0 ? err(errors.report()) : ok({ ...snapshot, nodes });
 }
 

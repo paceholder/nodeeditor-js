@@ -1,7 +1,7 @@
 ## MODIFIED Requirements
 
 ### Requirement: Port snapping targets
-The option `minAngle` SHALL be the smallest angle, in degrees, between the orientations of two ports that may snap; its default is 45 and the value 0 lets every pair snap. The angle SHALL be the smaller of the two ways round, from 0 to 180, so 135 and -45 are 180 apart. A port without an orientation SHALL pair with any. The connection policy SHALL NOT be asked. The nearest allowed pair SHALL win, ties broken by port ID, and be kept within the snapping distance plus a hysteresis margin. Ports of the moved nodes SHALL NOT be targets.
+The option `minAngle` SHALL be the smallest angle, in degrees, between the orientations of two ports that may snap; its default is 45 and the value 0 lets every pair snap. The angle SHALL be the smaller of the two ways round, from 0 to 180, so 135 and -45 are 180 apart. A port without an orientation SHALL pair with any. The connection policy SHALL NOT be asked. The nearest allowed pair SHALL win, ties broken by port ID, and be kept within the snapping distance plus a hysteresis margin. Ports of the moved nodes SHALL NOT be targets. A `minAngle` that is not a finite number from 0 to 180 is programmer misuse and SHALL throw when the options are given.
 
 #### Scenario: Any port is a target
 - **WHEN** the nearest port is one the connection policy would refuse to connect
@@ -14,6 +14,10 @@ The option `minAngle` SHALL be the smallest angle, in degrees, between the orien
 #### Scenario: The set is changed
 - **WHEN** the app sets `minAngle` to 0 and drags a right-hand port onto another right-hand port
 - **THEN** the two ports snap together
+
+#### Scenario: Angle out of range
+- **WHEN** the app sets `minAngle` to 200, a negative number or a value that is not a finite number
+- **THEN** setting the options throws and the options in force stay as they were
 
 #### Scenario: Perpendicular ports
 - **WHEN** a node's top port is dragged to within the snapping distance of another node's left-hand port
