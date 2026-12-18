@@ -11,7 +11,9 @@ import {
   createRouteRegistry,
   DEFAULT_VIEWPORT,
   nodeId,
+  portId,
   rejectionOf,
+  worldToViewport,
 } from "../core/index.js";
 import { isEditable } from "./interact/commands/editable-model.js";
 import { createDropTarget } from "./interact/drop-target/drop-target.js";
@@ -38,7 +40,7 @@ import { bindModel, type ModelBinding } from "./platform/model-binding.js";
 import { mergePendingState, pendingStateOf } from "./platform/pending-state.js";
 import { createStatsRecorder } from "./platform/render-stats.js";
 import { rethrowLater } from "./platform/rethrow-later.js";
-import { clientRectOf, type ViewRect } from "./platform/view-rect.js";
+import { clientRectOf, type ViewRect, viewRect } from "./platform/view-rect.js";
 import { createViewportNotifier } from "./platform/viewport-notify.js";
 import { createViewportState } from "./platform/viewport-state.js";
 import { createZoomLimits } from "./platform/zoom-limits.js";
@@ -327,6 +329,24 @@ export function mountView(
     return clientRectOf(body, viewport.get(), metrics.clientRect());
   };
 
+  // The bounding square of a port's capture circle: the radius is in CSS pixels, so the square
+  // keeps its size at every zoom.
+  const handlePortRect = (node: string, port: string): ViewRect | undefined => {
+    const anchor = scene
+      ?.node(nodeId(node))
+      ?.anchors.find((a) => a.portId === portId(port));
+    if (!anchor || !metrics.isMeasurable()) return undefined;
+    const at = worldToViewport(viewport.get(), anchor.position);
+    const origin = metrics.clientRect();
+    const r = anchor.captureRadiusPx;
+    return viewRect(
+      origin.left + at.x - r,
+      origin.top + at.y - r,
+      2 * r,
+      2 * r,
+    );
+  };
+
   const editing: Editing = attachEditing({
     root: stack.root,
     overlay: stack.overlay,
@@ -340,6 +360,7 @@ export function mountView(
     interaction,
     clock,
     nodeRect: (id) => handleNodeRect(id),
+    portRect: handlePortRect,
     clientRect: (bounds) =>
       metrics.isMeasurable()
         ? clientRectOf(bounds, viewport.get(), metrics.clientRect())
@@ -503,6 +524,7 @@ export function mountView(
     },
     clientToWorld: viewport.clientToWorld,
     nodeRect: handleNodeRect,
+    portRect: handlePortRect,
     hover: { get: editing.hover },
     get locked() {
       return editing.locked();

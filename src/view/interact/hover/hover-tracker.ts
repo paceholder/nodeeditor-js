@@ -19,6 +19,8 @@ export interface HoverTrackerDeps {
     clientY: number,
   ) => readonly HitCandidate[];
   readonly nodeRect: (id: string) => ViewRect | undefined;
+  /** The pickable square of a port in client pixels; undefined while it cannot be measured. */
+  readonly portRect: (node: string, port: string) => ViewRect | undefined;
   /** True while a gesture (drag, marquee, pan, connection drag) is in flight. */
   readonly gesture: () => boolean;
   readonly clock: FrameClock;
@@ -98,7 +100,12 @@ export function createHoverTracker(deps: HoverTrackerDeps): HoverTracker {
 
   function report(next: HoverTarget | null): void {
     current = next;
-    const rect = next?.kind === "node" ? deps.nodeRect(next.node) : undefined;
+    const rect =
+      next?.kind === "node"
+        ? deps.nodeRect(next.node)
+        : next?.kind === "port"
+          ? deps.portRect(next.node, next.port)
+          : undefined;
     deps.emit({ target: next, ...(rect ? { rect } : {}) });
   }
 

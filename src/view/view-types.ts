@@ -5,6 +5,7 @@ import type {
   NodeId,
   PickOptions,
   Point,
+  PortId,
   Rejection,
   Result,
   RouteRegistry,
@@ -180,6 +181,13 @@ export interface ViewHandle {
    * or while the container is not measurable.
    */
   nodeRect(id: NodeId): ViewRect | undefined;
+  /**
+   * The bounding square of a port's capture circle on screen, in client coordinates: centred
+   * on the anchor, the capture radius on each side, the same size at every zoom. It answers at
+   * any zoom, also while ports are hidden. Undefined for an absent port or while the container
+   * is not measurable.
+   */
+  portRect(node: NodeId, port: PortId): ViewRect | undefined;
   /**
    * The entity under the pointer, or null. It follows the `"hover"` event; it is
    * view state only and never enters the model, a patch, a snapshot or history. Without

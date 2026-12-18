@@ -1,6 +1,6 @@
 /// <reference types="@vitest/browser-playwright" />
 import { describe, expect, it } from "vitest";
-import { createGeometryScene, nodeId } from "../core/index.js";
+import { createGeometryScene, nodeId, portId } from "../core/index.js";
 import { buildModel, twoPortNode } from "../core/space/scene/scene-fixtures.js";
 import { cleanupScope, frames, makeHost } from "./browser-support.js";
 import type { HoverEvent } from "./interact/hover/hover-types.js";
@@ -24,6 +24,10 @@ function setup(repaintOnHover = true) {
     const b = scene.node(nodeId(id))?.bodyBounds;
     return [(b?.x ?? 0) + (b?.w ?? 0) / 2, (b?.y ?? 0) + (b?.h ?? 0) / 2];
   };
+  const anchorOf = (id: string): [number, number] => {
+    const p = scene.node(nodeId(id))?.anchors[0]?.position;
+    return [p?.x ?? 0, p?.y ?? 0];
+  };
   // A node painter that records which nodes it saw as hovered.
   const hovered = new Set<string>();
   const painters = createPainterRegistries();
@@ -39,7 +43,7 @@ function setup(repaintOnHover = true) {
   cleanup(() => view.dispose());
   const events: HoverEvent[] = [];
   view.on("hover", (e) => events.push(e));
-  return { model, host, view, centre, events, hovered };
+  return { model, host, view, centre, anchorOf, events, hovered };
 }
 
 describe("hover", () => {
@@ -63,6 +67,49 @@ describe("hover", () => {
     expect(events).toHaveLength(2);
     expect(events[1]).toEqual({ target: null });
     expect(view.hover.get()).toBeNull();
+  });
+
+  it("a port's event carries the bounding square of its capture circle, centred on the port", async () => {
+    const { view, anchorOf, events } = setup();
+    await frames();
+    const [px, py] = anchorOf("a");
+    mouse(view).move(px, py);
+    await frames();
+    expect(events[0]?.target).toMatchObject({ kind: "port", node: "a" });
+    const rect = events[0]?.rect;
+    expect(rect?.width).toBeGreaterThan(0);
+    expect(rect?.height).toBe(rect?.width);
+    // The centre of the square is the port's anchor.
+    const centre = view.clientToWorld(
+      (rect?.left ?? 0) + (rect?.width ?? 0) / 2,
+      (rect?.top ?? 0) + (rect?.height ?? 0) / 2,
+    );
+    expect(centre.ok && centre.value.x).toBeCloseTo(px, 3);
+    expect(centre.ok && centre.value.y).toBeCloseTo(py, 3);
+  });
+
+  it("a port's rectangle can be asked for at any time: the event's square, the same size after a zoom, nothing for an absent port", async () => {
+    const { view, anchorOf, events } = setup();
+    await frames();
+    const [px, py] = anchorOf("a");
+    mouse(view).move(px, py);
+    await frames();
+    const target = events[0]?.target;
+    if (target?.kind !== "port") throw new Error("no port hovered");
+    const before = view.portRect(target.node, target.port);
+    expect(before).toEqual(events[0]?.rect);
+
+    // Zoomed far out, where ports are hidden: it follows the anchor and keeps its size.
+    view.viewport.set({ zoom: 0.1, panX: 50, panY: 50 });
+    const after = view.portRect(target.node, target.port);
+    expect(after?.width).toBe(before?.width);
+    const centre = view.clientToWorld(
+      (after?.left ?? 0) + (after?.width ?? 0) / 2,
+      (after?.top ?? 0) + (after?.height ?? 0) / 2,
+    );
+    expect(centre.ok && centre.value.x).toBeCloseTo(px, 3);
+
+    expect(view.portRect(target.node, portId("absent"))).toBeUndefined();
   });
 
   it("the pointer leaving the view raises the leave form", async () => {
