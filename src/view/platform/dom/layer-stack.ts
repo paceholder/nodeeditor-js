@@ -1,6 +1,7 @@
 /**
  * DOM for one mounted view: a relative root holding three stacked canvases
- * (background, scene, interaction) and a pointer-transparent overlay div.
+ * (background, scene, interaction) and a pointer-transparent overlay div. A fourth canvas,
+ * the minimap's, is made but not attached: the minimap box adopts it and sizes it itself.
  * Browser APIs are only touched when `createLayerStack` is called.
  */
 import type { LayerName } from "../frame-scheduler.js";
@@ -52,6 +53,7 @@ export function createLayerStack(
     background: makeCanvas(doc, "background"),
     scene: makeCanvas(doc, "scene"),
     interaction: makeCanvas(doc, "interaction"),
+    minimap: makeCanvas(doc, "minimap"),
   };
   const overlay = doc.createElement("div");
   overlay.dataset.layer = "overlay";
@@ -71,7 +73,8 @@ export function createLayerStack(
     resize(pixelWidth, pixelHeight) {
       const w = Math.max(1, Math.round(pixelWidth));
       const h = Math.max(1, Math.round(pixelHeight));
-      for (const canvas of Object.values(canvases)) {
+      for (const [name, canvas] of Object.entries(canvases)) {
+        if (name === "minimap") continue;
         canvas.width = w;
         canvas.height = h;
       }

@@ -44,6 +44,7 @@ export function createStatsRecorder(): StatsRecorder {
     background: 0,
     scene: 0,
     interaction: 0,
+    minimap: 0,
   };
   let nodes = { painted: 0, culled: 0 };
   let paths = { painted: 0, culled: 0 };
@@ -88,6 +89,7 @@ export function createStatsRecorder(): StatsRecorder {
         background: { lastPaintMs: ms.background },
         scene: { lastPaintMs: ms.scene },
         interaction: { lastPaintMs: ms.interaction },
+        minimap: { lastPaintMs: ms.minimap },
       },
       nodes,
       paths,

@@ -71,6 +71,50 @@ export interface InputOptions {
   readonly chooseConnection?: ConnectionChooser;
 }
 
+/** Where the minimap sits over the view; `none` shows no minimap. */
+export type MinimapPlacement =
+  | "top-left"
+  | "top-right"
+  | "bottom-left"
+  | "bottom-right"
+  | "none";
+
+/**
+ * A small picture of what the view shows, in a corner of the view: the same area, the same
+ * shape, every node in the same relative place from corner to corner, drawn at the overview
+ * level (plain rectangles and wires, no titles, ports or painters) from the view's own
+ * geometry scene. It shows no selection or hover and takes no input.
+ */
+export interface MinimapOptions {
+  /** Default `"bottom-right"`. */
+  readonly placement?: MinimapPlacement;
+  /** CSS pixels between the minimap and the edge of the view. Default 12. */
+  readonly inset?: number;
+  /** CSS pixels; the height follows the shape of the view. Default 200. */
+  readonly width?: number;
+  /**
+   * Render settings of the minimap, of the same kind as the view's `theme`: they are laid
+   * over the view's own theme, so a colour per node type shows in both.
+   */
+  readonly theme?: ThemeInput;
+}
+
+/** The minimap of a view, always present; it draws nothing while its placement is `none`. */
+export interface MinimapHandle {
+  placement(): MinimapPlacement;
+  /** Move the minimap to a corner, or remove it with `none`; it follows the view again at once. */
+  setPlacement(placement: MinimapPlacement): void;
+  /** Whether the minimap is drawn: it has a corner and has not been hidden. */
+  visible(): boolean;
+  /** Hide or show the minimap without losing its placement; a hidden one is not painted. */
+  setVisible(visible: boolean): void;
+  /**
+   * Replace the minimap's options at run time, as if mounted with them: a field left out
+   * returns to its default, and `false` is no minimap (placement `none`, defaults otherwise).
+   */
+  setOptions(options: MinimapOptions | false): void;
+}
+
 export interface ViewOptions {
   /**
    * The model to show: reads plus committed-change events (a `GraphModel` fits). The view
@@ -110,6 +154,11 @@ export interface ViewOptions {
   /** Selection/hover/hidden state; the selection model is the intended source. */
   readonly viewState?: ViewState;
   readonly initialViewport?: Viewport;
+  /**
+   * An opt-in minimap in a corner of the view. Absent or `false`: none, until
+   * `view.minimap.setPlacement` asks for one.
+   */
+  readonly minimap?: MinimapOptions | false;
   /**
    * Zoom range of this view, inside the absolute bounds of the core viewport.
    * Wheel and pinch zoom, `viewport.zoomAt`, `viewport.set` and the fit commands stay
@@ -331,6 +380,8 @@ export interface ViewHandle {
    * undefined for a view mounted without a model.
    */
   readonly sceneShare: SceneShare | undefined;
+  /** The minimap: a small picture of this view's area in a corner of the view. */
+  readonly minimap: MinimapHandle;
   readonly disposed: boolean;
   dispose(): void;
 }

@@ -73,6 +73,8 @@ export const CSS_TOKENS: readonly TokenSpec[] = [
   spec("selectionColor", "color"),
   spec("selectionWidth", "number", size),
   spec("alignmentGuideColor", "color"),
+  spec("minimapFill", "color"),
+  spec("minimapStroke", "color"),
   spec("errorColor", "color"),
   spec("warningColor", "color"),
   spec("groupFill", "color"),

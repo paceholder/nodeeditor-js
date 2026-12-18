@@ -41,6 +41,18 @@ export interface LayerPainterEnv {
   readonly bound: () =>
     | { reader: GraphReader; scene: GeometryScene }
     | undefined;
+  /**
+   * The minimap's picture, when it is shown: its own size, viewport and theme, and the
+   * state it paints with (none of the view's selection, hover or previews).
+   */
+  readonly minimap?: () =>
+    | {
+        readonly size: { width: number; height: number; dpr: number };
+        readonly viewport: Viewport;
+        readonly theme: ThemeTokens;
+        readonly state: ViewState;
+      }
+    | undefined;
   /** The first painter error of one layer paint. */
   readonly onError: (layer: LayerName, error: unknown) => void;
 }
@@ -103,6 +115,29 @@ function paintLayer(
   localBounds: WeakMap<NodeEntry, Rect<"local">>,
   faults: PainterFaults,
 ): ScenePaintStats | undefined {
+  if (layer === "minimap") {
+    const bound = env.bound();
+    const picture = env.minimap?.();
+    if (!bound || !picture) return undefined;
+    // Raised nodes are the selected ones; the minimap shows no selection.
+    const scene = bound.scene.withRaised(undefined);
+    paintScene(
+      ctx,
+      {
+        reader: bound.reader,
+        scene,
+        painters: env.painters,
+        zOrder: env.zOrder,
+        state: picture.state,
+        assets: env.assets,
+        fault,
+        faults,
+        localBounds,
+      },
+      createPaintFrame(picture.size, picture.viewport, picture.theme),
+    );
+    return undefined;
+  }
   const frame = createPaintFrame(env.backing(), env.viewport(), env.theme());
   switch (layer) {
     case "background":

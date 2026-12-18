@@ -70,6 +70,10 @@ export interface ThemeTokens extends StyleTokens, GroupStyleTokens {
   readonly selectionWidth: number;
   /** The guide lines drawn between ports a dragged node levels with other nodes' ports. */
   readonly alignmentGuideColor: string;
+  /** Background of the minimap's box; the view's own background shows through when transparent. */
+  readonly minimapFill: string;
+  /** Border of the minimap's box. */
+  readonly minimapStroke: string;
   readonly errorColor: string;
   readonly warningColor: string;
   /** Keep line widths constant on screen regardless of zoom. */
@@ -144,6 +148,8 @@ export const DEFAULT_THEME: ThemeTokens = deepFreeze({
   selectionColor: "#ffb454",
   selectionWidth: 2,
   alignmentGuideColor: "#3ea6ff",
+  minimapFill: "rgba(30, 32, 36, 0.9)",
+  minimapStroke: "#454c59",
   errorColor: "#ef5350",
   warningColor: "#f2b84b",
   screenSpaceLines: true,

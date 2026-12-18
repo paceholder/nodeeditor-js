@@ -8,13 +8,14 @@
  */
 import { rethrowLater } from "./rethrow-later.js";
 
-export type LayerName = "background" | "scene" | "interaction";
+export type LayerName = "background" | "scene" | "interaction" | "minimap";
 
 /** Fixed paint order within a frame. */
 export const LAYER_ORDER: readonly LayerName[] = [
   "background",
   "scene",
   "interaction",
+  "minimap",
 ];
 
 export interface FrameClock {

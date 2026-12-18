@@ -34,6 +34,7 @@ export const OPTION_KIND: { readonly [K in keyof ViewOptions]-?: OptionKind } =
     initialFit: "initial",
     cssTheme: "initial",
     zoomLimits: "live",
+    minimap: "live",
     theme: "live",
     locked: "live",
     label: "live",

@@ -224,6 +224,18 @@ export function NodeEditor(props: NodeEditorProps): ReactNode {
     view.setToolOptions(toolOptions ?? {}, { replace: true });
   }, [store, toolOptions]);
 
+  // The minimap prop describes the whole minimap: a dropped field returns to its default,
+  // and no prop or `false` is no minimap.
+  const { minimap } = props;
+  const mountedMinimap = useRef(minimap);
+  useEffect(() => {
+    const view = store.get().view;
+    // The mount already applied the first value.
+    if (!view || sameData(mountedMinimap.current, minimap)) return;
+    mountedMinimap.current = minimap;
+    view.minimap.setOptions(minimap ?? false);
+  }, [store, minimap]);
+
   const { label } = props;
   const mountedLabel = useRef(label);
   useEffect(() => {
