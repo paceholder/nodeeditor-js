@@ -2,7 +2,8 @@
  * Commit-time connection revalidation.
  *
  * Re-evaluates the policy against the staged post-patch state for every connection the
- * patch adds, re-points, or leaves attached to a port whose type or direction changed.
+ * patch adds, re-points, or leaves attached to a port whose type, direction or signature
+ * changed.
  * Commands, raw patches and undo all pass through here, so no route bypasses the policy.
  * External-origin patches are skipped: their authority has already decided. A connection
  * whose validator verdict is missing or pending is refused (`pending-validation`), except for
@@ -83,7 +84,7 @@ function connectionsToCheck(
     } else if (
       op.entity === "port" &&
       op.op === "update" &&
-      (op.fields.type || op.fields.direction)
+      (op.fields.type || op.fields.direction || op.fields.signature)
     ) {
       for (const c of staged.connectionsOfPort(op.id)) take(c);
     }

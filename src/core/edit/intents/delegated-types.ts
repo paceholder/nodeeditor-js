@@ -15,6 +15,7 @@ import type {
   PortId,
 } from "../../base/ids/ids.js";
 import type {
+  AttachmentLimit,
   Payload,
   PortDirection,
   RouteConstraint,
@@ -36,7 +37,11 @@ export interface FragmentPortIntent {
   readonly key: string;
   readonly direction: PortDirection;
   readonly type: string;
+  /** Omitted when unlimited. */
+  readonly limit?: AttachmentLimit;
   readonly label?: string;
+  readonly name?: string;
+  readonly signature?: Payload;
 }
 
 /**

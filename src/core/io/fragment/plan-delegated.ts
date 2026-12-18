@@ -104,7 +104,12 @@ export function planDelegatedFragment(
         key: key(keys.ports, p.id),
         direction: p.direction,
         type: p.type,
+        ...(p.limit === undefined || p.limit === "unlimited"
+          ? {}
+          : { limit: p.limit }),
         ...(p.label === undefined ? {} : { label: p.label }),
+        ...(p.name === undefined ? {} : { name: p.name }),
+        ...(p.signature === undefined ? {} : { signature: p.signature }),
       })),
     }),
   );

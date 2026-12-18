@@ -164,6 +164,8 @@ export function validatePortRecord(
     );
   if (!optionalText(o.label))
     return reject("malformed-record", "Port label must be text", [id]);
+  if (o.name !== undefined && (typeof o.name !== "string" || o.name === ""))
+    return reject("malformed-record", "Port name must be non-empty text", [id]);
   const pl = asObject(o.placement);
   if (o.placement !== undefined) {
     if (!pl || !Number.isFinite(pl.x) || !Number.isFinite(pl.y)) {
@@ -181,6 +183,8 @@ export function validatePortRecord(
     type: o.type,
     limit,
     ...(o.label === undefined ? {} : { label: o.label }),
+    ...(o.name === undefined ? {} : { name: o.name }),
+    ...(o.signature === undefined ? {} : { signature: o.signature }),
     ...(pl
       ? {
           placement: {

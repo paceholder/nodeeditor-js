@@ -24,6 +24,10 @@ export interface PortSpec {
   /** Defaults to `defaultLimit(direction)`. */
   readonly limit?: AttachmentLimit;
   readonly label?: string;
+  /** The pin's name, unique among the ports of the node. */
+  readonly name?: string;
+  /** Any JSON value the app chooses; the library never reads inside. */
+  readonly signature?: Payload;
   readonly placement?: PortPlacement;
 }
 

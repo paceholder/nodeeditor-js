@@ -25,6 +25,8 @@ export {
 export type { Rejection, RejectionCode, Result } from "./base/result.js";
 export { err, MisuseError, ok, reject, rejectionOf } from "./base/result.js";
 export type { Revision } from "./base/revision.js";
+/** The port of a node with a given name, or undefined. */
+export { findPort } from "./data/model/find-port.js";
 export type { GraphStructureOptions } from "./data/model/graph-structure.js";
 export type { MirrorAxis, ResizeFixed } from "./data/model/node-frame.js";
 export { anchoredPosition } from "./data/model/node-frame.js";

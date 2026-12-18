@@ -29,6 +29,10 @@ export interface PortSnapshot {
   readonly type: string;
   readonly limit?: AttachmentLimit;
   readonly label?: string;
+  /** Unique among the ports of the node. */
+  readonly name?: string;
+  /** Any JSON value; kept as given. */
+  readonly signature?: JsonValue;
   readonly placement?: PortPlacement;
 }
 
