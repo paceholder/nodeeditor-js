@@ -72,6 +72,26 @@ export function mountView(
 ): ViewHandle {
   const win = container.ownerDocument.defaultView;
   if (!win) throw new Error("mountView needs an attached document");
+  // A view on another view's scene takes the registrations that scene was built from, so
+  // the two can never disagree; asking for registrations of its own is a misuse. Checked
+  // first, so a refused mount has built nothing.
+  const sharing = options.shareSceneWith?.sceneShare;
+  if (options.shareSceneWith) {
+    if (!sharing) {
+      throw new Error("shareSceneWith needs a view that has a model");
+    }
+    if (options.geometry || options.routes || options.zOrder) {
+      throw new Error(
+        "a view that shares a scene takes its geometry, routes and zOrder from it",
+      );
+    }
+    if (options.model !== sharing.model) {
+      throw new Error("shareSceneWith needs a view of the same model");
+    }
+    if (!sharing.alive) {
+      throw new Error("the view to share a scene with is disposed");
+    }
+  }
   const zoomLimits = createZoomLimits(options.zoomLimits);
   const stack = createLayerStack(container, options.label);
   let disposed = false;
@@ -83,8 +103,10 @@ export function mountView(
   };
 
   const painters = options.painters ?? createPainterRegistries();
-  const geometry = options.geometry ?? createGeometryRegistry();
-  const routes = options.routes ?? createRouteRegistry();
+  const geometry =
+    sharing?.geometry ?? options.geometry ?? createGeometryRegistry();
+  const routes = sharing?.routes ?? options.routes ?? createRouteRegistry();
+  const zOrder = sharing?.zOrder ?? options.zOrder ?? DEFAULT_Z_ORDER;
   const routeEditors = options.routeEditors ?? createRouteEditorRegistry();
   const assets = createAssetService(options.assets);
   const stats = createStatsRecorder();
@@ -126,10 +148,11 @@ export function mountView(
     ? bindModel(options.model, {
         geometry,
         routes,
-        zOrder: options.zOrder ?? DEFAULT_Z_ORDER,
+        zOrder,
         // Selected nodes stay on top, so a node just moved onto others can still be used.
         raised: (id) => viewState.isSelected(id),
         markDirty: (...layers) => markDirty(...layers),
+        ...(sharing ? { share: sharing } : {}),
       })
     : undefined;
   const reader = options.model?.reader;
@@ -180,7 +203,7 @@ export function mountView(
     painters,
     interaction,
     assets,
-    zOrder: options.zOrder ?? DEFAULT_Z_ORDER,
+    zOrder,
     viewState,
     routeEditors,
     bound: () => (reader && scene ? { reader, scene } : undefined),
@@ -244,7 +267,7 @@ export function mountView(
             scene,
             routes,
             painters,
-            zOrder: options.zOrder ?? DEFAULT_Z_ORDER,
+            zOrder,
             state: viewState,
             assets,
             routeEditors,
@@ -542,6 +565,7 @@ export function mountView(
     renderStats: stats.snapshot,
     noteInput: stats.noteInput,
     geometryStats: () => scene?.stats(),
+    sceneShare: binding?.share,
     metrics: () => ({ ...backing }),
     element: stack.root,
     overlayElement: stack.overlay,

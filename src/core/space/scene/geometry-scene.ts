@@ -114,6 +114,13 @@ export interface GeometryScene {
   /** Ordered candidates under `point`, topmost first; group frames come last. */
   pick(point: Point<"world">, options: PickOptions): HitCandidate[];
   stats(): SceneStats;
+  /**
+   * A view of this same scene that raises nodes by `raised` (selected ones, say) instead of
+   * by the scene's own option. It shares every cached entry and the spatial index, so views
+   * of one model with their own selections can use one scene. `rebuild`, `stats` and
+   * `dispose` act on the shared scene: the owner of the scene disposes it once.
+   */
+  withRaised(raised: ((node: NodeId) => boolean) | undefined): GeometryScene;
   /** Recompute everything from the reader. */
   rebuild(): void;
   /** Stop listening to the model. */
@@ -155,7 +162,7 @@ export function createGeometryScene(
   const registry = options.registry ?? createGeometryRegistry();
   const index = createSceneIndex(options.index ?? createAabbTree<string>());
   const layers = options.layerOrder ?? DEFAULT_LAYERS;
-  const raised: Raised | undefined = options.raised;
+  const defaultRaised: Raised | undefined = options.raised;
   const margin = options.connectionMargin ?? 8;
   const routes = options.routes ?? createRouteRegistry();
   const nodes = new Map<NodeId, NodeEntry>();
@@ -275,7 +282,7 @@ export function createGeometryScene(
   const pickOrder: readonly HitKind[] = [...layers].reverse();
   const nodesCoverPorts = portsFollowNodes(layers);
 
-  return {
+  const build = (raised: Raised | undefined): GeometryScene => ({
     node: (id) => nodes.get(id),
     connection: (id) => connections.get(id),
     group: (id) => groups.get(id),
@@ -333,5 +340,7 @@ export function createGeometryScene(
     dispose() {
       for (const off of unsubscribers) off();
     },
-  };
+    withRaised: (r) => build(r),
+  });
+  return build(defaultRaised);
 }

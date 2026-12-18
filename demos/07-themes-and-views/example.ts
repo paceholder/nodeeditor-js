@@ -35,30 +35,42 @@ function applyTheme(pane: Pane, name: ThemeName): void {
   pane.host.classList.add(themeClass(name));
 }
 
+/** The node geometries of this demo, one registry for the scene that the views share. */
+function createGeometry() {
+  const geometry = createGeometryRegistry();
+  for (const [type] of NODE_TYPES) {
+    geometry.register(type, createCardGeometry());
+  }
+  geometry.register(
+    PUMP_TYPE,
+    createImageSymbolGeometry({ paintedMargin: 22 }),
+  );
+  return geometry;
+}
+
 /** Mount one view of `model` into `pane`, with its own registries and a theme class. */
 function mountOne(
   model: GraphModel,
   pane: Pane,
   label: string,
   theme: ThemeName,
+  shareWith?: ViewHandle,
 ): ViewHandle {
-  const geometry = createGeometryRegistry();
   const painters = createPainterRegistries();
   for (const [type] of NODE_TYPES) {
-    geometry.register(type, createCardGeometry());
     painters.nodes.register(type, createCardPainter());
   }
-  geometry.register(
-    PUMP_TYPE,
-    createImageSymbolGeometry({ paintedMargin: 22 }),
-  );
   painters.nodes.register(PUMP_TYPE, createImageSymbolPainter());
   painters.portGlyphs.replace("data", createPortGlyphPainter());
   // The class goes on before the view is mounted, so the first frame has the theme.
   pane.host.classList.add(themeClass(theme));
   return mountView(pane.host, {
     model,
-    geometry,
+    // The geometry belongs to the scene, so a view that shares the first view's scene takes
+    // its registrations from it; each view still has its own painters and theme.
+    ...(shareWith
+      ? { shareSceneWith: shareWith }
+      : { geometry: createGeometry() }),
     painters,
     label,
     // The picture is an SVG with `currentColor`: the theme's icon tint colours it.
@@ -101,13 +113,21 @@ export function mount(root: HTMLElement): () => void {
   // 2. Two views on it, in two panes of the editor area. The model is the same object,
   // so there is no copy to keep in step.
   const panes = splitEditor(page.editor);
-  const views = [
-    { name: "Left", pane: panes[0], theme: "light" as ThemeName },
-    { name: "Right", pane: panes[1], theme: "dark" as ThemeName },
-  ].map((v) => ({
-    ...v,
-    view: mountOne(model, v.pane, `${v.name} view`, v.theme),
-  }));
+  // The second view shows the first one's scene (node bounds, port positions, wire paths
+  // and the spatial index) instead of building its own.
+  const left = {
+    name: "Left",
+    pane: panes[0],
+    theme: "light" as ThemeName,
+    view: mountOne(model, panes[0], "Left view", "light"),
+  };
+  const right = {
+    name: "Right",
+    pane: panes[1],
+    theme: "dark" as ThemeName,
+    view: mountOne(model, panes[1], "Right view", "dark", left.view),
+  };
+  const views = [left, right];
 
   // The caption over each view: its theme and zoom, drawn in the view's own colours.
   const showCaption = (v: (typeof views)[number]) => {
@@ -156,6 +176,7 @@ export function mount(root: HTMLElement): () => void {
   const legend = page.legend();
   addLegend(legend, "Shared", [
     ["nodes and wires", ""],
+    ["geometry scene (bounds, paths, index)", ""],
     ["undo history", ""],
   ]);
   addLegend(legend, "Per view", [

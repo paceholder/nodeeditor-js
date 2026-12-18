@@ -439,3 +439,41 @@ describe("raised nodes lie above the others", () => {
     expect(painted()).toEqual(["first", "second"]);
   });
 });
+
+describe("views of one scene raise their own nodes", () => {
+  const model = () =>
+    buildModel([
+      { id: "first", x: 0, y: 0 },
+      { id: "second", x: 10, y: 0 },
+    ]);
+  const scene = createGeometryScene(model());
+  const all = { x: -100, y: -100, w: 200, h: 200 } as Parameters<
+    typeof scene.queryRect
+  >[0];
+  const at = { x: 12, y: 0 } as Parameters<typeof scene.pick>[0];
+
+  it("each view orders painting and picking by its own selection over one cache", () => {
+    const left = scene.withRaised((id) => id === "first");
+    const right = scene.withRaised((id) => id === "second");
+    expect(left.queryRect(all).map((i) => i.id)).toEqual(["second", "first"]);
+    expect(right.queryRect(all).map((i) => i.id)).toEqual(["first", "second"]);
+    expect(left.pick(at, { zoom: 1 })[0]).toMatchObject({ nodeId: "first" });
+    expect(right.pick(at, { zoom: 1 })[0]).toMatchObject({ nodeId: "second" });
+    // The entries and the index are the same objects and the same writes.
+    expect(left.node(nodeId("first"))).toBe(right.node(nodeId("first")));
+    expect(left.stats()).toEqual(right.stats());
+  });
+
+  it("a view of the scene raises nothing when given nothing, whatever the scene's own option", () => {
+    const own = createGeometryScene(model(), {
+      raised: (id) => id === "first",
+    });
+    expect(own.queryRect(all).map((i) => i.id)).toEqual(["second", "first"]);
+    expect(
+      own
+        .withRaised(undefined)
+        .queryRect(all)
+        .map((i) => i.id),
+    ).toEqual(["first", "second"]);
+  });
+});

@@ -36,7 +36,7 @@ import type {
 import type { ToolSlot } from "./interact/tools/tool-router.js";
 import type { ToolPreview } from "./interact/tools/tool-types.js";
 import type { FrameClock, LayerName } from "./platform/frame-scheduler.js";
-import type { ViewModel } from "./platform/model-binding.js";
+import type { SceneShare, ViewModel } from "./platform/model-binding.js";
 import type { RenderStats } from "./platform/render-stats.js";
 import type { ViewRect } from "./platform/view-rect.js";
 import type { ViewportState } from "./platform/viewport-state.js";
@@ -78,6 +78,15 @@ export interface ViewOptions {
    * model the scene layer stays empty.
    */
   readonly model?: ViewModel;
+  /**
+   * Show the model on the geometry scene of another view of the same model, instead of
+   * building a second one: one set of node bounds, port positions, wire paths and one
+   * spatial index for both. Each view keeps its own viewport, theme, selection and hover.
+   * This view takes its `geometry`, `routes` and `zOrder` from that view, so passing any of
+   * them as well throws, and `model` must be the same model. The scene is disposed when the
+   * last view that uses it is.
+   */
+  readonly shareSceneWith?: ViewHandle;
   /** Node geometry registrations; a fresh registry is created when omitted. */
   readonly geometry?: GeometryRegistry;
   /**
@@ -317,6 +326,11 @@ export interface ViewHandle {
   readonly element: HTMLElement;
   readonly overlayElement: HTMLElement;
   readonly canvases: Readonly<Record<LayerName, HTMLCanvasElement>>;
+  /**
+   * What `shareSceneWith` of another view takes to use this view's geometry scene. Opaque;
+   * undefined for a view mounted without a model.
+   */
+  readonly sceneShare: SceneShare | undefined;
   readonly disposed: boolean;
   dispose(): void;
 }
