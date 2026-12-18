@@ -235,7 +235,7 @@ describe("loading", () => {
       code: "unsupported-version",
       path: "version",
     });
-    expect(!r.ok && r.rejection[0]?.message).toMatch(/migration/);
+    expect(!r.ok && r.rejection[0]?.message).toMatch(/reads version 2/);
     expect(JSON.stringify(exportSnapshot(model))).toBe(before);
   });
 });

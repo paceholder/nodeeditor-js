@@ -90,7 +90,7 @@ describe("the clipboard envelope version 2", () => {
     });
   });
 
-  it("old port and connection keys in a fragment fail at their paths and say what replaced them", () => {
+  it("old port and connection keys in a fragment fail at their paths as unknown fields", () => {
     const errors = errorsOf(
       envelope([{ id: "p1", type: "k", direction: "output" }], {
         id: "c1",
@@ -103,7 +103,7 @@ describe("the clipboard envelope version 2", () => {
     expect(paths).toContain("fragment.connections[0].from");
     expect(paths).toContain("fragment.connections[0].to");
     const direction = errors.find((e) => e.path.endsWith(".direction"));
-    expect(direction?.message).toMatch(/signature/);
+    expect(direction?.message).toMatch(/Unknown field "direction"/);
   });
 
   it("a signature nested deeper than the limit fails at that signature's path", () => {

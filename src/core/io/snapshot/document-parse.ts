@@ -24,7 +24,6 @@ import {
   DOCUMENT_FORMAT,
   FORMAT_VERSION,
   type GraphSnapshot,
-  olderHint,
   type SnapshotError,
 } from "./snapshot-types.js";
 
@@ -102,7 +101,7 @@ function migrate(
       return err([
         error(
           "unsupported-version",
-          `Document version ${String(version)} is not supported; this library reads version ${FORMAT_VERSION}${olderHint(version)}`,
+          `Document version ${String(version)} is not supported; this library reads version ${FORMAT_VERSION}`,
           "version",
         ),
       ]);

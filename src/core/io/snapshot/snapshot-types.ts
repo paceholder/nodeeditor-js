@@ -22,13 +22,6 @@ export const FORMAT_VERSION = 2;
 export const SNAPSHOT_FORMAT = "@paceholder/nodeeditor-js/graph";
 export const DOCUMENT_FORMAT = "@paceholder/nodeeditor-js/document";
 
-/** For an older version, says how it can still be read. */
-export function olderHint(version: unknown): string {
-  return typeof version === "number" && version < FORMAT_VERSION
-    ? `. An older document loads only through a migration that app code registers (the \`migrations\` option of \`loadDocument\`)`
-    : "";
-}
-
 export interface PortSnapshot {
   readonly id: string;
   readonly type: string;

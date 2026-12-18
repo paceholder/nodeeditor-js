@@ -78,7 +78,7 @@ describe("Ports and connection ends in format version 2", () => {
     });
   });
 
-  it("an old direction key fails at that port's direction path, says what replaced it, and leaves the model unchanged", () => {
+  it("an old direction key fails at that port's direction path as an unknown field and leaves the model unchanged", () => {
     const errors = errorsOf(
       withPort({ id: "p1", type: "hydraulic", direction: "input" }),
     );
@@ -87,16 +87,16 @@ describe("Ports and connection ends in format version 2", () => {
       code: "invalid-shape",
       path: "nodes[0].ports[0].direction",
     });
-    expect(errors[0]?.message).toMatch(/signature/);
+    expect(errors[0]?.message).toMatch(/Unknown field "direction"/);
   });
 
-  it("an old typeKey key fails at its path and says it is now type", () => {
+  it("an old typeKey key fails at its path as an unknown field", () => {
     const errors = errorsOf(withPort({ id: "p1", typeKey: "hydraulic" }));
     const old = errors.find((e) => e.path === "nodes[0].ports[0].typeKey");
-    expect(old?.message).toMatch(/"typeKey" is now "type"/);
+    expect(old?.message).toMatch(/Unknown field "typeKey"/);
   });
 
-  it("old from and to keys on a connection fail at their paths and say they are now ends", () => {
+  it("old from and to keys on a connection fail at their paths as unknown fields", () => {
     const errors = errorsOf(
       withConnection({
         id: "c1",
@@ -109,7 +109,7 @@ describe("Ports and connection ends in format version 2", () => {
       "connections[0].from",
       "connections[0].to",
     ]);
-    for (const e of old) expect(e.message).toMatch(/now "ends"/);
+    for (const e of old) expect(e.message).toMatch(/Unknown field/);
   });
 
   it("any other unknown key on a port still fails as an unknown field", () => {
@@ -166,14 +166,14 @@ describe("Signatures and old documents are checked on load", () => {
     expect(({} as { polluted?: boolean }).polluted).toBeUndefined();
   });
 
-  it("a version 1 snapshot is refused by loadSnapshot as an unsupported version that points to a migration", () => {
+  it("a version 1 snapshot is refused by loadSnapshot as an unsupported version", () => {
     const errors = errorsOf({ ...sampleSnapshot(), version: 1 });
     expect(errors).toHaveLength(1);
     expect(errors[0]).toMatchObject({
       code: "unsupported-version",
       path: "version",
     });
-    expect(errors[0]?.message).toMatch(/reads version 2.*migration/);
+    expect(errors[0]?.message).toMatch(/reads version 2/);
   });
 });
 

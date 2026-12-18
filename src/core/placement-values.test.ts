@@ -70,7 +70,7 @@ describe("placement values are checked", () => {
     ]);
   });
 
-  it("a placement carrying the old normal vector fails at its path and says it is now orientation", () => {
+  it("a placement carrying the old normal vector fails at its path as an unknown field", () => {
     const result = loadSnapshot(
       setup([]),
       withPlacement({ x: 1, y: 0.5, normal: { x: 1, y: 0 } }),
@@ -79,7 +79,7 @@ describe("placement values are checked", () => {
       "nodes[0].ports[0].placement.normal",
     ]);
     expect(!result.ok && result.rejection[0]?.message).toMatch(
-      /"normal" is now "orientation"/,
+      /Unknown field "normal"/,
     );
   });
 

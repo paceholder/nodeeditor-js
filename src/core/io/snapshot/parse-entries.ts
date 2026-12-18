@@ -39,11 +39,6 @@ const PORT_KEYS = [
   "placement",
 ];
 
-const RETIRED_PORT_KEYS = {
-  direction: '"direction" was removed; describe the port with "signature"',
-  typeKey: '"typeKey" is now "type"',
-};
-
 export function parsePort(
   raw: unknown,
   path: string,
@@ -56,7 +51,7 @@ export function parsePort(
     return undefined;
   }
   const before = sink.count();
-  onlyKeys(raw, PORT_KEYS, path, sink, RETIRED_PORT_KEYS);
+  onlyKeys(raw, PORT_KEYS, path, sink);
   const id = reqStr(raw, "id", path, sink);
   if (id !== undefined && !isWellFormedId(id)) {
     sink.add("malformed-id", "Port ID is malformed", `${path}.id`, [id]);
