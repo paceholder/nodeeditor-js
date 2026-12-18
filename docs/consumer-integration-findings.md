@@ -301,6 +301,29 @@ format version 2. None of this is released.
 | 8 | No migration | Agreed. The library accepts format version 2 only, in documents and in pushed snapshots. |
 | 9 | Names; unique names | A duplicate name within a node is rejected in a snapshot, as you expect. A pushed snapshot is not checked again against `compatible`: the backend is the authority. A later undo that restores a wire can be refused if the new signatures no longer allow it. |
 
+### Arrowheads
+
+Your request for an arrowhead at the input end of a signal wire is built in the same change set and
+comes with the next version. The work is split in three:
+
+- The view draws the arrowhead. It does not know which end gets it.
+- A function says which end: `(connection, reader) => "first" | "second" | undefined`. It is the
+  `arrowhead` option of the preset connection painter. With `arrowhead: true` the arrow stays on the
+  second end, as today.
+- You register a painter per wire kind and pass your function. The function reads your own
+  signatures, so you do not need the dataflow helpers:
+
+```ts
+const arrowAtInput = (wire, reader) => {
+  const [a, b] = wire.ends.map((e) => reader.getPort(e.port)?.signature as { end?: string } | undefined);
+  return a?.end === "in" ? "first" : b?.end === "in" ? "second" : undefined;
+};
+painters.connections.replace("signal", createConnectionPainter({ arrowhead: arrowAtInput }));
+```
+
+The function runs on every frame, so keep it fast. Markers of other shapes, at both ends, driven by
+the theme, are still only an idea.
+
 ### Angles
 
 The rule you proposed is the one we write: degrees, clockwise as seen on screen, 0 to the right and
