@@ -21,8 +21,9 @@ describe("smooth zoom and fit", () => {
     const view = setup();
     view.commands.run("view.zoomIn", { factor: 1.4, smooth: true });
     expect(view.viewport.get().zoom).toBe(1);
-    await frames(2);
-    expect(view.viewport.get().zoom).toBeGreaterThan(1);
+    // The first frame only starts the clock, so wait for the first step instead of
+    // counting frames: a slow runner may need more of them.
+    await until(() => view.viewport.get().zoom > 1);
     expect(view.viewport.get().zoom).toBeLessThan(1.4);
     await until(() => Math.abs(view.viewport.get().zoom - 1.4) < 1e-6);
   });
