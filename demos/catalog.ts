@@ -102,4 +102,12 @@ export const DEMOS: readonly DemoInfo[] = [
       "one port on another.",
     load: () => import("./11-snapping/example.js"),
   },
+  {
+    dir: "12-minimap",
+    title: "Minimap and controls",
+    summary:
+      "A small picture of what the view shows, corner to corner, and a panel to zoom, fit " +
+      "and lock, each placed in any corner.",
+    load: () => import("./12-minimap/example.js"),
+  },
 ];
