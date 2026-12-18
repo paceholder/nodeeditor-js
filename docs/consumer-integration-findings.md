@@ -359,3 +359,20 @@ The details are in [the port model proposal](port-model-proposal.md).
    `ends` keeps the order you send.
 2. The request to your connection validator will name two ports with no order, and the answer must be
    the same for both orders. Does your validator rely on the order today?
+
+## Consumer reply to the answer (2026-12-18)
+
+| # | Topic | Reply |
+| - | ----- | ----- |
+| 3 | `compatible` without the graph | Accepted. The consumer copies the one fact it needs, whether the component is acausal or causal, into the signature of each of its ports. The backend sends every signature already. The context object can wait until it is needed. |
+| 7 | `minAngle` | Accepted. All pins are multiples of 45 degrees. The consumer checks how snapping feels in the schematic and reports if the default of 45 is wrong. |
+| 6 | Arrowhead | Accepted. The consumer's signature is `{ end: "in" }` or `{ end: "out" }`, as in the example, so `arrowAtInput` fits as written. The consumer registers it for the wire kind of a signal, which is the name of the domain in its data (`Signal`). |
+| 9 | Duplicate names | Accepted. The backend authority stays. |
+| Limit | Number of wires per port | The backend dictates it, like every other property of a port: it sends `limit` for each port and refuses a wire beyond it. A signal input takes one wire, a signal output and a physical port take any number. The consumer adds the field to its port data. |
+
+Answers to the two questions:
+
+1. The backend stores a wire as two ports and keeps their order, but the order has no meaning. The
+   consumer sends it as it is stored.
+2. No. The check of the backend gives the same answer for both orders, and the consumer's validator
+   only passes the pair on. It also treats a pair already joined as the same in either order.
