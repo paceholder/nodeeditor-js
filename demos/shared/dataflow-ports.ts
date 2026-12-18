@@ -53,6 +53,17 @@ export function flowOf(port: Pick<PortRecord, "signature">): Flow | undefined {
 }
 
 /**
+ * The card's `sideOf` rule: inputs on the left, outputs on the right. A port with no flow
+ * is left to the card's default.
+ */
+export function flowSideOf(
+  port: Pick<PortRecord, "signature">,
+): "left" | "right" | undefined {
+  const flow = flowOf(port);
+  return flow === "input" ? "left" : flow === "output" ? "right" : undefined;
+}
+
+/**
  * The `compatible` rule for the default policy: equal types, and one end an output and the
  * other an input. It answers the same for both orders, so a wire may be drawn from either.
  */

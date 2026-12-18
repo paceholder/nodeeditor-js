@@ -32,6 +32,7 @@ import {
   addLegend,
 } from "../shared/controls.js";
 import {
+  flowSideOf,
   inputPort,
   outputPort,
   outputToInput,
@@ -135,7 +136,7 @@ export function mount(root: HTMLElement): () => void {
   // 2. The view, with a painter for the placeholders of creations the backend is deciding.
   const geometry = createGeometryRegistry();
   const painters = createPainterRegistries();
-  geometry.register("step", createCardGeometry());
+  geometry.register("step", createCardGeometry({ sideOf: flowSideOf }));
   // A fixed step says so at the right end of its title bar.
   painters.nodes.register(
     "step",

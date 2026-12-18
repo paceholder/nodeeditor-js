@@ -3,6 +3,7 @@ import { nodeId, portId } from "../../base/ids/ids.js";
 import { mkNode, mkPort } from "../../data/model/test-helpers.js";
 import { createGeometryRegistry } from "../geometry/geometry-registry.js";
 import type { NodeGeometry, NodeView } from "../geometry/node-geometry.js";
+import { createCardGeometry } from "../geometry/presets/card-geometry.js";
 import { point, rect } from "../geometry/spaces.js";
 import { createGeometryScene } from "./geometry-scene.js";
 import { buildModel } from "./scene-fixtures.js";
@@ -135,6 +136,17 @@ describe("a signature change rebuilds the node's geometry", () => {
     expect(anchorX()).toBe(-20);
     resign();
     expect(anchorX()).toBe(20);
+  });
+
+  it("Signature change re-places the port: a card whose sideOf reads the signature moves it to the other side at once", () => {
+    const card = createCardGeometry({
+      sideOf: (p) => (p.signature === "in" ? "left" : "right"),
+    });
+    const { resign, anchorX } = withPort(card);
+    const before = anchorX() ?? 0;
+    expect(before).toBeLessThan(0);
+    resign();
+    expect(anchorX()).toBe(-before);
   });
 
   it("a signature change does not move an anchor when no rule reads it", () => {

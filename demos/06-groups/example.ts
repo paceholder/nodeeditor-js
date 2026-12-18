@@ -28,6 +28,7 @@ import { addCheckbox, addLegend } from "../shared/controls.js";
 import {
   type Flow,
   flowPort,
+  flowSideOf,
   outputToInput,
 } from "../shared/dataflow-ports.js";
 import { createDemoPage } from "../shared/page.js";
@@ -117,7 +118,7 @@ export function mount(root: HTMLElement): () => void {
   // one draws the title, the pin and the padlock. Its colours come from the theme.
   const geometry = createGeometryRegistry();
   const painters = createPainterRegistries();
-  geometry.register("stage", createCardGeometry());
+  geometry.register("stage", createCardGeometry({ sideOf: flowSideOf }));
   painters.nodes.register("stage", createCardPainter());
   painters.portGlyphs.replace(
     "data",

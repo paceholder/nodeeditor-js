@@ -19,6 +19,7 @@ import {
   type PainterRegistries,
 } from "@paceholder/nodeeditor-js/view";
 import {
+  flowSideOf,
   inputPort,
   outputPort,
   outputToInput,
@@ -128,7 +129,7 @@ export function createDemo(): Demo {
   const geometry = createGeometryRegistry();
   const painters = createPainterRegistries();
   for (const type of ["value", "colour"]) {
-    geometry.register(type, createCardGeometry());
+    geometry.register(type, createCardGeometry({ sideOf: flowSideOf }));
     painters.nodes.register(type, createCardPainter());
   }
   painters.portGlyphs.replace(

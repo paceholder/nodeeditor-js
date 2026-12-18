@@ -339,7 +339,10 @@ its ports and connections.
 
 A card is a rounded body with a title bar and port rows below it (or ports along the top
 and bottom edges when vertical). `createCardGeometry()` and `createCardPainter()` ship as a
-pair. The painter reads an optional secondary label from the payload field `subtitle`
+pair. Without other options the ports alternate between the two sides in model order. The
+option `sideOf(port, index)` names the side of each port (`"left"`, `"right"`, `"top"` or
+`"bottom"`), for example from its signature, and a port with its own `placement` sits at
+that point of the card (see [node geometry](../reference/geometry.md#node-geometry)). The painter reads an optional secondary label from the payload field `subtitle`
 (override with `secondaryOf`), fits text with a cached measurer, and hides the secondary
 label at reduced detail. Keep the bar heights in agreement: the painter's `titleHeight`
 option and the geometry's `titleHeight` both default to 28.
