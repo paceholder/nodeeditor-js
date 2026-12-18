@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
 import type { PortId } from "../../../core/index.js";
 import {
+  angleBetween,
   axesOf,
+  canCoincide,
   coincidingPairs,
   findCoincide,
   findLevels,
@@ -19,6 +21,21 @@ const port = (
   port: pid(id),
   position: { x, y },
   normal: { x: nx, y: ny },
+  orientation:
+    Number.isFinite(nx) && Number.isFinite(ny) && (nx !== 0 || ny !== 0)
+      ? (Math.round((Math.atan2(ny, nx) * 180) / Math.PI) + 360) % 360
+      : undefined,
+});
+/** A port oriented at `degrees`, clockwise from the right. */
+const facing = (id: string, x: number, y: number, degrees: number) => ({
+  ...port(
+    id,
+    x,
+    y,
+    Math.cos((degrees * Math.PI) / 180),
+    Math.sin((degrees * Math.PI) / 180),
+  ),
+  orientation: degrees,
 });
 const right = (id: string, x: number, y: number) => port(id, x, y, 1, 0);
 const left = (id: string, x: number, y: number) => port(id, x, y, -1, 0);
@@ -434,42 +451,60 @@ describe("port snapping: ports facing the same way", () => {
   });
 });
 
-describe("port snapping: the set of directions that may snap", () => {
-  const pairs = {
-    opposite: [right("m", 0, 0), left("t", 3, 3)],
-    perpendicular: [top("m", 0, 0), left("t", 3, 3)],
-    "co-directional": [right("m", 0, 0), right("t", 3, 3)],
-  } as const;
-  const kinds = ["opposite", "perpendicular", "co-directional"] as const;
-
-  it("each listed relation snaps and no other does", () => {
-    const sets = [[], ...kinds.map((k) => [k]), ["co-directional", "opposite"]];
-    for (const directions of sets as (typeof kinds)[number][][]) {
-      for (const kind of kinds) {
-        const [m, t] = pairs[kind];
-        const choice = findCoincide({
-          moved: [m],
-          targets: [t],
-          radius: 12,
-          hysteresis: 4,
-          directions,
-        });
-        expect(choice !== undefined).toBe(directions.includes(kind));
-        expect(
-          coincidingPairs([m], [t], { x: 3, y: 3 }, 0.5, directions).length,
-        ).toBe(directions.includes(kind) ? 1 : 0);
-      }
-    }
-  });
-
-  it("a port without a direction snaps whatever the set", () => {
-    const r = findCoincide({
-      moved: [right("m", 0, 0)],
-      targets: [port("t", 3, 3, 0, 0)],
+describe("port snapping: the smallest angle between two ports that snap", () => {
+  const snapAt = (moved: SnapPort, target: SnapPort, minAngle?: number) =>
+    findCoincide({
+      moved: [moved],
+      targets: [target],
       radius: 12,
       hysteresis: 4,
-      directions: [],
-    });
-    expect(r?.target).toBe("t");
+      ...(minAngle === undefined ? {} : { minAngle }),
+    })?.target;
+
+  it("Same way by default: a right-hand port dragged onto another right-hand port does not snap", () => {
+    expect(snapAt(right("m", 0, 0), right("t", 3, 3))).toBeUndefined();
+  });
+
+  it("The set is changed: with minAngle 0 a right-hand port snaps onto another right-hand port", () => {
+    expect(snapAt(right("m", 0, 0), right("t", 3, 3), 0)).toBe("t");
+    expect(
+      coincidingPairs(
+        [right("m", 0, 0)],
+        [right("t", 3, 3)],
+        { x: 3, y: 3 },
+        0.5,
+        0,
+      ).length,
+    ).toBe(1);
+  });
+
+  it("Perpendicular ports: a top port snaps to another node's left-hand port", () => {
+    expect(snapAt(top("m", 0, 0), left("t", 3, 3))).toBe("t");
+  });
+
+  it("Diagonal ports: a port at 45 does not snap to one at 45 and snaps to ones at 90 and 225", () => {
+    const m = facing("m", 0, 0, 45);
+    expect(snapAt(m, facing("t", 3, 3, 45))).toBeUndefined();
+    expect(snapAt(m, facing("t", 3, 3, 90))).toBe("t");
+    expect(snapAt(m, facing("t", 3, 3, 225))).toBe("t");
+  });
+
+  it("Orientations are normalized: -45 and 135 are 180 degrees apart and may snap", () => {
+    expect(angleBetween(-45, 135)).toBe(180);
+    expect(angleBetween(350, 10)).toBe(20);
+    expect(angleBetween(0, 720)).toBe(0);
+    expect(snapAt(facing("m", 0, 0, -45), facing("t", 3, 3, 135))).toBe("t");
+  });
+
+  it("a pair exactly minAngle apart snaps and one a degree closer does not", () => {
+    expect(canCoincide(0, 45)).toBe(true);
+    expect(canCoincide(0, 44)).toBe(false);
+    expect(canCoincide(10, 70, 60)).toBe(true);
+    expect(canCoincide(10, 69, 60)).toBe(false);
+  });
+
+  it("a port without an orientation pairs with any, whatever minAngle is", () => {
+    expect(snapAt(right("m", 0, 0), port("t", 3, 3, 0, 0), 180)).toBe("t");
+    expect(canCoincide(undefined, 90, 180)).toBe(true);
   });
 });

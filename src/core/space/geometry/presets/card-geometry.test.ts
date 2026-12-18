@@ -10,8 +10,8 @@ const card: NodeView = {
   ports: [mkPort("p1", "n1"), mkPort("p2", "n1"), mkPort("p3", "n1")],
 };
 
-describe("card port rows", () => {
-  it("unplaced ports alternate: the first and third on the left, the second on the right, below the title", () => {
+describe("card port rows: default anchors come from model order", () => {
+  it("Unplaced ports alternate: the first and third on the left, the second on the right, below the title", () => {
     const a = createCardGeometry({ titleHeight: 30, rowPitch: 20 }).anchors(
       card,
     );

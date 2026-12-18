@@ -23,6 +23,7 @@ export function portsOf(
         port: a.portId,
         position: { x: a.position.x + offset.x, y: a.position.y + offset.y },
         normal: { x: a.normal.x, y: a.normal.y },
+        orientation: a.orientation,
       });
     }
   }

@@ -730,11 +730,14 @@ uses y, a vertical one x, and a port without a direction uses both. A thin line 
 grow with the graph. Levelling is geometric: it does not ask the connection policy, so any two ports level.
 
 `portSnapping` is a separate option, `false` by default, and works with every mode including `"off"`:
-`{ radiusPx: 12, directions: ["opposite", "perpendicular"] }` (a partial object keeps the defaults of the fields it omits) pulls a moved port onto a
+`{ radiusPx: 12, minAngle: 45 }` (a partial object keeps the defaults of the fields it omits) pulls a moved port onto a
 port of another node that comes within the radius, on both axes, and rings the pair while it is held.
-`directions` is the set of pairs that may snap, by the way their wires leave: `"opposite"` (right
-and left), `"perpendicular"` (top and left) and `"co-directional"` (right and right, off by
-default). A port without a direction snaps with any, and levelling ignores the set. Otherwise every port of another
+`minAngle` is the smallest angle, in degrees, between the [orientations](../glossary.md#orientation)
+of two ports that may snap, measured the smaller way round (0 to 180, so -45 and 135 are 180
+apart). With the default 45, ports that face the same way do not snap, while opposite (180),
+perpendicular (90) and diagonal pairs (45 or 135 apart) do; `minAngle: 0` lets every pair snap.
+The decision uses the anchors' orientations in degrees after rotation and mirroring. A port without
+an orientation snaps with any, and levelling ignores `minAngle`. Otherwise every port of another
 node is a target, unless a node above its own covers it (that goes for
 levelling too), whatever the connection policy would say, and nothing is
 connected: the release only moves the node. When the geometry of the two nodes makes more than one pair

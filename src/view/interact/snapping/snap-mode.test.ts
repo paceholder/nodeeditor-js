@@ -41,7 +41,7 @@ describe("snapping mode", () => {
         resolveToolOptions({ snapMode, portSnapping: {} }).portSnapping,
       ).toEqual({
         radiusPx: 12,
-        directions: ["opposite", "perpendicular"],
+        minAngle: 45,
       });
     }
   });
@@ -51,7 +51,7 @@ describe("snapping mode", () => {
       resolveToolOptions({ portSnapping: { radiusPx: 20 } }).portSnapping,
     ).toEqual({
       radiusPx: 20,
-      directions: ["opposite", "perpendicular"],
+      minAngle: 45,
     });
     expect(resolveToolOptions().alignmentReach).toBe(1);
   });

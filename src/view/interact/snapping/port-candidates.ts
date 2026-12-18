@@ -10,11 +10,13 @@ import {
   type PortSnappingOptions,
 } from "./snap-mode.js";
 
-/** A port with its world position and outward unit normal. */
+/** A port with its world position, outward unit normal and orientation in degrees. */
 export interface SnapPort {
   readonly port: PortId;
   readonly position: Vec2;
   readonly normal: Vec2;
+  /** The way a wire leaves, in degrees clockwise from the right; undefined when it has none. */
+  readonly orientation: number | undefined;
 }
 
 export type Axis = "x" | "y";
@@ -142,27 +144,33 @@ export function findLevels(input: LevelInput): Levels {
   return out;
 }
 
-/** Which pairs may snap, as the port snapping option lists them. */
-export type Directions = PortSnappingOptions["directions"];
+/** The smallest angle between two snapping ports, as the port snapping option sets it. */
+export type MinAngle = PortSnappingOptions["minAngle"];
+
+/** An angle in degrees as the same angle from 0 up to 360; -45 reads as 315. */
+function turn(degrees: number): number {
+  const r = degrees % 360;
+  return r < 0 ? r + 360 : r;
+}
+
+/** The angle between two orientations the smaller way round, from 0 to 180. */
+export function angleBetween(a: number, b: number): number {
+  const d = Math.abs(turn(a) - turn(b));
+  return d > 180 ? 360 - d : d;
+}
 
 /**
- * Whether the directions two ports' wires leave allow putting them together. A port with no
- * single direction has no relation to another, so it may always.
+ * Whether two ports may be put together: the angle between the ways their wires leave is at
+ * least `minAngle`. A port without an orientation has no relation to another, so it may
+ * always. Plain subtraction of degrees, so whole numbers decide exactly.
  */
 export function canCoincide(
-  a: Vec2,
-  b: Vec2,
-  allowed: Directions = DEFAULT_PORT_SNAPPING.directions,
+  a: number | undefined,
+  b: number | undefined,
+  minAngle: MinAngle = DEFAULT_PORT_SNAPPING.minAngle,
 ): boolean {
-  const axes = axesOf(a);
-  const other = axesOf(b);
-  if (axes.length !== 1 || other.length !== 1) return true;
-  if (axes[0] !== other[0]) return allowed.includes("perpendicular");
-  // The axis levelled is across the direction: a level on y means the port faces along x.
-  const along = axes[0] === "y" ? "x" : "y";
-  return allowed.includes(
-    Math.sign(a[along]) === Math.sign(b[along]) ? "co-directional" : "opposite",
-  );
+  if (a === undefined || b === undefined) return true;
+  return angleBetween(a, b) >= minAngle;
 }
 
 /** A moved port and the target port it is made to coincide with. */
@@ -182,8 +190,8 @@ export interface CoincideInput {
   readonly radius: number;
   /** A previous choice is kept up to `radius + hysteresis`. */
   readonly hysteresis: number;
-  /** Which pairs may snap; the default of the option when left out. */
-  readonly directions?: Directions;
+  /** The smallest angle between two ports that snap; the default of the option when left out. */
+  readonly minAngle?: MinAngle;
   readonly previous?: CoincideChoice | undefined;
 }
 
@@ -198,16 +206,16 @@ function coincideOf(m: SnapPort, t: SnapPort): CoincideChoice {
 
 /**
  * The pair a node snaps to: the nearest target port within the radius of any moved port, ties
- * to the lower target then moving port ID. Pairs whose directions are not allowed are left out;
+ * to the lower target then moving port ID. Pairs closer in angle than `minAngle` are left out;
  * otherwise every port of another node is a target, whatever the connection policy would say. A previous pair stays while it is within the radius plus
  * the hysteresis.
  */
 export function findCoincide(input: CoincideInput): CoincideChoice | undefined {
-  const { moved, targets, radius, hysteresis, directions, previous } = input;
+  const { moved, targets, radius, hysteresis, minAngle, previous } = input;
   if (previous) {
     const m = moved.find((p) => p.port === previous.moving);
     const t = targets.find((p) => p.port === previous.target);
-    if (m && t && canCoincide(m.normal, t.normal, directions)) {
+    if (m && t && canCoincide(m.orientation, t.orientation, minAngle)) {
       const kept = coincideOf(m, t);
       if (kept.distance <= radius + hysteresis) return kept;
     }
@@ -215,7 +223,7 @@ export function findCoincide(input: CoincideInput): CoincideChoice | undefined {
   let best: CoincideChoice | undefined;
   for (const m of moved) {
     for (const t of targets) {
-      if (!canCoincide(m.normal, t.normal, directions)) continue;
+      if (!canCoincide(m.orientation, t.orientation, minAngle)) continue;
       const c = coincideOf(m, t);
       if (!(c.distance <= radius)) continue;
       if (
@@ -249,14 +257,14 @@ export function coincidingPairs(
   targets: readonly SnapPort[],
   shift: Vec2,
   epsilon: number,
-  directions?: Directions,
+  minAngle?: MinAngle,
 ): readonly CoincidingPair[] {
   const out: CoincidingPair[] = [];
   for (const m of moved) {
     const at = { x: m.position.x + shift.x, y: m.position.y + shift.y };
     for (const t of targets) {
       if (
-        canCoincide(m.normal, t.normal, directions) &&
+        canCoincide(m.orientation, t.orientation, minAngle) &&
         distance(at, t.position) <= epsilon
       ) {
         out.push({ moving: m.port, target: t.port, position: t.position });

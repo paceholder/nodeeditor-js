@@ -144,7 +144,7 @@ function snapToPorts(
       moved,
       targets,
       radius,
-      ...(snapping && { directions: snapping.directions }),
+      ...(snapping && { minAngle: snapping.minAngle }),
       hysteresis: radius / 3,
       previous: ctx.memory.coincide,
     });
@@ -158,7 +158,7 @@ function snapToPorts(
           targets,
           shift,
           0.5 / ctx.zoom,
-          snapping ? snapping.directions : undefined,
+          snapping ? snapping.minAngle : undefined,
         ),
         memory: { coincide: choice },
       };
