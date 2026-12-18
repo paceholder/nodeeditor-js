@@ -138,6 +138,8 @@ export interface EditingDeps {
   readonly setHovered: (id: string | undefined) => void;
   /** The node's body bounds in client pixels; used by hover events. */
   readonly nodeRect: (id: string) => ViewRect | undefined;
+  /** The pickable square of a port in client pixels; used by hover events. */
+  readonly portRect: (node: string, port: string) => ViewRect | undefined;
   /** A world rectangle in client pixels; undefined while the view cannot be measured. */
   readonly clientRect: (bounds: Rect<"world">) => ViewRect | undefined;
   /** Attach an element to the DOM overlay (the group title editor lives there). */
@@ -508,6 +510,7 @@ export function attachEditing(deps: EditingDeps): Editing {
         return world.ok ? context().pick(world.value) : [];
       },
       nodeRect: deps.nodeRect,
+      portRect: deps.portRect,
       gesture: () => router.activePointer !== undefined,
       clock: deps.clock,
       emit(event) {

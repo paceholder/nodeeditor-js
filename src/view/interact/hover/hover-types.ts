@@ -30,8 +30,9 @@ export type HoverTarget =
 
 /**
  * Raised when the hovered entity changes. `target` is `null` in the leave form. `rect` is
- * set for a node target: the node's body bounds in client pixels at the moment of the
- * event, so a popover can be placed without a second query.
+ * set for a node target and for a port target, in client pixels at the moment of the event, so
+ * a popover can be placed without a second query. For a node it is the body bounds. For a port
+ * it is what `view.portRect` answers: the bounding square of its capture circle.
  */
 export interface HoverEvent {
   readonly target: HoverTarget | null;

@@ -734,7 +734,8 @@ view.nodeRect(pump.id); // DOMRect-shaped, in client pixels, or undefined
 `view.nodeRect` gives the body bounds as a plain value with `x`, `y`, `width`, `height`,
 `top`, `left`, `right` and `bottom`, the shape of a `DOMRect`. A floating-UI library can use
 it as a virtual reference element with no adapter:
-`{ getBoundingClientRect: () => view.nodeRect(pump.id) }`.
+`{ getBoundingClientRect: () => view.nodeRect(pump.id) }`. `view.portRect(node, port)` does the
+same for a port; the overlay has no port anchor, so ask it again when the viewport changes.
 
 **Pointer input.** Which parts of an element take pointer input follows its `pointer`
 mode:
@@ -1260,6 +1261,7 @@ There is no other subscription style on the viewport or the selection.
 ```ts
 const off = view.on("hover", (e) => {
   if (e.target?.kind === "node") show(e.target.node, e.rect); // rect: client pixels
+  else if (e.target?.kind === "port") showPin(e.target.port, e.rect); // the pickable square of the port
   else if (e.target === null) hide();                          // the leave form
 });
 view.hover.get(); // the current target, or null
@@ -1269,7 +1271,10 @@ The event fires when the entity under a resting mouse changes, at most once per 
 frame (moves only record a position; one pick runs per frame), never while a gesture is in
 flight, and once more when a gesture ends, for whatever is then under the pointer. The
 target is a node, a port (only while ports are visible at the current zoom) or a
-connection, by stable ID. A node's event carries its rectangle on screen. A hovered entity
+connection, by stable ID. A node's event carries its rectangle on screen, and a port's event
+carries the bounding square of the port's capture circle (the capture radius on each side of the
+anchor, the same size at every zoom), so a popover can sit at a pin. The rectangle is a snapshot:
+ask `view.portRect(node, port)` again to follow a pan or zoom. A hovered entity
 that leaves the model raises a leave event. Delays and popover content are yours: start a
 timer on enter and cancel it on leave.
 

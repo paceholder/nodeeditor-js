@@ -52,6 +52,8 @@ function setup(opts: { hidePortsBelow?: number; zoom?: number } = {}) {
     pickAt: (x, y) =>
       context().pick(viewportToWorld(viewport, { x, y }) as Point<"world">),
     nodeRect: (id) => (id === "a" ? viewRect(1, 2, 40, 20) : undefined),
+    portRect: (node, port) =>
+      node === "a" && port === "aR" ? viewRect(36, 6, 8, 8) : undefined,
     gesture: () => gesture,
     clock,
     emit: (e) => events.push(e),
@@ -150,6 +152,8 @@ describe("hover tracker", () => {
       node: nodeId("a"),
       port: portId("aR"),
     });
+    // A port carries its pickable square, as a node carries its body.
+    expect(s.events[0]?.rect).toEqual(viewRect(36, 6, 8, 8));
     s.tracker.move(70, 10);
     s.flush();
     expect(s.events[1]?.target).toMatchObject({ kind: "connection" });
