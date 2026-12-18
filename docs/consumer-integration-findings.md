@@ -280,3 +280,59 @@ Addressing is by id, by name (`findPort`) or by a filter over `portsOf`. The mod
 because the side belongs to the geometry. To decide: should the order inside a side follow a sort key
 (for example the name, or an optional number) and not the insertion order, and should the model offer
 a way to find the ports of one side?
+
+## Answer to the consumer answers on the port model (2026-12-18)
+
+The proposal is the change `port-signature`. The first two parts are built and in review: the port
+field `typeKey` is now `type`, and a connection stores `ends` (a pair, in the order drawn) instead of
+`from` and `to`. The rest follows in order: `signature` and `name`, the generic policy with
+`compatible`, orientation in degrees and the card's `sideOf`, snapping with `minAngle`, then the file
+format version 2. None of this is released.
+
+| # | Your answer or request | Our reply |
+| - | ---------------------- | --------- |
+| 1 | Fractions of the icon are enough; eight sides map to `orientation` in multiples of 45 | Agreed. A placement is a point in the bounding box of the body and an `orientation` in degrees. |
+| 2 | A signature changes while the model lives | The geometry of the node is rebuilt after a signature change, so a rule that reads the signature takes effect at once. |
+| 3 | `compatible(a, b, graph)` | Not refused, put off. The function is called as `compatible(a, b)` first. Until the graph argument exists, copy the one fact about the component that the rule needs (for example that it has no causality) into the signature of each of its ports; your backend already sends every signature. If that proves awkward, the argument comes as an optional third parameter, a context object (`compatible(a, b, { graph })`), so adding it breaks nobody. Tell us if you hit it. |
+| 4 | The solver derives the variables | Agreed. A wire stores no variables. |
+| 5 | Direction of a wire | Agreed: a wire has two neutral ends with no order. A signal wire gets its direction from the two signatures, as you do. The optional dataflow layer will ship `outputOf` and `inputOf` for this; you do not need them. |
+| 6 | Hover popup now, an arrowhead at the input end later | The `hover` event for a port already carries the pickable square of the port (`rect`, in client pixels, released with the next version). The arrowhead is queued as a decoration of the path painter, per kind and end. Which end is the input end must come from the signatures, so it follows the dataflow layer. |
+| 7 | Snapping with orientations in multiples of 45 | This one changes. Port snapping now compares the angle between two orientations (the smaller way round, 0 to 180) with `minAngle`, 45 by default. Two pins that face the same direction, 0 apart, do not snap, which was already true for 0 and 90 but not for diagonals: today a diagonal pin snaps with any pin. A pin at 45 still snaps to a pin at 90 or at 225. Set `minAngle` to 0 to let every pair snap. The option `directions` is replaced by `minAngle`; it was never released. |
+| 8 | No migration | Agreed. The library accepts format version 2 only, in documents and in pushed snapshots. |
+| 9 | Names; unique names | A duplicate name within a node is rejected in a snapshot, as you expect. A pushed snapshot is not checked again against `compatible`: the backend is the authority. A later undo that restores a wire can be refused if the new signatures no longer allow it. |
+
+### Angles
+
+The rule you proposed is the one we write: degrees, clockwise as seen on screen, 0 to the right and
+90 down. It goes into the glossary and is pinned by a test.
+
+### Order and placement of ports
+
+No sort key, and no query by side.
+
+- The ports of a node are an ordered list, and the order is part of the data. The snapshot carries it,
+  so your backend decides the order by writing the list as it wants it. Adding ports in another order
+  does not matter if the list you send is the same.
+- The side belongs to the geometry, and the model does not know it. To find the ports of a side,
+  filter `portsOf(node)` with the same `sideOf` rule that you give to the card.
+- A port with its own placement, as all your ports have, never depends on the order.
+
+### What changes for you
+
+| Today | After |
+| ----- | ----- |
+| `direction: "undirected"` | no `direction`; an optional `signature` of your own |
+| `typeKey` | `type` |
+| a connection's `from` and `to` | `ends`, a pair with no order |
+| `normal` in a placement | `orientation` in degrees |
+| rejection code `direction-mismatch` | `incompatible`, with the reason of your rule as its message |
+| a port without a limit takes one wire if it is an input | a port without a limit is unlimited; give `limit` where you need one |
+
+The details are in [the port model proposal](port-model-proposal.md).
+
+### Questions to you
+
+1. Does your backend send the two ports of a wire in a fixed order? It makes no difference to us, but
+   `ends` keeps the order you send.
+2. The request to your connection validator will name two ports with no order, and the answer must be
+   the same for both orders. Does your validator rely on the order today?
