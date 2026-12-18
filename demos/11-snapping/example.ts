@@ -168,7 +168,7 @@ export function mount(root: HTMLElement): () => void {
   addCheckbox(
     settings,
     "Snap ports together",
-    "Puts a port on another port. It connects nothing.",
+    "Puts a port on a port that faces another way. It connects nothing.",
     together,
     (on) => {
       together = on;

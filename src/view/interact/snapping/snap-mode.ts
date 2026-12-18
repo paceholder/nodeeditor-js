@@ -12,20 +12,16 @@ export interface PortSnappingOptions {
   /** Capture distance in CSS pixels of the viewport. */
   readonly radiusPx: number;
   /**
-   * Which pairs may snap, by the directions their wires leave: a set, so order and repeats do
-   * not matter. `opposite` ports face each other, `perpendicular` ones are at a right angle,
-   * `co-directional` ones face the same way. A port without a single direction snaps with any.
+   * The smallest angle, in degrees, between the orientations of two ports that may snap,
+   * measured the smaller way round (0 to 180). The default 45 keeps ports that face the same
+   * way apart; 0 lets every pair snap. A port without an orientation snaps with any.
    */
-  readonly directions: readonly (
-    | "opposite"
-    | "perpendicular"
-    | "co-directional"
-  )[];
+  readonly minAngle: number;
 }
 
 export const DEFAULT_PORT_SNAPPING: PortSnappingOptions = Object.freeze({
   radiusPx: 12,
-  directions: Object.freeze(["opposite", "perpendicular"] as const),
+  minAngle: 45,
 });
 
 /** The slice of the tool options the snapping decision reads. */
