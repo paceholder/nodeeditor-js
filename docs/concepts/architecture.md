@@ -520,7 +520,7 @@ This answers why the shape of a node and its look are two registrations. For eac
 type:
 
 - **Geometry** (core): outline, hit shape, body, painted and hit bounds, and port anchors
-  with outward normals, all in node-local coordinates. One transform (mirror, then
+  with their outward direction (a unit normal and an orientation in degrees), all in node-local coordinates. One transform (mirror, then
   quarter-turn, then translate) maps them to the world, and painting, picking and anchors
   all use that same transform. A rotated symbol therefore cannot have a port drawn in one
   place and clickable in another.

@@ -27,7 +27,6 @@ import {
   isQuarterTurns,
   MAX_WORLD_COORD,
   MAX_WORLD_SIZE,
-  type Vec2,
 } from "./values.js";
 
 type Obj = Record<string, unknown>;
@@ -163,11 +162,22 @@ export function validatePortRecord(
     if (!pl || !Number.isFinite(pl.x) || !Number.isFinite(pl.y)) {
       return reject("non-finite", "Port placement must be finite", [id]);
     }
-    if (pl.normal !== undefined && !isFiniteVec2(pl.normal)) {
-      return reject("non-finite", "Port placement normal must be finite", [id]);
+    if (!isFraction(pl.x) || !isFraction(pl.y)) {
+      return reject(
+        "malformed-record",
+        "Port placement x and y must be fractions between 0 and 1",
+        [id],
+      );
+    }
+    if (pl.orientation !== undefined && !Number.isFinite(pl.orientation)) {
+      return reject(
+        "non-finite",
+        "Port placement orientation must be a finite number of degrees",
+        [id],
+      );
     }
   }
-  const normal = pl?.normal as Vec2 | undefined;
+  const orientation = pl?.orientation as number | undefined;
   return ok({
     id: o.id,
     node: o.node,
@@ -181,11 +191,15 @@ export function validatePortRecord(
           placement: {
             x: pl.x,
             y: pl.y,
-            ...(normal ? { normal: { x: normal.x, y: normal.y } } : {}),
+            ...(orientation === undefined ? {} : { orientation }),
           },
         }
       : {}),
   } as unknown as PortRecord);
+}
+
+function isFraction(value: unknown): boolean {
+  return typeof value === "number" && value >= 0 && value <= 1;
 }
 
 function endpointShape(value: unknown): boolean {

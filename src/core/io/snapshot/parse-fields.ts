@@ -91,6 +91,35 @@ export function vec(
   return x === undefined || y === undefined ? undefined : { x, y };
 }
 
+function finite(
+  o: Obj,
+  key: string,
+  path: string,
+  sink: ErrorSink,
+): number | undefined {
+  const v = num(o, key, path, sink);
+  if (v === undefined || Number.isFinite(v)) return v;
+  sink.add("non-finite", `${key} must be finite`, `${path}.${key}`);
+  return undefined;
+}
+
+/** A placement fraction: a number between 0 and 1, so a pixel value cannot slip in. */
+function fraction(
+  o: Obj,
+  key: string,
+  path: string,
+  sink: ErrorSink,
+): number | undefined {
+  const v = finite(o, key, path, sink);
+  if (v === undefined || (v >= 0 && v <= 1)) return v;
+  sink.add(
+    "out-of-range",
+    `${key} must be a fraction of the body between 0 and 1`,
+    `${path}.${key}`,
+  );
+  return undefined;
+}
+
 export function placement(
   value: unknown,
   path: string,
@@ -100,16 +129,17 @@ export function placement(
     sink.add("invalid-shape", "placement must be an object", path);
     return undefined;
   }
-  onlyKeys(value, ["x", "y", "normal"], path, sink);
-  const x = num(value, "x", path, sink);
-  const y = num(value, "y", path, sink);
-  const normal =
-    value.normal === undefined
+  onlyKeys(value, ["x", "y", "orientation"], path, sink);
+  const x = fraction(value, "x", path, sink);
+  const y = fraction(value, "y", path, sink);
+  const orientation =
+    value.orientation === undefined
       ? undefined
-      : vec(value.normal, `${path}.normal`, sink);
+      : finite(value, "orientation", path, sink);
   if (x === undefined || y === undefined) return undefined;
-  if (value.normal !== undefined && normal === undefined) return undefined;
-  return { x, y, ...(normal ? { normal } : {}) };
+  if (value.orientation !== undefined && orientation === undefined)
+    return undefined;
+  return { x, y, ...(orientation === undefined ? {} : { orientation }) };
 }
 
 export function capabilities(

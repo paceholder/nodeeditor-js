@@ -20,7 +20,9 @@ describe("card port rows", () => {
     expect(a[2]?.position).toEqual({ x: -50, y: -40 + 30 + 30 });
     expect(a[1]?.position).toEqual({ x: 50, y: -40 + 30 + 10 });
     expect(a[0]?.normal).toEqual({ x: -1, y: 0 });
+    expect(a[0]?.orientation).toBe(180);
     expect(a[1]?.normal).toEqual({ x: 1, y: 0 });
+    expect(a[1]?.orientation).toBe(0);
   });
 
   it("vertical layout alternates the ports between the top and the bottom", () => {
@@ -56,6 +58,41 @@ describe("card port rows", () => {
       small,
     );
     for (const x of a) expect(x.position.y).toBeLessThanOrEqual(20);
+  });
+});
+
+describe("the card places a port at its own placement", () => {
+  it("Pin at a point of the card: placement x 1, y 0.5, orientation 0 is the middle of the right edge, wires leaving right", () => {
+    const view: NodeView = {
+      node: mkNode("n1", { size: { width: 100, height: 80 } }),
+      ports: [
+        mkPort("p1", "n1"),
+        mkPort("pin", "n1", {
+          placement: { x: 1, y: 0.5, orientation: 0 },
+        }),
+        mkPort("p2", "n1"),
+      ],
+    };
+    const a = createCardGeometry({ titleHeight: 30, rowPitch: 20 }).anchors(
+      view,
+    );
+    expect(a.map((x) => x.portId)).toEqual(["p1", "pin", "p2"]);
+    expect(a[1]?.position).toEqual({ x: 50, y: 0 });
+    expect(a[1]?.normal).toEqual({ x: 1, y: 0 });
+    expect(a[1]?.orientation).toBe(0);
+    // The ports without a placement alternate among themselves: p1 left, p2 right.
+    expect(a[0]?.position).toEqual({ x: -50, y: -40 + 30 + 10 });
+    expect(a[2]?.position).toEqual({ x: 50, y: -40 + 30 + 10 });
+  });
+
+  it("a placement counts the title bar: y 0 is the top of the card", () => {
+    const view: NodeView = {
+      node: mkNode("n1", { size: { width: 100, height: 80 } }),
+      ports: [mkPort("top", "n1", { placement: { x: 0.5, y: 0 } })],
+    };
+    const a = createCardGeometry().anchors(view);
+    expect(a[0]?.position).toEqual({ x: 0, y: -40 });
+    expect(a[0]?.orientation).toBe(270);
   });
 });
 

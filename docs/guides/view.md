@@ -295,8 +295,9 @@ for physical-system schematics. Three pieces work together:
 1. The node type declares its ports with a `placement`: fractions of the body box, `0..1`,
    in the *unrotated* frame. `{ x: 0, y: 0.5 }` is the middle of the left edge,
    `{ x: 1, y: 0.8 }` is on the right edge near the bottom.
-2. The geometry (`createImageSymbolGeometry`) turns placements into anchors, with an
-   outward normal pointing away from the nearest edge unless the placement gives one.
+2. The geometry (`createImageSymbolGeometry`) turns placements into anchors. A placement
+   may give an `orientation` in degrees, the way wires leave (0 right, 90 down,
+   clockwise as seen on screen); without one the port faces away from the nearest edge.
 3. The painter (`createImageSymbolPainter`) draws the picture to fill the node's body box.
 
 ```ts

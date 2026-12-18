@@ -74,13 +74,17 @@ export interface GroupRecord {
   readonly style?: string;
 }
 
-/** Node-local placement hint in the unrotated body frame; refined by geometry later. */
+/** A point on the node in the unrotated body frame, and the way wires leave it. */
 export interface PortPlacement {
-  /** Fractions of the body box, 0..1. */
+  /** Fractions of the body's bounding box, each between 0 and 1. */
   readonly x: number;
   readonly y: number;
-  /** Optional outward direction. */
-  readonly normal?: Vec2;
+  /**
+   * The direction in which a wire leaves, in degrees, clockwise as seen on screen: 0 points
+   * right, 90 down. Any finite number; -45 is the same as 315. Without it the port faces
+   * outward from the body at its point.
+   */
+  readonly orientation?: number;
 }
 
 export interface PortRecord {

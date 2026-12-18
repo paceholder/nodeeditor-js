@@ -52,6 +52,12 @@ rotation or mirroring never moves the node. Quarter turns use exact `0` and `+-1
 entries, so four turns return a point bit-identical. Anchor normals use the linear part
 only and stay unit length.
 
+Angles follow the same rule (see [orientation](../glossary.md#orientation)): degrees,
+clockwise as seen on screen, 0 to the right and 90 down. A quarter turn adds 90, and
+mirroring turns an angle `a` into `180 - a` before the turn, exactly as the transform maps
+the matching unit vector. The scene computes a port's world orientation from the degrees,
+so whole numbers stay whole.
+
 Bounds of a transformed rectangle are the axis-aligned box of its four corners
 (`transformRect`).
 
@@ -115,7 +121,7 @@ non-finite box, so one bad entry can never hide the others from queries.
 This section answers how a node's shape, bounds and port anchors are defined.
 
 A `NodeGeometry` answers, in local space and independent of any painter: `bodyBounds`,
-`hitShape`, `paintedBounds` (a superset of the body with label and shadow margins), and `anchors` (position plus outward unit normal, in model port order). The
+`hitShape`, `paintedBounds` (a superset of the body with label and shadow margins), and `anchors` (position, outward unit normal and, optionally, `orientation` in degrees, in model port order). The
 `GeometryRegistry` maps a node type key to a geometry and falls back to the placeholder
 (a rectangle of the stored size with evenly spaced ports) for unknown types.
 
@@ -124,6 +130,17 @@ fields in `dependsOn` (`"title"`, `"status"`, `"payload"`, `"capabilities"`). Th
 then rebuilds the node, and its connections, when one of them changes. Without the
 declaration only geometry fields (position, size, rotation, mirroring, type, ports)
 rebuild a node, so an app with large payloads pays nothing for edits its geometry ignores.
+
+An anchor's `orientation` and `normal` describe the same direction; presets set both. A
+custom geometry may give only the normal, and the scene then reads the orientation from
+it (rounded to a millionth of a degree, so an exact diagonal reads as 45). The scene's
+world anchor has `normal` and `orientation` in world space, the orientation between 0 and
+360 (a stored -45 reads as 315), or undefined for a zero normal.
+
+A port's `placement` is `{ x, y, orientation? }`: `x` and `y` are fractions of the
+unrotated body box, each between 0 and 1 (checked when a port is created or changed and
+when a snapshot or a fragment is read), and `orientation` is any finite number of degrees.
+Without an orientation the port faces out of the body edge nearest its point.
 
 Hit shapes: rectangle, rounded rectangle, ellipse, polygon, each with exact containment
 and distance.
@@ -134,11 +151,13 @@ Presets:
   body box). Port anchors resolve in order: the port's durable `placement`, then the
   type-level `typePlacement`, then even distribution: the remaining ports alternate between
   the left and right sides in model order, starting on the left. No preset reads a port's
-  signature. Without an explicit normal the normal points out of the
-  nearest body edge.
+  signature. A placement with an `orientation` faces that way; without one the port faces
+  out of the nearest body edge.
 - **Card**: title bar, then port rows below it (horizontal) or ports along the top and
   bottom edges (vertical); the ports alternate between the two sides in model order,
   starting on the left (or top); painted bounds add a label margin, the hit shape does not.
+  A port with a placement of its own sits at that point of the whole card, title bar
+  included, with its orientation; only the other ports alternate.
 
 Anchors under resize: every preset computes anchors from the stored size, so a resize
 moves them. Image-symbol placements are fractions of the body box, so edge ports stay on

@@ -84,6 +84,16 @@ reads. A port has no direction; input and output are a meaning the app gives (an
 dataflow layer for this is planned). See
 [what the model stores](concepts/architecture.md#3-what-the-model-stores).
 
+### Orientation
+
+The direction in which a wire leaves a port, in degrees, clockwise as seen on screen: 0
+points right, 90 down, 180 left and 270 up. Any finite number is allowed, and -45 is the
+same as 315. A node's rotation counts quarter turns the same way, so one quarter turn adds
+90; mirroring flips the angle left for right (45 becomes 135). A port's `placement` is a
+point on the node, as fractions of the body box between 0 and 1, with an optional
+orientation; without one the port faces outward from the nearest edge. See
+[node geometry](reference/geometry.md#node-geometry).
+
 ### Connection
 
 A wire between two ports (`ConnectionRecord`, with its two endpoints in `ends`, in the order drawn). It has

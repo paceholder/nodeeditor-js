@@ -21,6 +21,10 @@ import {
 import type { NodeGeometry, NodeView } from "../geometry/node-geometry.js";
 import { nodeTransform } from "../geometry/node-transform.js";
 import {
+  vectorOrientation,
+  worldOrientation,
+} from "../geometry/orientation.js";
+import {
   isFinitePath,
   type PathGeometry,
   pathBounds,
@@ -43,6 +47,12 @@ export interface WorldAnchor {
   readonly position: Point<W>;
   /** Outward unit normal in world space. */
   readonly normal: Point<W>;
+  /**
+   * The direction a wire leaves in world space, in degrees between 0 and 360, clockwise as
+   * seen on screen (0 right, 90 down). Undefined when the port has no direction (a zero
+   * normal and no orientation).
+   */
+  readonly orientation: number | undefined;
   readonly captureRadiusPx: number;
 }
 
@@ -94,12 +104,19 @@ export function buildNodeEntry(
   const hitBounds = transformRect(toWorld, shapeBounds(hitShape));
   const paintedBounds = transformRect(toWorld, geometry.paintedBounds(view));
   const bodyBounds = transformRect(toWorld, geometry.bodyBounds(view));
-  const anchors = geometry.anchors(view).map((a) => ({
-    portId: a.portId,
-    position: applyPoint(toWorld, a.position),
-    normal: applyVector(toWorld, a.normal),
-    captureRadiusPx: a.captureRadiusPx,
-  }));
+  const anchors = geometry.anchors(view).map((a): WorldAnchor => {
+    const normal = applyVector(toWorld, a.normal);
+    return {
+      portId: a.portId,
+      position: applyPoint(toWorld, a.position),
+      normal,
+      orientation:
+        a.orientation !== undefined && Number.isFinite(a.orientation)
+          ? worldOrientation(a.orientation, record.rotation, record.mirrored)
+          : vectorOrientation(normal),
+      captureRadiusPx: a.captureRadiusPx,
+    };
+  });
   const finite =
     isFiniteRect(hitBounds) &&
     isFiniteRect(paintedBounds) &&
