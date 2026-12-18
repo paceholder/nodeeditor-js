@@ -360,12 +360,17 @@ GroupRecord       id, title, locked, pinned, style?
 - **`payload`** is the app's data. The library stores it and never interprets it.
   It must be JSON-compatible.
 - **`type`** is what the default connection policy compares, for example `"hydraulic"`
-  or `"signal"`.
+  or `"signal"`; it also picks the port's look, and `kindFromSharedType` can name a wire's kind
+  from it.
 - **`signature`** on a port is the app's description of it: any JSON value, such as
   `"plus"` or `{ "end": "plus", "domain": "electrical" }`. The library stores, copies and
   restores it and never reads inside; the app's rules (`compatible` on the default policy,
   a geometry of its own) read it. A port has no direction, and a port without a limit is
   unlimited. **`name`** names a pin within its node (`findPort` looks it up).
+- **`placement`** on a port is a point on the node, as fractions of the body box, with an
+  optional orientation in degrees; without one the node's geometry places the port.
+- **`ends`** on a connection are its two endpoints in the order drawn. The order has no
+  meaning: the default policy and the router answer the same for either order.
 - **`ports` on the node** is the order in which ports are shown. Reordering ports changes
   this list only; connections still point at the same port IDs.
 - **`route`** holds the segments a user pinned on an orthogonal wire; without it the

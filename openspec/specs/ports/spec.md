@@ -2,9 +2,10 @@
 
 ## Purpose
 
-Defines ports as stable endpoints on nodes: identity, direction, type, cardinality, dynamic
-instance-level changes, presentation targets, and target states. Direction and type are data
-supplied by the model; their meaning for connections is decided by the connection policy.
+Defines ports as stable endpoints on nodes: identity, type, name, signature, cardinality,
+dynamic instance-level changes, presentation targets, and target states. Type and signature
+are data supplied by the model; their meaning for connections is decided by the connection
+policy.
 
 ## Requirements
 

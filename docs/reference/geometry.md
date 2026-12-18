@@ -167,7 +167,7 @@ Presets:
   along the edge.
 
   ```ts
-  // Inputs on the left, outputs on the right, read from the app's own signature.
+  // Ports the app marks "in" in its own signature on the left, the others on the right.
   createCardGeometry({ sideOf: (port) => (port.signature === "in" ? "left" : "right") });
   ```
 
@@ -252,7 +252,7 @@ two ends, checked, and scored.
    never read.
 2. **Escape points** `E = anchor + direction * clearance`.
 3. **Candidates**, in this family order:
-   - *straight*: facing ports aligned within 1e-6 units, target ahead;
+   - *straight*: facing ports aligned within 1e-6 units, the second end ahead;
    - *L*: perpendicular escapes whose corner lies at least the clearance ahead of both;
    - *midpoint S*: facing ports, middle segment halfway between them (this is also how
      close facing ports work: 16 units apart with clearance 20, the middle segment is 8
@@ -264,10 +264,10 @@ two ends, checked, and scored.
      above, below, left or right).
    Each candidate is simplified: repeated points dropped, straight-through vertices
    merged.
-4. **Validity**. A candidate leaves along the source's escape direction,
-   enters along the reverse of the target's, never turns back on itself, and no segment
+4. **Validity**. A candidate leaves along the first end's escape direction,
+   enters along the reverse of the second end's, never turns back on itself, and no segment
    crosses the open interior of either endpoint body, except that the first segment is
-   exempt from the source body and the last from the target body (a port may sit inside
+   exempt from the first end's body and the last from the second end's body (a port may sit inside
    its own body box). For a connection to the same node both exemptions apply to it.
 5. **Choice**: fewest bends, then shortest, then family order, then the corners ordered
    by `(y, x)` compared in turn, which puts a route above before one below and left

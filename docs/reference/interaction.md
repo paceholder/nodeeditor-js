@@ -724,7 +724,7 @@ every pointer snap (move, resize and the ghost of a dragged-in item) but keeps `
 sets the step of the arrow keys. `"alignment"` never snaps to the grid: while a node or group is
 dragged, a port of the moved nodes levels with a port of another node when the two are about a port
 circle apart across the axis. Two ports level only on an axis both use: a port with a horizontal normal
-uses y, a vertical one x, and a port without a direction uses both. A thin line in the theme's
+uses y, a vertical one x, and a port without an orientation uses both. A thin line in the theme's
 `alignmentGuideColor` joins the two ports while they are levelled, and moves to another port once that one is clearly nearer. Only nodes within `alignmentReach` times the moved nodes' larger side
 (default 1, meant to be 1 to 2) are looked at, found through the node spatial index, so the cost does not
 grow with the graph. Levelling is geometric: it does not ask the connection policy, so any two ports level.
