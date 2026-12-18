@@ -397,7 +397,7 @@ uses, so the two behave alike. The types `ControlsCorner`, `ControlsButtonName` 
 (`useCommand("view.zoomIn")` gives `{ available, rejection, run }`), `useViewLocked` and
 `view.setLocked`.
 
-The editor's `minimap` prop turns on the minimap (`<NodeEditor model={model} minimap={{ placement: "top-right" }} />`).
+The editor's `minimap` prop turns on the minimap, a picture of the whole document with a draggable frame for the main view's area (`<NodeEditor model={model} minimap={{ placement: "top-right" }} />`).
 The prop describes the whole minimap: changing its corner, `width`, `inset` or `theme` applies
 without remounting the view, a field you drop returns to its default, and `false` or no prop
 hides it.
