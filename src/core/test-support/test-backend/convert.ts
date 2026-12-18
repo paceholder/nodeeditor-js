@@ -41,7 +41,7 @@ const portOf = (pin: StoredPin) => ({
 export function toSnapshot(doc: BackendDocument): GraphSnapshot {
   return {
     format: SNAPSHOT_FORMAT,
-    version: 2,
+    version: 1,
     nodes: doc.nodes.map((n) => ({
       id: n.id,
       type: n.kind,

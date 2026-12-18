@@ -27,8 +27,6 @@ const ACTIONS: ReadonlySet<string> = new Set<CapabilityAction>([
   "delete",
 ]);
 
-/** Keys of format version 1 that are gone, each with the message that says what replaced it. */
-
 /**
  * Reports unknown keys (a silent drop would lose data).
  */

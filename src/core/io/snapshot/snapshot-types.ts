@@ -18,7 +18,7 @@ import type { QuarterTurns, Size, Vec2 } from "../../data/model/values.js";
 import type { JsonValue } from "./json-value.js";
 
 /** Version of the snapshot shape and of the wrapping document. */
-export const FORMAT_VERSION = 2;
+export const FORMAT_VERSION = 1;
 export const SNAPSHOT_FORMAT = "@paceholder/nodeeditor-js/graph";
 export const DOCUMENT_FORMAT = "@paceholder/nodeeditor-js/document";
 

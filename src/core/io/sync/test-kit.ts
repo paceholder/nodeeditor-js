@@ -127,7 +127,7 @@ export function backendSnapshot(
     ] as Record<string, unknown>[],
   };
   mutate(s);
-  return { format: "@paceholder/nodeeditor-js/graph", version: 2, ...s };
+  return { format: "@paceholder/nodeeditor-js/graph", version: 1, ...s };
 }
 
 export interface Seeded {

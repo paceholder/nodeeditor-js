@@ -17,7 +17,7 @@ describe("records stay inside the supported world range", () => {
     const before = model.revision();
     const r = loadSnapshot(model, {
       format: "@paceholder/nodeeditor-js/graph",
-      version: 2,
+      version: 1,
       nodes: [node("n1", 0), node("n2", 100), node("n3", -1.7e308, 1.7e308)],
       connections: [],
     });
@@ -34,7 +34,7 @@ describe("records stay inside the supported world range", () => {
     const model = loadedModel();
     const r = loadSnapshot(model, {
       format: "@paceholder/nodeeditor-js/graph",
-      version: 2,
+      version: 1,
       nodes: [
         {
           ...node("n1", 0),

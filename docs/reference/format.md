@@ -14,13 +14,12 @@ and the graphs app code hands a [synced model](../glossary.md#synced-model) with
 
 ## 1. Graph snapshot
 
-This section answers which fields a snapshot has and which rules they follow. This page
-describes format version 2.
+This section answers which fields a snapshot has and which rules they follow.
 
 ```json
 {
   "format": "@paceholder/nodeeditor-js/graph",
-  "version": 2,
+  "version": 1,
   "idCounters": { "c": 1, "n": 2, "p": 3 },
   "nodes": [
     {
@@ -76,7 +75,7 @@ Rules:
   node's unrotated body box, each between 0 and 1; a value outside fails with
   `out-of-range` at that key, so a pixel value cannot slip in. `orientation` is a finite
   number of degrees, clockwise as seen on screen, 0 to the right and 90 down. Any other
-  key fails at its path; the old `normal` says that it is now `orientation`.
+  key fails at its path.
 - Unknown fields are rejected, not dropped, so no data is silently lost.
 - The reserved sections must be absent or empty. A non-empty one fails with
   `unsupported-section`.
@@ -91,21 +90,6 @@ Rules:
   are allowed is the connection policy's decision when they are drawn.
 - Load fills the defaults back in; export omits them.
 
-### Version 2
-
-This section answers what changed from version 1. Ports and connections changed shape, so
-the version went from 1 to 2:
-
-- A port has `type` (once `typeKey`), and may have `name`, `signature`, `limit` and
-  `placement`. It has no direction; what a port means to the app goes in `signature`. A
-  port without `limit` is unlimited.
-- A placement holds `orientation` in degrees instead of the `normal` vector.
-- A connection holds `ends`, a list of two endpoints in the order drawn, instead of `from`
-  and `to`.
-
-An unknown key, an old one included, fails as `Unknown field` at its path. A whole version 1
-snapshot or document is refused as `unsupported-version`; see [§7](#7-migrations).
-
 ### Groups
 
 This section answers how groups are written. A group is a visual frame around nodes. The snapshot lists groups in `groups`, and each
@@ -114,7 +98,7 @@ member node names its group in `group`. A group stores no rectangle and no membe
 ```json
 {
   "format": "@paceholder/nodeeditor-js/graph",
-  "version": 2,
+  "version": 1,
   "nodes": [
     { "id": "n1", "type": "pipe", "position": { "x": 0, "y": 0 },
       "size": { "width": 40, "height": 20 }, "group": "g1", "ports": [], "payload": null },
@@ -180,7 +164,7 @@ inside it. Pass `fragment: true` to `validateSnapshot`, or `exportSnapshot(model
 This section answers what a saved document holds besides the graph.
 
 ```json
-{ "format": "@paceholder/nodeeditor-js/document", "version": 2, "graph": { "...": "snapshot" },
+{ "format": "@paceholder/nodeeditor-js/document", "version": 1, "graph": { "...": "snapshot" },
   "viewport": { "x": 0, "y": 0, "zoom": 1 }, "selection": ["n1"] }
 ```
 
@@ -232,7 +216,7 @@ an error (`invalid-shape`, or `non-json-payload` for a codec).
 | --- | --- |
 | `invalid-shape` | Wrong type, missing field, unknown field, bad JSON text |
 | `unsupported-format` | The `format` tag is not the expected one |
-| `unsupported-version` | The version is not the one this library reads: older without a migration, newer, or unknown; never guessed |
+| `unsupported-version` | The version is newer than (or unknown to) this library; never guessed |
 | `unsupported-section` | A reserved section is non-empty |
 | `non-json-payload` | A payload holds a value that is not plain JSON (Date, Map, undefined, function, NaN, cycle, class instance) |
 | `limit-exceeded` | A size limit was exceeded |
@@ -281,12 +265,10 @@ This section answers how an older document version is read.
 
 Older document versions can be upgraded by functions the app passes to `loadDocument`
 (`migrations: { [fromVersion]: (doc) => Result<{ doc, warnings }> }`), applied one
-version at a time. A migration from version 1 returns a version 2 document whose graph
-also says version 2. The library ships no migration: a version 1 document loads only
-through one that app code registers. `loadSnapshot` and `syncGraph` take no migrations
-and read version 2 only. Without a matching migration, an older or newer version fails
-with `unsupported-version`. A migration is code the app passes in; code or expressions inside a document are
-never executed.
+version at a time. The library ships no migration. `loadSnapshot` and `syncGraph` take
+no migrations. Without a matching migration, an older or newer version fails with
+`unsupported-version`. A migration is code the app passes in; code or expressions inside a
+document are never executed.
 
 ## 8. Snapshot diff
 
@@ -313,11 +295,11 @@ This section answers what copy puts on the clipboard and how a paste reads it.
 
 Copy writes a fragment as `text/plain`, wrapped in a small envelope with its own format
 marker (`FRAGMENT_FORMAT`, `"@paceholder/nodeeditor-js/fragment"`) and version (`FRAGMENT_VERSION`,
-2, raised from 1 with the port and connection changes of format version 2):
+1):
 
 ```json
-{ "format": "@paceholder/nodeeditor-js/fragment", "version": 2,
-  "fragment": { "format": "@paceholder/nodeeditor-js/graph", "version": 2,
+{ "format": "@paceholder/nodeeditor-js/fragment", "version": 1,
+  "fragment": { "format": "@paceholder/nodeeditor-js/graph", "version": 1,
                 "nodes": [...], "connections": [...] },
   "external": [ { "id": "c7", "ends": [{ "node": "n3", "port": "p9" },
                                        { "node": "n5", "port": "p2" }] } ] }
@@ -340,8 +322,7 @@ marker (`FRAGMENT_FORMAT`, `"@paceholder/nodeeditor-js/fragment"`) and version (
    (`limit-exceeded`).
 2. Text without the marker, or that is not JSON, is `not-a-fragment` and is never parsed
    as a graph. That is how ordinary clipboard text is told apart.
-3. Any other envelope version, version 1 included, is `unsupported-version`; text copied
-   with an older version is not converted, so the nodes have to be copied again.
+3. A newer envelope version is `unsupported-version`.
 4. `fragment` goes through `validateSnapshot` in fragment mode with the limits; `external`
    entries are shape-checked, and each must have exactly one end on a node of the
    fragment, whose port belongs to that node (`invalid-shape` or `port-node-mismatch` at

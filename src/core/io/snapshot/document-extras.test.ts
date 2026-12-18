@@ -4,7 +4,7 @@ import { loadedModel, makeTestModel } from "./test-kit.js";
 
 const graph = {
   format: "@paceholder/nodeeditor-js/graph",
-  version: 2,
+  version: 1,
   nodes: [
     {
       id: "n1",
@@ -23,7 +23,7 @@ const load = (extras: Record<string, unknown>) =>
     makeTestModel(),
     JSON.stringify({
       format: "@paceholder/nodeeditor-js/document",
-      version: 2,
+      version: 1,
       graph,
       ...extras,
     }),

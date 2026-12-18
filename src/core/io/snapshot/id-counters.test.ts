@@ -13,7 +13,7 @@ const node = (id: string) => ({
 });
 const graph = (nodes: unknown[], idCounters?: unknown) => ({
   format: "@paceholder/nodeeditor-js/graph",
-  version: 2,
+  version: 1,
   ...(idCounters === undefined ? {} : { idCounters }),
   nodes,
   connections: [],
@@ -49,7 +49,7 @@ describe("ID counters never wrap or reset", () => {
 describe("Keys of the ID counters are checked, not dropped", () => {
   it("a __proto__ key in the snapshot's ID counters is an error at its path", () => {
     const model = makeTestModel();
-    const text = `{"format":"@paceholder/nodeeditor-js/document","version":2,"graph":{"format":"@paceholder/nodeeditor-js/graph","version":2,"idCounters":{"__proto__":5},"nodes":[],"connections":[]}}`;
+    const text = `{"format":"@paceholder/nodeeditor-js/document","version":1,"graph":{"format":"@paceholder/nodeeditor-js/graph","version":1,"idCounters":{"__proto__":5},"nodes":[],"connections":[]}}`;
     const r = loadDocument(model, text);
     expect(!r.ok && r.rejection.map((e) => e.path)).toEqual([
       "graph.idCounters.__proto__",

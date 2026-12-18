@@ -12,7 +12,7 @@ import { validateSnapshot } from "./validate.js";
 export function sampleSnapshot(): Record<string, unknown> {
   return {
     format: "@paceholder/nodeeditor-js/graph",
-    version: 2,
+    version: 1,
     idCounters: { c: 1, n: 2, p: 3 },
     nodes: [
       {
@@ -148,7 +148,7 @@ export function randomGraph(next: () => number): GraphSnapshot {
   }
   return {
     format: "@paceholder/nodeeditor-js/graph",
-    version: 2,
+    version: 1,
     nodes,
     connections,
   };

@@ -1,7 +1,6 @@
 /**
- * Format version 2: port entries with a type, a name, a signature, a limit and a
- * placement; connection entries with two ends; errors that name what replaced an old key;
- * version 1 refused unless app code registers a migration.
+ * Port entries with a type, a name, a signature, a limit and a placement; connection
+ * entries with two ends; unknown keys fail at their paths.
  */
 import { describe, expect, it } from "vitest";
 import { createGraphModel, createNodeTypeRegistry } from "../../index.js";
@@ -44,11 +43,11 @@ function nested(depth: number): unknown {
 const documentText = (graph: Entry) =>
   JSON.stringify({
     format: "@paceholder/nodeeditor-js/document",
-    version: 2,
+    version: 1,
     graph,
   });
 
-describe("Ports and connection ends in format version 2", () => {
+describe("Ports and connection ends in snapshots", () => {
   it("a port with a signature, a name, a limit and a placement loads and saves back unchanged", () => {
     const port = {
       id: "p1",
@@ -61,7 +60,6 @@ describe("Ports and connection ends in format version 2", () => {
     };
     const model = loadedModel(withPort(port));
     const saved = exportSnapshot(model);
-    expect(saved.version).toBe(2);
     expect(saved.nodes[0]?.ports[0]).toEqual(port);
     const again = loadedModel(JSON.parse(JSON.stringify(saved)));
     expect(exportSnapshot(again)).toEqual(saved);
@@ -78,41 +76,26 @@ describe("Ports and connection ends in format version 2", () => {
     });
   });
 
-  it("an old direction key fails at that port's direction path as an unknown field and leaves the model unchanged", () => {
+  it("an unknown key on a connection fails at its path as an unknown field", () => {
     const errors = errorsOf(
-      withPort({ id: "p1", type: "hydraulic", direction: "input" }),
+      withConnection({
+        id: "c1",
+        ends: [
+          { node: "n1", port: "p2" },
+          { node: "n2", port: "p3" },
+        ],
+        bogus: 1,
+      }),
     );
     expect(errors).toHaveLength(1);
     expect(errors[0]).toMatchObject({
       code: "invalid-shape",
-      path: "nodes[0].ports[0].direction",
+      path: "connections[0].bogus",
+      message: 'Unknown field "bogus"',
     });
-    expect(errors[0]?.message).toMatch(/Unknown field "direction"/);
   });
 
-  it("an old typeKey key fails at its path as an unknown field", () => {
-    const errors = errorsOf(withPort({ id: "p1", typeKey: "hydraulic" }));
-    const old = errors.find((e) => e.path === "nodes[0].ports[0].typeKey");
-    expect(old?.message).toMatch(/Unknown field "typeKey"/);
-  });
-
-  it("old from and to keys on a connection fail at their paths as unknown fields", () => {
-    const errors = errorsOf(
-      withConnection({
-        id: "c1",
-        from: { node: "n1", port: "p2" },
-        to: { node: "n2", port: "p3" },
-      }),
-    );
-    const old = errors.filter((e) => /\.(from|to)$/.test(e.path));
-    expect(old.map((e) => e.path)).toEqual([
-      "connections[0].from",
-      "connections[0].to",
-    ]);
-    for (const e of old) expect(e.message).toMatch(/Unknown field/);
-  });
-
-  it("any other unknown key on a port still fails as an unknown field", () => {
+  it("an unknown key on a port fails at its path as an unknown field", () => {
     const errors = errorsOf(withPort({ id: "p1", type: "k", colour: "red" }));
     expect(errors[0]).toMatchObject({
       path: "nodes[0].ports[0].colour",
@@ -121,7 +104,7 @@ describe("Ports and connection ends in format version 2", () => {
   });
 });
 
-describe("Signatures and old documents are checked on load", () => {
+describe("Signatures are checked on load", () => {
   const deep = () => withPort({ id: "p1", type: "k", signature: nested(80) });
 
   it("a signature nested deeper than the limit fails at that signature's path in a snapshot", () => {
@@ -164,16 +147,6 @@ describe("Signatures and old documents are checked on load", () => {
     expect(Object.getPrototypeOf(signature)).toBe(Object.prototype);
     expect(Object.keys(signature as object)).toEqual(["__proto__"]);
     expect(({} as { polluted?: boolean }).polluted).toBeUndefined();
-  });
-
-  it("a version 1 snapshot is refused by loadSnapshot as an unsupported version", () => {
-    const errors = errorsOf({ ...sampleSnapshot(), version: 1 });
-    expect(errors).toHaveLength(1);
-    expect(errors[0]).toMatchObject({
-      code: "unsupported-version",
-      path: "version",
-    });
-    expect(errors[0]?.message).toMatch(/reads version 2/);
   });
 });
 
