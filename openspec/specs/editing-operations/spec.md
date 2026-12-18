@@ -75,8 +75,8 @@ When a pasted fragment contains connections or references to entities outside th
 - **THEN** the pasted node has no connection to the neighbor and the paste result reports the excluded connection
 
 #### Scenario: External connection preserved with app approval
-- **WHEN** a node whose input is connected to an unselected neighbor's output is duplicated with external connections approved for preservation, and the policy allows another connection on that output
-- **THEN** the copy's input is connected to the same neighbor output by a new connection, in the same history entry as the duplicate
+- **WHEN** a node whose port is connected to a port of an unselected neighbor is duplicated with external connections approved for preservation, and the policy allows another connection on the neighbor's port
+- **THEN** the copy's port is connected to the same neighbor port by a new connection, in the same history entry as the duplicate
 
 #### Scenario: Preserved connection unavailable
 - **WHEN** external connections are approved for preservation but the outside endpoint no longer exists in the target graph

@@ -27,11 +27,11 @@ The library SHALL supply straight, cubic-Bezier, and orthogonal route modes. Rou
 An orthogonal route SHALL consist of horizontal and vertical segments and SHALL use the fewest bends that satisfy port escape and endpoint-node clearance, then the shortest length. Aligned ports facing each other SHALL get one straight segment, offset facing ports an S-shape with its middle segment halfway between them, ports facing the same way a U-shape, and perpendicular ports an L-shape where escape allows.
 
 #### Scenario: Aligned facing ports
-- **WHEN** an output port facing right and an input port facing left lie on the same horizontal line, the input to the right of the output
+- **WHEN** a port facing right and a port facing left lie on the same horizontal line, the left-facing port to the right of the other
 - **THEN** the route is one horizontal segment with no bend
 
 #### Scenario: Offset facing ports
-- **WHEN** an output port facing right at (0, 0) connects to an input port facing left at (200, 80)
+- **WHEN** a port facing right at (0, 0) connects to a port facing left at (200, 80)
 - **THEN** the route has two bends and its vertical middle segment lies at x = 100
 
 #### Scenario: Ports facing the same way
@@ -43,14 +43,14 @@ An orthogonal route SHALL consist of horizontal and vertical segments and SHALL 
 - **THEN** the route has one bend
 
 #### Scenario: Rotated node
-- **WHEN** the source node is rotated by one quarter turn so that its output port faces down
+- **WHEN** the node of the first end is rotated by one quarter turn so that its port, which faced right, faces down
 - **THEN** the route's first segment leaves that port downward
 
 ### Requirement: Orthogonal route clear of its endpoint nodes
-An orthogonal route SHALL NOT pass through the body of either of its endpoint nodes, except for the escape segment at that node's own port. When the target lies behind the source port, the route SHALL go around both endpoint nodes, or between them when they are separated by the clearance on both sides, choosing the shorter route with a fixed tie-break. Nodes other than the endpoint nodes SHALL NOT be obstacles for this route.
+An orthogonal route SHALL NOT pass through the body of either of its endpoint nodes, except for the escape segment at that node's own port. When the other end lies behind the port a route leaves, the route SHALL go around both endpoint nodes, or between them when they are separated by the clearance on both sides, choosing the shorter route with a fixed tie-break. Nodes other than the endpoint nodes SHALL NOT be obstacles for this route.
 
 #### Scenario: Backwards wire goes around
-- **WHEN** an output port facing right connects to an input port facing left on a node to the left of the source node, and the two nodes overlap vertically
+- **WHEN** a port facing right connects to a port facing left on a node to the left of the first port's node, and the two nodes overlap vertically
 - **THEN** the route passes above or below both nodes, whichever is shorter, and crosses neither node's body
 
 #### Scenario: Equal detours
@@ -62,7 +62,7 @@ An orthogonal route SHALL NOT pass through the body of either of its endpoint no
 - **THEN** the route runs between the two nodes instead of around them
 
 #### Scenario: Connection to the same node
-- **WHEN** a node's right-facing output is connected to its own left-facing input
+- **WHEN** a node's right-facing port is connected to its own left-facing port
 - **THEN** the route goes around that node and does not cross its body
 
 #### Scenario: Unrelated node in the way
@@ -70,7 +70,7 @@ An orthogonal route SHALL NOT pass through the body of either of its endpoint no
 - **THEN** the route crosses that node unchanged and its outcome is clear of the endpoint nodes only, never of all obstacles
 
 ### Requirement: Escape direction fallback and end-order independence
-An orthogonal route SHALL use each port's outward normal as its escape direction, snapped to the nearer axis with horizontal winning a tie. A zero or non-finite normal SHALL use the outward direction of the nearest side of the node's body, and failing that the dominant axis toward the other end. The route SHALL NOT depend on port direction or on which endpoint is stored first.
+An orthogonal route SHALL use each port's outward normal as its escape direction, snapped to the nearer axis with horizontal winning a tie. A zero or non-finite normal SHALL use the outward direction of the nearest side of the node's body, and failing that the dominant axis toward the other end. The route SHALL NOT depend on a port's signature or on which end is stored first.
 
 #### Scenario: Diagonal normal
 - **WHEN** a port's outward normal points 30 degrees below the positive x axis
@@ -81,7 +81,7 @@ An orthogonal route SHALL use each port's outward normal as its escape direction
 - **THEN** the route leaves that port upward and every coordinate is finite
 
 #### Scenario: Swapped ends
-- **WHEN** an undirected connection's two endpoints are stored in the opposite order
+- **WHEN** a connection's two ends are stored in the opposite order
 - **THEN** its route has the same vertices in reverse order
 
 #### Scenario: Coincident anchors
@@ -148,7 +148,7 @@ Routes SHALL leave and enter ports along the port's escape direction with config
 - **THEN** routes of the first kind leave and enter their ports for at least 40 world units and routes of the second kind for the default clearance
 
 #### Scenario: Close facing ports
-- **WHEN** a right-facing output and a left-facing input face each other 16 world units apart, vertically offset, with a clearance of 20
+- **WHEN** a right-facing port and a left-facing port face each other 16 world units apart, vertically offset, with a clearance of 20
 - **THEN** the route is an S-shape whose middle segment lies 8 world units from each port
 
 ### Requirement: Obstacle-aware orthogonal routing
@@ -224,7 +224,7 @@ The library SHALL offer snap-to-segment, edge-label positioning, and configurabl
 - **THEN** a bridge is drawn and no junction is created
 
 ### Requirement: Route constraint data
-A connection SHALL be able to carry an ordered list of route constraints in world coordinates, stored separately from the automatic route vertices and listed from the connection's `from` end to its `to` end. The first constraint kind SHALL be a pinned segment: a horizontal or vertical segment at a fixed coordinate. Constraints SHALL be part of the durable view data: validated on load, kept in snapshots and saved documents, restored by undo and redo, and copied with the connection. A router SHALL receive the constraints of the connection it routes; a router that does not use a constraint SHALL ignore it and the constraint SHALL stay stored.
+A connection SHALL be able to carry an ordered list of route constraints in world coordinates, stored separately from the automatic route vertices and listed from the connection's first end to its second end. The first constraint kind SHALL be a pinned segment: a horizontal or vertical segment at a fixed coordinate. Constraints SHALL be part of the durable view data: validated on load, kept in snapshots and saved documents, restored by undo and redo, and copied with the connection. A router SHALL receive the constraints of the connection it routes; a router that does not use a constraint SHALL ignore it and the constraint SHALL stay stored.
 
 #### Scenario: Pinned segment survives reload
 - **WHEN** a connection with a pinned vertical segment at x = 120 is saved and the document is loaded again

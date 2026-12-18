@@ -8,7 +8,6 @@ change is proposed, reprioritized, finished or archived.
 
 | Change | Open tasks | Next step |
 | ------ | ---------- | --------- |
-| [`port-signature`](changes/port-signature/proposal.md) | 1 of 19 | Built, on one branch with `add-dataflow-entry`: a free signature on ports instead of a direction, neutral connection ends, an app rule for which ports may meet, orientation in degrees, snapping by angle, file format 2. Open: the archive |
 | [`add-dataflow-entry`](changes/add-dataflow-entry/proposal.md) | 1 of 13 | Built on `port-signature`: the optional entry `@paceholder/nodeeditor-js/dataflow` (input and output ports, the output-to-input rule, the card sides, readers); the demos use it and the concept pages are in `docs/concepts/`. Next: review, then archive after `port-signature`, in the same release |
 | [`consolidate-decorations`](changes/consolidate-decorations/proposal.md) | 10 of 10 | Needs a discussion before any code: what a decoration is (an app's look) versus interaction feedback (selection, padlock), nodes and wires side by side, positions on a wire, and which end gets an arrow now that the ends have no order; a first design sits on shelved branches |
 | [`add-hold-to-connect`](changes/add-hold-to-connect/proposal.md) | 14 of 14 | Next: draw no wire where connected ports meet, then hold a snapped pair for about 500 ms and release to connect it (all compatible pairs), in one history entry; the wire of coincident ends is not drawn; replaces the old docking change. The first app that uses the editor declined it for now |

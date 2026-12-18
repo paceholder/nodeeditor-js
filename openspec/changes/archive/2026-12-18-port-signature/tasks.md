@@ -36,4 +36,4 @@
 
 ## 5. Finish
 
-- [ ] 5.1 Changelog entry, backlog, archive; verify lint, typecheck, `npm test` and both browser suites exit with 0
+- [x] 5.1 Changelog entry, backlog, archive; verify lint, typecheck, `npm test` and both browser suites exit with 0

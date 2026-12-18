@@ -23,4 +23,4 @@
 
 ## 4. Finish
 
-- [ ] 4.1 Backlog row updated, lint, typecheck, `npm test` and the Chrome browser suite exit with 0; archive after `port-signature`
+- [x] 4.1 Backlog row updated, lint, typecheck, `npm test` and the Chrome browser suite exit with 0; archive after `port-signature`
