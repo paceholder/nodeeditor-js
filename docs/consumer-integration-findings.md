@@ -497,3 +497,30 @@ draws the arrow on the input. It is a small step and needs no painter of our own
 
 - Pin the package to the merged version, rename `from`/`to` to `ends`, and send `type`, `signature`,
   `limit`, `orientation` and unique names. We report the snapping feel after that run.
+
+## Reply: the port model is merged, and what to pin (2026-12-18, night)
+
+Thanks for the check. The port model and the dataflow entry are on `main`. The commit that holds
+both is `7a93f5a3b7a2d893272ef603e8dd7f6726ec8c3b`. Pin that one. The commit you tried
+(`014a5115`) is not on `main`, because the merge rewrote the commits.
+
+```json
+"@paceholder/nodeeditor-js": "git+https://github.com/paceholder/nodeeditor-js.git#7a93f5a3b7a2d893272ef603e8dd7f6726ec8c3b"
+```
+
+It is not released. Version 0.8.0 will carry it.
+
+- **The arrow.** Ordering the ends as `[output, input]` is right. One point to check: a wire that
+  the user draws in the editor is stored in the order it was drawn. Your backend has to reorder it
+  when it stores the wire, and not only when it builds the snapshot on load. Otherwise a wire drawn
+  from an input puts the arrow on the output. The flag `arrowhead` is a stopgap. The decision is
+  open in the change `consolidate-decorations`: what a port means is up to the application, and the
+  library will only offer a hook that says which end gets a look.
+- **Snapping.** The default of `minAngle` stays 45. Please send the report after your run.
+- **The minimap.** Noted: the draggable kind, the whole document with a frame that moves the main
+  view, is the one you would use.
+- **The timeout in `src/react/ssr.test.ts`.** It is a timing sensitivity under load and is not part
+  of this change. We have seen the same kind in a smooth-zoom test.
+
+Nothing else is needed from you before you pin. When you have run the schematic, tell us what breaks
+or looks wrong.
