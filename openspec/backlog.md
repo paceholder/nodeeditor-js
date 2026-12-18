@@ -8,6 +8,7 @@ change is proposed, reprioritized, finished or archived.
 
 | Change | Open tasks | Next step |
 | ------ | ---------- | --------- |
+| [`consolidate-decorations`](changes/consolidate-decorations/proposal.md) | 10 of 10 | Needs a discussion before any code: what a decoration is (an app's look) versus interaction feedback (selection, padlock), nodes and wires side by side, positions on a wire, and which end gets an arrow now that the ends have no order; a first design sits on shelved branches |
 | [`add-hold-to-connect`](changes/add-hold-to-connect/proposal.md) | 14 of 14 | Next: draw no wire where connected ports meet, then hold a snapped pair for about 500 ms and release to connect it (all compatible pairs), in one history entry; the wire of coincident ends is not drawn; replaces the old docking change. The first app that uses the editor declined it for now |
 | [`add-host-integration-checks`](changes/add-host-integration-checks/proposal.md) | 25 of 25 | Ready to start; rename it first |
 | [`cache-picking-polylines`](changes/cache-picking-polylines/proposal.md) | 9 of 9 | Owner decides the thresholds |
@@ -58,7 +59,7 @@ Ranked in groups; within a group roughly in order, as plain bullets so a move ne
     - the stand-in of a tint change per draw site, not per reference
     - a review of the uneven CSS names (`--nodeeditor-selection-color`, `--nodeeditor-error-color` next to `--nodeeditor-text-color`) before 1.0
 - Browsers: Safari (WebKit) verification the way Firefox runs in CI now (Playwright's WebKit and a job); real copy and paste in Firefox, because the tests that build synthetic clipboard events skip there
-- Decorations: connection end markers (arrows) as a decoration of the path painter, at either end and per kind (kinds can share one router), never part of the connection policy; marker placement by arc length and tangent, with the marker shape as data per kind
+- Decorations: connection end markers (arrows) as a decoration of the path painter, at either end and per kind (kinds can share one router), never part of the connection policy; marker placement by arc length and tangent, with the marker shape as data per kind (to be settled in `consolidate-decorations`)
 - Animation and effects, honouring reduced motion: an animation hook for nodes and connections; moving dashes ("running ants") along a connection that is active, in the direction data moves; effects on nodes, such as a frame that shows how much data a node holds. Later it can sit on a separate, additional layer for data flow that the app feeds (which connections are active, which nodes are loaded), apart from the document and never stored in it; it needs the the port roles from Schematic editing to know the direction
 - A second minimap form that fits the whole graph and shows the main view's area as a frame that can be dragged; and a lower repaint rate for the minimap on very large graphs (at 50,000 nodes its paint costs about as much as the scene layer on every pan frame)
 - Free-form (lasso) selection as an alternative to the marquee; not a priority
