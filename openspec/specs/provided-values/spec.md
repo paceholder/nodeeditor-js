@@ -13,7 +13,7 @@ A provided value SHALL have a stable source identity, a type/schema key, and dec
 
 #### Scenario: Node-owned and port-owned values
 - **WHEN** an app declares `rowCount` owned by a node and `width` owned by one of its ports
-- **THEN** the model reports each value with its declared owner and type key
+- **THEN** the model reports each value with its declared owner and type
 
 ### Requirement: Reference bindings distinct from connections
 The library SHALL support an explicit read-only reference binding that is distinct from ordinary connections. Styling or implicit conversion SHALL NOT turn one role into the other.
@@ -34,7 +34,7 @@ Many consumers MAY reference one offered value, subject to app limits. Each requ
 - **THEN** the edit is rejected
 
 ### Requirement: Targets without visible ports
-A consumer binding SHALL be able to target an application field that has no visible input port. The target SHALL have a stable identity and SHALL participate in validation, persistence, deletion, and undo.
+A consumer binding SHALL be able to target an application field that has no visible port. The target SHALL have a stable identity and SHALL participate in validation, persistence, deletion, and undo.
 
 #### Scenario: Bind to display field
 - **WHEN** a reference binding targets a node's display field that has no port

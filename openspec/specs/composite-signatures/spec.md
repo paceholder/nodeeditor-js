@@ -12,7 +12,7 @@ roles, and mapping rules but never interprets their application meaning.
 A port MAY have no composite signature, a single member, only value roles, or several members. The library SHALL NOT require every port to contain a mandatory member category. Required structural members, provided values, and required values SHALL remain distinct roles.
 
 #### Scenario: Plain port
-- **WHEN** a port declares only a type key and no signature
+- **WHEN** a port declares only a type and no signature
 - **THEN** it connects through the ordinary connection policy with no member mapping
 
 #### Scenario: Distinct roles

@@ -837,10 +837,10 @@ The tool option `snapMode` SHALL accept `alignment` besides `off` and `grid`. In
 - **THEN** none of them aligns to a port
 
 ### Requirement: Port levelling
-While a node is moved in `alignment` mode, a moved port SHALL level with another node's port only on an axis both ports use: y for a horizontal outward normal, x for a vertical one, both for no direction. It SHALL level only within the level tolerance of the target's coordinate, about one port circle in screen pixels at the current zoom. Levelling SHALL NOT consult the connection policy.
+While a node is moved in `alignment` mode, a moved port SHALL level with another node's port only on an axis both ports use: y for a horizontal outward normal, x for a vertical one, both for a port without an orientation. It SHALL level only within the level tolerance of the target's coordinate, about one port circle in screen pixels at the current zoom. Levelling SHALL NOT consult the connection policy.
 
 #### Scenario: Horizontal ports share y
-- **WHEN** a node's right-hand output port is dragged to within the tolerance of the y of another node's left-hand input port
+- **WHEN** a node's right-hand port is dragged to within the tolerance of the y of another node's left-hand port
 - **THEN** the moved node's y is set so the two ports have the same y, and its x follows the pointer
 
 #### Scenario: Vertical ports share x
@@ -878,7 +878,7 @@ Alignment candidates SHALL come from the scene's spatial index by a radius query
 - **THEN** the node does not level with it
 
 #### Scenario: Own ports are not targets
-- **WHEN** a node has an input and an output port at the same y and is moved
+- **WHEN** a node has two ports at the same y and is moved
 - **THEN** neither port is a target for the other
 
 #### Scenario: Zoomed out
@@ -912,7 +912,7 @@ While a node is levelled the view SHALL draw one guide line per axis through the
 With the option `portSnapping` on, a moved port within the snapping distance, a few CSS pixels, of another node's port SHALL make the node snap on both axes to the position where the two ports coincide. Port snapping SHALL work with every snapping mode, including `off`, and the suppression modifier SHALL turn it off for that gesture.
 
 #### Scenario: Ports coincide
-- **WHEN** a node's output port is dragged to within the snapping distance of another node's input port
+- **WHEN** a node's right-hand port is dragged to within the snapping distance of another node's left-hand port
 - **THEN** the node snaps so the two ports are at the same point
 
 #### Scenario: Works without alignment
@@ -924,7 +924,7 @@ With the option `portSnapping` on, a moved port within the snapping distance, a 
 - **THEN** the node follows the pointer exactly
 
 ### Requirement: Port snapping targets
-The option `directions` SHALL be the set of port pairs that may snap: `opposite`, `perpendicular` and `co-directional` (facing the same way), by default the first two. A port without a single direction SHALL pair with any. The connection policy SHALL NOT be asked. The nearest allowed pair SHALL win, ties broken by port ID, and be kept within the snapping distance plus a hysteresis margin. Ports of the moved nodes SHALL NOT be targets.
+The option `minAngle` SHALL be the smallest angle, in degrees, between the orientations of two ports that may snap; its default is 45 and the value 0 lets every pair snap. The angle SHALL be the smaller of the two ways round, from 0 to 180, so 135 and -45 are 180 apart. A port without an orientation SHALL pair with any. The connection policy SHALL NOT be asked. The nearest allowed pair SHALL win, ties broken by port ID, and be kept within the snapping distance plus a hysteresis margin. Ports of the moved nodes SHALL NOT be targets. A `minAngle` that is not a finite number from 0 to 180 is programmer misuse and SHALL throw when the options are given.
 
 #### Scenario: Any port is a target
 - **WHEN** the nearest port is one the connection policy would refuse to connect
@@ -935,12 +935,24 @@ The option `directions` SHALL be the set of port pairs that may snap: `opposite`
 - **THEN** the node does not snap to it
 
 #### Scenario: The set is changed
-- **WHEN** the app adds `co-directional` to the set and drags a right-hand port onto another right-hand port
+- **WHEN** the app sets `minAngle` to 0 and drags a right-hand port onto another right-hand port
 - **THEN** the two ports snap together
+
+#### Scenario: Angle out of range
+- **WHEN** the app sets `minAngle` to 200, a negative number or a value that is not a finite number
+- **THEN** setting the options throws and the options in force stay as they were
 
 #### Scenario: Perpendicular ports
 - **WHEN** a node's top port is dragged to within the snapping distance of another node's left-hand port
 - **THEN** the two ports snap together
+
+#### Scenario: Diagonal ports
+- **WHEN** a port oriented at 45 degrees is dragged onto ports oriented at 45, 90 and 225 degrees in turn
+- **THEN** it does not snap to the first, which is 0 degrees away, and snaps to the second and the third, which are 45 and 180 degrees away
+
+#### Scenario: Orientations are normalized
+- **WHEN** a port is oriented at -45 degrees and another at 135
+- **THEN** they are 180 degrees apart and may snap
 
 #### Scenario: Nearest pair wins
 - **WHEN** two ports of other nodes are within the snapping distance at different distances
