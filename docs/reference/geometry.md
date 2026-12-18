@@ -154,10 +154,22 @@ Presets:
   signature. A placement with an `orientation` faces that way; without one the port faces
   out of the nearest body edge.
 - **Card**: title bar, then port rows below it (horizontal) or ports along the top and
-  bottom edges (vertical); the ports alternate between the two sides in model order,
-  starting on the left (or top); painted bounds add a label margin, the hit shape does not.
+  bottom edges (vertical); painted bounds add a label margin, the hit shape does not.
   A port with a placement of its own sits at that point of the whole card, title bar
-  included, with its orientation; only the other ports alternate.
+  included, with its orientation. Every other port goes to the side that the option
+  `sideOf(port, index)` names (`"left"`, `"right"`, `"top"` or `"bottom"`); it receives the
+  whole port record and the port's index in the node's port list, so an app can decide
+  from the signature. The ports it leaves out (it returns `undefined`, or there is no
+  `sideOf`) alternate between the two sides of the layout in model order, starting on the
+  left (or top), counting only those ports. The ports of a side keep model order: on the
+  left and right they sit in rows `rowPitch` apart below the title bar, so stretching the
+  card never moves them relative to each other; on the top and bottom they spread evenly
+  along the edge.
+
+  ```ts
+  // Inputs on the left, outputs on the right, read from the app's own signature.
+  createCardGeometry({ sideOf: (port) => (port.signature === "in" ? "left" : "right") });
+  ```
 
 Anchors under resize: every preset computes anchors from the stored size, so a resize
 moves them. Image-symbol placements are fractions of the body box, so edge ports stay on

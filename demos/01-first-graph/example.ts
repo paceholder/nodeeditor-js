@@ -30,6 +30,7 @@ import {
 import {
   type Flow,
   flowPort,
+  flowSideOf,
   outputToInput,
 } from "../shared/dataflow-ports.js";
 import { createDemoPage } from "../shared/page.js";
@@ -135,7 +136,7 @@ export function mount(root: HTMLElement): () => void {
   const geometry = createGeometryRegistry();
   const painters = createPainterRegistries();
   for (const [type] of types) {
-    geometry.register(type, createCardGeometry());
+    geometry.register(type, createCardGeometry({ sideOf: flowSideOf }));
     painters.nodes.register(type, createCardPainter());
   }
   const glyph = createPortGlyphPainter({

@@ -19,6 +19,7 @@ import {
   type ViewHandle,
 } from "@paceholder/nodeeditor-js/view";
 import { addButton, addButtonRow, addLegend } from "../shared/controls.js";
+import { flowSideOf } from "../shared/dataflow-ports.js";
 import { createDemoPage } from "../shared/page.js";
 import { createDemoModel, NODE_TYPES, PUMP_TYPE } from "./graph.js";
 import { addRadios, type Pane, splitEditor } from "./panel.js";
@@ -39,7 +40,7 @@ function applyTheme(pane: Pane, name: ThemeName): void {
 function createGeometry() {
   const geometry = createGeometryRegistry();
   for (const [type] of NODE_TYPES) {
-    geometry.register(type, createCardGeometry());
+    geometry.register(type, createCardGeometry({ sideOf: flowSideOf }));
   }
   geometry.register(
     PUMP_TYPE,

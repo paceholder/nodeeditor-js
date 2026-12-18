@@ -3,7 +3,7 @@ import { mkNode, mkPort } from "../../../data/model/test-helpers.js";
 import type { NodeView } from "../node-geometry.js";
 import { rectContainsRect } from "../rect.js";
 import { shapeBounds } from "../shapes.js";
-import { createCardGeometry } from "./card-geometry.js";
+import { type CardSideOf, createCardGeometry } from "./card-geometry.js";
 
 const card: NodeView = {
   node: mkNode("n1", { size: { width: 100, height: 80 } }),
@@ -93,6 +93,120 @@ describe("the card places a port at its own placement", () => {
     const a = createCardGeometry().anchors(view);
     expect(a[0]?.position).toEqual({ x: 0, y: -40 });
     expect(a[0]?.orientation).toBe(270);
+  });
+});
+
+/** A card of the given height whose ports carry the given signatures, in order. */
+function signed(signatures: readonly (string | undefined)[], height = 200) {
+  const ports = signatures.map((signature, i) =>
+    mkPort(`p${i}`, "n1", signature === undefined ? {} : { signature }),
+  );
+  return {
+    node: mkNode("n1", { size: { width: 100, height } }),
+    ports,
+  } satisfies NodeView;
+}
+
+const inLeft: CardSideOf = (p) => (p.signature === "in" ? "left" : "right");
+
+describe("the app's rule for the side of a port on a card", () => {
+  const top = -100;
+  const row = (i: number) => top + 30 + 20 * (i + 0.5);
+
+  it("Sides chosen from signatures: two in ports go left and the other right, in model order", () => {
+    const g = createCardGeometry({
+      titleHeight: 30,
+      rowPitch: 20,
+      sideOf: inLeft,
+    });
+    const a = g.anchors(signed(["in", "out", "in"]));
+    expect(a.map((x) => x.position)).toEqual([
+      { x: -50, y: row(0) },
+      { x: 50, y: row(0) },
+      { x: -50, y: row(1) },
+    ]);
+    expect(a.map((x) => x.orientation)).toEqual([180, 0, 180]);
+  });
+
+  it("Different sides on one card: in ports spread along the top, the others along the right", () => {
+    const g = createCardGeometry({
+      titleHeight: 30,
+      rowPitch: 20,
+      sideOf: (p) => (p.signature === "in" ? "top" : "right"),
+    });
+    const a = g.anchors(signed(["in", "out", "in", "out"]));
+    expect(a[0]?.position.x).toBeCloseTo(-50 + 100 / 3, 9);
+    expect(a[2]?.position.x).toBeCloseTo(-50 + 200 / 3, 9);
+    expect([a[0]?.position.y, a[2]?.position.y]).toEqual([top, top]);
+    expect(a[0]?.orientation).toBe(270);
+    expect(a[1]?.position).toEqual({ x: 50, y: row(0) });
+    expect(a[3]?.position).toEqual({ x: 50, y: row(1) });
+    expect(a[3]?.orientation).toBe(0);
+  });
+
+  it("Ports the rule leaves out: A and B left, C left out, D right puts C on the left below A and B", () => {
+    const sides = ["left", "left", undefined, "right"] as const;
+    const g = createCardGeometry({
+      titleHeight: 30,
+      rowPitch: 20,
+      sideOf: (_p, index) => sides[index],
+    });
+    const a = g.anchors(signed(["a", "b", "c", "d"]));
+    expect(a.map((x) => x.position)).toEqual([
+      { x: -50, y: row(0) },
+      { x: -50, y: row(1) },
+      { x: -50, y: row(2) },
+      { x: 50, y: row(0) },
+    ]);
+  });
+
+  it("the ports left out alternate among themselves, starting with the first side", () => {
+    const g = createCardGeometry({
+      titleHeight: 30,
+      rowPitch: 20,
+      sideOf: (p) => (p.signature === "top" ? "top" : undefined),
+    });
+    const a = g.anchors(signed(["top", "x", "y", "z"]));
+    expect(a[0]?.position.y).toBe(top);
+    expect(a[1]?.position).toEqual({ x: -50, y: row(0) });
+    expect(a[2]?.position).toEqual({ x: 50, y: row(0) });
+    expect(a[3]?.position).toEqual({ x: -50, y: row(1) });
+  });
+
+  it("A placement of its own wins: a port the rule sends left is drawn at its own placement", () => {
+    const g = createCardGeometry({ sideOf: () => "left" });
+    const view: NodeView = {
+      node: mkNode("n1", { size: { width: 100, height: 80 } }),
+      ports: [
+        mkPort("p1", "n1", { placement: { x: 1, y: 1, orientation: 90 } }),
+      ],
+    };
+    const a = g.anchors(view);
+    expect(a[0]?.position).toEqual({ x: 50, y: 40 });
+    expect(a[0]?.orientation).toBe(90);
+  });
+
+  it("Stretching keeps spacing: a taller card leaves the distance between its left ports unchanged", () => {
+    const g = createCardGeometry({ sideOf: inLeft });
+    const gap = (height: number) => {
+      const a = g.anchors(signed(["in", "in", "out"], height));
+      return (a[1]?.position.y ?? 0) - (a[0]?.position.y ?? 0);
+    };
+    expect(gap(120)).toBe(24);
+    expect(gap(400)).toBe(24);
+  });
+
+  it("a vertical card with a rule keeps left and right rows below the title bar", () => {
+    const g = createCardGeometry({
+      layout: "vertical",
+      titleHeight: 30,
+      rowPitch: 20,
+      sideOf: (p) => (p.signature === "in" ? "left" : undefined),
+    });
+    const a = g.anchors(signed(["in", "x", "y"]));
+    expect(a[0]?.position).toEqual({ x: -50, y: row(0) });
+    expect(a[1]?.position).toEqual({ x: 0, y: top });
+    expect(a[2]?.position).toEqual({ x: 0, y: 100 });
   });
 });
 

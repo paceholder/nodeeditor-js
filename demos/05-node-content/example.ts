@@ -14,6 +14,7 @@ import {
   type ThemeInput,
 } from "@paceholder/nodeeditor-js/view";
 import { addCheckbox, addLegend, swatch } from "../shared/controls.js";
+import { flowSideOf } from "../shared/dataflow-ports.js";
 import { createDemoPage } from "../shared/page.js";
 import "./content.css";
 import {
@@ -59,7 +60,7 @@ export function mount(root: HTMLElement): () => void {
   const geometry = createGeometryRegistry();
   const painters = createPainterRegistries();
   for (const type of [SWITCH, LAMP, LEVEL, TANK])
-    geometry.register(type, createCardGeometry());
+    geometry.register(type, createCardGeometry({ sideOf: flowSideOf }));
   painters.nodes.register(SWITCH, createCardPainter());
   painters.nodes.register(LEVEL, createCardPainter());
   painters.nodes.register(

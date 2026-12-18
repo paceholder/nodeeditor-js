@@ -28,7 +28,7 @@ import {
   addSlider,
   swatch,
 } from "../shared/controls.js";
-import { type Flow, flowPort } from "../shared/dataflow-ports.js";
+import { type Flow, flowPort, flowSideOf } from "../shared/dataflow-ports.js";
 import { createDemoPage } from "../shared/page.js";
 import { choicePicker } from "./choice-picker.js";
 import {
@@ -186,7 +186,7 @@ export function mount(root: HTMLElement): () => void {
   const geometry = createGeometryRegistry();
   const painters = createPainterRegistries();
   for (const [type] of types) {
-    geometry.register(type, createCardGeometry());
+    geometry.register(type, createCardGeometry({ sideOf: flowSideOf }));
     painters.nodes.register(type, createCardPainter());
   }
   const glyph = createPortGlyphPainter({

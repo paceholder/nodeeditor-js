@@ -46,6 +46,7 @@ import {
   type Flow,
   flowOf,
   flowPort,
+  flowSideOf,
   outputToInput,
 } from "../shared/dataflow-ports.js";
 import { createDemoPage } from "../shared/page.js";
@@ -242,7 +243,7 @@ export function mount(root: HTMLElement): () => void {
     if (symbol) {
       geometry.register(type, createImageSymbolGeometry({ paintedMargin: 22 }));
       painters.nodes.register(type, createImageSymbolPainter());
-    } else geometry.register(type, createCardGeometry());
+    } else geometry.register(type, createCardGeometry({ sideOf: flowSideOf }));
   }
   painters.nodes.register(SWITCH, createCardPainter());
   painters.nodes.register(LEVEL, createCardPainter());
