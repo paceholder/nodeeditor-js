@@ -1,9 +1,11 @@
 /**
  * Model binding.
  *
- * Creates the view's own geometry scene over the model and turns committed changes into
- * dirty layers. The scene is a derived cache the view owns; the model stays the only
- * authority. Classification (design D8):
+ * Gives the view a geometry scene over the model, its own or the one of another view of
+ * the same model, and turns committed changes into dirty layers. The scene is a derived
+ * cache; the model stays the only authority. A shared scene is counted and disposed with
+ * its last view; each view looks at it with its own selection order. Classification
+ * (design D8):
  *
  * - geometry, content and status changes all dirty the `scene` layer only; whether the
  *   geometry scene recomputes is its own decision (it refreshes just the cached record
@@ -27,9 +29,31 @@ import type { LayerName } from "./frame-scheduler.js";
 export type ViewModel = SceneSource;
 
 export interface ModelBinding {
+  /** This view's way of looking at the scene: nodes are raised by this view's selection. */
   readonly scene: GeometryScene;
-  /** Stop listening and release the scene. Safe to call twice. */
+  /**
+   * What another view passes as `shareSceneWith` to use this scene. It stays usable while
+   * any view of the scene is mounted.
+   */
+  readonly share: SceneShare;
+  /** Stop listening and let go of the scene; the last view to do so disposes it. Safe twice. */
   dispose(): void;
+}
+
+/**
+ * A geometry scene that several views use, with the registrations it was built from. A view
+ * that shares it takes these registrations, so views can never disagree about what the
+ * scene holds. It is reference counted: the scene is disposed when the last view lets go.
+ */
+export interface SceneShare {
+  readonly model: ViewModel;
+  readonly geometry: GeometryRegistry;
+  readonly routes: RouteRegistry;
+  readonly zOrder: readonly SceneLayer[];
+  /** Whether some view still uses the scene; once none does it is gone. */
+  readonly alive: boolean;
+  /** Another use of the scene, to be released with the returned function; undefined once it is gone. */
+  acquire(): { readonly scene: GeometryScene; release(): void } | undefined;
 }
 
 export interface BindOptions {
@@ -39,19 +63,83 @@ export interface BindOptions {
   /** Nodes drawn and picked above the others: the selected ones. */
   readonly raised?: (id: string) => boolean;
   readonly markDirty: (...layers: readonly LayerName[]) => void;
+  /** Use the scene of another view instead of building one; the registrations must be its own. */
+  readonly share?: SceneShare;
+}
+
+/** The share of a scene a view just built, and the release of that view's own use of it. */
+function createShare(
+  model: ViewModel,
+  scene: GeometryScene,
+  parts: Pick<SceneShare, "geometry" | "routes" | "zOrder">,
+): { readonly share: SceneShare; readonly release: () => void } {
+  let users = 1; // the view that built it
+  let gone = false;
+  const letGo = (): void => {
+    users--;
+    if (users === 0) {
+      gone = true;
+      scene.dispose();
+    }
+  };
+  let ownReleased = false;
+  return {
+    share: {
+      model,
+      ...parts,
+      get alive() {
+        return !gone;
+      },
+      acquire() {
+        if (gone) return undefined;
+        users++;
+        let released = false;
+        return {
+          scene,
+          release() {
+            if (released) return;
+            released = true;
+            letGo();
+          },
+        };
+      },
+    },
+    release() {
+      if (ownReleased) return;
+      ownReleased = true;
+      letGo();
+    },
+  };
 }
 
 export function bindModel(
   model: ViewModel,
   options: BindOptions,
 ): ModelBinding {
-  // The scene subscribes first, so it is current before any frame is painted.
-  const scene = createGeometryScene(model, {
-    registry: options.geometry,
-    routes: options.routes,
-    layerOrder: options.zOrder,
-    ...(options.raised ? { raised: options.raised } : {}),
-  });
+  let base: GeometryScene;
+  let share: SceneShare;
+  let release: () => void;
+  if (options.share) {
+    if (options.share.model !== model) {
+      throw new Error("shareSceneWith needs a view of the same model");
+    }
+    const lease = options.share.acquire();
+    if (!lease) throw new Error("the view to share a scene with is disposed");
+    base = lease.scene;
+    share = options.share;
+    release = lease.release;
+  } else {
+    // The scene subscribes first, so it is current before any frame is painted.
+    base = createGeometryScene(model, {
+      registry: options.geometry,
+      routes: options.routes,
+      layerOrder: options.zOrder,
+    });
+    const built = createShare(model, base, options);
+    share = built.share;
+    release = built.release;
+  }
+  const scene = base.withRaised(options.raised);
   const dirty = (): void => options.markDirty("scene");
   const offs = [
     model.on("change", dirty),
@@ -62,11 +150,12 @@ export function bindModel(
   let disposed = false;
   return {
     scene,
+    share,
     dispose() {
       if (disposed) return;
       disposed = true;
       for (const off of offs) off();
-      scene.dispose();
+      release();
     },
   };
 }

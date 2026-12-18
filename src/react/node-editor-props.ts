@@ -19,6 +19,7 @@ export type OptionKind = "live" | "remount" | "initial" | "nested";
 export const OPTION_KIND: { readonly [K in keyof ViewOptions]-?: OptionKind } =
   {
     model: "remount",
+    shareSceneWith: "remount",
     geometry: "remount",
     routes: "remount",
     routeEditors: "remount",
