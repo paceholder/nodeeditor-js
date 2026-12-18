@@ -376,3 +376,18 @@ Answers to the two questions:
    consumer sends it as it is stored.
 2. No. The check of the backend gives the same answer for both orders, and the consumer's validator
    only passes the pair on. It also treats a pair already joined as the same in either order.
+
+## Questions about view controls and a minimap (2026-12-18)
+
+We are planning a smooth zoom, a minimap and a shared geometry scene between views. Three questions,
+so that we build what you need.
+
+1. The React entry already has `<ViewControls />`: zoom in, zoom out, fit and a lock toggle, with a
+   corner, a zoom factor, buttons you can leave out and icons you can replace. Do you use it, or a panel
+   of your own? If your own, what did ours lack (look, placement, behaviour)?
+2. Would you use a minimap, a small second view in a corner that shows what the main view shows, drawn
+   as plain rectangles with no input? Or would you want the other kind, the whole document with a frame
+   you drag to move the main view?
+3. Do you show two views of one document anywhere (a preview next to an editor, a side-by-side
+   comparison)? Today each view builds its own geometry data, and we plan to share it; a real case helps
+   us check the cost.
