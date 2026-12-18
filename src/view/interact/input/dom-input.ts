@@ -44,9 +44,12 @@ export function attachDomInput(
   let lastCursor: CursorKind = "default";
   // Last client position inside the root; converted on demand so pans and zooms count.
   let lastClient: { x: number; y: number } | undefined;
+  // Whether that position is a mouse's: only a mouse has an idle cursor.
+  let lastMouse = false;
   const track = (e: PointerEvent): void => {
     if (e.pointerType === "mouse" || e.pointerType === "pen") {
       lastClient = { x: e.clientX, y: e.clientY };
+      lastMouse = e.pointerType === "mouse";
     }
   };
 
@@ -326,6 +329,11 @@ export function attachDomInput(
       deps.onGestureCancelled?.({ reason: "reset", ids: [] });
     },
     cancelGesture: cancel,
+    viewMoved() {
+      if (lastMouse && lastClient && router.activePointer === undefined) {
+        idle.move(lastClient.x, lastClient.y);
+      }
+    },
     pointerWorld() {
       return lastClient && deps.coords(lastClient.x, lastClient.y)?.world;
     },

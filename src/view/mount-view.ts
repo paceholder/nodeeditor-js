@@ -346,7 +346,7 @@ export function mountView(
       bitmap?.viewportChanged();
       scheduler.markDirty("background", "scene");
       repaintMinimap();
-      // Presence and the resize handle are in world space: they follow the viewport.
+      // Presence, the resize handle and the grab cue are in world space: they follow the viewport.
       if (presence.active || editing.interactionFollowsViewport())
         scheduler.markDirty("interaction");
     },

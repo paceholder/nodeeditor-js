@@ -175,7 +175,10 @@ export interface Editing {
   setLocked(locked: boolean): void;
   /** The hovered entity, or null. Always null without editing input. */
   hover(): HoverTarget | null;
-  /** Recompute the hover from the last pointer position (the view moved under it). */
+  /**
+   * Recompute the hover, the cursor and the grab cue from the last pointer position (the
+   * view moved under it).
+   */
   refreshHover(): void;
   /** Replace or remove the connection chooser; cancels a pending choice. */
   readonly setConnectionChooser: ViewConnectionChoice["setChooser"];
@@ -598,7 +601,10 @@ export function attachEditing(deps: EditingDeps): Editing {
       events.emit("lock", { locked: next });
     },
     hover: () => hover?.current() ?? null,
-    refreshHover: () => hover?.refresh(),
+    refreshHover() {
+      hover?.refresh();
+      input?.viewMoved();
+    },
     setConnectionChooser: (chooser) => choices?.setChooser(chooser),
     toolOptions: () => resolveToolOptions(toolOptions),
     setToolOptions(patch, opts) {
@@ -606,7 +612,8 @@ export function attachEditing(deps: EditingDeps): Editing {
       grips?.optionsChanged();
     },
     fitAll: (opts) => fitWith(opts).fitAll(),
-    interactionFollowsViewport: () => handles?.visible() === true,
+    interactionFollowsViewport: () =>
+      handles?.visible() === true || grips?.visible() === true,
     dispose() {
       animator.dispose();
       for (const off of offs.splice(0)) off();

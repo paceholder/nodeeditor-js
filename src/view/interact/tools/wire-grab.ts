@@ -29,6 +29,8 @@ export interface WireGrabWiring {
   clear(): void;
   /** The tool options changed: the cue may appear or go. */
   optionsChanged(): void;
+  /** Whether a cue is drawn now (it is in world space, so it follows the viewport). */
+  visible(): boolean;
   dispose(): void;
 }
 
@@ -79,6 +81,7 @@ export function createWireGrabWiring(deps: WireGrabDeps): WireGrabWiring {
     },
     clear: () => set(undefined),
     optionsChanged: () => set(undefined),
+    visible: () => cue !== undefined,
     dispose() {
       for (const off of offs.splice(0)) off();
     },
