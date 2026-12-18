@@ -114,10 +114,7 @@ export function parseConnection(
     return undefined;
   }
   const before = sink.count();
-  onlyKeys(raw, ["id", "kind", "ends", "route"], path, sink, {
-    from: '"from" and "to" are now "ends", a list of two endpoints',
-    to: '"from" and "to" are now "ends", a list of two endpoints',
-  });
+  onlyKeys(raw, ["id", "kind", "ends", "route"], path, sink);
   const id = reqStr(raw, "id", path, sink);
   if (id !== undefined && !isWellFormedId(id)) {
     sink.add("malformed-id", "Connection ID is malformed", `${path}.id`, [id]);

@@ -70,9 +70,8 @@ Rules:
   payload: plain data only, nested no deeper than `maxPayloadDepth`, and inside a
   document or clipboard text within `maxDocumentChars`. A key named `__proto__` is kept
   as plain data and never changes an object's prototype. A port's `name` is a non-empty string; two ports of one
-  node with the same name fail with `duplicate-id` at that node's `ports`. Old keys of
-  version 1 fail with a message that says what replaced them (see
-  [Version 2](#version-2)).
+  node with the same name fail with `duplicate-id` at that node's `ports`. A key that the
+  format does not know fails as `Unknown field` at its path.
 - A port's `placement` is `{ "x", "y", "orientation"? }`. `x` and `y` are fractions of the
   node's unrotated body box, each between 0 and 1; a value outside fails with
   `out-of-range` at that key, so a pixel value cannot slip in. `orientation` is a finite
@@ -104,18 +103,8 @@ the version went from 1 to 2:
 - A connection holds `ends`, a list of two endpoints in the order drawn, instead of `from`
   and `to`.
 
-A version 2 entry that still has an old key fails with `invalid-shape` at that key's path,
-and the message names the new key:
-
-| Old key | Path | Message |
-| --- | --- | --- |
-| `direction` | `nodes[i].ports[j].direction` | `"direction" was removed; describe the port with "signature"` |
-| `typeKey` | `nodes[i].ports[j].typeKey` | `"typeKey" is now "type"` |
-| `normal` | `nodes[i].ports[j].placement.normal` | `"normal" is now "orientation", in degrees` |
-| `from`, `to` | `connections[i].from`, `connections[i].to` | `"from" and "to" are now "ends", a list of two endpoints` |
-
-Any other unknown key fails as `Unknown field`. A whole version 1 snapshot or document is
-refused as `unsupported-version`; see [§7](#7-migrations).
+An unknown key, an old one included, fails as `Unknown field` at its path. A whole version 1
+snapshot or document is refused as `unsupported-version`; see [§7](#7-migrations).
 
 ### Groups
 
@@ -296,14 +285,8 @@ version at a time. A migration from version 1 returns a version 2 document whose
 also says version 2. The library ships no migration: a version 1 document loads only
 through one that app code registers. `loadSnapshot` and `syncGraph` take no migrations
 and read version 2 only. Without a matching migration, an older or newer version fails
-with `unsupported-version`, and for an older one the message says that a migration is
-needed. A migration is code the app passes in; code or expressions inside a document are
+with `unsupported-version`. A migration is code the app passes in; code or expressions inside a document are
 never executed.
-
-When you migrate version 1 by hand, mind two changes of meaning. Dropping `direction` makes the
-former inputs unlimited, so give them `limit: 1` if they should keep one wire. And under a
-policy with `compatible`, a type mismatch is rejected with the code `incompatible`, not
-`type-mismatch`.
 
 ## 8. Snapshot diff
 
