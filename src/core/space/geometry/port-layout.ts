@@ -6,10 +6,13 @@
  * Nothing here reads a port's signature.
  */
 import type { PortPlacement, PortRecord } from "../../data/model/records.js";
-import type { Vec2 } from "../../data/model/values.js";
 import { DEFAULT_CAPTURE_RADIUS_PX, type PortAnchor } from "./node-geometry.js";
+import {
+  normalizeDegrees,
+  orientationVector,
+  sideOrientation,
+} from "./orientation.js";
 import type { Point, Rect } from "./spaces.js";
-import { normalize } from "./vec.js";
 
 export type Side = "left" | "right" | "top" | "bottom";
 export type Orientation = "horizontal" | "vertical";
@@ -64,8 +67,8 @@ export function pointOnSide(
   }
 }
 
-/** Normal of the body edge nearest to `p` (ties: left, right, top, bottom). */
-export function nearestEdgeNormal(body: Rect<L>, p: Point<L>): Point<L> {
+/** The body edge nearest to `p` (ties: left, right, top, bottom). */
+export function nearestEdge(body: Rect<L>, p: Point<L>): Side {
   const dist: readonly [Side, number][] = [
     ["left", Math.abs(p.x - body.x)],
     ["right", Math.abs(body.x + body.w - p.x)],
@@ -74,10 +77,29 @@ export function nearestEdgeNormal(body: Rect<L>, p: Point<L>): Point<L> {
   ];
   let best = dist[0] as readonly [Side, number];
   for (const d of dist) if (d[1] < best[1]) best = d;
-  return sideNormal(best[0]);
+  return best[0];
 }
 
-/** Anchor from a per-port or type-level placement (fractions of the unrotated body box). */
+/** Anchor on `side` at `position`, facing out of that side. */
+export function sideAnchor(
+  port: PortRecord,
+  side: Side,
+  position: Point<L>,
+  captureRadiusPx: number,
+): PortAnchor {
+  return {
+    portId: port.id,
+    position,
+    normal: sideNormal(side),
+    orientation: sideOrientation(side),
+    captureRadiusPx,
+  };
+}
+
+/**
+ * Anchor from a per-port or type-level placement (fractions of the unrotated body box).
+ * Without an orientation the port faces out of the body edge nearest its point.
+ */
 export function anchorFromPlacement(
   port: PortRecord,
   placement: PortPlacement,
@@ -88,12 +110,22 @@ export function anchorFromPlacement(
     x: body.x + placement.x * body.w,
     y: body.y + placement.y * body.h,
   };
-  const explicit: Vec2 | undefined = placement.normal;
-  const fallback = nearestEdgeNormal(body, position);
+  const given = placement.orientation;
+  if (given === undefined || !Number.isFinite(given)) {
+    return sideAnchor(
+      port,
+      nearestEdge(body, position),
+      position,
+      captureRadiusPx,
+    );
+  }
+  const orientation = normalizeDegrees(given);
+  const normal = orientationVector(orientation);
   return {
     portId: port.id,
     position,
-    normal: explicit ? normalize(explicit, fallback) : fallback,
+    normal: { x: normal.x, y: normal.y },
+    orientation,
     captureRadiusPx,
   };
 }
@@ -110,12 +142,8 @@ export function evenAnchors(
   const out = new Map<string, PortAnchor>();
   const place = (list: PortRecord[], side: Side): void => {
     list.forEach((port, i) => {
-      out.set(port.id, {
-        portId: port.id,
-        position: pointOnSide(side, body, (i + 1) / (list.length + 1)),
-        normal: sideNormal(side),
-        captureRadiusPx,
-      });
+      const position = pointOnSide(side, body, (i + 1) / (list.length + 1));
+      out.set(port.id, sideAnchor(port, side, position, captureRadiusPx));
     });
   };
   place(first, sideA);

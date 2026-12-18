@@ -67,6 +67,11 @@ Rules:
   payload (depth, plain data). A port's `name` is a non-empty string; two ports of one
   node with the same name fail with `duplicate-id` at that node's `ports`. A port has no
   `direction`: an entry that still has one fails as an unknown field.
+- A port's `placement` is `{ "x", "y", "orientation"? }`. `x` and `y` are fractions of the
+  node's unrotated body box, each between 0 and 1; a value outside fails with
+  `out-of-range` at that key, so a pixel value cannot slip in. `orientation` is a finite
+  number of degrees, clockwise as seen on screen, 0 to the right and 90 down. Any other
+  key, the old `normal` included, fails as an unknown field.
 - Unknown fields are rejected, not dropped, so no data is silently lost.
 - The reserved sections must be absent or empty. A non-empty one fails with
   `unsupported-section`.

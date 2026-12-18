@@ -120,14 +120,9 @@ export function portToSnapshot(port: PortRecord): PortSnapshot {
           placement: {
             x: port.placement.x,
             y: port.placement.y,
-            ...(port.placement.normal === undefined
+            ...(port.placement.orientation === undefined
               ? {}
-              : {
-                  normal: {
-                    x: port.placement.normal.x,
-                    y: port.placement.normal.y,
-                  },
-                }),
+              : { orientation: port.placement.orientation }),
           },
         }),
   };

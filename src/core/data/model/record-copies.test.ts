@@ -31,7 +31,7 @@ describe("stored records are the model's own copies", () => {
   it("ports and connections are copied too", () => {
     const p = {
       ...mkPort("p1", "n1", {
-        placement: { x: 0, y: 1, normal: { x: 0, y: 1 } },
+        placement: { x: 0, y: 1, orientation: 90 },
       }),
       extra: 2,
     };
@@ -39,7 +39,7 @@ describe("stored records are the model's own copies", () => {
     if (!pc.ok) throw new Error("expected ok");
     expect(Object.keys(pc.value)).not.toContain("extra");
     expect(pc.value.placement).not.toBe(p.placement);
-    expect(pc.value.placement?.normal).not.toBe(p.placement?.normal);
+    expect(pc.value.placement).toEqual({ x: 0, y: 1, orientation: 90 });
     const c = {
       ...mkConn("c1", "n1", "p1", "n2", "p2"),
       route: [{ kind: "segment", orientation: "vertical", at: 3 }] as const,

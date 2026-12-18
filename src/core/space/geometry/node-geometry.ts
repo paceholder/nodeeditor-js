@@ -22,6 +22,12 @@ export interface PortAnchor {
   readonly position: Point<"local">;
   /** Outward unit normal. */
   readonly normal: Point<"local">;
+  /**
+   * The direction a wire leaves, in degrees, clockwise as seen on screen (0 right, 90
+   * down), before the node's rotation and mirroring. It should agree with `normal`; when
+   * absent the scene reads it from `normal`.
+   */
+  readonly orientation?: number;
   /** Capture radius in CSS pixels; never scaled by zoom. */
   readonly captureRadiusPx: number;
 }

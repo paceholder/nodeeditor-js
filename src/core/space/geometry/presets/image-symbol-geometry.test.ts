@@ -8,7 +8,7 @@ import { shapeContains } from "../shapes.js";
 import { createImageSymbolGeometry } from "./image-symbol-geometry.js";
 
 function symbol(
-  placements: { x: number; y: number; normal?: { x: number; y: number } }[],
+  placements: { x: number; y: number; orientation?: number }[],
   over: { rotation?: QuarterTurns; mirrored?: boolean } = {},
 ): NodeView {
   const ports = placements.map((placement, i) =>
@@ -39,9 +39,11 @@ describe("image-symbol port placement", () => {
       { x: -12.5, y: 0 },
       { x: 0, y: 0 },
     ]);
-    // Normals point out of the nearest edge when not given.
+    // Without an orientation a port faces out of the nearest edge.
     expect(anchors[0]?.normal).toEqual({ x: 0, y: -1 });
+    expect(anchors[0]?.orientation).toBe(270);
     expect(anchors[1]?.normal).toEqual({ x: -1, y: 0 });
+    expect(anchors[1]?.orientation).toBe(180);
     const t = nodeTransform(v.node);
     expect(applyPoint(t, anchors[0]?.position ?? { x: 0, y: 0 })).toEqual({
       x: 100,
@@ -49,7 +51,7 @@ describe("image-symbol port placement", () => {
     });
   });
 
-  it("non-rectangular outline and explicit normal override", () => {
+  it("non-rectangular outline, and an orientation set by the app wins over the nearest edge", () => {
     const g = createImageSymbolGeometry({
       outline: [
         { x: 0.5, y: 0 },
@@ -58,11 +60,12 @@ describe("image-symbol port placement", () => {
         { x: 0, y: 0.5 },
       ],
     });
-    const v = symbol([{ x: 1, y: 0.5, normal: { x: 0, y: 3 } }]);
+    const v = symbol([{ x: 1, y: 0.5, orientation: 90 }]);
     const shape = g.hitShape(v);
     expect(shapeContains(shape, { x: 0, y: 0 })).toBe(true);
     expect(shapeContains(shape, { x: 11, y: 22 })).toBe(false);
     expect(g.anchors(v)[0]?.normal).toEqual({ x: 0, y: 1 });
+    expect(g.anchors(v)[0]?.orientation).toBe(90);
   });
 
   it("resolution order: durable, then type-level, then even distribution", () => {
