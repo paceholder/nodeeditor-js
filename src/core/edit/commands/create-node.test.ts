@@ -242,7 +242,7 @@ describe("paste, duplicate and unavailable creation: paste fragments under a del
     const { model, intents, seed, pair } = delegatingModel({ maxNodes: 1 });
     const broken = {
       kind: "paste",
-      fragment: { format: "@paceholder/nodeeditor-js/fragment", version: 1 },
+      fragment: { format: "@paceholder/nodeeditor-js/fragment", version: 2 },
       placement: offset,
     } as const;
     expect(model.execute(broken).status).toBe("rejected");

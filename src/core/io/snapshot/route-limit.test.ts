@@ -14,7 +14,7 @@ const pins = (count: number) =>
 
 const snapshotWithRoute = (route: unknown) => ({
   format: "@paceholder/nodeeditor-js/graph",
-  version: 1,
+  version: 2,
   nodes: [
     {
       id: "n1",

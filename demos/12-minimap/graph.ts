@@ -1,11 +1,17 @@
 // The model both views show: one card type and a grid of nodes chained left to right.
 import {
   type Command,
+  createDefaultConnectionPolicy,
   createGraphModel,
   type Endpoint,
   type GraphModel,
   type NodeId,
 } from "@paceholder/nodeeditor-js";
+import {
+  inputPort,
+  outputPort,
+  outputToInput,
+} from "../shared/dataflow-ports.js";
 
 /** Four node types that differ only in colour (see `CARD_COLOURS`); nodes take them in turn. */
 export const CARD_TYPES = [
@@ -40,15 +46,19 @@ export const CARD_COLOURS = {
 } as const;
 
 export function createMinimapModel(): GraphModel {
-  const model = createGraphModel();
+  const model = createGraphModel({
+    connectionPolicy: createDefaultConnectionPolicy({
+      compatible: outputToInput,
+    }),
+  });
   for (const type of CARD_TYPES) {
     model.registry.register({
       type,
       label: "Step",
       defaultSize: { width: 140, height: 64 },
       ports: () => [
-        { direction: "input", type: "data", label: "in" },
-        { direction: "output", type: "data", label: "out" },
+        inputPort("data", { label: "in" }),
+        outputPort("data", { label: "out" }),
       ],
     });
   }

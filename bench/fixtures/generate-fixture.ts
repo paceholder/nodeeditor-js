@@ -188,7 +188,7 @@ export function generateFixture(
 
   return {
     format: "@paceholder/nodeeditor-js/graph",
-    version: 1,
+    version: 2,
     idCounters: { c: connections.length, n: nodes.length, p: portCounter },
     nodes,
     connections,

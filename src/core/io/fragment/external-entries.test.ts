@@ -19,10 +19,10 @@ const envelope = (
   nodes = [node("n1", "p1"), node("n2", "p2", 100)],
 ) => ({
   format: "@paceholder/nodeeditor-js/fragment",
-  version: 1,
+  version: 2,
   fragment: {
     format: "@paceholder/nodeeditor-js/graph",
-    version: 1,
+    version: 2,
     nodes,
     connections: [],
   },

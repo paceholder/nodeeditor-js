@@ -65,7 +65,7 @@ describe("foreign clipboard text", () => {
   });
 
   it("refuses a newer envelope version", () => {
-    const value = { ...plain(sample()), version: 2 };
+    const value = { ...plain(sample()), version: 3 };
     const r = parseFragmentValue(value);
     expect(!r.ok && r.rejection[0]?.code).toBe("unsupported-version");
   });
@@ -106,18 +106,18 @@ describe("untrusted fragment content", () => {
       "",
       "{",
       '{"format":"@paceholder/nodeeditor-js/fragment"',
-      { format: "@paceholder/nodeeditor-js/fragment", version: 1 },
+      { format: "@paceholder/nodeeditor-js/fragment", version: 2 },
       {
         format: "@paceholder/nodeeditor-js/fragment",
-        version: 1,
+        version: 2,
         fragment: [],
       },
       {
         format: "@paceholder/nodeeditor-js/fragment",
-        version: 1,
+        version: 2,
         fragment: {
           format: "@paceholder/nodeeditor-js/graph",
-          version: 1,
+          version: 2,
           nodes: [{}],
         },
         external: "x",

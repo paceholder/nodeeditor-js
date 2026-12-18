@@ -18,9 +18,16 @@ import type { QuarterTurns, Size, Vec2 } from "../../data/model/values.js";
 import type { JsonValue } from "./json-value.js";
 
 /** Version of the snapshot shape and of the wrapping document. */
-export const FORMAT_VERSION = 1;
+export const FORMAT_VERSION = 2;
 export const SNAPSHOT_FORMAT = "@paceholder/nodeeditor-js/graph";
 export const DOCUMENT_FORMAT = "@paceholder/nodeeditor-js/document";
+
+/** For an older version, says how it can still be read. */
+export function olderHint(version: unknown): string {
+  return typeof version === "number" && version < FORMAT_VERSION
+    ? `. An older document loads only through a migration that app code registers (the \`migrations\` option of \`loadDocument\`)`
+    : "";
+}
 
 export interface PortSnapshot {
   readonly id: string;

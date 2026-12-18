@@ -21,9 +21,9 @@
 
 ## 3. Format
 
-- [ ] 3.1 Snapshot version 2: port entries with `signature` and `placement` (a point with an orientation), connection `ends`, limits on depth and size, rejected old keys, no migration shipped; verify serialization tests named after "Ports and connection ends in format version 2" and a round trip
-- [ ] 3.2 The clipboard format gets its own new version for `ends` and `signature`, and the placement fractions are checked between 0 and 1 on load and creation; verify the fragment and validation tests
-- [ ] 3.3 Retired-names check gains `PortDirection`, `direction-mismatch` and the old connection fields; verify `scripts/retired-names.test.ts`
+- [x] 3.1 Snapshot version 2: port entries with `signature` and `placement` (a point with an orientation), connection `ends`, limits on depth and size, rejected old keys, no migration shipped; verify serialization tests named after "Ports and connection ends in format version 2" and a round trip
+- [x] 3.2 The clipboard format gets its own new version for `ends` and `signature`, and the placement fractions are checked between 0 and 1 on load and creation; verify the fragment and validation tests
+- [x] 3.3 Retired-names check gains `PortDirection`, `direction-mismatch` and the old connection fields; verify `scripts/retired-names.test.ts`
 
 ## 4. Docs and demos
 

@@ -13,6 +13,7 @@ import {
   mountView,
   mountViewControls,
 } from "@paceholder/nodeeditor-js/view";
+import { flowSideOf } from "../shared/dataflow-ports.js";
 import { createDemoPage } from "../shared/page.js";
 import { CARD_COLOURS, CARD_TYPES, createMinimapModel } from "./graph.js";
 
@@ -68,7 +69,7 @@ export function mount(root: HTMLElement): () => void {
   const geometry = createGeometryRegistry();
   const painters = createPainterRegistries();
   for (const type of CARD_TYPES) {
-    geometry.register(type, createCardGeometry());
+    geometry.register(type, createCardGeometry({ sideOf: flowSideOf }));
     painters.nodes.register(type, createCardPainter());
   }
   painters.portGlyphs.replace("data", createPortGlyphPainter());

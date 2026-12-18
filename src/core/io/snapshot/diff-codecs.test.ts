@@ -21,7 +21,7 @@ const dateCodec: PayloadCodec = {
 const snapshot = (at: number) => {
   const checked = validateSnapshot({
     format: "@paceholder/nodeeditor-js/graph",
-    version: 1,
+    version: 2,
     nodes: [
       {
         id: "n1",

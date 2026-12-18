@@ -158,7 +158,11 @@ function readEnvelope(
   if (value.version !== FRAGMENT_VERSION) {
     return fail(
       "unsupported-version",
-      `Fragment version ${String(value.version)} is not supported; this library reads version ${FRAGMENT_VERSION}`,
+      `Fragment version ${String(value.version)} is not supported; this library reads version ${FRAGMENT_VERSION}${
+        typeof value.version === "number" && value.version < FRAGMENT_VERSION
+          ? ". Copy the nodes again"
+          : ""
+      }`,
       "version",
     );
   }

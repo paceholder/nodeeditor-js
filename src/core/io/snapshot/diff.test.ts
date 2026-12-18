@@ -141,7 +141,7 @@ function chain(): Record<string, unknown> {
   });
   return {
     format: "@paceholder/nodeeditor-js/graph",
-    version: 1,
+    version: 2,
     nodes: [pipe("n1", 0), pipe("n2", 100), pipe("n3", 200)],
     connections: [
       {

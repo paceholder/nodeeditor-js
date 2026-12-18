@@ -27,17 +27,28 @@ const ACTIONS: ReadonlySet<string> = new Set<CapabilityAction>([
   "delete",
 ]);
 
-/** Reports unknown keys (a silent drop would lose data) and returns whether all are known. */
+/** Keys of format version 1 that are gone, each with the message that says what replaced it. */
+export type RetiredKeys = Readonly<Record<string, string>>;
+
+/**
+ * Reports unknown keys (a silent drop would lose data). A key in `retired` gets its own
+ * message, so an old file says what replaced the key instead of only that it is unknown.
+ */
 export function onlyKeys(
   o: Obj,
   allowed: readonly string[],
   path: string,
   sink: ErrorSink,
+  retired: RetiredKeys = {},
 ): void {
   for (const key of Object.keys(o)) {
-    if (!allowed.includes(key)) {
-      sink.add("invalid-shape", `Unknown field "${key}"`, `${path}.${key}`);
-    }
+    if (allowed.includes(key)) continue;
+    const replaced = Object.hasOwn(retired, key) ? retired[key] : undefined;
+    sink.add(
+      "invalid-shape",
+      replaced ?? `Unknown field "${key}"`,
+      `${path}.${key}`,
+    );
   }
 }
 
@@ -129,7 +140,9 @@ export function placement(
     sink.add("invalid-shape", "placement must be an object", path);
     return undefined;
   }
-  onlyKeys(value, ["x", "y", "orientation"], path, sink);
+  onlyKeys(value, ["x", "y", "orientation"], path, sink, {
+    normal: '"normal" is now "orientation", in degrees',
+  });
   const x = fraction(value, "x", path, sink);
   const y = fraction(value, "y", path, sink);
   const orientation =

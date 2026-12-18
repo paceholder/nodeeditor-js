@@ -70,7 +70,7 @@ describe("placement values are checked", () => {
     ]);
   });
 
-  it("a placement carrying the old normal vector is rejected as an unknown key", () => {
+  it("a placement carrying the old normal vector fails at its path and says it is now orientation", () => {
     const result = loadSnapshot(
       setup([]),
       withPlacement({ x: 1, y: 0.5, normal: { x: 1, y: 0 } }),
@@ -78,6 +78,9 @@ describe("placement values are checked", () => {
     expect(!result.ok && result.rejection.map((e) => e.path)).toEqual([
       "nodes[0].ports[0].placement.normal",
     ]);
+    expect(!result.ok && result.rejection[0]?.message).toMatch(
+      /"normal" is now "orientation"/,
+    );
   });
 
   it("a placement with an orientation loads and saves back unchanged", () => {

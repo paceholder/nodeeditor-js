@@ -16,6 +16,7 @@ import {
   FORMAT_VERSION,
   type GroupSnapshot,
   type NodeSnapshot,
+  olderHint,
   SNAPSHOT_FORMAT,
 } from "./snapshot-types.js";
 
@@ -148,7 +149,7 @@ export function parseShape(
   if (o.version !== FORMAT_VERSION) {
     sink.add(
       "unsupported-version",
-      `Snapshot version ${String(o.version)} is not supported; this library reads version ${FORMAT_VERSION}`,
+      `Snapshot version ${String(o.version)} is not supported; this library reads version ${FORMAT_VERSION}${olderHint(o.version)}`,
       "version",
     );
     return undefined;
