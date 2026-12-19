@@ -13,13 +13,14 @@ import {
   DEFAULT_THEME,
   mergePatches,
   mergeTheme,
+  OVERRIDE_TABLES,
   sameTheme,
 } from "./tokens.js";
 
 describe("the token registry", () => {
   it("every scalar token of the default theme is either settable from CSS or listed as code-only", () => {
     const scalars = Object.keys(DEFAULT_THEME).filter(
-      (k) => !["typeOverrides", "entityOverrides", "groupStyles"].includes(k),
+      (k) => ![...OVERRIDE_TABLES, "groupStyles"].includes(k as never),
     );
     const known = new Set<string>([
       ...CSS_TOKENS.map((t) => t.key),
@@ -131,23 +132,23 @@ describe("the layers of the theme", () => {
       {},
       {
         selectionColor: "#aaaaaa",
-        typeOverrides: { pump: { nodeFill: "#010101" } },
+        nodeTypeOverrides: { pump: { nodeFill: "#010101" } },
       },
     );
     const b = mergePatches(a, {
       nodeFill: "#bbbbbb",
-      typeOverrides: { valve: { nodeFill: "#020202" } },
+      nodeTypeOverrides: { valve: { nodeFill: "#020202" } },
     });
     expect(b).toMatchObject({
       selectionColor: "#aaaaaa",
       nodeFill: "#bbbbbb",
-      typeOverrides: {
+      nodeTypeOverrides: {
         pump: { nodeFill: "#010101" },
         valve: { nodeFill: "#020202" },
       },
     });
-    const c = mergePatches(b, { typeOverrides: { pump: undefined } });
-    expect(c.typeOverrides).toEqual({ valve: { nodeFill: "#020202" } });
+    const c = mergePatches(b, { nodeTypeOverrides: { pump: undefined } });
+    expect(c.nodeTypeOverrides).toEqual({ valve: { nodeFill: "#020202" } });
   });
 
   it("a scalar set to undefined removes the code value, so the CSS value applies again", () => {
@@ -182,7 +183,7 @@ describe("telling two themes apart", () => {
           {},
           {
             connectionDash: [6, 3],
-            typeOverrides: { x: { nodeFill: "#000000" } },
+            nodeTypeOverrides: { x: { nodeFill: "#000000" } },
           },
         ),
       ),

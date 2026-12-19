@@ -80,7 +80,7 @@ describe("themes", () => {
       painters: flatPainters(),
       theme: {
         nodeFill: "#ff0000",
-        entityOverrides: { b: { nodeFill: "#00ff00" } },
+        nodeOverrides: { b: { nodeFill: "#00ff00" } },
       },
     });
     cleanup(() => view.dispose());

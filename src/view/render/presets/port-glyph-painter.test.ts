@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { detailPolicy } from "../paint/level-of-detail.js";
 import type { PortGlyphInput } from "../registries/painter-types.js";
-import { resolveStyle } from "../theme/resolve-style.js";
+import { resolvePortStyle } from "../theme/resolve-style.js";
 import { DEFAULT_THEME } from "../theme/tokens.js";
 import { createPortGlyphPainter } from "./port-glyph-painter.js";
 
@@ -44,7 +44,7 @@ function paint(
     position: { x: 100, y: 50 },
     normal: turned.normal,
     textDirection: turned.text,
-    style: resolveStyle(DEFAULT_THEME, { type: "t", id: "p" }),
+    style: resolvePortStyle(DEFAULT_THEME, { type: "t", id: "p" }, undefined),
     detail: detailPolicy(1, DEFAULT_THEME),
     unit: 1,
     unconfirmed: false,

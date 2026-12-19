@@ -4,7 +4,10 @@
  * of `fill`/`stroke` calls bounded by its distinct styles plus the selected and diagnostic
  * entities, not by the number of entities on screen, for Bezier and orthogonal routes.
  */
-import { resolveStyle } from "@paceholder/nodeeditor-js/view/advanced";
+import {
+  resolveConnectionStyle,
+  resolveNodeStyle,
+} from "@paceholder/nodeeditor-js/view/advanced";
 import { expect, it } from "vitest";
 import { DEFAULT_SEED, F_TYPICAL } from "../fixtures/fixture-specs.js";
 import type { FixtureRoutes } from "../fixtures/fixture-types.js";
@@ -61,13 +64,13 @@ async function checkBatching(routes: FixtureRoutes): Promise<void> {
     const theme = view.theme();
     const nodeStyles = new Set(
       nodes.map((n) => {
-        const s = resolveStyle(theme, { type: n.type, id: n.id });
+        const s = resolveNodeStyle(theme, n);
         return `${s.nodeFill}|${s.nodeStroke}|${s.nodeLineWidth}`;
       }),
     ).size;
     const connectionStyles = new Set(
       connections.map((c) => {
-        const s = resolveStyle(theme, { type: c.kind, id: c.id });
+        const s = resolveConnectionStyle(theme, c);
         return `${s.connectionColor}|${s.connectionWidth}`;
       }),
     ).size;

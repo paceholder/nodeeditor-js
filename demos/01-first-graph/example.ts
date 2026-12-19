@@ -144,7 +144,7 @@ export function mount(root: HTMLElement): () => void {
   painters.portGlyphs.replace("control", glyph);
   // Control ports are square and amber.
   const theme: ThemeInput = {
-    typeOverrides: {
+    portTypeOverrides: {
       control: { portShape: "square", portFill: CONTROL_COLOUR },
     },
   };

@@ -8,7 +8,7 @@ import { rethrowLater } from "../../platform/rethrow-later.js";
 import { type PaintFrame, setMatrix } from "../primitives/frame.js";
 import { HOVER_SCALE } from "../primitives/port-mark.js";
 import { textDirectionOf } from "../primitives/text-direction.js";
-import { createStyleLookup } from "../theme/resolve-style.js";
+import { resolvePortStyle } from "../theme/resolve-style.js";
 import type { DetailPolicy } from "./level-of-detail.js";
 import type { SceneLayerDeps } from "./scene-layer.js";
 
@@ -37,7 +37,6 @@ export function createPortPainter(
   unit: number,
 ): (e: NodeEntry) => void {
   const fault = deps.fault ?? rethrowLater;
-  const styleOf = createStyleLookup(frame.theme);
   return (e) => {
     if (e.anchors.length === 0) return;
     // The node's connected ports, read once per node rather than once per port.
@@ -51,7 +50,7 @@ export function createPortPainter(
       // Direct lookup: no port list per node and no search per anchor.
       const port = deps.reader.getPort(anchor.portId);
       if (!port || port.node !== e.id) continue;
-      const style = styleOf(port.type, port.id);
+      const style = resolvePortStyle(frame.theme, port, e.record);
       ctx.fillStyle = style.portFill;
       ctx.strokeStyle = style.nodeStroke;
       ctx.lineWidth = unit;

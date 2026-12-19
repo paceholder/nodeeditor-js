@@ -13,7 +13,7 @@ import {
   pathPointAt,
 } from "../../../../core/index.js";
 import { sizeUnit } from "../../primitives/frame.js";
-import { resolveStyle } from "../../theme/resolve-style.js";
+import { resolveConnectionStyle } from "../../theme/resolve-style.js";
 import type { InteractionPainter } from "../interaction-layer.js";
 import { paintPortPoint } from "./port-point.js";
 import type { ToolPreview } from "./preview-types.js";
@@ -96,8 +96,8 @@ export function createWireGrabPainter(
       const pixel = 1 / frame.viewport.zoom;
       // The unit ports and wires are sized in, as the scene paints them.
       const unit = sizeUnit(frame.theme, frame.viewport.zoom);
-      const style = resolveStyle(frame.theme, {
-        type: cue.kind,
+      const style = resolveConnectionStyle(frame.theme, {
+        kind: cue.kind,
         id: cue.connection,
       });
       ctx.save();

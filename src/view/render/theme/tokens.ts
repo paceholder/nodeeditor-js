@@ -139,17 +139,39 @@ export interface ThemeTokens extends StyleTokens, GroupStyleTokens {
   readonly groupJoinColor?: string;
   /** Named group styles: a group's `style` key selects one; unknown keys use the default. */
   readonly groupStyles: Readonly<Record<string, Partial<GroupStyleTokens>>>;
-  /** Overrides by node type, port type, or connection kind. */
-  readonly typeOverrides: Readonly<Record<string, Partial<StyleTokens>>>;
-  /** Overrides by entity ID; they win over type overrides. */
-  readonly entityOverrides: Readonly<Record<string, Partial<StyleTokens>>>;
+  /** Overrides by node type: they win over the theme for every node of that type. */
+  readonly nodeTypeOverrides: OverrideTable;
+  /** Overrides by port type: they win over the port's node for every port of that type. */
+  readonly portTypeOverrides: OverrideTable;
+  /** Overrides by connection kind. */
+  readonly connectionKindOverrides: OverrideTable;
+  /** Overrides by node ID; they win over the node's type. */
+  readonly nodeOverrides: OverrideTable;
+  /** Overrides by port ID; they win over the port's type. */
+  readonly portOverrides: OverrideTable;
+  /** Overrides by connection ID; they win over the connection's kind. */
+  readonly connectionOverrides: OverrideTable;
 }
 
+/** Style values by key: a type, a kind or an ID, one table per kind of key. */
+export type OverrideTable = Readonly<Record<string, Partial<StyleTokens>>>;
+
+/** The override tables, one per kind of key. */
+export const OVERRIDE_TABLES = [
+  "nodeTypeOverrides",
+  "portTypeOverrides",
+  "connectionKindOverrides",
+  "nodeOverrides",
+  "portOverrides",
+  "connectionOverrides",
+] as const;
+
+/** Every table of a theme: the override tables and the named group styles. */
+const TABLES = [...OVERRIDE_TABLES, "groupStyles"] as const;
+type TableKey = (typeof TABLES)[number];
+
 /** The tokens that are values, not tables. A patch may set one to `undefined` to take it away. */
-type ScalarTokens = Omit<
-  ThemeTokens,
-  "typeOverrides" | "entityOverrides" | "groupStyles"
->;
+type ScalarTokens = Omit<ThemeTokens, TableKey>;
 
 type OverridePatch = Readonly<Record<string, Partial<StyleTokens> | undefined>>;
 
@@ -161,8 +183,12 @@ export interface ThemeInput
   extends Readonly<{
     [K in keyof ScalarTokens]?: ScalarTokens[K] | undefined;
   }> {
-  readonly typeOverrides?: OverridePatch;
-  readonly entityOverrides?: OverridePatch;
+  readonly nodeTypeOverrides?: OverridePatch;
+  readonly portTypeOverrides?: OverridePatch;
+  readonly connectionKindOverrides?: OverridePatch;
+  readonly nodeOverrides?: OverridePatch;
+  readonly portOverrides?: OverridePatch;
+  readonly connectionOverrides?: OverridePatch;
   /** Merged per key like the override tables; `undefined` removes a style. */
   readonly groupStyles?: Readonly<
     Record<string, Partial<GroupStyleTokens> | undefined>
@@ -204,8 +230,12 @@ export const DEFAULT_THEME: ThemeTokens = deepFreeze({
   groupFill: "rgba(138, 148, 166, 0.08)",
   groupRadius: 10,
   groupStyles: {},
-  typeOverrides: {},
-  entityOverrides: {},
+  nodeTypeOverrides: {},
+  portTypeOverrides: {},
+  connectionKindOverrides: {},
+  nodeOverrides: {},
+  portOverrides: {},
+  connectionOverrides: {},
 });
 
 function mergeOverrides<T>(
@@ -220,59 +250,50 @@ function mergeOverrides<T>(
   return merged;
 }
 
-/**
- * Patch a theme. Scalars replace; override tables merge per key, so a patch can add one
- * type override without dropping the others, and `{ typeOverrides: { pump: undefined } }`
- * removes the `pump` override.
- */
-export function mergeTheme(base: ThemeTokens, patch: ThemeInput): ThemeTokens {
-  const { typeOverrides, entityOverrides, groupStyles, ...scalars } = patch;
-  const merged: Record<string, unknown> = { ...base };
-  for (const [key, value] of Object.entries(scalars)) {
-    // A scalar given as `undefined` is not set: the token keeps the value below it.
-    if (value !== undefined) merged[key] = value;
-  }
-  return {
-    ...(merged as unknown as ThemeTokens),
-    typeOverrides: mergeOverrides(base.typeOverrides, typeOverrides),
-    entityOverrides: mergeOverrides(base.entityOverrides, entityOverrides),
-    groupStyles: mergeOverrides(base.groupStyles, groupStyles),
-  };
-}
+type AnyTable = Readonly<Record<string, unknown>>;
 
-function omitTables(patch: ThemeInput): Record<string, unknown> {
-  const { typeOverrides, entityOverrides, groupStyles, ...scalars } = patch;
+/** The scalars of a patch, without its tables. */
+function scalarsOf(patch: ThemeInput): Record<string, unknown> {
+  const scalars: Record<string, unknown> = { ...patch };
+  for (const name of TABLES) delete scalars[name];
   return scalars;
 }
 
 /**
- * Add `patch` to the patches before it, as `setTheme` does: scalars replace, override tables
- * merge per key (a key set to `undefined` removes that entry), and a scalar set to
- * `undefined` removes the code value for that token, so the layers below apply again.
+ * Patch a theme. Scalars replace; tables merge per key, so a patch can add one node type
+ * override without dropping the others, and `{ nodeTypeOverrides: { pump: undefined } }`
+ * removes the `pump` override.
+ */
+export function mergeTheme(base: ThemeTokens, patch: ThemeInput): ThemeTokens {
+  const merged: Record<string, unknown> = { ...base };
+  for (const [key, value] of Object.entries(scalarsOf(patch))) {
+    // A scalar given as `undefined` is not set: the token keeps the value below it.
+    if (value !== undefined) merged[key] = value;
+  }
+  for (const name of TABLES)
+    merged[name] = mergeOverrides(
+      base[name] as AnyTable,
+      patch[name] as AnyTable | undefined,
+    );
+  return merged as unknown as ThemeTokens;
+}
+
+/**
+ * Add `patch` to the patches before it, as `setTheme` does: scalars replace, tables merge per
+ * key (a key set to `undefined` removes that entry), and a scalar set to `undefined` removes
+ * the code value for that token, so the layers below apply again.
  */
 export function mergePatches(base: ThemeInput, patch: ThemeInput): ThemeInput {
-  const { typeOverrides, entityOverrides, groupStyles, ...scalars } = patch;
-  const table = <T>(
-    before: Readonly<Record<string, T | undefined>> | undefined,
-    after: Readonly<Record<string, T | undefined>> | undefined,
-  ): Readonly<Record<string, T>> | undefined => {
-    if (before === undefined && after === undefined) return undefined;
-    return mergeOverrides<T>(
-      mergeOverrides<T>({}, before),
-      after as Readonly<Record<string, T | undefined>>,
-    );
-  };
-  const merged: Record<string, unknown> = { ...omitTables(base) };
-  for (const [key, value] of Object.entries(scalars)) {
+  const merged = scalarsOf(base);
+  for (const [key, value] of Object.entries(scalarsOf(patch))) {
     if (value === undefined) delete merged[key];
     else merged[key] = value;
   }
-  for (const [name, value] of [
-    ["typeOverrides", table(base.typeOverrides, typeOverrides)],
-    ["entityOverrides", table(base.entityOverrides, entityOverrides)],
-    ["groupStyles", table(base.groupStyles, groupStyles)],
-  ] as const) {
-    if (value !== undefined) merged[name] = value;
+  for (const name of TABLES) {
+    const before = base[name] as AnyTable | undefined;
+    const after = patch[name] as AnyTable | undefined;
+    if (before === undefined && after === undefined) continue;
+    merged[name] = mergeOverrides(mergeOverrides({}, before), after);
   }
   return merged as ThemeInput;
 }

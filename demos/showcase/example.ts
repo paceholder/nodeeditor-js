@@ -253,7 +253,7 @@ export function mount(root: HTMLElement): () => void {
   painters.portGlyphs.replace("level", glyph);
 
   const theme: ThemeInput = {
-    typeOverrides: {
+    portTypeOverrides: {
       level: { portShape: "square", portFill: LEVEL_COLOUR },
     },
   };
