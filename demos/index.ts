@@ -1,6 +1,11 @@
 // The gallery index: every demo of the catalog.
 import { DEMOS } from "./catalog.js";
 import "./shared/page.css";
+import {
+  createSchemeSwitch,
+  onSchemeChange,
+  resolvedScheme,
+} from "./shared/scheme.js";
 
 const REPO = "https://github.com/paceholder/nodeeditor-js";
 
@@ -25,6 +30,14 @@ const THUMBS = import.meta.glob<string>("./thumbs/*.webp", {
 const thumb = (dir: string, scheme: "light" | "dark") =>
   THUMBS[`./thumbs/${dir}-${scheme}.webp`];
 
+/** Thumbnails, each with its light and dark picture, swapped when the scheme changes. */
+const pictures: { image: HTMLImageElement; light: string; dark: string }[] = [];
+const showScheme = (): void => {
+  const scheme = resolvedScheme();
+  for (const p of pictures) p.image.src = scheme === "dark" ? p.dark : p.light;
+};
+onSchemeChange(showScheme);
+
 /** One card per demo: the thumbnail for the current colour scheme, title and summary. */
 function cards(
   entries: readonly { dir: string; title: string; summary: string }[],
@@ -38,18 +51,13 @@ function cards(
     const light = thumb(entry.dir, "light");
     const dark = thumb(entry.dir, "dark");
     if (light && dark) {
-      const picture = el("picture");
-      const source = el("source");
-      source.media = "(prefers-color-scheme: dark)";
-      source.srcset = dark;
       const image = el("img");
-      image.src = light;
       image.alt = "";
       image.width = 480;
       image.height = 300;
       image.loading = "lazy";
-      picture.append(source, image);
-      link.append(picture);
+      pictures.push({ image, light, dark });
+      link.append(image);
     }
     link.append(el("h3", entry.title), el("p", entry.summary));
     item.append(link);
@@ -78,11 +86,9 @@ built.append(
   npm,
   ".",
 );
-page.append(
-  el("h1", "nodeeditor-js demos"),
-  lead,
-  built,
-  el("h2", "Demos"),
-  cards(DEMOS),
-);
+const head = el("div");
+head.className = "g-index-head";
+head.append(el("h1", "nodeeditor-js demos"), createSchemeSwitch());
+page.append(head, lead, built, el("h2", "Demos"), cards(DEMOS));
 app.append(page);
+showScheme();

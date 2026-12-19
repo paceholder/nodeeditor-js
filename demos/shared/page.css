@@ -1,24 +1,15 @@
 /* Page furniture of the gallery. The library itself injects no CSS. */
 :root {
+  /* Light or dark follows the header's switch (shared/scheme.ts sets color-scheme here), or
+     the system's setting while it is on Auto; every colour is a light-dark() pair. */
   color-scheme: light dark;
-  --g-bg: #1e2024;
-  --g-panel: #24262b;
-  --g-rule: #383b42;
-  --g-text: #b4b8c0;
-  --g-strong: #e8e9ec;
-  --g-muted: #80848d;
-  --g-accent: #7fb0e0;
-}
-@media (prefers-color-scheme: light) {
-  :root {
-    --g-bg: #f7f7f8;
-    --g-panel: #ffffff;
-    --g-rule: #dcdce1;
-    --g-text: #45454f;
-    --g-strong: #1f1f24;
-    --g-muted: #8a8a94;
-    --g-accent: #2f6fbd;
-  }
+  --g-bg: light-dark(#f7f7f8, #1e2024);
+  --g-panel: light-dark(#ffffff, #24262b);
+  --g-rule: light-dark(#dcdce1, #383b42);
+  --g-text: light-dark(#45454f, #b4b8c0);
+  --g-strong: light-dark(#1f1f24, #e8e9ec);
+  --g-muted: light-dark(#8a8a94, #80848d);
+  --g-accent: light-dark(#2f6fbd, #7fb0e0);
 }
 html,
 body {
@@ -397,6 +388,11 @@ kbd {
   margin: 0 auto;
   padding: 32px 20px 48px;
 }
+.g-index-head {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+}
 .g-index h1 {
   margin: 0 0 8px;
   font-size: 22px;
@@ -479,12 +475,10 @@ kbd {
 
 /*
  * The editor's look in the gallery: design tokens (--nodeeditor-*) on the editor area, one value for
- * each colour scheme through light-dark(), so every demo follows the system's light or dark
- * setting with no code. A demo that has its own themes adds `g-own-theme` to the area.
+ * each colour scheme through light-dark(), so every demo follows the page's scheme with no code. A demo that has its own themes adds `g-own-theme` to the area.
  * Dark values are the library's defaults, written out so the pair reads in one place.
  */
 .g-editor:not(.g-own-theme) {
-  color-scheme: light dark;
   --nodeeditor-background-color: light-dark(#f7f7f8, #1e2024);
   --nodeeditor-grid-minor-color: light-dark(#ececef, #272b32);
   --nodeeditor-grid-major-color: light-dark(#dcdce1, #323843);
@@ -531,4 +525,30 @@ kbd {
   width: 4.5em;
   text-align: right;
   font-variant-numeric: tabular-nums;
+}
+
+/* The colour scheme switch, at the right end of a header. */
+.g-scheme {
+  margin-left: auto;
+  display: inline-flex;
+  border: 1px solid var(--g-rule);
+  border-radius: 6px;
+  overflow: hidden;
+  align-self: center;
+}
+.g-scheme button {
+  border: 0;
+  background: transparent;
+  color: var(--g-text);
+  font: inherit;
+  font-size: 12px;
+  padding: 2px 10px;
+  cursor: pointer;
+}
+.g-scheme button + button {
+  border-left: 1px solid var(--g-rule);
+}
+.g-scheme button[aria-checked="true"] {
+  background: var(--g-rule);
+  color: var(--g-strong);
 }

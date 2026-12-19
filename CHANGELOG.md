@@ -15,6 +15,7 @@ contain breaking changes.
 - Changed (breaking): the preset connection painter draws only the line: the dots at both ends and the `arrowhead` option are gone. An arrow at a wire's head is a decoration driven by the connection direction.
 - Added: the loose end of a wire being drawn or moved shows the same port-shaped point as the grab cue while it is off a port, and the wire takes its direction and decorations once the pointer is on a port that accepts it (a moved wire keeps its own from the start).
 - Added: a decorations demo, and arrows on the wires of the dataflow demos.
+- Added: every gallery page has a light, dark and system switch in its header, kept for the next page.
 
 ## 0.8.0
 

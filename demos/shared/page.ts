@@ -2,6 +2,7 @@
 // strip under it, and a side panel on the right (below the editor on a narrow screen). It knows nothing about the
 // library; a demo mounts its view into `editor` and fills the panel sections it needs.
 import "./page.css";
+import { createSchemeSwitch } from "./scheme.js";
 
 const REPO_TREE = "https://github.com/paceholder/nodeeditor-js/tree/main";
 
@@ -69,7 +70,7 @@ export function createDemoPage(
   home.textContent = "Demos";
   const title = document.createElement("h1");
   title.textContent = options.title;
-  header.append(home, title);
+  header.append(home, title, createSchemeSwitch());
 
   const editor = document.createElement("div");
   editor.className = "g-editor";

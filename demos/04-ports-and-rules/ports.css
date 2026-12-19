@@ -1,15 +1,8 @@
 /* Pieces of the ports-and-rules panel; the page furniture is in ../shared/page.css. */
 :root {
-  --p-ok: #7fb0e0;
-  --p-error: #ef5350;
-  --p-warning: #f2b84b;
-}
-@media (prefers-color-scheme: light) {
-  :root {
-    --p-ok: #2f6fbd;
-    --p-error: #d32f2f;
-    --p-warning: #b7791f;
-  }
+  --p-ok: light-dark(#2f6fbd, #7fb0e0);
+  --p-error: light-dark(#d32f2f, #ef5350);
+  --p-warning: light-dark(#b7791f, #f2b84b);
 }
 
 /* The table of what may connect. */
