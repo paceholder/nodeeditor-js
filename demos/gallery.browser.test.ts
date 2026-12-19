@@ -8,9 +8,12 @@ const frames = (n: number) =>
     step(n);
   });
 
-// Every demo folder, found the same way the Vite config finds the pages.
-const FOLDERS = Object.keys(import.meta.glob("./[0-9][0-9]-*/index.html"))
-  .map((path) => path.split("/")[1])
+// Every page folder, found the same way the Vite config finds the pages, less the README
+// pictures' pages, which are not demos.
+const NOT_DEMOS = new Set(["showcase", "showcase-flow"]);
+const FOLDERS = Object.keys(import.meta.glob("./*/index.html"))
+  .map((path) => path.split("/")[1] ?? "")
+  .filter((dir) => !NOT_DEMOS.has(dir))
   .sort();
 
 // One suite, so it is never empty: the catalog check runs even before the first demo.

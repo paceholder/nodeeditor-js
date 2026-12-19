@@ -1,0 +1,66 @@
+/*
+ * The looks of the themes demo, as blocks of custom properties. A theme is a class on the
+ * container of the view: the view reads the `--nodeeditor-*` properties from its own element,
+ * and follows a class that changes them. Without a class it takes the gallery's own theme
+ * (../shared/page.css), written with light-dark(). Nothing here is code of the library.
+ */
+
+/* Blueprint: white lines on blue paper, written with the same properties. */
+.t-theme-blueprint {
+  color-scheme: dark;
+  --nodeeditor-background-color: #173a63;
+  --nodeeditor-grid-minor-color: #1d4472;
+  --nodeeditor-grid-major-color: #285487;
+  --nodeeditor-grid-mark-color: #3d6ea6;
+  --nodeeditor-node-fill: #1b406c;
+  --nodeeditor-node-stroke: #d6e6fa;
+  --nodeeditor-node-hover-stroke: #ffffff;
+  --nodeeditor-node-header-fill: #22497a;
+  --nodeeditor-node-divider-color: #3d6ea6;
+  --nodeeditor-secondary-text-color: #c9dcf5;
+  --nodeeditor-text-color: #f2f7ff;
+  --nodeeditor-connection-color: #f2f7ff;
+  --nodeeditor-selection-color: #ffd75e;
+  --nodeeditor-icon-tint: #ffd75e;
+}
+
+/*
+ * Solarized, Ethan Schoonover's palette (MIT). Light keeps base3 as paper and base2 as the
+ * surface; dark keeps base03 and base02. Titles take the emphasised text tone (base01, base1)
+ * so they stay readable on the surface fill.
+ */
+.t-theme-solarized-light {
+  color-scheme: light;
+  --nodeeditor-background-color: #fdf6e3;
+  --nodeeditor-grid-minor-color: #f5eed9;
+  --nodeeditor-grid-major-color: #e8e1cc;
+  --nodeeditor-grid-mark-color: #93a1a1;
+  --nodeeditor-node-fill: #eee8d5;
+  --nodeeditor-node-stroke: #93a1a1;
+  --nodeeditor-node-shadow-color: rgba(88, 110, 117, 0.22);
+  --nodeeditor-text-color: #586e75;
+  --nodeeditor-secondary-text-color: #657b83;
+  --nodeeditor-connection-color: #93a1a1;
+  --nodeeditor-selection-color: #268bd2;
+  --nodeeditor-error-color: #dc322f;
+  --nodeeditor-warning-color: #b58900;
+  --nodeeditor-group-fill: rgba(88, 110, 117, 0.07);
+}
+
+.t-theme-solarized-dark {
+  color-scheme: dark;
+  --nodeeditor-background-color: #002b36;
+  --nodeeditor-grid-minor-color: #05323d;
+  --nodeeditor-grid-major-color: #0b3e4a;
+  --nodeeditor-grid-mark-color: #586e75;
+  --nodeeditor-node-fill: #073642;
+  --nodeeditor-node-stroke: #586e75;
+  --nodeeditor-node-shadow-color: rgba(0, 0, 0, 0.4);
+  --nodeeditor-text-color: #93a1a1;
+  --nodeeditor-secondary-text-color: #839496;
+  --nodeeditor-connection-color: #586e75;
+  --nodeeditor-selection-color: #268bd2;
+  --nodeeditor-error-color: #dc322f;
+  --nodeeditor-warning-color: #b58900;
+  --nodeeditor-group-fill: rgba(147, 161, 161, 0.07);
+}

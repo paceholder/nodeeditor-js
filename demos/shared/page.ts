@@ -12,7 +12,7 @@ export interface PageOptions {
   readonly description: string;
   /** Steps to try, one sentence each. Text in `backticks` is shown as a key. */
   readonly tryThis?: readonly string[];
-  /** The demo's folder, for the source link (for example "01-first-graph"). */
+  /** The demo's folder, for the source link (for example "first-graph"). */
   readonly dir: string;
 }
 

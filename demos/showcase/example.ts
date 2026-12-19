@@ -1,5 +1,5 @@
 // The showcase: the README picture. Not a demo of one idea, so it is not in the gallery
-// list; it puts the pieces of demos 2 and 5 in one connected graph. A small pump line is
+// list; it puts the pieces of the icons and node content demos in one connected graph. A small pump line is
 // drawn as SVG and PNG symbols. Cards with HTML controls drive it: a switch runs the pump
 // and lights a lamp, number fields set the pump speed and the valve opening. A painted
 // tank shows the product level, which the page computes from the two numbers: a toy
@@ -21,11 +21,11 @@ import {
   mountView,
   type ThemeInput,
 } from "@paceholder/nodeeditor-js/view";
-import gaugeUrl from "../02-icons-and-symbols/pictures/gauge.png?url";
-import pumpUrl from "../02-icons-and-symbols/pictures/pump.svg?url";
-import tankUrl from "../02-icons-and-symbols/pictures/tank.svg?url";
-import valveUrl from "../02-icons-and-symbols/pictures/valve.svg?url";
-import "../05-node-content/content.css";
+import gaugeUrl from "../icons-and-symbols/pictures/gauge.png?url";
+import pumpUrl from "../icons-and-symbols/pictures/pump.svg?url";
+import tankUrl from "../icons-and-symbols/pictures/tank.svg?url";
+import valveUrl from "../icons-and-symbols/pictures/valve.svg?url";
+import "../node-content/content.css";
 import * as dataflow from "@paceholder/nodeeditor-js/dataflow";
 import {
   isOn,
@@ -35,12 +35,12 @@ import {
   levelValue,
   SWITCH,
   TANK,
-} from "../05-node-content/model.js";
-import { attachNodeControls } from "../05-node-content/node-controls.js";
+} from "../node-content/model.js";
+import { attachNodeControls } from "../node-content/node-controls.js";
 import {
   createLampPainter,
   createTankPainter,
-} from "../05-node-content/painters.js";
+} from "../node-content/painters.js";
 import { createDemoPage } from "../shared/page.js";
 
 type Flow = dataflow.DataflowSignature["flow"];

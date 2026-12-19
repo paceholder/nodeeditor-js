@@ -149,7 +149,7 @@ describe("the dataflow entry holds only its own names", () => {
 describe("building blocks are separate", () => {
   it("mounts the plain demos without importing @paceholder/nodeeditor-js/view/advanced", () => {
     const files = [
-      ...listFiles("demos/01-first-graph"),
+      ...listFiles("demos/first-graph"),
       ...listFiles("bench/perf-page"),
     ];
     expect(files.length).toBeGreaterThan(0);

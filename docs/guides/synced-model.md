@@ -14,7 +14,7 @@ A complete example is in `src/core/test-support/test-backend/`: a backend of two
 and links) behind a fake asynchronous connection, the mapping from edits to backend calls,
 and a test that drives it (`npx vitest run src/core/test-support/test-backend`). The snippets
 below are adapted from it; in your code, import from `@paceholder/nodeeditor-js`. Demo 8
-(`demos/08-backend-and-saving`) shows the same flow in the browser.
+(`demos/backend-and-saving`) shows the same flow in the browser.
 
 ## 1. Who talks to the backend
 
