@@ -95,20 +95,35 @@ type Entry = keyof typeof ENTRIES;
  * (`card`), the readers (`outputOf`, `inputOf`, `inputsOf`, `outputsOf`, `flowOf`), the
  * signature they write (`DataflowSignature`) and the option types an app passes
  * (`DataflowPortOptions`, `DataflowPolicyOptions`, `DataflowCardOptions`).
+ * Dataflow rose by one name and one value for its connection direction policy (`direction`),
+ * so the direction from an output to an input lives with the other dataflow meanings.
+ * Core rose by one name for the node status record (`NodeStatus`), which app code writes
+ * when it sets or clears a node's status.
+ * Core rose by three names for the connection direction policy, which app code writes and
+ * whose answers decorations read: the policy (`ConnectionDirectionPolicy`), what it is given
+ * (`ConnectionNeighbours`) and what it answers (`ConnectionDirection`).
+ * View rose by sixteen names and two values for decorations, which app code chooses and
+ * draws: the view option and what it decides (`DecorationPolicy`, `Decoration`,
+ * `NodeDecoration`, `ConnectionDecoration`, `NodeAnchor`, `ConnectionAnchor`), what it is
+ * given (`NodeDecorationInput`, `ConnectionDecorationInput`), the painter contract and its
+ * registry (`DecorationPainter`, `DecorationPaintInput`, `DecorationPlace`, `DecorationScale`,
+ * `DecorationDetail`, `DecorationRegistry`), the default policy (`defaultDecorations`) and
+ * the helper that puts arrows at a connection's heads (`arrowsAtHeads`). It fell by one
+ * when `DiagnosticBadge` went with the badge row.
  */
 const MAX_NAMES: Record<Entry, number> = {
-  core: 328,
-  view: 159,
+  core: 332,
+  view: 174,
   advanced: 108,
   react: 26,
-  dataflow: 14,
+  dataflow: 15,
 };
 const MAX_VALUES: Record<Entry, number> = {
   core: 119,
-  view: 21,
+  view: 23,
   advanced: 56,
   react: 16,
-  dataflow: 10,
+  dataflow: 11,
 };
 
 /** Removed as internal: low-level math, record checks, reserved ID kinds, tool internals.

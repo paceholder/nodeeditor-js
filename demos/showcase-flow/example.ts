@@ -14,10 +14,12 @@ import {
 } from "@paceholder/nodeeditor-js";
 import * as dataflow from "@paceholder/nodeeditor-js/dataflow";
 import {
+  arrowsAtHeads,
   createCardPainter,
   createConnectionPainter,
   createPainterRegistries,
   createPortGlyphPainter,
+  defaultDecorations,
   mountView,
   type ThemeInput,
 } from "@paceholder/nodeeditor-js/view";
@@ -85,6 +87,7 @@ export function mount(root: HTMLElement): () => void {
 
   const model = createGraphModel({
     connectionPolicy: dataflow.policy(),
+    connectionDirection: dataflow.direction,
   });
   for (const [type, ports] of TYPES)
     model.registry.register({
@@ -202,6 +205,7 @@ export function mount(root: HTMLElement): () => void {
   };
   const view = mountView(page.editor, {
     model,
+    decorations: { ...defaultDecorations, connection: arrowsAtHeads },
     geometry,
     painters,
     routes,

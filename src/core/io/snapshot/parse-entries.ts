@@ -6,7 +6,9 @@
  * form and limits are delegated to `model/validate-records.ts`, so a loaded record obeys
  * exactly the rules a patch obeys.
  */
+
 import { isWellFormedId } from "../../base/ids/ids.js";
+import { readNodeStatus } from "../../data/model/node-status.js";
 import { duplicatePortName } from "../../data/model/port-names.js";
 import type { AttachmentLimit } from "../../data/model/records.js";
 import {
@@ -170,7 +172,16 @@ export function parseNode(
     sink.add("invalid-shape", "mirrored must be a boolean", `${path}.mirrored`);
   }
   const title = optStr(raw, "title", path, sink);
-  const status = optStr(raw, "status", path, sink);
+  const status =
+    raw.status === undefined ? undefined : readNodeStatus(raw.status);
+  if (raw.status !== undefined && !status) {
+    sink.add(
+      "invalid-shape",
+      "status must be a level, error or warning, with an optional message",
+      `${path}.status`,
+      id === undefined ? [] : [id],
+    );
+  }
   const group = optStr(raw, "group", path, sink);
   const caps =
     raw.capabilities === undefined
@@ -237,7 +248,7 @@ export function parseNode(
       : { mirrored: raw.mirrored as boolean }),
     ...(raw.z === undefined ? {} : { z: raw.z as number }),
     ...(title === undefined ? {} : { title }),
-    ...(status === undefined ? {} : { status }),
+    ...(status ? { status } : {}),
     ...(caps ? { capabilities: caps } : {}),
     ...(group === undefined ? {} : { group }),
     ports,

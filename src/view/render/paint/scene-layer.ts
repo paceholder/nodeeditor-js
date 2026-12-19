@@ -23,19 +23,29 @@ import {
   type GraphReader,
   type NodeEntry,
   type Rect,
+  rect,
   type SceneLayer,
   transformRect,
 } from "../../../core/index.js";
 import { deepFreeze } from "../../platform/deep-freeze.js";
 import { rethrowLater } from "../../platform/rethrow-later.js";
 import type { AssetService } from "../assets/asset-service.js";
+import type { DecorationCache } from "../decorations/decoration-cache.js";
+import type {
+  DecorationDetail,
+  DecorationScale,
+} from "../decorations/decoration-types.js";
 import { type PaintFrame, setMatrix } from "../primitives/frame.js";
-import type { DiagnosticBadge } from "../registries/painter-types.js";
 import type { PainterRegistries } from "../registries/painters.js";
 import type { RouteEditorRegistry } from "../registries/route-editor-registry.js";
 import { createStyleLookup } from "../theme/resolve-style.js";
 import {
-  diagnosticsOf,
+  type DecorationLayerDeps,
+  decorationReach,
+  paintConnectionDecorations,
+  paintNodeDecorations,
+} from "./decoration-layer.js";
+import {
   drawConnectionFault,
   drawConnectionSelection,
   drawNodeFault,
@@ -44,10 +54,11 @@ import {
 import { paintGroupFrames } from "./group-layer.js";
 import {
   type DetailPolicy,
+  decorationShown,
   detailPolicy,
   portsVisible,
 } from "./level-of-detail.js";
-import { type BadgeScale, drawNodeBadges, nodeBadges } from "./node-badges.js";
+import { drawNodePadlock, type PadlockScale } from "./node-padlock.js";
 import {
   paintOverviewConnections,
   paintOverviewNodes,
@@ -75,7 +86,7 @@ export interface ViewState {
   isUnconfirmed?(id: string): boolean;
   /**
    * Whether a selected node stays in place because the current drag cannot move it.
-   * Painters receive it as `blocked`; the scene layer draws a padlock badge on the node.
+   * Painters receive it as `blocked`; the scene layer draws a padlock inside the node.
    * Omitted: none is.
    */
   isBlocked?(id: string): boolean;
@@ -114,6 +125,15 @@ export interface SceneLayerDeps {
    * changes), so an unchanged node costs no rectangle per frame. Omitted: computed.
    */
   readonly localBounds?: WeakMap<NodeEntry, Rect<"local">>;
+  /** The view's decorations; omitted: none are drawn. */
+  readonly decorations?: DecorationCache;
+}
+
+/** What every entity's decorations need in one frame. */
+interface DecorationFrame {
+  readonly deps: DecorationLayerDeps;
+  readonly scale: DecorationScale;
+  readonly shown: (like: DecorationDetail) => boolean;
 }
 
 function boundsOf(deps: SceneLayerDeps, e: NodeEntry): Rect<"local"> {
@@ -144,6 +164,7 @@ function paintConnections(
   list: readonly ConnectionEntry[],
   detail: DetailPolicy,
   unit: number,
+  decorate: DecorationFrame | undefined,
 ): void {
   const fault = deps.fault ?? rethrowLater;
   const style = createStyleLookup(frame.theme);
@@ -181,6 +202,15 @@ function paintConnections(
       drawConnectionFault(ctx, e.path, frame.theme, unit);
       ctx.restore();
     }
+    if (decorate)
+      paintConnectionDecorations(
+        ctx,
+        decorate.deps,
+        e,
+        style(e.record.kind, e.id),
+        decorate.scale,
+        decorate.shown,
+      );
     if (selected) {
       const editor = deps.routeEditors?.get(e.record.kind);
       if (editor)
@@ -196,7 +226,8 @@ function paintNodes(
   list: readonly NodeEntry[],
   detail: DetailPolicy,
   unit: number,
-  badgeScale: BadgeScale,
+  padlock: PadlockScale,
+  decorate: DecorationFrame | undefined,
   /** Called once each node is fully drawn, to paint what belongs on top of it. */
   after?: (e: NodeEntry) => void,
 ): void {
@@ -211,7 +242,6 @@ function paintNodes(
     const selected = deps.state.isSelected(e.id);
     const blocked = deps.state.isBlocked?.(e.id) === true;
     const matrix = compose(frame.worldToDevice, e.toWorld);
-    const diagnostics = diagnosticsOf(e.record.status);
     ctx.save();
     try {
       setMatrix(ctx, matrix);
@@ -228,7 +258,6 @@ function paintNodes(
             hovered: deps.state.isHovered(e.id),
             unconfirmed: deps.state.isUnconfirmed?.(e.id) === true,
             blocked,
-            diagnostics,
           },
         });
       }
@@ -243,24 +272,21 @@ function paintNodes(
     ctx.save();
     setMatrix(ctx, matrix);
     if (broken) drawNodeFault(ctx, bounds, frame.theme, unit);
+    if (decorate)
+      paintNodeDecorations(
+        ctx,
+        decorate.deps,
+        e,
+        bounds,
+        style(e.record.type, e.id),
+        decorate.scale,
+        decorate.shown,
+      );
     if (selected) drawNodeSelection(ctx, bounds, frame.theme, unit);
-    drawNodeBadges(
-      ctx,
-      bounds,
-      nodeBadges(blocked, broken ? withError(diagnostics) : diagnostics),
-      frame.theme,
-      badgeScale,
-    );
+    if (blocked) drawNodePadlock(ctx, bounds, frame.theme, padlock);
     ctx.restore();
     after?.(e);
   }
-}
-
-/** The badges of a node plus an error dot, unless it already has one. */
-function withError(diagnostics: DiagnosticBadge[]): DiagnosticBadge[] {
-  return diagnostics.some((d) => d.severity === "error")
-    ? diagnostics
-    : [...diagnostics, { severity: "error" }];
 }
 
 /** Paint pre-resolved entries by z-layer. Shared by the scene and move previews. */
@@ -279,7 +305,7 @@ export function paintEntries(
   // Overview draws nodes and connections in style batches, without painters (D3).
   const overview = detail.level === "overview";
   // The node padlock takes the group frame padlock's size, so the two never differ.
-  const badgeScale: BadgeScale = {
+  const padlock: PadlockScale = {
     px: 1 / zoom,
     line: unit,
     lockSizePx: deps.scene.groupMetrics.lockSizePx,
@@ -290,12 +316,48 @@ export function paintEntries(
   // Overview nodes are drawn in batches, so their ports stay a layer of their own.
   const perNode = !overview && ports && deps.scene.nodesCoverPorts;
   const paintPortsOf = createPortPainter(ctx, deps, frame, detail, unit);
+  const decorate: DecorationFrame | undefined = deps.decorations
+    ? {
+        deps: {
+          cache: deps.decorations,
+          painters: deps.painters.decorations,
+          ...(deps.fault ? { fault: deps.fault } : {}),
+        },
+        scale: { px: 1 / zoom, unit, theme: frame.theme },
+        shown: (like) => decorationShown(like, detail, ports),
+      }
+    : undefined;
   for (const layer of deps.zOrder) {
     switch (layer) {
       case "connection":
         if (overview)
-          paintOverviewConnections(ctx, frame, connections, deps.state, unit);
-        else paintConnections(ctx, deps, frame, connections, detail, unit);
+          paintOverviewConnections(
+            ctx,
+            frame,
+            connections,
+            deps.state,
+            unit,
+            decorate &&
+              ((e, style) =>
+                paintConnectionDecorations(
+                  ctx,
+                  decorate.deps,
+                  e,
+                  style,
+                  decorate.scale,
+                  decorate.shown,
+                )),
+          );
+        else
+          paintConnections(
+            ctx,
+            deps,
+            frame,
+            connections,
+            detail,
+            unit,
+            decorate,
+          );
         overConnections?.();
         break;
       case "node":
@@ -306,8 +368,19 @@ export function paintEntries(
             nodes,
             deps.state,
             unit,
-            badgeScale,
+            padlock,
             (type) => deps.painters.nodes.get(type).overviewColor === "icon",
+            decorate &&
+              ((e, bounds, style) =>
+                paintNodeDecorations(
+                  ctx,
+                  decorate.deps,
+                  e,
+                  bounds,
+                  style,
+                  decorate.scale,
+                  decorate.shown,
+                )),
           );
         else
           paintNodes(
@@ -317,7 +390,8 @@ export function paintEntries(
             nodes,
             detail,
             unit,
-            badgeScale,
+            padlock,
+            decorate,
             perNode ? paintPortsOf : undefined,
           );
         break;
@@ -346,7 +420,26 @@ export function paintScene(
     ...(deps.fault ? { fault: deps.fault } : {}),
   };
   paintGroupFrames(ctx, groupDeps, frame, groups);
-  for (const item of deps.scene.queryRect(frame.visibleWorld, "painted")) {
+  // Entities just outside the view whose decorations reach into it are drawn too.
+  const zoom = frame.viewport.zoom;
+  const reach = deps.decorations
+    ? decorationReach(deps.painters.decorations, {
+        px: 1 / zoom,
+        unit: frame.theme.screenSpaceLines ? 1 / zoom : 1,
+        theme: frame.theme,
+      })
+    : 0;
+  const v = frame.visibleWorld;
+  const query =
+    reach > 0
+      ? rect<"world">(
+          v.x - reach,
+          v.y - reach,
+          v.w + 2 * reach,
+          v.h + 2 * reach,
+        )
+      : v;
+  for (const item of deps.scene.queryRect(query, "painted")) {
     if (hidden?.(item.id)) continue;
     if (item.kind === "node") {
       const e = deps.scene.node(item.id);

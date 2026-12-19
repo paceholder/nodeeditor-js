@@ -39,7 +39,8 @@ output.
 ```
 
 - `ends` holds the two ends in the order they were drawn. The order means nothing to the library.
-  A rule that needs "from" and "to" reads the signatures of the two ports.
+  A rule that needs "from" and "to" reads the signatures of the two ports; arrows read the
+  model's direction policy, which does the same.
 - `kind` is a label for the look: colour, width, dash and, through the route registry, shape.
 
 ## Which setting does which job
@@ -52,13 +53,14 @@ The words below are close, and they sit on different things.
 | `signature` | a port | whatever your own rules need | `{ end: "plus", domain: "electrical" }` |
 | `limit` | a port | how many wires | `1` |
 | `kind` | a wire | how the wire looks | `"signal"` |
+| direction | a wire | which end is the head; worked out by the model's direction policy, never stored | `{ way: "one", tail, head }` |
 | route | a kind | the shape of the wire | orthogonal |
 
 One sentence each: type is checked, kind is drawn, signature is yours, limit is counted.
 
 ## The rules the app writes
 
-Three functions carry the app's meaning. They all receive whole port records, so they can read
+Four functions carry the app's meaning. They all receive whole port records, so they can read
 the signature.
 
 ```ts
@@ -66,7 +68,14 @@ const policy = createDefaultConnectionPolicy({
   compatible: (a, b) => (sameDomain(a, b) ? true : "the domains differ"),    // may they meet?
   kindOf: (a, b) => domainOf(a) ?? "default",                                 // how does the wire look?
 });
-const model = createGraphModel({ registry, connectionPolicy: policy });
+const model = createGraphModel({
+  registry,
+  connectionPolicy: policy,
+  connectionDirection: ({ ports: [a, b] }) =>                                 // which end is the head?
+    isSource(a) ? { way: "one", tail: a.id, head: b.id }
+    : isSource(b) ? { way: "one", tail: b.id, head: a.id }
+    : undefined,
+});
 
 const card = createCardGeometry({
   sideOf: (port) => (isInput(port) ? "left" : "right"),                       // which side of a card?
@@ -81,6 +90,9 @@ geometry.register("mixer", card);
   check; self-loops, duplicates and limits are still checked by the library.
 - `kindOf` is asked only when the proposal names no kind. It must also answer the same for
   both orders; `kindFromSharedType` is a ready-made one that uses the shared `type`.
+- `connectionDirection` names a tail and a head by their ports, both ways, or nothing. It is
+  asked again only when the wire, its ports or their nodes change, and it is never stored, so a
+  signature change turns a wire round without an edit. It must be pure and fast too.
 - `sideOf(port, index)` receives a port record and its place in the node's port list. It answers
   `"left"`, `"right"`, `"top"` or `"bottom"` for that port, or nothing to use the default. Ports of
   one side keep model order.

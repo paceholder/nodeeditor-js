@@ -133,7 +133,7 @@ describe("image-symbol preset", () => {
     });
   }
 
-  it("connection endpoints are drawn exactly at the anchors", {
+  it("connection lines end exactly at the anchors", {
     tags: ["chromium"],
   }, async () => {
     for (const dpr of [1, 2]) {

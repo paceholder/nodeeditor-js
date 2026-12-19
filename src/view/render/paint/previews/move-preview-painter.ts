@@ -3,7 +3,7 @@
  * connections at the drag offset, drawn on the interaction layer with the same painters
  * as the scene, and the frames of the groups the move touches as they will be after the
  * drop. Selected nodes that stay in place are not drawn here: the scene layer marks them
- * with a padlock badge (`ViewState.isBlocked`). The scene layer skips the moved entities
+ * with a padlock (`ViewState.isBlocked`). The scene layer skips the moved entities
  * while this preview is active, so a pointer move repaints this layer only. Context starts
  * in world space.
  */

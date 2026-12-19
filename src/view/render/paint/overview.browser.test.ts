@@ -34,7 +34,7 @@ function distance(
 }
 
 describe("overview level", () => {
-  it("overview keeps what matters: selection and error badge drawn, port glyphs not, all visible entities counted", async () => {
+  it("overview keeps what matters: selection and the error border drawn, port glyphs not, all visible entities counted", async () => {
     // 200 x 100 nodes; at zoom 0.1 each is 20 x 10 CSS px. World origin at (300, 200).
     const big = { w: 200, h: 100 };
     const model = buildModel(
@@ -53,7 +53,7 @@ describe("overview level", () => {
           op: "update",
           entity: "node",
           id: nodeId("err"),
-          fields: { status: { new: "error" } },
+          fields: { status: { new: { level: "error" } } },
         },
       ],
     });
@@ -75,8 +75,8 @@ describe("overview level", () => {
     expect(
       distance(pixelAt(scene, 300, 300), DEFAULT_THEME.selectionColor),
     ).toBe(0);
-    // Error badge on the top-right corner of "err" (450 + 10, 100 - 5).
-    expect(distance(pixelAt(scene, 460, 95), DEFAULT_THEME.errorColor)).toBe(0);
+    // Error border on the top edge of "err" (centre 450, 100; 20 x 10 CSS px).
+    expect(distance(pixelAt(scene, 450, 95), DEFAULT_THEME.errorColor)).toBe(0);
     // No port glyph on the right anchor of "plain" (310, 200).
     expect(
       distance(pixelAt(scene, 310, 200), DEFAULT_THEME.portFill),

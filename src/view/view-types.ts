@@ -1,4 +1,5 @@
 /** Public option and handle types of `mountView`. */
+
 import type {
   GeometryRegistry,
   HitCandidate,
@@ -43,6 +44,7 @@ import type { ViewportState } from "./platform/viewport-state.js";
 import type { ZoomLimits } from "./platform/zoom-limits.js";
 import type { AssetService } from "./render/assets/asset-service.js";
 import type { AssetOptions } from "./render/assets/asset-types.js";
+import type { DecorationPolicy } from "./render/decorations/decoration-types.js";
 import type { GestureBitmapOptions } from "./render/paint/gesture-bitmap.js";
 import type { InteractionLayer } from "./render/paint/interaction-layer.js";
 import type { ViewState } from "./render/paint/scene-layer.js";
@@ -148,6 +150,13 @@ export interface ViewOptions {
   readonly zOrder?: readonly SceneLayer[];
   /** Painter registries; a fresh set with fallbacks is created when omitted. */
   readonly painters?: PainterRegistries;
+  /**
+   * Decides the decorations of each node and connection: looks such as a status border or an
+   * arrow at a connection's head, drawn after the painters by the painters of
+   * `painters.decorations`. Defaults to `defaultDecorations` (a status border on nodes with a
+   * status).
+   */
+  readonly decorations?: DecorationPolicy;
   readonly theme?: ThemeInput;
   /** App asset resolver and cache budget; without a resolver nothing is fetched. */
   readonly assets?: AssetOptions;
@@ -314,6 +323,11 @@ export interface ViewHandle {
    * swapping a stylesheet.
    */
   refreshTheme(): void;
+  /**
+   * Ask the decoration policy again about these nodes and connections and repaint, after app
+   * state it reads outside the model (progress, live values) has changed.
+   */
+  invalidateDecorations(ids: readonly string[]): void;
   /** Install, replace or remove (`undefined`) the connection chooser; cancels a pending choice. */
   setConnectionChooser(chooser: ConnectionChooser | undefined): void;
   /** The tool options in effect (defaults merged with the mount and runtime overrides). */

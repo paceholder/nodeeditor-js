@@ -41,7 +41,10 @@ export const CARD_COLOURS = {
 } as const;
 
 export function createMinimapModel(): GraphModel {
-  const model = createGraphModel({ connectionPolicy: dataflow.policy() });
+  const model = createGraphModel({
+    connectionPolicy: dataflow.policy(),
+    connectionDirection: dataflow.direction,
+  });
   for (const type of CARD_TYPES) {
     model.registry.register({
       type,

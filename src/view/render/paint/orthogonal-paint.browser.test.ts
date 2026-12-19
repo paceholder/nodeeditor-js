@@ -1,12 +1,14 @@
 /// <reference types="@vitest/browser-playwright" />
 import { describe, expect, it, vi } from "vitest";
 import {
+  createGraphModel,
   createOrthogonalRouter,
   createRouteRegistry,
   type RouteRegistry,
 } from "../../../core/index.js";
 import {
   buildModel,
+  graphOps,
   twoPortNode,
 } from "../../../core/space/scene/scene-fixtures.js";
 import {
@@ -17,6 +19,7 @@ import {
   selConn,
 } from "../../browser-support.js";
 import { mountView } from "../../mount-view.js";
+import { arrowsAtHeads } from "../decorations/decoration-presets.js";
 import { createConnectionPainter } from "../presets/connection-painter.js";
 import { createPainterRegistries } from "../registries/painters.js";
 
@@ -26,11 +29,24 @@ const cleanup = cleanupScope();
  * c1 runs (120,100) -> (250,100) -> (250,250) -> (380,250) at zoom 1, pan 0. Nodes
  * and port glyphs paint nothing, so scene pixels come from the connection only.
  */
-async function mount(routes: RouteRegistry, painterOptions = {}) {
-  const model = buildModel(
-    [twoPortNode("a", 100, 100), twoPortNode("b", 400, 250)],
-    [["c1", "a", "aR", "b", "bL"]],
-  );
+async function mount(
+  routes: RouteRegistry,
+  painterOptions = {},
+  arrows = false,
+) {
+  // The wire runs from port aR to port bL.
+  const model = createGraphModel({
+    connectionDirection: ({ ports: [p, q] }) =>
+      p.id === "aR"
+        ? { way: "one", tail: p.id, head: q.id }
+        : { way: "one", tail: q.id, head: p.id },
+  });
+  model.submit({
+    ops: graphOps(
+      [twoPortNode("a", 100, 100), twoPortNode("b", 400, 250)],
+      [["c1", "a", "aR", "b", "bL"]],
+    ),
+  });
   const painters = createPainterRegistries();
   painters.nodes.replace("t", { paint: () => {} });
   painters.portGlyphs.replace("k", { paint: () => {} });
@@ -42,6 +58,7 @@ async function mount(routes: RouteRegistry, painterOptions = {}) {
     model,
     painters,
     routes,
+    ...(arrows ? { decorations: { connection: arrowsAtHeads } } : {}),
     initialViewport: { zoom: 1, panX: 0, panY: 0 },
   });
   cleanup(() => view.dispose());
@@ -74,8 +91,8 @@ describe("painting orthogonal connections", () => {
     expect(alpha(185, 100)).toBeGreaterThan(0);
   });
 
-  it("the arrowhead points along the target's inward escape direction", async () => {
-    const { alpha } = await mount(orthogonal(), { arrowhead: true });
+  it("the arrow at the head points along the head port's inward escape direction", async () => {
+    const { alpha } = await mount(orthogonal(), {}, true);
     // The last segment runs +x into the left-facing port at (380, 250): the arrow's
     // base is 10 units back, 4.5 wide on each side.
     expect(alpha(373, 247.5)).toBeGreaterThan(0);

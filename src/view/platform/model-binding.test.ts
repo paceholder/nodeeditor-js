@@ -32,9 +32,9 @@ describe("model binding", () => {
   it("status decoration update: scene repaints, geometry is not recomputed", () => {
     const { model, markDirty, binding } = setup();
     const before = binding.scene.stats();
-    expect(model.updateNode(nodeId("a"), { status: "error" }).status).toBe(
-      "accepted",
-    );
+    expect(
+      model.updateNode(nodeId("a"), { status: { level: "error" } }).status,
+    ).toBe("accepted");
     expect(model.updateNode(nodeId("a"), { title: "Renamed" }).status).toBe(
       "accepted",
     );
@@ -42,7 +42,9 @@ describe("model binding", () => {
     expect(markDirty).toHaveBeenCalledWith("scene");
     expect(binding.scene.stats()).toEqual(before);
     // The cached record is current, so the next paint shows the new status.
-    expect(binding.scene.node(nodeId("a"))?.record.status).toBe("error");
+    expect(binding.scene.node(nodeId("a"))?.record.status).toEqual({
+      level: "error",
+    });
   });
 
   it("geometry edit: only the touched node is recomputed, scene dirtied", () => {
@@ -71,7 +73,7 @@ describe("model binding", () => {
     const { model, markDirty, binding } = setup();
     binding.dispose();
     binding.dispose();
-    model.updateNode(nodeId("a"), { status: "warning" });
+    model.updateNode(nodeId("a"), { status: { level: "warning" } });
     expect(markDirty).not.toHaveBeenCalled();
   });
 });

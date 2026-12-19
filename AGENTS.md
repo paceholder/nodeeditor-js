@@ -104,7 +104,7 @@ layer or a lower one, never from above:
 | core/space, core/io (3) | `src/core/space/`: geometry, spatial-index, scene; `src/core/io/`: snapshot, fragment, `sync/` (the snapshot adapter) (siblings, never import each other) |
 | core/facade (4)       | `src/core/graph-model.ts`, `src/core/synced-model.ts`, `src/core/index.ts` |
 | view/platform (5)     | `src/view/platform/`: dom, frame scheduler, viewport, model binding, render stats |
-| view/render (6)       | `src/view/render/`: primitives, theme, assets, registries, presets, paint |
+| view/render (6)       | `src/view/render/`: primitives, theme, assets, registries, presets, decorations, paint |
 | view/interact (7)     | `src/view/interact/`: selection, tools, input, commands, overlay |
 | view/mount (8)        | `src/view/{view-types,view-editing,mount-view,index,advanced}.ts` |
 | react (9)             | `src/react/`                                                    |

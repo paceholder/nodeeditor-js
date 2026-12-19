@@ -34,6 +34,7 @@ export const NODE_TYPES = [
 export function createDemoModel(): GraphModel {
   const model = createGraphModel({
     connectionPolicy: dataflow.policy(),
+    connectionDirection: dataflow.direction,
   });
   model.registry.register({
     type: PUMP_TYPE,

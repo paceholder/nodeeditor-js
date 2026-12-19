@@ -6,6 +6,7 @@
  */
 import type { ConnectionId, GroupId, NodeId } from "../../base/ids/ids.js";
 import type { MirrorAxis, ResizeFixed } from "../../data/model/node-frame.js";
+import type { NodeStatus } from "../../data/model/node-status.js";
 import type { Endpoint, Payload } from "../../data/model/records.js";
 import type { Size, Vec2 } from "../../data/model/values.js";
 import type { CommandApi } from "./api.js";
@@ -52,7 +53,8 @@ export interface ConvenienceMethods {
     node: NodeId,
     changes: {
       readonly title?: string;
-      readonly status?: string;
+      /** A new status; `null` clears it. */
+      readonly status?: NodeStatus | null;
       readonly payload?: Payload;
     },
   ): ExecuteResult;

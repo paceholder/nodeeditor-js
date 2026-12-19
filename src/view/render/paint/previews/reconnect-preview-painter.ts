@@ -6,6 +6,7 @@
 import type {
   ConnectionRouter,
   GeometryScene,
+  PathGeometry,
 } from "../../../../core/index.js";
 import type { PaintFrame } from "../../primitives/frame.js";
 import { paintConnectPreview } from "./connect-preview-painter.js";
@@ -19,8 +20,8 @@ export function paintReconnectPreview(
   router: ConnectionRouter,
   frame: PaintFrame,
   preview: ReconnectPreview,
-): void {
-  paintConnectPreview(
+): PathGeometry | undefined {
+  return paintConnectPreview(
     ctx,
     scene,
     router,

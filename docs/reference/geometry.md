@@ -183,7 +183,7 @@ This section answers how a connection's path is described and measured.
 
 `PathGeometry` is a `line`, a `cubic` or a `polyline`, in world space, with bounds,
 nearest point, distance, end tangents and a finiteness check. Every member has `p0` and
-`p1`, so endpoint readers (dots, arrowheads) need no switch.
+`p1`, so readers of the ends (decorations at a wire's end) need no switch.
 
 - **Cubic**: exact bounds from the derivative roots; nearest point by 16-way subdivision
   plus Newton refinement. The Bezier builder puts control points at
@@ -360,7 +360,8 @@ wire. So a path is indexed as **pieces**:
   around a piece's four control points contains that piece, and the union of the piece
   boxes contains the whole path.
 - The geometry scene indexes piece `i` of connection `c` under the key `c:<id>#<i>`, each
-  box grown by the painted margin (stroke width, arrowheads).
+  box grown by the painted margin (the stroke width). Decorations need no margin here: the
+  view grows the rectangle it culls with by the largest reach of a decoration painter.
 
 ```mermaid
 flowchart LR

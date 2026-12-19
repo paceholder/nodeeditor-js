@@ -77,9 +77,25 @@ gets:
 The connection keeps its ends in the order drawn. Read which end is which with the readers
 in section 4, never from the order.
 
-`createConnectionPainter({ arrowhead: true })` draws an arrowhead on the second end of a wire
-(`ends[1]`). Since the ends keep the order in which the wire was drawn, that is the input only
-when the wire was drawn from the output; a way to name the end is planned.
+For an arrow at each wire's input, give the model the dataflow
+[connection direction](view.md#connection-direction), `dataflow.direction`, read from the
+ports' flows, and draw
+arrows at the heads with the view's decoration policy:
+
+```ts
+import { arrowsAtHeads, defaultDecorations, mountView } from "@paceholder/nodeeditor-js/view";
+
+const model = createGraphModel({
+  connectionPolicy: dataflow.policy(),
+  connectionDirection: dataflow.direction,
+});
+mountView(container, {
+  model,
+  decorations: { ...defaultDecorations, connection: arrowsAtHeads },
+});
+```
+
+The arrow is at the input whichever end the wire was drawn from.
 
 ## 3. Other sides
 

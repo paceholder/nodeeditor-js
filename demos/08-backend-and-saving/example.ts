@@ -16,12 +16,13 @@ import {
 } from "@paceholder/nodeeditor-js";
 import * as dataflow from "@paceholder/nodeeditor-js/dataflow";
 import {
+  arrowsAtHeads,
   COMMAND_IDS,
   createCardPainter,
-  createConnectionPainter,
   createPainterRegistries,
   createPortGlyphPainter,
   DEFAULT_KEYMAP,
+  defaultDecorations,
   mountView,
 } from "@paceholder/nodeeditor-js/view";
 import {
@@ -107,6 +108,7 @@ export function mount(root: HTMLElement): () => void {
   const model = createSyncedModel({
     registry,
     connectionPolicy: dataflow.policy(),
+    connectionDirection: dataflow.direction,
     idGenerator: createCounterIdGenerator(),
     onSubmit: backend.onSubmit,
     nodeCreation: "delegated",
@@ -139,14 +141,12 @@ export function mount(root: HTMLElement): () => void {
     "flow",
     createPortGlyphPainter({ labelFont: "11px system-ui, sans-serif" }),
   );
-  painters.connections.replace(
-    "default",
-    createConnectionPainter({ arrowhead: true }),
-  );
   const view = mountView(page.editor, {
     model,
     geometry,
     painters,
+    // An arrow at the input end of each wire, and the status border of the default.
+    decorations: { ...defaultDecorations, connection: arrowsAtHeads },
     initialFit: true,
     input: {
       keymap: [...DEFAULT_KEYMAP, { chord: "F", command: COMMAND_IDS.fitAll }],

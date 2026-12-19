@@ -68,7 +68,7 @@ export function App(props: {
   readonly settings: HTMLElement;
   readonly state: HTMLElement;
 }) {
-  const { model, geometry, painters } = props.demo;
+  const { model, geometry, painters, decorations } = props.demo;
   const [choice, setChoice] = useState<ThemeChoice>("page");
   return (
     <EditorProvider>
@@ -77,6 +77,7 @@ export function App(props: {
           model={model}
           geometry={geometry}
           painters={painters}
+          decorations={decorations}
           {...(SCHEME_CLASS[choice] ? { className: SCHEME_CLASS[choice] } : {})}
           initialFit
           input={INPUT}

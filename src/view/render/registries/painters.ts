@@ -14,6 +14,13 @@ import {
   type Result,
   rejectionOf,
 } from "../../../core/index.js";
+import {
+  ARROW,
+  arrowPainter,
+  STATUS_BORDER,
+  statusBorderPainter,
+} from "../decorations/decoration-presets.js";
+import type { DecorationPainter } from "../decorations/decoration-types.js";
 import { createGroupFramePainter } from "../presets/group-frame-painter.js";
 import { paintGrid } from "../primitives/grid.js";
 import {
@@ -41,6 +48,12 @@ export interface PainterRegistry<T> {
   onChange(handler: () => void): () => void;
 }
 
+/** Decoration painters by key, which can also list every painter for the culling reach. */
+export interface DecorationRegistry extends PainterRegistry<DecorationPainter> {
+  /** Every registered painter, in registration order. */
+  painters(): readonly DecorationPainter[];
+}
+
 export interface PainterSlot<T> {
   get(): T;
   set(value: T): void;
@@ -54,9 +67,17 @@ export interface PainterRegistries {
   readonly background: PainterSlot<BackgroundPainter>;
   /** The one painter of every group frame. */
   readonly group: PainterSlot<GroupFramePainter>;
+  /**
+   * Decoration painters by the key a decoration policy names. The status border
+   * (`status-border`) and the arrow (`arrow`) are registered from the start; an unknown key
+   * draws nothing.
+   */
+  readonly decorations: DecorationRegistry;
 }
 
-function createRegistry<T>(fallback: T): PainterRegistry<T> {
+function createRegistry<T>(fallback: T): PainterRegistry<T> & {
+  values(): readonly T[];
+} {
   const byKey = new Map<string, T>();
   const handlers = new Set<() => void>();
   const notify = (): void => {
@@ -64,6 +85,7 @@ function createRegistry<T>(fallback: T): PainterRegistry<T> {
   };
   return {
     get: (key) => byKey.get(key) ?? fallback,
+    values: () => [...byKey.values()],
     has: (key) => byKey.has(key),
     register(key, painter) {
       if (byKey.has(key)) {
@@ -113,5 +135,21 @@ export function createPainterRegistries(): PainterRegistries {
     connections: createRegistry<ConnectionPainter>(fallbackConnectionPainter),
     background: createSlot<BackgroundPainter>(paintGrid),
     group: createSlot<GroupFramePainter>(createGroupFramePainter()),
+    decorations: createDecorationRegistry(),
   };
+}
+
+/** Draws nothing: the painter of a key nobody registered. */
+const NO_DECORATION: DecorationPainter = {
+  behavesLike: "always",
+  reach: () => 0,
+  paint: () => {},
+};
+
+function createDecorationRegistry(): DecorationRegistry {
+  const registry = createRegistry<DecorationPainter>(NO_DECORATION);
+  registry.replace(STATUS_BORDER, statusBorderPainter);
+  registry.replace(ARROW, arrowPainter);
+  const { values, ...rest } = registry;
+  return { ...rest, painters: values };
 }

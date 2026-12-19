@@ -11,6 +11,7 @@ import {
   exitFrame,
   type GeometryScene,
   type GroupId,
+  type PathGeometry,
   type Point,
   type RouteEnd,
   rectContainsPoint,
@@ -22,6 +23,7 @@ import { setMatrix } from "../../primitives/frame.js";
 import { tracePath } from "../../primitives/trace-path.js";
 import { resolveStyle } from "../../theme/resolve-style.js";
 import { colorOf, drawGlyph, GLYPH_RADIUS_PX } from "./connect-glyphs.js";
+import { paintPortPoint } from "./port-point.js";
 import type { ToolPreview } from "./preview-types.js";
 
 type ConnectPreview = Extract<ToolPreview, { kind: "connect" }>;
@@ -117,6 +119,13 @@ function drawReason(
   ctx.fillText(text, x0 + padding, 0.5);
 }
 
+/** The kind the connection policy plans for the port under the pointer, if any. */
+function plannedKind(preview: ConnectPreview): string | undefined {
+  return preview.candidates.find(
+    (c) => c.endpoint.port === preview.target?.port,
+  )?.evaluation.connectionKind;
+}
+
 /**
  * The colour of the line: that of the connection's kind, as a finished connection has it,
  * as soon as the kind is known. It is known for a reconnect from the first frame, and for a
@@ -127,10 +136,7 @@ function lineColor(
   preview: ConnectPreview,
   moved: MovedConnection | undefined,
 ): string {
-  const planned = preview.candidates.find(
-    (c) => c.endpoint.port === preview.target?.port,
-  )?.evaluation.connectionKind;
-  const type = planned ?? moved?.kind;
+  const type = plannedKind(preview) ?? moved?.kind;
   if (type === undefined) return theme.connectionColor;
   return resolveStyle(theme, { type, id: moved?.id ?? "" }).connectionColor;
 }
@@ -148,11 +154,11 @@ export function paintConnectPreview(
   frame: PaintFrame,
   preview: ConnectPreview,
   moved?: MovedConnection,
-): void {
+): PathGeometry | undefined {
   const { theme, viewport } = frame;
   const unit = 1 / viewport.zoom;
   const source = anchorOf(scene, preview.source);
-  if (!source) return;
+  if (!source) return undefined;
   const end = preview.target ? anchorOf(scene, preview.target) : undefined;
 
   const path = pathTo(router, scene, preview, source, end);
@@ -165,6 +171,16 @@ export function paintConnectPreview(
   tracePath(ctx, path);
   ctx.stroke();
   ctx.setLineDash([]);
+  // The loose end: the point the grab cue draws, at the pointer or on the target port.
+  paintPortPoint(
+    ctx,
+    path.p1,
+    resolveStyle(theme, {
+      type: plannedKind(preview) ?? moved?.kind ?? "",
+      id: moved?.id ?? "",
+    }),
+    theme.screenSpaceLines ? unit : 1,
+  );
 
   setMatrix(ctx, frame.viewportToDevice);
   preview.candidates.forEach((c, i) => {
@@ -197,4 +213,5 @@ export function paintConnectPreview(
     if (i === 0 && reason) drawReason(ctx, reason, color, frame, a.normal);
     ctx.restore();
   });
+  return path;
 }

@@ -8,7 +8,7 @@
  * screen, or a polyline whose box is small on screen, becomes a line. Paths still end at
  * the port anchors.
  *
- * Selection outlines and node badges are drawn per entity after each layer's
+ * Decorations, selection outlines and the padlock are drawn per entity after each layer's
  * batches, so they always sit on top. Canvas state is set once per batch, with one
  * save/restore per layer and none per entity. Batches keep first-seen order over the
  * paint-ordered entry list, so the output is deterministic.
@@ -18,6 +18,7 @@ import {
   compose,
   type NodeEntry,
   type PathGeometry,
+  type Rect,
   transformRect,
 } from "../../../core/index.js";
 import { type PaintFrame, setMatrix } from "../primitives/frame.js";
@@ -27,12 +28,8 @@ import {
   iconTintOf,
   type ResolvedStyle,
 } from "../theme/resolve-style.js";
-import {
-  diagnosticsOf,
-  drawConnectionSelection,
-  drawNodeSelection,
-} from "./decorations.js";
-import { type BadgeScale, drawNodeBadges, nodeBadges } from "./node-badges.js";
+import { drawConnectionSelection, drawNodeSelection } from "./decorations.js";
+import { drawNodePadlock, type PadlockScale } from "./node-padlock.js";
 
 /** A cubic whose control polygon is shorter than this on screen (CSS px) is a line. */
 const LINE_BELOW_PX = 3;
@@ -124,6 +121,8 @@ export function paintOverviewConnections(
   list: readonly ConnectionEntry[],
   state: OverviewState,
   unit: number,
+  /** Draws a connection's decorations (world space); omitted: none. */
+  decorate?: (e: ConnectionEntry, style: ResolvedStyle) => void,
 ): void {
   const zoom = frame.viewport.zoom;
   ctx.save();
@@ -147,6 +146,8 @@ export function paintOverviewConnections(
     if (e.path && state.isSelected(e.id))
       drawConnectionSelection(ctx, e.path, frame.theme, unit);
   }
+  if (decorate)
+    for (const e of list) if (e.path) decorate(e, styleOf(e.record.kind, e.id));
   ctx.restore();
 }
 
@@ -181,8 +182,14 @@ export function paintOverviewNodes(
   list: readonly NodeEntry[],
   state: OverviewState,
   unit: number,
-  badgeScale: BadgeScale,
+  padlock: PadlockScale,
   isIcon: (type: string) => boolean,
+  /** Draws a node's decorations (node-local space); omitted: none. */
+  decorate?: (
+    e: NodeEntry,
+    bounds: Rect<"local">,
+    style: ResolvedStyle,
+  ) => void,
 ): void {
   ctx.save();
   setMatrix(ctx, frame.worldToDevice);
@@ -204,17 +211,27 @@ export function paintOverviewNodes(
     ctx.strokeStyle = style.nodeStroke;
     ctx.stroke();
   }
-  // Selection and diagnostics stay visible at every level.
+  // Decorations shown at this level (the status border always), then selection and the padlock.
+  if (decorate) {
+    const plain = createStyleLookup(frame.theme);
+    for (const e of list) {
+      setMatrix(ctx, compose(frame.worldToDevice, e.toWorld));
+      decorate(
+        e,
+        transformRect(e.toLocal, e.bodyBounds),
+        plain(e.record.type, e.id),
+      );
+    }
+  }
+  // Selection and the padlock stay visible at every level.
   for (const e of list) {
     const selected = state.isSelected(e.id);
     const blocked = state.isBlocked?.(e.id) === true;
-    if (!selected && !blocked && e.record.status === undefined) continue;
-    const badges = nodeBadges(blocked, diagnosticsOf(e.record.status));
-    if (!selected && badges.length === 0) continue;
+    if (!selected && !blocked) continue;
     setMatrix(ctx, compose(frame.worldToDevice, e.toWorld));
     const bounds = transformRect(e.toLocal, e.bodyBounds);
     if (selected) drawNodeSelection(ctx, bounds, frame.theme, unit);
-    drawNodeBadges(ctx, bounds, badges, frame.theme, badgeScale);
+    if (blocked) drawNodePadlock(ctx, bounds, frame.theme, padlock);
   }
   ctx.restore();
 }

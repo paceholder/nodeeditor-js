@@ -14,6 +14,7 @@ import type {
 } from "../../../core/index.js";
 import type { LayerName } from "../../platform/frame-scheduler.js";
 import type { AssetService } from "../assets/asset-service.js";
+import type { DecorationCache } from "../decorations/decoration-cache.js";
 import { createPaintFrame } from "../primitives/frame.js";
 import type { PainterRegistries } from "../registries/painters.js";
 import type { RouteEditorRegistry } from "../registries/route-editor-registry.js";
@@ -55,6 +56,8 @@ export interface LayerPainterEnv {
     | undefined;
   /** The first painter error of one layer paint. */
   readonly onError: (layer: LayerName, error: unknown) => void;
+  /** The view's decorations, drawn on the scene layer; omitted: none. */
+  readonly decorations?: DecorationCache;
 }
 
 /**
@@ -159,6 +162,7 @@ function paintLayer(
           faults,
           localBounds,
           ...(env.routeEditors ? { routeEditors: env.routeEditors } : {}),
+          ...(env.decorations ? { decorations: env.decorations } : {}),
         },
         frame,
       );

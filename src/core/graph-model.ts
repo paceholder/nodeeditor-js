@@ -9,10 +9,11 @@
  */
 
 import type { IdCounters, IdGenerator } from "./base/ids/id-generator.js";
-import type { NodeId, OperationId } from "./base/ids/ids.js";
+import type { ConnectionId, NodeId, OperationId } from "./base/ids/ids.js";
 import { MisuseError } from "./base/result.js";
 import type { Revision } from "./base/revision.js";
 import type { GraphReader } from "./data/model/reader.js";
+import type { Endpoint } from "./data/model/records.js";
 import {
   createNodeTypeRegistry,
   type NodeTypeRegistry,
@@ -48,6 +49,11 @@ import {
 } from "./edit/commands/size-limits.js";
 import type { EventHub } from "./edit/events/event-hub.js";
 import { createDefaultConnectionPolicy } from "./edit/policy/default-policy.js";
+import {
+  type ConnectionDirection,
+  type ConnectionDirectionPolicy,
+  createDirectionReader,
+} from "./edit/policy/direction-policy.js";
 import { touchedBy } from "./edit/policy/touched-entities.js";
 import type { ConnectionPolicy } from "./edit/policy/types.js";
 import { createValidatedPolicy } from "./edit/policy/validated-policy.js";
@@ -73,6 +79,11 @@ export interface GraphModelSettings {
   readonly registry?: NodeTypeRegistry;
   /** Replaces the default connection policy. */
   readonly connectionPolicy?: ConnectionPolicy;
+  /**
+   * Which way each connection goes, worked out from the connection, its ports and their
+   * nodes. Without it no connection has a direction.
+   */
+  readonly connectionDirection?: ConnectionDirectionPolicy;
   /**
    * Asks the app whether a connection plan is acceptable. The model keeps the
    * answers in a cache that its policy reads; `model.verdicts` is how they are requested.
@@ -172,6 +183,17 @@ export interface GraphModel
    * the type's `sizeLimits`, then the app hook. `undefined` for an unknown node.
    */
   sizeLimits(id: NodeId): ResolvedSizeLimits | undefined;
+  /**
+   * Which way a connection goes, from the `connectionDirection` option; `undefined` for no
+   * direction or an unknown connection. Never stored: worked out again only when the
+   * connection, one of its ports or one of their nodes changes.
+   */
+  directionOf(connection: ConnectionId): ConnectionDirection | undefined;
+  /** The direction a connection of `kind` between these ends would have, before it exists. */
+  directionOfProposal(
+    ends: readonly [Endpoint, Endpoint],
+    kind: string,
+  ): ConnectionDirection | undefined;
 }
 
 export function createGraphModel(options: GraphModelOptions = {}): GraphModel {
@@ -250,11 +272,17 @@ export function buildGraphModel(
       }),
     },
   );
+  const directions = createDirectionReader(
+    adapter.reader,
+    options.connectionDirection,
+  );
   return {
     ...core,
     ...api,
     ...createConvenience(api),
     registry,
+    directionOf: (id) => directions.of(id),
+    directionOfProposal: (ends, kind) => directions.proposed(ends, kind),
     async verifyConnections(proposals, requestOptions) {
       if (!cache) return;
       await Promise.all(

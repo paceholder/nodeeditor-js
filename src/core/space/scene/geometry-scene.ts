@@ -143,7 +143,10 @@ export interface GeometrySceneOptions {
   readonly index?: SpatialIndex<string>;
   /** Router per connection kind. Default: a registry with Bezier for all. */
   readonly routes?: RouteRegistry;
-  /** Stroke and arrowhead margin added to path bounds, world units. Default 8. */
+  /**
+   * Stroke margin added to path bounds, world units. Default 8. Decorations need none: the
+   * view grows its culling rectangle by their reach.
+   */
   readonly connectionMargin?: number;
   /** Paint layers bottom to top. Default `connection, node, port`. */
   readonly layerOrder?: readonly SceneLayer[];

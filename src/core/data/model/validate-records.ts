@@ -11,9 +11,11 @@
  * the caller and never keeps unknown keys. The payload is application data of any size
  * and is kept as given.
  */
+
 import { isWellFormedId } from "../../base/ids/ids.js";
 import { ok, type Rejection, type Result, reject } from "../../base/result.js";
 import { copyCapabilities } from "./capability-overrides.js";
+import { readNodeStatus } from "./node-status.js";
 import type {
   ConnectionRecord,
   NodeRecord,
@@ -95,8 +97,16 @@ export function validateNodeRecord(
   }
   if (!("payload" in o))
     return reject("malformed-record", "Node payload is required", [id]);
-  if (!optionalText(o.title) || !optionalText(o.status))
-    return reject("malformed-record", "Node title and status are text", [id]);
+  if (!optionalText(o.title))
+    return reject("malformed-record", "Node title is text", [id]);
+  const status = o.status === undefined ? undefined : readNodeStatus(o.status);
+  if (o.status !== undefined && !status) {
+    return reject(
+      "malformed-record",
+      "Node status is a level, error or warning, with an optional message",
+      [id],
+    );
+  }
   const capabilities =
     o.capabilities === undefined ? undefined : copyCapabilities(o.capabilities);
   if (o.capabilities !== undefined && !capabilities) {
@@ -120,7 +130,7 @@ export function validateNodeRecord(
     z: o.z,
     ports: [...(o.ports as NodeRecord["ports"])],
     ...(o.title === undefined ? {} : { title: o.title }),
-    ...(o.status === undefined ? {} : { status: o.status }),
+    ...(status ? { status } : {}),
     payload: o.payload,
     ...(capabilities ? { capabilities } : {}),
     ...(o.group === undefined ? {} : { group: o.group }),

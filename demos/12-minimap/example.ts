@@ -4,11 +4,13 @@
 import { createGeometryRegistry } from "@paceholder/nodeeditor-js";
 import * as dataflow from "@paceholder/nodeeditor-js/dataflow";
 import {
+  arrowsAtHeads,
   COMMAND_IDS,
   createCardPainter,
   createPainterRegistries,
   createPortGlyphPainter,
   DEFAULT_KEYMAP,
+  defaultDecorations,
   mountView,
   mountViewControls,
 } from "@paceholder/nodeeditor-js/view";
@@ -79,6 +81,7 @@ export function mount(root: HTMLElement): () => void {
   page.editor.append(host);
   const view = mountView(host, {
     model,
+    decorations: { ...defaultDecorations, connection: arrowsAtHeads },
     geometry,
     painters,
     theme: { typeOverrides: CARD_COLOURS },

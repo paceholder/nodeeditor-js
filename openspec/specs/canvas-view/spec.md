@@ -446,32 +446,31 @@ The asset service SHALL accept an optional tint colour with an asset reference a
 - **WHEN** a reference drawn with two tints is invalidated
 - **THEN** both tinted images are released and the next draw asks the resolver again
 
-### Requirement: Node badges
-The scene layer SHALL draw a node's badges after its painter, in the node's own space, at every detail level. Badges SHALL be round, filled, of constant on-screen size, in one row starting centred on the body's top-right corner. An error or warning status SHALL show that badge. A selected node the current drag cannot move SHALL show, during the gesture, a padlock badge holding the group frame's padlock at its on-screen size. Badges SHALL differ by shape and size.
+### Requirement: Padlock inside the title area
+A selected node the current drag cannot move SHALL show, during the gesture, the group frame's padlock icon at its on-screen size and line width, without a disc, inside the body's top-right corner, so it covers no other node. It SHALL turn with the node and SHALL be drawn at every detail level.
 
-#### Scenario: Blocked node shows a padlock badge during the drag
+#### Scenario: Blocked node shows a padlock during the drag
 - **WHEN** the user drags a selection in which one node cannot be moved
-- **THEN** that node stays in place and shows a padlock badge on its top-right corner until the drag ends, and no dashed outline is drawn around it
+- **THEN** that node stays in place and shows a padlock inside its top-right corner until the drag ends, and no dashed outline is drawn around it
 
 #### Scenario: Pointer moves do not repaint the scene
 - **WHEN** the pointer moves during that drag
 - **THEN** only the interaction layer is repainted; the scene layer repaints when the drag starts and when it ends
 
-#### Scenario: One row with a constant size
-- **WHEN** a node has a padlock badge and an error badge and the view is zoomed in or out
-- **THEN** both badges lie on the body's top edge in one row starting at the top-right corner without overlapping, with the same sizes and gaps on screen at every zoom
-
 #### Scenario: Same padlock as a group
 - **WHEN** a blocked node and a locked group are painted at any zoom
 - **THEN** the node's padlock and the group's padlock are the same icon with the same on-screen size and line width
 
-#### Scenario: Badges turn with the node
+#### Scenario: Padlock turns with the node
 - **WHEN** a blocked node is rotated
-- **THEN** its badges sit on the rotated body's top-right corner
+- **THEN** its padlock sits inside the rotated body's corner
 
-#### Scenario: Different by shape
-- **WHEN** a padlock badge and a warning badge are drawn in the same colour
-- **THEN** the padlock badge is a larger disc carrying the padlock icon and the warning badge is a small plain dot
+### Requirement: No dots at connection ends
+The preset connection painter SHALL draw only the connection's line. Ports show whether they are connected, so no dot SHALL be drawn at a connection's ends.
+
+#### Scenario: Plain line
+- **WHEN** a connection is drawn with the preset painter
+- **THEN** nothing is drawn at its ends beyond the line itself
 
 ### Requirement: Overlay pointer modes
 An overlay anchor SHALL accept a pointer mode, `"controls"` or `"all"`. In `"all"` mode the overlay element SHALL take every pointer event that lands on it. In `"controls"` mode only controls inside it SHALL take pointer events: form fields, buttons, links, editable content, and elements marked with the `data-nodeeditor-control` attribute, including anything inside them. A press, a wheel turn, a context-menu press or a pointer move on any other part of a `"controls"` overlay SHALL act as if it landed on the canvas at that point, and a press there SHALL give the editor focus. Node anchors SHALL default to `"controls"`; world and viewport anchors SHALL default to `"all"`. Keys from overlay content SHALL NOT run graph shortcuts in either mode.

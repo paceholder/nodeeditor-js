@@ -5,10 +5,12 @@
  *
  * The names (`policy`, `card`, `compatible`) are short and generic on purpose: the intended
  * style is a namespace import, `import * as dataflow from "@paceholder/nodeeditor-js/dataflow"`,
- * so they read `dataflow.policy()`, `dataflow.card()` and `dataflow.compatible`.
+ * so they read `dataflow.policy()`, `dataflow.card()`, `dataflow.compatible` and
+ * `dataflow.direction`.
  */
 export type { DataflowCardOptions } from "./card.js";
 export { card } from "./card.js";
+export { direction } from "./direction.js";
 export type { DataflowPolicyOptions } from "./policy.js";
 export { policy } from "./policy.js";
 export type { DataflowPortOptions } from "./ports.js";
