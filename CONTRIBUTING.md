@@ -8,7 +8,7 @@ project conventions and the layering rules.
 ```bash
 npm install
 npm run lint        # Biome
-npm run typecheck   # whole project, core without DOM types, demos, bench
+npm run typecheck   # whole project, core without DOM types, demos, bench, scripts and tool configs
 npm test            # headless tests (Vitest, Node 20 or later)
 npm run test:browser # browser tests; needs Google Chrome installed
 npm run test:browser:firefox # the same tests in Firefox
