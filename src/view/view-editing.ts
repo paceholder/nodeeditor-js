@@ -264,7 +264,11 @@ export function attachEditing(deps: EditingDeps): Editing {
           animator,
           options: {
             ...opts,
-            minZoom: deps.zoomLimits.min,
+            // The caller's bounds, kept within the view's zoom limits.
+            minZoom: Math.max(
+              opts.minZoom ?? deps.zoomLimits.min,
+              deps.zoomLimits.min,
+            ),
             maxZoom: Math.min(
               opts.maxZoom ?? DEFAULT_FIT_MAX_ZOOM,
               deps.zoomLimits.max,
