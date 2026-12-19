@@ -6,6 +6,8 @@ contain breaking changes.
 
 ## Unreleased
 
+## 0.9.0
+
 - Changed (breaking): `typeOverrides` and `entityOverrides` are replaced by one table per kind of key: `nodeTypeOverrides`, `portTypeOverrides`, `connectionKindOverrides`, `nodeOverrides`, `portOverrides` and `connectionOverrides`, so a port type and a connection kind of the same name no longer share an entry. A port now takes its node's style first, then its type's and its own, so ports on a node with its own border and fill follow that node. `resolveStyle` and `StyleKey` are replaced by `resolveNodeStyle`, `resolvePortStyle` (which takes the port's node) and `resolveConnectionStyle`, and `Styled`.
 - Fixed: port labels on a rotated node turn with the node's title, so labels on its top or bottom edge no longer run into each other. Port glyph painters receive `textDirection`, the way the node's text runs on screen.
 - Changed (breaking): new default colours. Blue (`#4ea1f3`) is the one accent for selection and alignment guides; plain wires are a neutral grey (`#7a8396`); the canvas, node fill and node border are darker and softer. The default font is the system font stack. `nodeShadowColor` sets the card shadow.
