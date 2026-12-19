@@ -16,12 +16,6 @@ import type { StyleTokens, ThemeTokens } from "./tokens.js";
 
 export type { ResolvedGroupStyle, ResolvedStyle, ResolvedTheme };
 
-export interface StyleKey {
-  /** Node type, port type, or connection kind. */
-  readonly type: string;
-  readonly id: string;
-}
-
 function own<T>(
   table: Readonly<Record<string, T>>,
   key: string,
@@ -33,11 +27,6 @@ function own<T>(
 /** The theme each resolved theme came from, so overrides derive from its own values. */
 const sources = new WeakMap<ThemeTokens, ThemeTokens>();
 const resolved = new WeakMap<ThemeTokens, ResolvedTheme>();
-const NONE = {};
-const styles = new WeakMap<
-  ThemeTokens,
-  WeakMap<object, WeakMap<object, ResolvedStyle>>
->();
 const groups = new WeakMap<ThemeTokens, WeakMap<object, ResolvedGroupStyle>>();
 
 /** The value under `key`, made and kept on the first ask. */
@@ -71,39 +60,100 @@ export function resolveTheme(theme: ThemeTokens): ResolvedTheme {
   return r;
 }
 
+/** A node or port as styling sees it: its type and its ID. */
+export interface Styled {
+  readonly type: string;
+  readonly id: string;
+}
+
+type Layer = Partial<StyleTokens>;
+
+/** One step of the cache: the style of the layers so far, and the steps after each next layer. */
+interface CacheStep {
+  style?: ResolvedStyle;
+  readonly next: WeakMap<Layer, CacheStep>;
+}
+
+const steps = new WeakMap<ThemeTokens, CacheStep>();
+const newStep = (): CacheStep => ({ next: new WeakMap() });
+
 /**
- * `resolveStyle` with one reused key object, for painting loops: a lookup allocates
- * nothing per entity.
+ * The theme with `a`, `b`, `c` and `d` laid over it in that order (absent ones skipped), then
+ * every derived token they leave unset. Cached under the layer objects themselves, so the same
+ * layers give the same object and a painting loop allocates nothing.
  */
-export function createStyleLookup(
+function layered(
   theme: ThemeTokens,
-): (type: string, id: string) => ResolvedStyle {
-  const key = { type: "", id: "" };
-  return (type, id) => {
-    key.type = type;
-    key.id = id;
-    return resolveStyle(theme, key);
-  };
+  a?: Layer,
+  b?: Layer,
+  c?: Layer,
+  d?: Layer,
+): ResolvedStyle {
+  const source = sourceOf(theme);
+  if (!a && !b && !c && !d) return resolveTheme(source);
+  let step = entry(steps, source, newStep);
+  if (a) step = entry(step.next, a, newStep);
+  if (b) step = entry(step.next, b, newStep);
+  if (c) step = entry(step.next, c, newStep);
+  if (d) step = entry(step.next, d, newStep);
+  step.style ??= deriveStyle<StyleTokens>({
+    ...source,
+    ...a,
+    ...b,
+    ...c,
+    ...d,
+  });
+  return step.style;
 }
 
 /**
- * The style of one entity. A derived token follows the values after the overrides: a type
- * that sets its own `nodeFill` gets a header tinted from that fill, unless the theme or an
- * override sets the header itself.
+ * A node's style: the theme, its type's override, its own. A derived token follows the values
+ * after the overrides: a node type with its own `nodeFill` gets a header tinted from that fill,
+ * unless the theme or an override sets the header itself.
  */
-export function resolveStyle(theme: ThemeTokens, key: StyleKey): ResolvedStyle {
-  const source = sourceOf(theme);
-  const byType = own(source.typeOverrides, key.type);
-  const byEntity = own(source.entityOverrides, key.id);
-  if (!byType && !byEntity) return resolveTheme(source);
-  const perTheme = entry(styles, source, () => new WeakMap());
-  const perType = entry(perTheme, byType ?? NONE, () => new WeakMap());
-  let style = perType.get(byEntity ?? NONE);
-  if (!style) {
-    style = deriveStyle<StyleTokens>({ ...source, ...byType, ...byEntity });
-    perType.set(byEntity ?? NONE, style);
-  }
-  return style;
+export function resolveNodeStyle(
+  theme: ThemeTokens,
+  node: Styled,
+): ResolvedStyle {
+  const t = sourceOf(theme);
+  return layered(
+    t,
+    own(t.nodeTypeOverrides, node.type),
+    own(t.nodeOverrides, node.id),
+  );
+}
+
+/**
+ * A port's style: its node's layers, then its type's override and its own, so a port follows a
+ * node that sets its own border or fill unless the port sets them. Without its node, the port
+ * layers alone.
+ */
+export function resolvePortStyle(
+  theme: ThemeTokens,
+  port: Styled,
+  node: Styled | undefined,
+): ResolvedStyle {
+  const t = sourceOf(theme);
+  return layered(
+    t,
+    node && own(t.nodeTypeOverrides, node.type),
+    node && own(t.nodeOverrides, node.id),
+    own(t.portTypeOverrides, port.type),
+    own(t.portOverrides, port.id),
+  );
+}
+
+/** A connection's style: the theme, its kind's override, its own. */
+export function resolveConnectionStyle(
+  theme: ThemeTokens,
+  connection: { readonly kind: string; readonly id: string },
+): ResolvedStyle {
+  const t = sourceOf(theme);
+  return layered(
+    t,
+    own(t.connectionKindOverrides, connection.kind),
+    own(t.connectionOverrides, connection.id),
+  );
 }
 
 /**

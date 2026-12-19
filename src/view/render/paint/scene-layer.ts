@@ -33,7 +33,10 @@ import type { DecorationCache } from "../decorations/decoration-cache.js";
 import { type PaintFrame, setMatrix, sizeUnit } from "../primitives/frame.js";
 import type { PainterRegistries } from "../registries/painters.js";
 import type { RouteEditorRegistry } from "../registries/route-editor-registry.js";
-import { createStyleLookup } from "../theme/resolve-style.js";
+import {
+  resolveConnectionStyle,
+  resolveNodeStyle,
+} from "../theme/resolve-style.js";
 import {
   type DecorationPass,
   type DecorationPassDeps,
@@ -163,7 +166,6 @@ function paintConnections(
   decorate: DecorationPass | undefined,
 ): void {
   const fault = deps.fault ?? rethrowLater;
-  const style = createStyleLookup(frame.theme);
   setMatrix(ctx, frame.worldToDevice);
   for (const e of list) {
     if (!e.path) continue;
@@ -179,7 +181,7 @@ function paintConnections(
           connection: e.record,
           path: e.path,
           route: e.route ?? UNCHECKED_ROUTE,
-          style: style(e.record.kind, e.id),
+          style: resolveConnectionStyle(frame.theme, e.record),
           detail,
           unit,
           selected,
@@ -198,7 +200,7 @@ function paintConnections(
       drawConnectionFault(ctx, e.path, frame.theme, unit);
       ctx.restore();
     }
-    decorate?.connection(ctx, e, style(e.record.kind, e.id));
+    decorate?.connection(ctx, e, resolveConnectionStyle(frame.theme, e.record));
     if (selected) {
       const editor = deps.routeEditors?.get(e.record.kind);
       if (editor)
@@ -222,7 +224,6 @@ function paintNodes(
   // Node space has unit scale, so device pixels per local unit is zoom * dpr.
   const assets = deps.assets.drawer(ctx, frame.viewport.zoom * frame.dpr);
   const fault = deps.fault ?? rethrowLater;
-  const style = createStyleLookup(frame.theme);
   for (const e of list) {
     const bounds = boundsOf(deps, e);
     const painter = deps.painters.nodes.get(e.record.type);
@@ -237,7 +238,7 @@ function paintNodes(
         painter.paint(ctx, {
           node: e.record,
           bounds,
-          style: style(e.record.type, e.id),
+          style: resolveNodeStyle(frame.theme, e.record),
           detail,
           unit,
           assets,
@@ -260,7 +261,7 @@ function paintNodes(
     ctx.save();
     setMatrix(ctx, matrix);
     if (broken) drawNodeFault(ctx, bounds, frame.theme, unit);
-    decorate?.node(ctx, e, bounds, style(e.record.type, e.id));
+    decorate?.node(ctx, e, bounds, resolveNodeStyle(frame.theme, e.record));
     if (selected) drawNodeSelection(ctx, bounds, frame.theme, unit);
     if (blocked) drawNodePadlock(ctx, bounds, frame.theme, padlock);
     ctx.restore();

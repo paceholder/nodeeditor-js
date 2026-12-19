@@ -20,7 +20,10 @@ import {
   mountView,
   type ThemeInput,
 } from "@paceholder/nodeeditor-js/view";
-import { resolveStyle } from "@paceholder/nodeeditor-js/view/advanced";
+import {
+  resolveNodeStyle,
+  resolveTheme,
+} from "@paceholder/nodeeditor-js/view/advanced";
 import {
   addButton,
   addButtonRow,
@@ -192,9 +195,9 @@ export function mount(root: HTMLElement): () => void {
   painters.portGlyphs.replace("flow", createPortGlyphPainter());
 
   // The tint is a theme token; the page's CSS gives the default one. Two valves carry their
-  // own through `entityOverrides`, which win over the theme's value.
+  // own through `nodeOverrides`, which win over the theme's value.
   const theme: ThemeInput = {
-    entityOverrides: {
+    nodeOverrides: {
       [amber]: { iconTint: AMBER },
       [teal]: { iconTint: TEAL },
     },
@@ -343,11 +346,11 @@ export function mount(root: HTMLElement): () => void {
       typeof payload === "object" && payload !== null && "asset" in payload
         ? String(payload.asset)
         : "";
-    // The style the painter gets: theme, then type override, then entity override.
-    const resolved = resolveStyle(view.theme(), record).iconTint;
+    // The style the painter gets: theme, then node type override, then node override.
+    const resolved = resolveNodeStyle(view.theme(), record).iconTint;
     const tintText = isRaster(asset)
       ? "none (raster)"
-      : resolved === view.theme().iconTint
+      : resolved === resolveTheme(view.theme()).iconTint
         ? `${resolved} (theme)`
         : `${resolved} (own)`;
     const rows: readonly (readonly [string, string])[] = [

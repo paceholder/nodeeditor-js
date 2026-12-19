@@ -108,7 +108,7 @@ describe("icon nodes at the overview level", () => {
       model,
       painters,
       initialViewport: { zoom: 0.1, panX: 100, panY: 100 },
-      theme: { entityOverrides: { tinted: { iconTint: "#3cc4ff" } } },
+      theme: { nodeOverrides: { tinted: { iconTint: "#3cc4ff" } } },
     });
     cleanup(() => view.dispose());
     await frames();

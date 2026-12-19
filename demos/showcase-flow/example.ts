@@ -183,17 +183,21 @@ export function mount(root: HTMLElement): () => void {
     routes.register(kind, router);
   }
 
-  const byKind = (kind: Kind) => ({
-    portFill: COLOURS[kind],
-    connectionColor: COLOURS[kind],
-  });
+  // Each kind colours its ports and its wires: one port type and one connection kind each.
+  const ports = (kind: Kind) => ({ portFill: COLOURS[kind] });
+  const wires = (kind: Kind) => ({ connectionColor: COLOURS[kind] });
   const theme: ThemeInput = {
     gridPattern: "dots",
     gridMarkColor: "#373e49",
-    typeOverrides: {
-      frame: byKind("frame"),
-      rows: byKind("rows"),
-      boxes: byKind("boxes"),
+    portTypeOverrides: {
+      frame: ports("frame"),
+      rows: ports("rows"),
+      boxes: ports("boxes"),
+    },
+    connectionKindOverrides: {
+      frame: wires("frame"),
+      rows: wires("rows"),
+      boxes: wires("boxes"),
     },
     groupStyles: {
       ingest: frameStyle("frame"),

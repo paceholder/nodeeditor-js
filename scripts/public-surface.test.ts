@@ -109,19 +109,22 @@ type Entry = keyof typeof ENTRIES;
  * registry (`DecorationPainter`, `DecorationPaintInput`, `DecorationPlace`, `DecorationScale`,
  * `DecorationDetail`, `DecorationRegistry`), the default policy (`defaultDecorations`) and
  * the helper that puts arrows at a connection's heads (`arrowsAtHeads`). It fell by one
- * when `DiagnosticBadge` went with the badge row.
+ * when `DiagnosticBadge` went with the badge row. The advanced names and values rose by two when
+ * `resolveStyle` became `resolveNodeStyle`, `resolvePortStyle` and `resolveConnectionStyle`,
+ * one per kind of entity, so a port can be styled with its node; view kept its count as
+ * `Styled` replaced `StyleKey`.
  */
 const MAX_NAMES: Record<Entry, number> = {
   core: 332,
   view: 174,
-  advanced: 108,
+  advanced: 110,
   react: 26,
   dataflow: 15,
 };
 const MAX_VALUES: Record<Entry, number> = {
   core: 119,
   view: 23,
-  advanced: 56,
+  advanced: 58,
   react: 16,
   dataflow: 11,
 };

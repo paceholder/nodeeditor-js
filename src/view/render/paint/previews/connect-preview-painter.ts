@@ -15,7 +15,7 @@ import {
 } from "../../../../core/index.js";
 import { type PaintFrame, sizeUnit } from "../../primitives/frame.js";
 import { tracePath } from "../../primitives/trace-path.js";
-import { resolveStyle } from "../../theme/resolve-style.js";
+import { resolveConnectionStyle } from "../../theme/resolve-style.js";
 import { closenessAt, endpointAnchor } from "./port-answers.js";
 import { paintPortPoint } from "./port-point.js";
 import type { ToolPreview } from "./preview-types.js";
@@ -124,7 +124,8 @@ function lineColor(
 ): string {
   const type = plannedKind(preview) ?? moved?.kind;
   if (type === undefined) return theme.connectionColor;
-  return resolveStyle(theme, { type, id: moved?.id ?? "" }).connectionColor;
+  return resolveConnectionStyle(theme, { kind: type, id: moved?.id ?? "" })
+    .connectionColor;
 }
 
 /** The connection a reconnect moves: its ID picks its own overrides, its kind the kind's. */
@@ -166,8 +167,8 @@ export function paintConnectPreview(
     paintPortPoint(
       ctx,
       path.p1,
-      resolveStyle(theme, {
-        type: plannedKind(preview) ?? moved?.kind ?? "",
+      resolveConnectionStyle(theme, {
+        kind: plannedKind(preview) ?? moved?.kind ?? "",
         id: moved?.id ?? "",
       }),
       unit,

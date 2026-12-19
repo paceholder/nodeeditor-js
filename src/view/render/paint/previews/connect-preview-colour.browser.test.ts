@@ -20,7 +20,7 @@ const cleanup = cleanupScope();
 const theme = {
   ...DEFAULT_THEME,
   connectionWidth: 4,
-  typeOverrides: { default: { connectionColor: "#ff0000" } },
+  connectionKindOverrides: { default: { connectionColor: "#ff0000" } },
 };
 const nodes = [twoPortNode("a", 40, 50), twoPortNode("b", 160, 50)];
 

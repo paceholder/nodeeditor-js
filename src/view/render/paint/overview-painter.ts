@@ -24,8 +24,9 @@ import {
 import { type PaintFrame, setMatrix } from "../primitives/frame.js";
 import { tracePath } from "../primitives/trace-path.js";
 import {
-  createStyleLookup,
   type ResolvedStyle,
+  resolveConnectionStyle,
+  resolveNodeStyle,
 } from "../theme/resolve-style.js";
 import { drawConnectionSelection, drawNodeSelection } from "./decorations.js";
 import { drawNodePadlock, type PadlockScale } from "./node-padlock.js";
@@ -128,10 +129,9 @@ export function paintOverviewConnections(
   setMatrix(ctx, frame.worldToDevice);
   ctx.lineCap = "round";
   ctx.lineJoin = "round";
-  const styleOf = createStyleLookup(frame.theme);
   const groups = batches(
     list,
-    (e) => (e.path ? styleOf(e.record.kind, e.id) : undefined),
+    (e) => (e.path ? resolveConnectionStyle(frame.theme, e.record) : undefined),
     (s) => `${s.connectionColor}|${s.connectionWidth}`,
   );
   for (const { style, items } of groups) {
@@ -146,7 +146,8 @@ export function paintOverviewConnections(
       drawConnectionSelection(ctx, e.path, frame.theme, unit);
   }
   if (decorate)
-    for (const e of list) if (e.path) decorate(e, styleOf(e.record.kind, e.id));
+    for (const e of list)
+      if (e.path) decorate(e, resolveConnectionStyle(frame.theme, e.record));
   ctx.restore();
 }
 
@@ -158,12 +159,11 @@ export function paintOverviewConnections(
 function overviewNodeStyles(
   frame: PaintFrame,
   isIcon: (type: string) => boolean,
-): (type: string, id: string) => ResolvedStyle {
-  const styleOf = createStyleLookup(frame.theme);
+): (node: NodeEntry["record"]) => ResolvedStyle {
   const icons = new Map<ResolvedStyle, ResolvedStyle>();
-  return (type, id) => {
-    const style = styleOf(type, id);
-    if (!isIcon(type)) return style;
+  return (node) => {
+    const style = resolveNodeStyle(frame.theme, node);
+    if (!isIcon(node.type)) return style;
     let icon = icons.get(style);
     if (!icon) {
       const color = style.iconTint;
@@ -195,7 +195,7 @@ export function paintOverviewNodes(
   const styleOf = overviewNodeStyles(frame, isIcon);
   const groups = batches(
     list,
-    (e) => styleOf(e.record.type, e.id),
+    (e) => styleOf(e.record),
     (s) => `${s.nodeFill}|${s.nodeStroke}|${s.nodeLineWidth}`,
   );
   for (const { style, items } of groups) {
@@ -212,13 +212,12 @@ export function paintOverviewNodes(
   }
   // Decorations shown at this level (the status border always), then selection and the padlock.
   if (decorate) {
-    const plain = createStyleLookup(frame.theme);
     for (const e of list) {
       setMatrix(ctx, compose(frame.worldToDevice, e.toWorld));
       decorate(
         e,
         transformRect(e.toLocal, e.bodyBounds),
-        plain(e.record.type, e.id),
+        resolveNodeStyle(frame.theme, e.record),
       );
     }
   }

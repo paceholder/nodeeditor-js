@@ -84,7 +84,7 @@ export function mount(root: HTMLElement): () => void {
     decorations: { ...defaultDecorations, connection: arrowsAtHeads },
     geometry,
     painters,
-    theme: { typeOverrides: CARD_COLOURS },
+    theme: { nodeTypeOverrides: CARD_COLOURS },
     initialFit: true,
     minimap: { placement: "bottom-right" },
     input: {

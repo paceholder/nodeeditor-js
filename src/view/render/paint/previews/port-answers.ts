@@ -22,7 +22,10 @@ import {
 import { tracePortShape } from "../../primitives/port-mark.js";
 import { textDirectionOf } from "../../primitives/text-direction.js";
 import type { PainterRegistries } from "../../registries/painters.js";
-import { type ResolvedStyle, resolveStyle } from "../../theme/resolve-style.js";
+import {
+  type ResolvedStyle,
+  resolvePortStyle,
+} from "../../theme/resolve-style.js";
 import { growAbout } from "../port-layer.js";
 import { drawPortCallout } from "./port-callout.js";
 import type { ConnectCandidate, NearbyPort } from "./preview-types.js";
@@ -89,7 +92,7 @@ export function paintPortAnswers(
     const a = endpointAnchor(env.scene, p.endpoint);
     const port = env.reader.getPort(p.endpoint.port);
     if (!a || !port) continue;
-    const style = resolveStyle(theme, { type: port.type, id: port.id });
+    const style = resolvePortStyle(theme, port, env.reader.getNode(port.node));
     const k = p === nearest ? growthAt(p.distancePx) : 1;
     const r = style.portRadius * lineUnit * k;
     if (!p.passes) {
@@ -206,7 +209,7 @@ function paintAnswer(
     state === "occupied" ||
     state === "unavailable"
   ) {
-    const style = resolveStyle(theme, { type: port.type, id: port.id });
+    const style = resolvePortStyle(theme, port, env.reader.getNode(port.node));
     const k =
       nearest && same(c.endpoint, nearest.endpoint)
         ? growthAt(nearest.distancePx)

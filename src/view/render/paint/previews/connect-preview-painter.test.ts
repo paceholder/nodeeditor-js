@@ -21,8 +21,8 @@ import type { ConnectCandidate, NearbyPort } from "./preview-types.js";
 const theme: ThemeTokens = {
   ...DEFAULT_THEME,
   connectionColor: "#111111",
-  typeOverrides: { signal: { connectionColor: "#ff0000" } },
-  entityOverrides: { c9: { connectionColor: "#00ff00" } },
+  connectionKindOverrides: { signal: { connectionColor: "#ff0000" } },
+  connectionOverrides: { c9: { connectionColor: "#00ff00" } },
 };
 
 const source = { node: nodeId("a"), port: portId("aR") };

@@ -213,7 +213,7 @@ export type {
   RouteView,
 } from "./render/registries/route-editor-registry.js";
 export { createRouteEditorRegistry } from "./render/registries/route-editor-registry.js";
-export type { ResolvedStyle, StyleKey } from "./render/theme/resolve-style.js";
+export type { ResolvedStyle, Styled } from "./render/theme/resolve-style.js";
 export type {
   GridPattern,
   GroupStyleTokens,

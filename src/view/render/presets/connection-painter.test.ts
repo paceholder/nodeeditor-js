@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { fallbackConnectionPainter } from "../registries/fallback-painters.js";
 import type { ConnectionPainter } from "../registries/painter-types.js";
-import { resolveStyle } from "../theme/resolve-style.js";
+import { resolveConnectionStyle } from "../theme/resolve-style.js";
 import type { ThemeInput } from "../theme/tokens.js";
 import { DEFAULT_THEME, mergeTheme } from "../theme/tokens.js";
 import { createConnectionPainter } from "./connection-painter.js";
@@ -18,8 +18,8 @@ function dashesOf(
     { setLineDash: (d: number[]) => calls.push(d) },
     { get: (t, k) => (k in t ? Reflect.get(t, k) : () => undefined) },
   ) as unknown as CanvasRenderingContext2D;
-  const style = resolveStyle(mergeTheme(DEFAULT_THEME, theme), {
-    type: kind,
+  const style = resolveConnectionStyle(mergeTheme(DEFAULT_THEME, theme), {
+    kind,
     id: "c1",
   });
   painter.paint(ctx, {
@@ -77,7 +77,9 @@ describe("the theme's dash pattern for connections", () => {
   });
 
   it("a pattern for one connection kind leaves other kinds solid", () => {
-    const theme = { typeOverrides: { signal: { connectionDash: [2, 2] } } };
+    const theme = {
+      connectionKindOverrides: { signal: { connectionDash: [2, 2] } },
+    };
     const painter = createConnectionPainter();
     expect(dashesOf(painter, theme, "signal")).toEqual([[2, 2], []]);
     expect(dashesOf(painter, theme, "power").every((d) => d.length === 0)).toBe(
@@ -88,7 +90,7 @@ describe("the theme's dash pattern for connections", () => {
   it("an empty pattern in an override turns the default off for that kind", () => {
     const theme = {
       connectionDash: [6, 3],
-      typeOverrides: { power: { connectionDash: [] } },
+      connectionKindOverrides: { power: { connectionDash: [] } },
     };
     const painter = createConnectionPainter();
     expect(dashesOf(painter, theme, "power").every((d) => d.length === 0)).toBe(

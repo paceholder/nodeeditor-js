@@ -196,7 +196,7 @@ export function mount(root: HTMLElement): () => void {
     createConnectionPainter({ dash: [5, 4] }),
   );
   const theme: ThemeInput = {
-    typeOverrides: {
+    portTypeOverrides: {
       event: { portShape: "square", portFill: EVENT_COLOUR },
       bus: { portFill: BUS_COLOUR },
     },

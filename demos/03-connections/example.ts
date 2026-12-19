@@ -165,7 +165,7 @@ export function mount(root: HTMLElement): () => void {
   }
   // Per-kind overrides: a colour for control wires, a wider bus.
   const theme: ThemeInput = {
-    typeOverrides: {
+    connectionKindOverrides: {
       control: { connectionColor: CONTROL_COLOUR },
       bus: { connectionWidth: BUS_WIDTH },
     },

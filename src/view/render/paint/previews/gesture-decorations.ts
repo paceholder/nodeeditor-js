@@ -19,7 +19,7 @@ import {
   sizeUnit,
 } from "../../primitives/frame.js";
 import type { PainterRegistries } from "../../registries/painters.js";
-import { resolveStyle } from "../../theme/resolve-style.js";
+import { resolveConnectionStyle } from "../../theme/resolve-style.js";
 import { contained, paintWireDecorations } from "../decoration-layer.js";
 import {
   decorationShown,
@@ -100,7 +100,7 @@ export function paintGestureDecorations(
     },
     { path, record: { ends: wire.ends } },
     wire.list,
-    resolveStyle(frame.theme, { type: wire.kind, id: wire.id }),
+    resolveConnectionStyle(frame.theme, wire),
     {
       px: 1 / zoom,
       unit: sizeUnit(frame.theme, zoom),

@@ -4,7 +4,12 @@
  * the property's text becomes a value. Tokens that tune behaviour rather than looks (the
  * detail-level thresholds, `scaleWithZoom`) and the override tables stay in code.
  */
-import type { GridPattern, PortShape, ThemeInput } from "./tokens.js";
+import type {
+  GridPattern,
+  OVERRIDE_TABLES,
+  PortShape,
+  ThemeInput,
+} from "./tokens.js";
 
 export const CSS_PREFIX = "--nodeeditor-";
 
@@ -18,7 +23,7 @@ export type TokenKind =
 
 type ScalarKey = Exclude<
   keyof ThemeInput,
-  "typeOverrides" | "entityOverrides" | "groupStyles"
+  (typeof OVERRIDE_TABLES)[number] | "groupStyles"
 >;
 
 export interface TokenSpec {
