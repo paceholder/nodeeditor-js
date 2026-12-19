@@ -153,6 +153,7 @@ describe("group frame painter", () => {
         hovered: false,
         joinTarget: false,
         unconfirmed: false,
+        editing: false,
       });
     }
   });
@@ -235,6 +236,7 @@ describe("default group frame painter: states differ by more than color", () => 
       state: {
         isSelected: () => over.selected === true,
         isHovered: () => false,
+        isEditing: () => over.editing === true,
       },
     };
     const frame = testFrame({ zoom, panX: 0, panY: 0 });
@@ -288,6 +290,15 @@ describe("default group frame painter: states differ by more than color", () => 
     expect(count(overview, "fillText")).toBe(0);
     expect(count(overview, "arc")).toBe(0);
     expect(count(overview, "roundRect")).toBe(1);
+  });
+
+  it("a title being edited in place is left out, text and halo, while the frame and padlock stay", () => {
+    const full = paint({});
+    const editing = paint({ editing: true });
+    expect(count(editing, "fillText")).toBe(0);
+    expect(count(editing, "strokeText")).toBe(0);
+    expect(count(editing, "arc")).toBe(count(full, "arc"));
+    expect(count(editing, "roundRect")).toBe(count(full, "roundRect"));
   });
 
   it("title on the border: draws the title on the frame's top edge and strokes the border only outside the gaps for the title and the icons, in every state", () => {

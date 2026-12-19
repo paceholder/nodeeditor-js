@@ -147,6 +147,8 @@ export interface EditingDeps {
   readonly clientRect: (bounds: Rect<"world">) => ViewRect | undefined;
   /** Attach an element to the DOM overlay (the group title editor lives there). */
   readonly attachOverlay: OverlayHost["attach"];
+  /** The group whose title the built-in field edits changed (undefined: none). */
+  readonly setEditingTitle: (group: string | undefined) => void;
   readonly theme: () => ThemeTokens;
   /** `false` keeps selection and commands but attaches no DOM listeners. */
   readonly input: false | InputOptions;
@@ -303,6 +305,7 @@ export function attachEditing(deps: EditingDeps): Editing {
           rename: (group, title) =>
             void editable.execute({ kind: "renameGroup", group, title }),
           focusView: () => deps.root.focus({ preventScroll: true }),
+          editingChanged: deps.setEditingTitle,
         })
       : undefined;
   const editGroupTitle = (group: GroupId): boolean => {

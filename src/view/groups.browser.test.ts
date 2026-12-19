@@ -13,6 +13,9 @@ import { cleanupScope, frames, makeHost, selNode } from "./browser-support.js";
 import { clipboardModel } from "./interact/clipboard/clipboard-fixtures.js";
 import { mouse } from "./interact/input/input-test-support.js";
 import { mountView, type ViewOptions } from "./mount-view.js";
+import { createGroupFramePainter } from "./render/presets/group-frame-painter.js";
+import type { GroupFramePaintInput } from "./render/registries/painter-types.js";
+import { createPainterRegistries } from "./render/registries/painters.js";
 
 const cleanup = cleanupScope();
 const MOD = /mac/i.test(navigator.platform) ? "Meta" : "Control";
@@ -85,6 +88,33 @@ describe("flat visual groups in the browser", () => {
     expect(model.reader.getGroup(created.id)?.title).toBe("Group");
     await chord("z");
     expect(model.reader.groups()).toEqual([]);
+  });
+
+  it("while the title is edited in place the canvas leaves the title out, so a shorter text shows no old letters behind the field", async () => {
+    // The default painter, watched: what it is told about each group's title.
+    const painters = createPainterRegistries();
+    const frame = createGroupFramePainter();
+    const seen: GroupFramePaintInput["state"][] = [];
+    painters.group.set({
+      paint: (ctx, input) => frame.paint(ctx, input),
+      paintLegend: (ctx, input) => {
+        seen.push(input.state);
+        frame.paintLegend?.(ctx, input);
+      },
+    });
+    const { model, view } = setup({ painters });
+    const id = group(model, ["a", "b"]);
+    await frames();
+    expect(seen.at(-1)?.editing).toBe(false);
+    view.selection.replace([{ kind: "group", id }]);
+    expect(view.commands.run("group.rename").ok).toBe(true);
+    expect(editorOf(view)).not.toBeNull();
+    await frames();
+    expect(seen.at(-1)?.editing).toBe(true);
+    await userEvent.keyboard("{Escape}");
+    await frames();
+    expect(seen.at(-1)?.editing).toBe(false);
+    expect(model.reader.getGroup(id)?.title).toBe("Group");
   });
 
   it("the ungroup shortcut removes the group of a selected member", async () => {

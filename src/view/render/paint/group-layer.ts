@@ -35,6 +35,7 @@ export interface GroupLayerDeps {
     isSelected(id: string): boolean;
     isHovered(id: string): boolean;
     isUnconfirmed?(id: string): boolean;
+    isEditing?(id: string): boolean;
   };
   readonly fault?: (error: unknown) => void;
 }
@@ -77,6 +78,7 @@ export function paintGroupFrames(
           hovered: deps.state.isHovered(record.id),
           joinTarget: item.joinTarget === true,
           unconfirmed: deps.state.isUnconfirmed?.(record.id) === true,
+          editing: deps.state.isEditing?.(record.id) === true,
         },
       });
     } catch (error) {

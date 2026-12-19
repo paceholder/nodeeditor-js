@@ -49,10 +49,11 @@ function legendOf(
   input: GroupFramePaintInput,
   measurer: TextMeasurer,
 ): Legend {
-  const { group, frame, pinBox, theme, unit, detail } = input;
+  const { group, frame, pinBox, theme, unit, detail, state } = input;
   const shown = detail.level !== "overview";
   const titleX = groupTitleStart(frame, theme, unit);
-  if (!shown || !detail.title || group.title === "")
+  // While the title is edited, its field is the title: no text and no gap under it.
+  if (!shown || !detail.title || group.title === "" || state.editing)
     return { shown, title: "", titleX };
   ctx.font = theme.font;
   const gap = GROUP_EDGE_GAP_PX * unit;
