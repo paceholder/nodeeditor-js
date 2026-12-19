@@ -27,6 +27,9 @@ export default defineConfig({
     emptyOutDir: true,
     // Pictures ship as real static files, as a real site would serve them.
     assetsInlineLimit: 0,
+    // Keep CSS light-dark() as written. Lowered for older browsers it follows only the system
+    // setting, so the header's Light and Dark switch would change nothing.
+    cssTarget: ["chrome123", "edge123", "firefox120", "safari17.5"],
     rollupOptions: { input: pages },
   },
   resolve: {
