@@ -11,6 +11,6 @@
     }
   },
   "include": ["demos"],
-  // Vite configs run in Node; @types/node is not a dependency.
+  // The Vite config runs in Node; tsconfig.bench.json checks it with Node types.
   "exclude": ["demos/vite.config.ts"]
 }

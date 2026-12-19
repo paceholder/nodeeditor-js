@@ -10,6 +10,12 @@
     "allowJs": true,
     "checkJs": true
   },
-  "include": ["bench", "scripts"],
+  "include": [
+    "bench",
+    "scripts",
+    "tsup.config.ts",
+    "vitest.config.ts",
+    "demos/vite.config.ts"
+  ],
   "exclude": ["scripts/install-check.mjs", "scripts/install-check"]
 }
