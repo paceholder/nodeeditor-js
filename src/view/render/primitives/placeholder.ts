@@ -9,6 +9,7 @@ import type { Rect } from "../../../core/index.js";
 import { deepFreeze } from "../../platform/deep-freeze.js";
 import type { DetailPolicy } from "../paint/level-of-detail.js";
 import type { NodePainter } from "../registries/painter-types.js";
+import { fontFamilyOf } from "../theme/derive.js";
 import type { ResolvedStyle } from "../theme/resolve-style.js";
 
 const HATCH_GAP = 10;
@@ -60,7 +61,7 @@ export function drawPlaceholder(
   ctx.fillStyle = style.textColor;
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
-  ctx.font = `bold ${Math.max(12, Math.min(bounds.w, bounds.h) / 3)}px system-ui, sans-serif`;
+  ctx.font = `bold ${Math.max(12, Math.min(bounds.w, bounds.h) / 3)}px ${fontFamilyOf(style.font)}`;
   ctx.fillText(look.mark, cx, cy);
   if (detail.title && look.label) {
     ctx.font = style.font;

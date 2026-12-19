@@ -391,7 +391,7 @@ const levelTankPainter: NodePainter = {
     ctx.fillStyle = style.connectionColor;
     ctx.fillRect(bounds.x, bounds.y + bounds.h - h, bounds.w, h);
 
-    // nodeLineWidth is in CSS pixels when theme.screenSpaceLines is on: multiply by unit.
+    // Widths are in theme units: multiply by unit (world units per theme unit at this zoom).
     ctx.lineWidth = style.nodeLineWidth * unit;
     ctx.strokeStyle = style.nodeStroke;
     ctx.stroke();
@@ -440,11 +440,17 @@ painter need not.
 ### Port glyph and connection painters
 
 Port glyph painters run in *world* space and receive `port`, `position`, an outward unit
-`normal`, `style`, `detail`, `unit` and `unconfirmed`. They are **not** wrapped in their own
+`normal`, `style`, `detail`, `unit`, `unconfirmed`, `connected` (the port has a wire) and
+`hovered`. The built-in glyph draws a port in one colour, `portFill` (by default the node's
+border colour): a solid disc when connected, a 1.5-unit ring around the node fill when free.
+Both have the same outer edge, so connecting a wire moves nothing. The view grows the port
+under the pointer by 1.4 about its anchor, whatever the glyph draws; a glyph that sets
+`drawsHover: true` draws that state itself from `hovered` instead, as the built-in one does
+to grow its mark and not its label. Glyphs are **not** wrapped in their own
 `save`/`restore`: a canvas `save`/`restore` pair copies and restores the whole drawing
 state (transform, clip, colours, line style, font, shadow, ...), and with tens of thousands
 of ports on screen that copy is a measurable part of the frame. The scene layer sets
-`fillStyle` (the port fill), `strokeStyle` (the port stroke) and `lineWidth` (`unit`) before
+`fillStyle` (the port fill), `strokeStyle` (the node's border colour) and `lineWidth` (`unit`) before
 every glyph and restores once after all ports. A glyph painter may change those three
 freely; if it changes anything else (the transform, a clip, line dash, global alpha, a
 shadow), it must restore that itself before returning, or wrap its own body in
@@ -674,21 +680,23 @@ default theme and the CSS layer, as at mount, and earlier patches no longer coun
 { replace: true })` likewise makes the patch the whole set of tool overrides. The React
 component uses these two forms for its `theme` and `input.toolOptions` props.
 
-Style values are in the units named in `tokens.ts`: with `screenSpaceLines: true` (the
-default) line widths and port radii are CSS pixels and stay constant on screen at any zoom;
-set it to `false` to let them scale with the graph.
+Widths and radii (line widths, the selection width, port radii) follow the zoom like the rest
+of the scene while `scaleWithZoom` is on, the default: zoom in and wires, borders and ports
+grow with the nodes. Below zoom 0.5 they stop shrinking and keep half their size, so a 2-unit
+wire is never thinner than 1 pixel and the overview stays readable. Set `scaleWithZoom: false`
+to keep them their size in CSS pixels at every zoom. A painter receives `unit`, the world
+units per theme unit at the current zoom, and multiplies widths by it.
 
 **Icon colour.** `iconTint` is the colour of `currentColor` in a monochrome SVG icon: the
 image-symbol painter passes it to `drawAsset`
 ([tinted icons](#5-assets-pictures-without-the-library-fetching-anything)). When it is
 unset, the style's `textColor` is used. Set it in the theme, or per node type or node
 through the overrides; a theme change recolours the icons without reloading them. A painter
-of your own gets the same colour with `iconTintOf(style)` from
-`@paceholder/nodeeditor-js/view/advanced`.
+of your own reads the same colour as `style.iconTint`.
 
 **Dashed connections.** `connectionDash` is the dash pattern of connections: lengths of dash and
-gap in world units, so the pattern scales with the zoom (unlike the line width, which is in
-pixels while `screenSpaceLines` is on). Absent or empty is solid, so
+gap in world units, so the pattern scales with the zoom (and keeps scaling below zoom 0.5,
+where the line width stops shrinking). Absent or empty is solid, so
 `view.setTheme({ connectionDash: [6, 3] })` dashes every connection and
 `view.setTheme({ connectionDash: [] })` turns it off. It follows the override tables, so
 `typeOverrides: { signal: { connectionDash: [2, 2] } }` dashes one connection kind. A pattern
@@ -1455,12 +1463,35 @@ without a label; `demos/01-first-graph/context-menu.ts` is a complete one with a
 Escape and click-away. Touch long-press waits `toolOptions.longPressMs` (default 500;
 `false` turns it off).
 
+### What the ports say while a wire is dragged
+
+While a wire is drawn or moved, the ports within 80 screen pixels of the pointer answer
+before the pointer reaches them. At most the nearest 32 are checked, each against the
+connection policy only (a validator is never asked about them) and each pair once per
+gesture. A port the policy would reject fades; the others keep their look. The nearest accepted
+port grows as the pointer comes within 40 pixels, up to 1.8 times, and the wire's loose end turns from
+pointing back at its source towards that port's direction by the same amount, so the curve
+already has its final shape when the end snaps onto the port. All of it is drawn on the interaction
+layer, so the scene is never repainted for it, and nothing is drawn below the zoom where ports
+are hidden.
+
+The port under the wire's end answers through itself, with no icons beside it: it grows when
+it takes the wire, and a port that rejects it is outlined in the error colour. The point at
+the wire's loose end is not drawn while the end is on a port.
+
+Whatever needs words goes into one text-only callout with a triangle pointing at the port, in
+`calloutTextColor` on `calloutFill` (by default the text colour on the background tinted with
+it): "Can't connect" and the policy's reason for a rejection, "Checking…" while a validator
+decides, and "Several ways to connect" when the policy offers alternatives. An accepted port
+gets no callout. It opens on the side the wire does not come from and moves or flips to stay
+inside the view.
+
 ### Connection choices: a chooser, not a picker
 
 When a connection is released on a port for which the policy offers several alternatives
 (see [connecting](using-the-model.md#3-connecting-and-what-a-rejection-looks-like) in the
 model guide), the view asks one function of yours and waits. Without one it commits
-nothing and the port shows a fork glyph. Which port was hit is never asked: the usual
+nothing and the port's callout says "Several ways to connect". Which port was hit is never asked: the usual
 nearest-first order decides
 ([interaction](../reference/interaction.md#4b-choosing-between-policy-alternatives)).
 
@@ -1498,10 +1529,9 @@ with a demo policy.
 
 When the model has a connection validator (`connectionValidator`, see
 [connecting](using-the-model.md#3-connecting-and-what-a-rejection-looks-like) in the model
-guide), a connect drag shows a target whose answer is not known yet as **pending**: the
-hourglass badge, different in shape from the check, cross and fork badges. The view asks
-the validator once for that pair, and the badge turns compatible or refused as soon as the
-answer arrives, without the pointer moving.
+guide), a connect drag shows a target whose answer is not known yet as **pending**: its
+callout says "Checking…". The view asks the validator once for that pair, and the port grows
+or turns red with the reason as soon as the answer arrives, without the pointer moving.
 
 - Releasing on a pending target keeps the preview where it was released and commits
   nothing. An accepted answer then makes one connection (one undo step); a refused or

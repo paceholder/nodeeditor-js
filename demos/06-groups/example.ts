@@ -115,10 +115,7 @@ export function mount(root: HTMLElement): () => void {
   const painters = createPainterRegistries();
   geometry.register("stage", dataflow.card());
   painters.nodes.register("stage", createCardPainter());
-  painters.portGlyphs.replace(
-    "data",
-    createPortGlyphPainter({ labelFont: "11px system-ui, sans-serif" }),
-  );
+  painters.portGlyphs.replace("data", createPortGlyphPainter());
 
   // 4. The view. Group gestures are part of the built-in select-and-move tool, and
   // `Mod+G` and `Mod+Shift+G` are in the default keymap.

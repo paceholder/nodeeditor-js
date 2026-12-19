@@ -68,9 +68,7 @@ export function mount(root: HTMLElement): () => void {
     TANK,
     createTankPainter((node) => tankLevel(model, node.id)),
   );
-  const glyph = createPortGlyphPainter({
-    labelFont: "11px system-ui, sans-serif",
-  });
+  const glyph = createPortGlyphPainter();
   painters.portGlyphs.replace("signal", glyph);
   painters.portGlyphs.replace("level", glyph);
   const theme: ThemeInput = {

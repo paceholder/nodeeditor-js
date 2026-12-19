@@ -16,18 +16,17 @@ export const PADLOCK_LINE_PX = 1.5;
 const HALO_PX = 2;
 
 /**
- * Sizes for one frame. `px` is local units per screen pixel (1 / zoom), `line` the unit line
- * widths use, and `lockSizePx` the side of a group frame's padlock box, so the two padlocks
- * cannot differ.
+ * Sizes for one frame. `px` is local units per screen pixel (1 / zoom): the padlock is an icon
+ * and keeps its size on screen, strokes included. `lockSizePx` is the side of a group frame's
+ * padlock box, so the two padlocks cannot differ.
  */
 export interface PadlockScale {
   readonly px: number;
-  readonly line: number;
   readonly lockSizePx: number;
 }
 
 /** The room the padlock takes in the top-right row, local units. */
-export function padlockSpan(scale: PadlockScale): number {
+function padlockSpan(scale: PadlockScale): number {
   return scale.lockSizePx * scale.px;
 }
 
@@ -49,8 +48,8 @@ export function drawNodePadlock(
   // The halo first, then the padlock over it.
   ctx.fillStyle = theme.backgroundColor;
   ctx.strokeStyle = theme.backgroundColor;
-  drawPadlock(ctx, box, true, (PADLOCK_LINE_PX + 2 * HALO_PX) * scale.line);
+  drawPadlock(ctx, box, true, (PADLOCK_LINE_PX + 2 * HALO_PX) * scale.px);
   ctx.fillStyle = theme.warningColor;
   ctx.strokeStyle = theme.warningColor;
-  drawPadlock(ctx, box, true, PADLOCK_LINE_PX * scale.line);
+  drawPadlock(ctx, box, true, PADLOCK_LINE_PX * scale.px);
 }

@@ -129,10 +129,7 @@ export function createDemo(): Demo {
     geometry.register(type, dataflow.card());
     painters.nodes.register(type, createCardPainter());
   }
-  painters.portGlyphs.replace(
-    "data",
-    createPortGlyphPainter({ labelFont: "11px system-ui, sans-serif" }),
-  );
+  painters.portGlyphs.replace("data", createPortGlyphPainter());
   const decorations: DecorationPolicy = {
     ...defaultDecorations,
     connection: arrowsAtHeads,

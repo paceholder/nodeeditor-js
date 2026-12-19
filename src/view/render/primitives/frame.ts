@@ -13,6 +13,7 @@ import {
   viewportMatrix,
   viewportToWorld,
 } from "../../../core/index.js";
+import { type ResolvedTheme, resolveTheme } from "../theme/resolve-style.js";
 import type { ThemeTokens } from "../theme/tokens.js";
 
 export interface PaintFrame {
@@ -21,10 +22,29 @@ export interface PaintFrame {
   readonly height: number;
   readonly dpr: number;
   readonly viewport: Viewport;
-  readonly theme: ThemeTokens;
+  /** The theme with every derived token worked out (`resolveTheme`). */
+  readonly theme: ResolvedTheme;
   readonly viewportToDevice: Affine2<"viewport", "device">;
   readonly worldToDevice: Affine2<"world", "device">;
   readonly visibleWorld: Rect<"world">;
+}
+
+/**
+ * How small sizes that follow the zoom may get: below zoom 0.5, wires, borders and ports keep
+ * half their size on screen, so the overview and the minimap stay readable.
+ */
+const MIN_SIZE_SCALE = 0.5;
+
+/**
+ * World units per unit of the theme's widths and radii at `zoom`. With `scaleWithZoom` (the
+ * default) they are world units and grow and shrink with the scene, down to `MIN_SIZE_SCALE`;
+ * without it they are CSS pixels and keep their size on screen.
+ */
+export function sizeUnit(
+  theme: Pick<ThemeTokens, "scaleWithZoom">,
+  zoom: number,
+): number {
+  return theme.scaleWithZoom ? Math.max(1, MIN_SIZE_SCALE / zoom) : 1 / zoom;
 }
 
 export function createPaintFrame(
@@ -38,7 +58,7 @@ export function createPaintFrame(
   return {
     ...size,
     viewport,
-    theme,
+    theme: resolveTheme(theme),
     viewportToDevice: toDevice,
     worldToDevice: compose(toDevice, viewportMatrix(viewport)),
     visibleWorld: rect(a.x, a.y, b.x - a.x, b.y - a.y),

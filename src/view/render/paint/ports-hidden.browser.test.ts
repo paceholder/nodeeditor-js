@@ -68,8 +68,10 @@ describe("ports hidden when zoomed out", () => {
     const { view, scene, anchor, client } = await mount({
       lodHidePortsBelow: 0,
     });
-    expect(pixelAt(scene, anchor.x, anchor.y).slice(0, 3)).toEqual(
-      hex(DEFAULT_THEME.portFill),
+    // Bodies paint nothing, so anything but the background at the anchor is the port. At
+    // zoom 0.2 the port is about 2 pixels across, so its exact colour depends on antialiasing.
+    expect(pixelAt(scene, anchor.x, anchor.y).slice(0, 3)).not.toEqual(
+      hex(DEFAULT_THEME.backgroundColor),
     );
     expect(view.pick(client.x, client.y)[0]?.kind).toBe("port");
   });

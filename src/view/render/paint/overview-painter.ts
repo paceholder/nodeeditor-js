@@ -25,7 +25,6 @@ import { type PaintFrame, setMatrix } from "../primitives/frame.js";
 import { tracePath } from "../primitives/trace-path.js";
 import {
   createStyleLookup,
-  iconTintOf,
   type ResolvedStyle,
 } from "../theme/resolve-style.js";
 import { drawConnectionSelection, drawNodeSelection } from "./decorations.js";
@@ -167,7 +166,7 @@ function overviewNodeStyles(
     if (!isIcon(type)) return style;
     let icon = icons.get(style);
     if (!icon) {
-      const color = iconTintOf(style);
+      const color = style.iconTint;
       icon = { ...style, nodeFill: color, nodeStroke: color };
       icons.set(style, icon);
     }

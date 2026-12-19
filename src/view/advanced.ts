@@ -138,4 +138,4 @@ export {
   fallbackNodePainter,
   fallbackPortGlyphPainter,
 } from "./render/registries/fallback-painters.js";
-export { iconTintOf, resolveStyle } from "./render/theme/resolve-style.js";
+export { resolveStyle, resolveTheme } from "./render/theme/resolve-style.js";

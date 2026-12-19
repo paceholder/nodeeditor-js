@@ -15,8 +15,7 @@ import type {
   PortRecord,
   Shape,
 } from "../../../core/index.js";
-import type { ResolvedStyle } from "../theme/resolve-style.js";
-import type { ThemeTokens } from "../theme/tokens.js";
+import type { ResolvedStyle, ResolvedTheme } from "../theme/resolve-style.js";
 
 /** A corner or the middle of an edge, a few pixels inside the body. */
 export type NodePoint =
@@ -97,7 +96,7 @@ export interface DecorationScale {
   readonly px: number;
   /** The unit line widths use (1 / zoom with screen-space lines, else 1). */
   readonly unit: number;
-  readonly theme: ThemeTokens;
+  readonly theme: ResolvedTheme;
 }
 
 /** Where to draw, in the drawing space of the entity (node-local or world). */

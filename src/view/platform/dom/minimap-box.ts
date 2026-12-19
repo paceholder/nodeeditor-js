@@ -48,7 +48,7 @@ export function createMinimapBox(
   element.setAttribute("aria-hidden", "true");
   element.style.cssText =
     "position:absolute;overflow:hidden;box-sizing:border-box;pointer-events:auto;touch-action:none;" +
-    "border-width:1px;border-style:solid;border-radius:4px;";
+    "border-width:1px;border-style:solid;border-radius:6px;";
   canvas.style.cssText =
     "position:absolute;left:0;top:0;width:100%;height:100%;display:block;pointer-events:none;";
   const frame = doc.createElement("div");

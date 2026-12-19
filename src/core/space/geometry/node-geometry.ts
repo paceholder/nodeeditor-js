@@ -51,5 +51,8 @@ export interface NodeGeometry {
   anchors(view: NodeView): readonly PortAnchor[];
 }
 
-/** Default screen-space capture radius when a geometry does not choose one. */
-export const DEFAULT_CAPTURE_RADIUS_PX = 8;
+/**
+ * Default screen-space capture radius when a geometry does not choose one: a pointer target
+ * 24 pixels across, whatever the glyph's size.
+ */
+export const DEFAULT_CAPTURE_RADIUS_PX = 12;

@@ -177,8 +177,8 @@ defined, is not a colour, or depends on `currentColor`.
 
 Numbers take a plain number or a length in pixels (`2` or `2px`). Other units such as `em` are
 not understood and are ignored, as are values outside the allowed range (see the reference). A
-width or radius is in CSS pixels while `screenSpaceLines` is on (the default) and in world units
-otherwise, so it scales with the zoom only in the second case.
+width or radius follows the zoom while `scaleWithZoom` is on (the default), down to half its size
+below zoom 0.5, and is in CSS pixels at every zoom when it is off.
 
 ### The connection dash and the port shape
 
@@ -235,29 +235,41 @@ until the new one is ready, so it does not blink. PNG and JPEG pictures keep the
 
 ### Tying tokens together
 
-Each token has its own value: setting the text colour does not change anything else. If you want
-one colour to follow another, say so with `var()`, and use `color-mix()` for shades. The library
-does no colour arithmetic of its own. A block you can copy:
+A theme sets a few core values, and the finer ones follow from them unless it sets those too:
+
+| Token | Unset, it is |
+| ----- | ------------ |
+| `nodeHeaderFill` | the text colour laid over the node fill at 5% |
+| `nodeHoverStroke` | the text colour laid over the node border at 45% |
+| `nodeDividerColor` | the node border at 50% |
+| `secondaryTextColor` | the text colour at 72% |
+| `secondaryFont` | the font at 90% of its size, a whole pixel (12 px for 13) |
+| `portFill`, `groupStroke` | the node border |
+| `groupTitleColor` | the text colour at 80% |
+| `iconTint`, `calloutTextColor` | the text colour |
+| `calloutFill` | the text colour laid over the background at 20% |
+| `alignmentGuideColor`, `groupJoinColor` | the selection colour, the one accent |
+
+So a theme that sets only the background, node, text and selection colours is complete. The
+derived values follow the overrides too: a node type that sets its own `nodeFill` gets a header
+tinted from that fill. A painter of your own reads them finished from its `style` (or
+`frame.theme`) and mixes nothing; `resolveStyle` and `resolveTheme` in
+`@paceholder/nodeeditor-js/view/advanced` give them outside painting.
+
+The grid colours are not derived. Tie them to the others with `color-mix()` if you like:
 
 ```css
 .editor {
-  --nodeeditor-port-fill: var(--nodeeditor-text-color);
-  --nodeeditor-port-stroke: var(--nodeeditor-background-color);
-  --nodeeditor-group-stroke: var(--nodeeditor-node-stroke);
-  --nodeeditor-group-title-color: var(--nodeeditor-text-color);
   --nodeeditor-grid-minor-color: color-mix(in srgb, var(--nodeeditor-background-color), var(--nodeeditor-text-color) 6%);
   --nodeeditor-grid-major-color: color-mix(in srgb, var(--nodeeditor-background-color), var(--nodeeditor-text-color) 12%);
   --nodeeditor-grid-mark-color: color-mix(in srgb, var(--nodeeditor-background-color), var(--nodeeditor-text-color) 22%);
 }
 ```
 
-With it, a theme can set only the background, node and text colours and get a matching grid,
-ports and groups.
-
 ### What stays in code
 
 The tables for one node type, one entity and one group style (`typeOverrides`, `entityOverrides`,
-`groupStyles`) and the settings that tune behaviour (`screenSpaceLines` and the `lod*` zoom
+`groupStyles`) and the settings that tune behaviour (`scaleWithZoom` and the `lod*` zoom
 thresholds) are set in code only. A custom property cannot say "for pump nodes". See
 [themes and overrides](view.md#4-themes-and-overrides).
 
@@ -277,43 +289,53 @@ thresholds) are set in code only. A custom property cannot say "for pump nodes".
 
 ## 6. Token reference
 
+"derived" in the Default column means the token follows from the core ones when unset; the table
+in [tying tokens together](#tying-tokens-together) says how.
+
 | CSS property | Token | Kind | Default | What it paints, and limits |
 | ------------ | ----- | ---- | ------- | -------------------------- |
-| `--nodeeditor-background-color` | `backgroundColor` | color | `#1e2024` | The canvas behind everything. |
+| `--nodeeditor-background-color` | `backgroundColor` | color | `#1c1f25` | The canvas behind everything. |
 | `--nodeeditor-grid-pattern` | `gridPattern` | grid pattern | `lines` | `lines`, `dots`, `crosses` or `none`. |
-| `--nodeeditor-grid-minor-color` | `gridMinorColor` | color | `#272b32` | The thin grid lines. |
-| `--nodeeditor-grid-major-color` | `gridMajorColor` | color | `#323843` | The stronger grid lines. |
+| `--nodeeditor-grid-minor-color` | `gridMinorColor` | color | `#23272e` | The thin grid lines. |
+| `--nodeeditor-grid-major-color` | `gridMajorColor` | color | `#2e333c` | The stronger grid lines. |
 | `--nodeeditor-grid-mark-color` | `gridMarkColor` | color | `#454c59` | Grid dots and crosses. |
 | `--nodeeditor-grid-spacing` | `gridSpacing` | number | `20` | World units between lines or points of the base level; the other levels are this times n, n², … or divided by n, n², … Above 0. |
 | `--nodeeditor-grid-major-every` | `gridMajorEvery` | number | `5` | Every n-th line is a major one, and the step from one grid level to the next; a whole number, 1 or more. |
-| `--nodeeditor-node-fill` | `nodeFill` | color | `#2f3540` | The body of a node. |
-| `--nodeeditor-node-stroke` | `nodeStroke` | color | `#8a94a6` | The outline of a node. |
-| `--nodeeditor-node-line-width` | `nodeLineWidth` | number | `1.5` | Outline width; 0 or more; pixels while `screenSpaceLines` is on, world units otherwise. |
+| `--nodeeditor-node-fill` | `nodeFill` | color | `#2b3039` | The body of a node. |
+| `--nodeeditor-node-stroke` | `nodeStroke` | color | `#67707f` | The outline of a node. |
+| `--nodeeditor-node-hover-stroke` | `nodeHoverStroke` | color | derived | The outline of the node under the pointer. |
+| `--nodeeditor-node-shadow-color` | `nodeShadowColor` | color | `rgba(0, 0, 0, 0.5)` | The soft shadow under a node; `transparent` for none. |
+| `--nodeeditor-node-header-fill` | `nodeHeaderFill` | color | derived | The header of a card. |
+| `--nodeeditor-node-divider-color` | `nodeDividerColor` | color | derived | The 1 px line under a card's header. |
+| `--nodeeditor-node-line-width` | `nodeLineWidth` | number | `1.5` | Outline width; 0 or more; follows the zoom (see `scaleWithZoom`). |
 | `--nodeeditor-node-radius` | `nodeRadius` | number | `6` | Corner radius of a node; 0 or more, world units. |
 | `--nodeeditor-text-color` | `textColor` | color | `#e6e9ef` | Titles and labels. |
-| `--nodeeditor-icon-tint` | `iconTint` | color | the text colour | Monochrome SVG icons. |
-| `--nodeeditor-font` | `font` | font | `13px system-ui, sans-serif` | A canvas font shorthand; size in world units. |
-| `--nodeeditor-port-fill` | `portFill` | color | `#d8dde6` | The inside of a port. |
-| `--nodeeditor-port-stroke` | `portStroke` | color | `#1e2024` | The outline of a port. |
+| `--nodeeditor-secondary-text-color` | `secondaryTextColor` | color | derived | Quieter text: port labels and a card's secondary label. |
+| `--nodeeditor-icon-tint` | `iconTint` | color | derived | Monochrome SVG icons. |
+| `--nodeeditor-font` | `font` | font | `13px ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif` | A canvas font shorthand; size in world units. Titles use it semibold; the callout and presence labels use its family. |
+| `--nodeeditor-secondary-font` | `secondaryFont` | font | derived | Smaller text: port labels and a card's secondary label. |
+| `--nodeeditor-port-fill` | `portFill` | color | derived | The port's colour: a connected port is a solid disc of it, a free port a ring of it around the node fill. |
 | `--nodeeditor-port-shape` | `portShape` | port shape | `circle` | `circle` or `square`. |
-| `--nodeeditor-port-radius` | `portRadius` | number | `4` | 0 or more; pixels or world units like the line width. |
-| `--nodeeditor-connection-color` | `connectionColor` | color | `#7fb0e0` | Connections. |
-| `--nodeeditor-connection-width` | `connectionWidth` | number | `2` | 0 or more; pixels or world units like the line width. |
+| `--nodeeditor-port-radius` | `portRadius` | number | `4` | 0 or more; follows the zoom like the line width. |
+| `--nodeeditor-connection-color` | `connectionColor` | color | `#7a8396` | Plain connections: a neutral grey, so port-type colours and the selection stand out. |
+| `--nodeeditor-connection-width` | `connectionWidth` | number | `2` | 0 or more; follows the zoom like the line width. |
 | `--nodeeditor-connection-dash` | `connectionDash` | dash pattern | solid | Numbers in world units, for example `6 3`; `none` is solid. |
-| `--nodeeditor-selection-color` | `selectionColor` | color | `#ffb454` | The outline of what is selected. A selected connection is a plain outline in this colour, drawn under the wire, with no glow or shadow. |
-| `--nodeeditor-selection-width` | `selectionWidth` | number | `2` | 0 or more; pixels or world units like the line width. |
-| `--nodeeditor-alignment-guide-color` | `alignmentGuideColor` | color | `#3ea6ff` | The guide lines between ports that a dragged node levels with other nodes' ports (alignment mode). |
-| `--nodeeditor-minimap-fill` | `minimapFill` | color | `rgba(30, 32, 36, 0.9)` | The background of the minimap's box. |
-| `--nodeeditor-minimap-stroke` | `minimapStroke` | color | `#454c59` | The border of the minimap's box. |
-| `--nodeeditor-minimap-frame-fill` | `minimapFrameFill` | color | `rgba(62, 166, 255, 0.16)` | The fill of the minimap's frame, the area the main view shows. |
-| `--nodeeditor-minimap-frame-stroke` | `minimapFrameStroke` | color | `#3ea6ff` | The border of the minimap's frame. |
+| `--nodeeditor-selection-color` | `selectionColor` | color | `#4ea1f3` | The editor's one accent: a selected node's border, a selected wire, the marquee and focus. |
+| `--nodeeditor-selection-width` | `selectionWidth` | number | `2` | 0 or more; follows the zoom like the line width. |
+| `--nodeeditor-alignment-guide-color` | `alignmentGuideColor` | color | derived | The guide lines between ports that a dragged node levels with other nodes' ports (alignment mode). |
+| `--nodeeditor-minimap-fill` | `minimapFill` | color | the background colour | The background of the minimap's box. |
+| `--nodeeditor-minimap-stroke` | `minimapStroke` | color | the node outline colour | The border of the minimap's box. |
+| `--nodeeditor-minimap-frame-fill` | `minimapFrameFill` | color | the selection colour, faint | The fill of the minimap's frame, the area the main view shows. |
+| `--nodeeditor-minimap-frame-stroke` | `minimapFrameStroke` | color | the selection colour | The border of the minimap's frame. |
+| `--nodeeditor-callout-fill` | `calloutFill` | color | derived | The callout that answers at a port, with no border. |
+| `--nodeeditor-callout-text-color` | `calloutTextColor` | color | derived | The text of that callout. |
 | `--nodeeditor-error-color` | `errorColor` | color | `#ef5350` | Error states and the error status border. |
 | `--nodeeditor-warning-color` | `warningColor` | color | `#f2b84b` | Warning states, the warning status border and the padlock. |
-| `--nodeeditor-group-fill` | `groupFill` | color | `rgba(138, 148, 166, 0.10)` | The inside of a group frame. |
-| `--nodeeditor-group-stroke` | `groupStroke` | color | `#8a94a6` | The outline of a group frame. |
-| `--nodeeditor-group-title-color` | `groupTitleColor` | color | `#c3c9d4` | A group's title. |
-| `--nodeeditor-group-radius` | `groupRadius` | number | `8` | Corner radius of a group frame; 0 or more. |
-| `--nodeeditor-group-join-color` | `groupJoinColor` | color | `#7fd08a` | The outline of a group that a dragged node is about to join. |
+| `--nodeeditor-group-fill` | `groupFill` | color | `rgba(138, 148, 166, 0.08)` | The inside of a group frame. |
+| `--nodeeditor-group-stroke` | `groupStroke` | color | derived | The outline of a group frame. |
+| `--nodeeditor-group-title-color` | `groupTitleColor` | color | derived | A group's title. |
+| `--nodeeditor-group-radius` | `groupRadius` | number | `10` | Corner radius of a group frame; 0 or more. |
+| `--nodeeditor-group-join-color` | `groupJoinColor` | color | derived | The outline of a group that a dragged node is about to join. |
 
 ## 7. When a change does not show
 

@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import type { ConnectionRouter } from "../../../../core/index.js";
 import {
   createBezierRouter,
   createGeometryScene,
@@ -15,7 +16,7 @@ import {
   type MovedConnection,
   paintConnectPreview,
 } from "./connect-preview-painter.js";
-import type { ConnectCandidate } from "./preview-types.js";
+import type { ConnectCandidate, NearbyPort } from "./preview-types.js";
 
 const theme: ThemeTokens = {
   ...DEFAULT_THEME,
@@ -118,5 +119,75 @@ describe("the connection being drawn takes the colour of its kind", () => {
   it("the line is still dashed", () => {
     const { dash } = line([candidate("signal")], true);
     expect(Array.isArray(dash) && dash.length > 0).toBe(true);
+  });
+});
+
+describe("The loose end of a dragged wire turns towards the port it approaches", () => {
+  /** The direction the loose end is routed with, the pointer at (120, 20). */
+  function looseNormal(nearby?: readonly NearbyPort[]) {
+    const scene = createGeometryScene(
+      buildModel([twoPortNode("a", 40, 50), twoPortNode("b", 160, 50)]),
+    );
+    let seen: { x: number; y: number } | undefined;
+    const bezier = createBezierRouter();
+    const router: ConnectionRouter = {
+      ...bezier,
+      route(request) {
+        seen = request.second.normal;
+        return bezier.route(request);
+      },
+    };
+    const ctx = new Proxy(
+      {},
+      { get: () => () => undefined, set: () => true },
+    ) as unknown as CanvasRenderingContext2D;
+    paintConnectPreview(
+      ctx,
+      scene,
+      router,
+      createPaintFrame(
+        { width: 220, height: 100, dpr: 1 },
+        { zoom: 1, panX: 0, panY: 0 },
+        DEFAULT_THEME,
+      ),
+      {
+        kind: "connect",
+        source,
+        pointer: { x: 120, y: 20 },
+        target: undefined,
+        candidates: [],
+        ...(nearby ? { nearby } : {}),
+      },
+    );
+    scene.dispose();
+    return seen;
+  }
+  // b's left port faces left; the source a's right port lies at (60, 50).
+  const back = {
+    x: (60 - 120) / Math.hypot(60, 30),
+    y: 30 / Math.hypot(60, 30),
+  };
+
+  it("far from every port it points back to the source", () => {
+    const n = looseNormal();
+    expect(n?.x).toBeCloseTo(back.x);
+    expect(n?.y).toBeCloseTo(back.y);
+  });
+
+  it("near a port that takes the wire it turns part way, and on it takes the port's direction", () => {
+    const half = looseNormal([
+      { endpoint: target, distancePx: 20, passes: true },
+    ]);
+    // Halfway between pointing back (down-left) and the port's left: more to the left.
+    expect(half?.x ?? 0).toBeLessThan(back.x);
+    expect(Math.hypot(half?.x ?? 0, half?.y ?? 0)).toBeCloseTo(1);
+    const on = looseNormal([{ endpoint: target, distancePx: 0, passes: true }]);
+    expect(on?.x).toBeCloseTo(-1);
+    expect(on?.y).toBeCloseTo(0);
+  });
+
+  it("a port that would not take the wire does not turn it", () => {
+    const n = looseNormal([{ endpoint: target, distancePx: 0, passes: false }]);
+    expect(n?.x).toBeCloseTo(back.x);
   });
 });

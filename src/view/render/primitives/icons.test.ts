@@ -2,8 +2,8 @@ import { describe, expect, it, vi } from "vitest";
 import { groupId, type Rect } from "../../../core/index.js";
 import { fakeContext } from "../../test-support.js";
 import { detailPolicy } from "../paint/level-of-detail.js";
-import { drawGlyph } from "../paint/previews/connect-glyphs.js";
 import { createGroupFramePainter } from "../presets/group-frame-painter.js";
+import { resolveTheme } from "../theme/resolve-style.js";
 import { DEFAULT_THEME } from "../theme/tokens.js";
 import { drawPadlock, drawPin } from "./icons.js";
 
@@ -31,18 +31,6 @@ describe("one shared padlock icon", () => {
     expect(open.calls).toContain("lineTo");
   });
 
-  it("is what the connect preview's unavailable glyph draws, closed", () => {
-    vi.mocked(drawPadlock).mockClear();
-    const { ctx } = fakeContext();
-    drawGlyph(ctx, "unavailable", "#f2b84b", "#000", false);
-    expect(drawPadlock).toHaveBeenCalledTimes(1);
-    expect(vi.mocked(drawPadlock).mock.calls[0]?.[2]).toBe(true);
-    // The other candidate states keep their own shapes.
-    vi.mocked(drawPadlock).mockClear();
-    drawGlyph(ctx, "incompatible", "#ef5350", "#000", false);
-    expect(drawPadlock).not.toHaveBeenCalled();
-  });
-
   it("is what the group frame draws, with the pin beside it, both following the group's state", () => {
     vi.mocked(drawPadlock).mockClear();
     vi.mocked(drawPin).mockClear();
@@ -54,10 +42,11 @@ describe("one shared padlock icon", () => {
       titleStrip: { ...frame, h: 24 },
       lockBox: box(180, 4, 14),
       pinBox: box(160, 4, 14),
-      style: DEFAULT_THEME,
-      theme: DEFAULT_THEME,
+      style: resolveTheme(DEFAULT_THEME),
+      theme: resolveTheme(DEFAULT_THEME),
       detail: detailPolicy(1, DEFAULT_THEME),
       unit: 1,
+      px: 1,
       state: {
         selected: false,
         hovered: false,

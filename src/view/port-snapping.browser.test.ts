@@ -103,11 +103,11 @@ describe("port snapping", () => {
     pointer.move(260, 150, {});
     pointer.move(326, 153, {});
     await frames(3);
-    // The ring is around the target port; the selection colour is the default amber.
+    // The ring is around the target port; the selection colour is the default blue.
     const [r, g, b, a] = pixelAt(view.canvases.interaction, 360, 150 - 7);
     expect(a).toBeGreaterThan(0);
-    expect(r).toBeGreaterThan(b);
-    expect(g).toBeGreaterThan(b);
+    expect(b).toBeGreaterThan(r);
+    expect(b).toBeGreaterThan(g);
     pointer.up(326, 153);
     await frames(3);
     expect(pos("Left")).toEqual({ x: 320, y: 150 });

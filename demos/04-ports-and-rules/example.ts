@@ -38,7 +38,7 @@ import {
   MAX_ENTRIES,
   MIN_ENTRIES,
 } from "./logger-entries.js";
-import { badge, createLog, rulesTable } from "./panel.js";
+import { createLog, rulesTable } from "./panel.js";
 import {
   type BackendService,
   createBackendValidator,
@@ -186,9 +186,7 @@ export function mount(root: HTMLElement): () => void {
     geometry.register(type, dataflow.card());
     painters.nodes.register(type, createCardPainter());
   }
-  const glyph = createPortGlyphPainter({
-    labelFont: "11px system-ui, sans-serif",
-  });
+  const glyph = createPortGlyphPainter();
   for (const key of ["number", "event", "bus"]) {
     painters.portGlyphs.replace(key, glyph);
   }
@@ -221,7 +219,7 @@ export function mount(root: HTMLElement): () => void {
   addSlider(
     settings,
     "Validator delay",
-    "How long the backend takes to answer; an hourglass shows meanwhile.",
+    "How long the backend takes to answer; the port says Checking… meanwhile.",
     { min: 0, max: 2000, step: 100 },
     START_DELAY_MS,
     (ms) => `${ms} ms`,
@@ -277,11 +275,11 @@ export function mount(root: HTMLElement): () => void {
     [swatch("round", BUS_COLOUR, "bus"), "no flow"],
   ]);
   addLegend(legend, "Targets while dragging", [
-    [badge("compatible", ""), "may connect"],
-    [badge("incompatible", ""), "refused, by a rule or the backend"],
-    [badge("occupied", ""), "limit reached"],
-    [badge("pending", ""), "waiting for the backend"],
-    [badge("choice", ""), "pick a kind"],
+    ["grows", "may connect"],
+    ["fades", "refused by a rule"],
+    ["red outline", "refused, with the reason"],
+    ["Checking…", "the backend decides"],
+    ["Several ways", "pick a kind on release"],
   ]);
   addLegend(legend, "Links", [
     ["solid", "live"],

@@ -139,9 +139,7 @@ export function mount(root: HTMLElement): () => void {
     geometry.register(type, dataflow.card());
     painters.nodes.register(type, createCardPainter());
   }
-  const glyph = createPortGlyphPainter({
-    labelFont: "11px system-ui, sans-serif",
-  });
+  const glyph = createPortGlyphPainter();
   painters.portGlyphs.replace("data", glyph);
   painters.portGlyphs.replace("control", glyph);
   // Control ports are square and amber.

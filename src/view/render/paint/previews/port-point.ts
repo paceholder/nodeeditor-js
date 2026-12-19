@@ -5,25 +5,19 @@
  * drop. Library mechanics, not a decoration. Context transform: world space.
  */
 import type { Point } from "../../../../core/index.js";
+import {
+  type PortMarkStyle,
+  paintPortMark,
+} from "../../primitives/port-mark.js";
 import type { ResolvedStyle } from "../../theme/resolve-style.js";
 
 export function paintPortPoint(
   ctx: CanvasRenderingContext2D,
   at: Point<"world">,
-  style: Pick<
-    ResolvedStyle,
-    "portRadius" | "connectionWidth" | "portShape" | "portFill" | "portStroke"
-  >,
+  style: PortMarkStyle & Pick<ResolvedStyle, "connectionWidth">,
   unit: number,
 ): void {
+  // A loose end carries a wire, so it looks like a connected port.
   const r = Math.max(style.portRadius, style.connectionWidth) * unit;
-  ctx.setLineDash([]);
-  ctx.beginPath();
-  if (style.portShape === "square") ctx.rect(at.x - r, at.y - r, 2 * r, 2 * r);
-  else ctx.arc(at.x, at.y, r, 0, Math.PI * 2);
-  ctx.fillStyle = style.portFill;
-  ctx.fill();
-  ctx.lineWidth = unit;
-  ctx.strokeStyle = style.portStroke;
-  ctx.stroke();
+  paintPortMark(ctx, at, style, r, unit, true);
 }

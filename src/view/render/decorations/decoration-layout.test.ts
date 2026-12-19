@@ -11,17 +11,13 @@ import {
   buildModel,
   twoPortNode,
 } from "../../../core/space/scene/scene-fixtures.js";
-import {
-  GAP_PX,
-  INSET_PX,
-  placeConnectionDecorations,
-  placeNodeDecorations,
-} from "./decoration-layout.js";
+import { GAP_PX, INSET_PX, placeNodeDecorations } from "./decoration-layout.js";
 import type {
   ConnectionAnchor,
   Decoration,
   NodeAnchor,
 } from "./decoration-types.js";
+import { placeConnectionDecorations } from "./decoration-wire-layout.js";
 
 function scene(rotation: 0 | 1 = 0) {
   const model = buildModel(

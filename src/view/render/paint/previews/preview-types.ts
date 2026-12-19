@@ -44,6 +44,15 @@ export interface ConnectionEvaluation {
   readonly connectionKind?: string;
 }
 
+/** A port near the pointer while a wire is dragged, judged by the local rules only. */
+export interface NearbyPort {
+  readonly endpoint: Endpoint;
+  /** Screen pixels from the pointer to the port's anchor. */
+  readonly distancePx: number;
+  /** The local rules would take the wire (accepted, a choice, or waiting for the backend). */
+  readonly passes: boolean;
+}
+
 export interface ConnectCandidate {
   readonly endpoint: Endpoint;
   readonly evaluation: ConnectionEvaluation;
@@ -124,6 +133,8 @@ export type ToolPreview =
       readonly pointer: Point<"world">;
       readonly target: Endpoint | undefined;
       readonly candidates: readonly ConnectCandidate[];
+      /** Ports near the pointer, nearest first; omitted: none are marked. */
+      readonly nearby?: readonly NearbyPort[];
       /** The kind of the connection that is moved: the colour of the line from the first frame. */
       readonly connectionKind?: string | undefined;
     }
@@ -135,4 +146,6 @@ export type ToolPreview =
       readonly target: Endpoint | undefined;
       /** Ports inside the capture radius, nearest first; the first one is hovered. */
       readonly candidates: readonly ConnectCandidate[];
+      /** Ports near the pointer, nearest first; omitted: none are marked. */
+      readonly nearby?: readonly NearbyPort[];
     };

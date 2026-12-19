@@ -12,9 +12,11 @@ const card: NodeView = {
 
 describe("card port rows: default anchors come from model order", () => {
   it("Unplaced ports alternate: the first and third on the left, the second on the right, below the title", () => {
-    const a = createCardGeometry({ titleHeight: 30, rowPitch: 20 }).anchors(
-      card,
-    );
+    const a = createCardGeometry({
+      titleHeight: 30,
+      rowPitch: 20,
+      rowTop: 10,
+    }).anchors(card);
     expect(a.map((x) => x.portId)).toEqual(["p1", "p2", "p3"]);
     expect(a[0]?.position).toEqual({ x: -50, y: -40 + 30 + 10 });
     expect(a[2]?.position).toEqual({ x: -50, y: -40 + 30 + 30 });
@@ -35,7 +37,7 @@ describe("card port rows: default anchors come from model order", () => {
   });
 
   it("rows sit at a fixed distance from the top, clamped to the bottom edge when the body is short", () => {
-    const g = createCardGeometry({ titleHeight: 30, rowPitch: 20 });
+    const g = createCardGeometry({ titleHeight: 30, rowPitch: 20, rowTop: 10 });
     const sized = (height: number): NodeView => ({
       ...card,
       node: mkNode("n1", { size: { width: 100, height } }),
@@ -54,9 +56,11 @@ describe("card port rows: default anchors come from model order", () => {
       ...card,
       node: mkNode("n1", { size: { width: 100, height: 40 } }),
     };
-    const a = createCardGeometry({ titleHeight: 30, rowPitch: 20 }).anchors(
-      small,
-    );
+    const a = createCardGeometry({
+      titleHeight: 30,
+      rowPitch: 20,
+      rowTop: 10,
+    }).anchors(small);
     for (const x of a) expect(x.position.y).toBeLessThanOrEqual(20);
   });
 });
@@ -73,9 +77,11 @@ describe("the card places a port at its own placement", () => {
         mkPort("p2", "n1"),
       ],
     };
-    const a = createCardGeometry({ titleHeight: 30, rowPitch: 20 }).anchors(
-      view,
-    );
+    const a = createCardGeometry({
+      titleHeight: 30,
+      rowPitch: 20,
+      rowTop: 10,
+    }).anchors(view);
     expect(a.map((x) => x.portId)).toEqual(["p1", "pin", "p2"]);
     expect(a[1]?.position).toEqual({ x: 50, y: 0 });
     expect(a[1]?.normal).toEqual({ x: 1, y: 0 });
@@ -117,6 +123,7 @@ describe("the app's rule for the side of a port on a card", () => {
     const g = createCardGeometry({
       titleHeight: 30,
       rowPitch: 20,
+      rowTop: 10,
       sideOf: inLeft,
     });
     const a = g.anchors(signed(["in", "out", "in"]));
@@ -132,6 +139,7 @@ describe("the app's rule for the side of a port on a card", () => {
     const g = createCardGeometry({
       titleHeight: 30,
       rowPitch: 20,
+      rowTop: 10,
       sideOf: (p) => (p.signature === "in" ? "top" : "right"),
     });
     const a = g.anchors(signed(["in", "out", "in", "out"]));
@@ -149,6 +157,7 @@ describe("the app's rule for the side of a port on a card", () => {
     const g = createCardGeometry({
       titleHeight: 30,
       rowPitch: 20,
+      rowTop: 10,
       sideOf: (_p, index) => sides[index],
     });
     const a = g.anchors(signed(["a", "b", "c", "d"]));
@@ -164,6 +173,7 @@ describe("the app's rule for the side of a port on a card", () => {
     const g = createCardGeometry({
       titleHeight: 30,
       rowPitch: 20,
+      rowTop: 10,
       sideOf: (p) => (p.signature === "top" ? "top" : undefined),
     });
     const a = g.anchors(signed(["top", "x", "y", "z"]));
@@ -201,6 +211,7 @@ describe("the app's rule for the side of a port on a card", () => {
       layout: "vertical",
       titleHeight: 30,
       rowPitch: 20,
+      rowTop: 10,
       sideOf: (p) => (p.signature === "in" ? "left" : undefined),
     });
     const a = g.anchors(signed(["in", "x", "y"]));
@@ -219,5 +230,16 @@ describe("painted vs hit bounds", () => {
     expect(painted).toEqual({ x: -62, y: -52, w: 124, h: 104 });
     expect(rectContainsRect(painted, hit)).toBe(true);
     expect(painted.w).toBeGreaterThan(hit.w);
+  });
+});
+
+describe("the default card rows are padded evenly", () => {
+  it("the first row's centre is 18 below the 28-unit title bar, and rows are 24 apart", () => {
+    const a = createCardGeometry().anchors({
+      node: mkNode("n1", { size: { width: 100, height: 120 } }),
+      ports: [mkPort("p1", "n1"), mkPort("p2", "n1"), mkPort("p3", "n1")],
+    });
+    expect(a[0]?.position.y).toBe(-60 + 28 + 18);
+    expect(a[2]?.position.y).toBe(-60 + 28 + 18 + 24);
   });
 });

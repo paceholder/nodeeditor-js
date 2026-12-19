@@ -18,7 +18,7 @@ export function placeholderPainter(
       ctx.fillStyle = frame.theme.textColor;
       ctx.lineWidth = 1.5 / zoom;
       ctx.setLineDash([6 / zoom, 4 / zoom]);
-      ctx.font = "12px system-ui, sans-serif";
+      ctx.font = frame.theme.secondaryFont;
       ctx.textBaseline = "middle";
       for (const p of list) {
         const size = registry.get(p.type)?.defaultSize ?? {

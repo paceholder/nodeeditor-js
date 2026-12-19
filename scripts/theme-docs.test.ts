@@ -26,7 +26,7 @@ describe("the design token reference in the theming guide", () => {
   it("says which tokens are set in code only", () => {
     for (const key of CODE_ONLY_TOKENS) {
       expect(GUIDE, key).toContain(
-        key === "screenSpaceLines" ? "screenSpaceLines" : "lod",
+        key === "scaleWithZoom" ? "scaleWithZoom" : "lod",
       );
     }
   });

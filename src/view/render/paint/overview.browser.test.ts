@@ -67,20 +67,22 @@ describe("overview level", () => {
     await frames();
     const scene = view.canvases.scene;
 
-    // Selected node: outline 3 px outside its right edge (x 150 + 10).
+    // Selected node: its own right edge (x 150 + 10) is the selection colour.
     expect(
-      distance(pixelAt(scene, 163, 100), DEFAULT_THEME.selectionColor),
-    ).toBe(0);
+      distance(pixelAt(scene, 160, 100), DEFAULT_THEME.selectionColor),
+    ).toBeLessThan(40);
     // Selected connection, halfway between a and b.
+    // Lines keep half their width zoomed out, so they are thin and smoothed: near the colour.
     expect(
       distance(pixelAt(scene, 300, 300), DEFAULT_THEME.selectionColor),
-    ).toBe(0);
+    ).toBeLessThan(60);
     // Error border on the top edge of "err" (centre 450, 100; 20 x 10 CSS px).
-    expect(distance(pixelAt(scene, 450, 95), DEFAULT_THEME.errorColor)).toBe(0);
-    // No port glyph on the right anchor of "plain" (310, 200).
     expect(
-      distance(pixelAt(scene, 310, 200), DEFAULT_THEME.portFill),
-    ).toBeGreaterThan(40);
+      distance(pixelAt(scene, 450, 95), DEFAULT_THEME.errorColor),
+    ).toBeLessThan(120);
+    // No port glyph on the right anchor of "plain" (310, 200): just outside the edge, where a
+    // glyph would reach and the thin border does not, the transparent canvas shows.
+    expect(pixelAt(scene, 311, 200)[3]).toBe(0);
     // An unselected node body still shows its fill.
     expect(distance(pixelAt(scene, 300, 200), DEFAULT_THEME.nodeFill)).toBe(0);
 

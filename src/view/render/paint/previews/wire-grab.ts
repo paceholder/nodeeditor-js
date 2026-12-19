@@ -1,15 +1,18 @@
 /**
  * The cue that a connection can be pulled off: while the pointer is near a grab zone, a solid
  * point drawn like a port sits on the wire nearest the pointer, as if the end's port had been
- * dragged there, and the wire from there to the port is faded. Fading keeps whatever the wire
- * looks like, dashes included. The painter and the reconnect tool take their facts from the
+ * dragged there, and the wire from there to the port is faded, right up to the port's edge
+ * and over a selected wire's outline. Fading keeps whatever the wire looks like, dashes
+ * included. The painter and the reconnect tool take their facts from the
  * same `wireGrabAt`, so the cue and the press agree.
  */
+
 import {
   type PathGeometry,
   type Point,
   pathPointAt,
 } from "../../../../core/index.js";
+import { sizeUnit } from "../../primitives/frame.js";
 import { resolveStyle } from "../../theme/resolve-style.js";
 import type { InteractionPainter } from "../interaction-layer.js";
 import { paintPortPoint } from "./port-point.js";
@@ -34,9 +37,9 @@ export const WIRE_GRAB_ORDER = 20;
 /** How much of the background is laid over the wire. */
 const FADE = 0.65;
 
-/** Width of the fading stroke in CSS pixels, and its margin over a wider wire. */
+/** Least width of the fading stroke in CSS pixels, and its margin past a selected wire. */
 const FADE_WIDTH_PX = 6;
-const FADE_MARGIN = 2;
+const FADE_MARGIN = 1;
 
 /** Samples along the whole path, to trace a part of it. */
 const GRID = 96;
@@ -92,21 +95,29 @@ export function createWireGrabPainter(
       if (!cue) return;
       const pixel = 1 / frame.viewport.zoom;
       // The unit ports and wires are sized in, as the scene paints them.
-      const unit = frame.theme.screenSpaceLines ? pixel : 1;
+      const unit = sizeUnit(frame.theme, frame.viewport.zoom);
       const style = resolveStyle(frame.theme, {
         type: cue.kind,
         id: cue.connection,
       });
       ctx.save();
+      // The fade reaches the port's edge but not into it: everything but the port's disc.
+      const port = pathPointAt(cue.path, cue.end === "first" ? 0 : 1);
+      const portR = style.portRadius * unit;
+      ctx.beginPath();
+      ctx.rect(port.x - 1e6, port.y - 1e6, 2e6, 2e6);
+      ctx.arc(port.x, port.y, portR, 0, Math.PI * 2);
+      ctx.clip("evenodd");
       ctx.lineCap = "butt";
       ctx.lineJoin = "round";
       ctx.beginPath();
-      // Up to the outline of the port's glyph, which lies under this layer.
-      traceLoose(ctx, cue, (style.portRadius + 0.5) * unit);
+      traceLoose(ctx, cue, portR / 2);
       ctx.globalAlpha = FADE;
+      // Wide enough for a selected wire's outline on both sides.
       ctx.lineWidth = Math.max(
         FADE_WIDTH_PX * pixel,
-        (style.connectionWidth + FADE_MARGIN) * unit,
+        (style.connectionWidth + 2 * frame.theme.selectionWidth + FADE_MARGIN) *
+          unit,
       );
       ctx.strokeStyle = frame.theme.backgroundColor;
       ctx.stroke();

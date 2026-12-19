@@ -8,30 +8,28 @@ import type { PathGeometry, Rect } from "../../../core/index.js";
 import { tracePath } from "../primitives/trace-path.js";
 import type { ThemeTokens } from "../theme/tokens.js";
 
-const SELECTION_GAP_PX = 3;
-
-/** Context transform: node-local space. */
+/**
+ * The selection of a node: its own outline in the selection colour, so the border and the
+ * selection are one line. No blur: a shadow costs a blur pass per node, which a large
+ * selection would pay on every repaint. Context transform: node-local space.
+ */
 export function drawNodeSelection(
   ctx: CanvasRenderingContext2D,
   bounds: Rect<"local">,
   theme: ThemeTokens,
   unit: number,
 ): void {
-  const g = SELECTION_GAP_PX * unit;
   ctx.beginPath();
-  ctx.roundRect(
-    bounds.x - g,
-    bounds.y - g,
-    bounds.w + 2 * g,
-    bounds.h + 2 * g,
-    theme.nodeRadius + g,
-  );
+  ctx.roundRect(bounds.x, bounds.y, bounds.w, bounds.h, theme.nodeRadius);
   ctx.lineWidth = theme.selectionWidth * unit;
   ctx.strokeStyle = theme.selectionColor;
   ctx.stroke();
 }
 
-/** Context transform: world space. */
+/**
+ * The selection of a connection: a wider line in the selection colour under the wire, so the
+ * wire keeps its own colour, width and dash. Context transform: world space.
+ */
 export function drawConnectionSelection(
   ctx: CanvasRenderingContext2D,
   path: PathGeometry,

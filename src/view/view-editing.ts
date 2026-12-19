@@ -137,7 +137,8 @@ export interface EditingDeps {
   readonly interaction: Pick<InteractionLayer, "add" | "invalidate">;
   /** The view's frame clock; auto-pan requests its frames here. */
   readonly clock: FrameClock;
-  readonly setHovered: (id: string | undefined) => void;
+  /** The entity under the pointer and, on a port, the port too. */
+  readonly setHovered: (id: string | undefined, port?: string) => void;
   /** The node's body bounds in client pixels; used by hover events. */
   readonly nodeRect: (id: string) => ViewRect | undefined;
   /** The pickable square of a port in client pixels; used by hover events. */
@@ -536,7 +537,10 @@ export function attachEditing(deps: EditingDeps): Editing {
       gesture: () => router.activePointer !== undefined,
       clock: deps.clock,
       emit(event) {
-        deps.setHovered(hoverId(event.target));
+        deps.setHovered(
+          hoverId(event.target),
+          event.target?.kind === "port" ? event.target.port : undefined,
+        );
         events.emit("hover", event);
       },
     });

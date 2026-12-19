@@ -13,7 +13,6 @@
 import type { NodeRecord, Payload, Rect } from "../../../core/index.js";
 import { drawPlaceholder } from "../primitives/placeholder.js";
 import type { NodePainter } from "../registries/painter-types.js";
-import { iconTintOf } from "../theme/resolve-style.js";
 
 export interface ImageSymbolPainterOptions {
   /** Asset reference of a node; defaults to a string `asset` field of its payload. */
@@ -32,7 +31,13 @@ export function payloadString(
   return typeof v === "string" ? v : undefined;
 }
 
-/** Context transform: node-local space. Draws text upright under the node's screen box. */
+/** Width of the halo behind a label, in the label's units. */
+const LABEL_HALO = 4;
+
+/**
+ * Context transform: node-local space. Draws text upright under the node's screen box, over a
+ * halo of the canvas colour.
+ */
 function drawUprightLabel(
   ctx: CanvasRenderingContext2D,
   bounds: Rect<"local">,
@@ -40,6 +45,7 @@ function drawUprightLabel(
   gap: number,
   color: string,
   font: string,
+  halo: string,
 ): void {
   const m = ctx.getTransform();
   // Lowest screen y of the four corners, without building a corner list.
@@ -57,6 +63,11 @@ function drawUprightLabel(
   ctx.font = font;
   ctx.textAlign = "center";
   ctx.textBaseline = "top";
+  // A halo of the canvas colour keeps the label readable where a wire crosses it.
+  ctx.strokeStyle = halo;
+  ctx.lineWidth = LABEL_HALO;
+  ctx.lineJoin = "round";
+  ctx.strokeText(text, 0, 0);
   ctx.fillText(text, 0, 0);
   ctx.restore();
 }
@@ -72,7 +83,7 @@ export function createImageSymbolPainter(
     paint(ctx, { node, bounds, style, detail, unit, assets }) {
       const ref = assetOf(node);
       const result = ref
-        ? assets.drawAsset(ref, bounds, iconTintOf(style))
+        ? assets.drawAsset(ref, bounds, style.iconTint)
         : "failed";
       if (result === "failed") {
         drawPlaceholder(ctx, bounds, style, detail, unit, {
@@ -88,6 +99,7 @@ export function createImageSymbolPainter(
           gap,
           style.textColor,
           style.font,
+          style.backgroundColor,
         );
       }
     },

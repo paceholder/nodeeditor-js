@@ -243,7 +243,7 @@ describe("gesture bitmap reuse", () => {
       expect(after.reused).toBe(before.reused);
       if (kind === "model") {
         // The moved node is painted at its new place (4 x 2 CSS px at zoom 0.1).
-        expect(pixelAt(view.canvases.scene, 538 + 2, 1)[3]).toBeGreaterThan(0);
+        expect(pixelAt(view.canvases.scene, 538 + 2, 0)[3]).toBeGreaterThan(0);
       }
     },
   );

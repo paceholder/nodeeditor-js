@@ -55,7 +55,7 @@ describe("alignment guides", () => {
     expect(r.calls).toContain("moveTo(40,110)");
     expect(r.calls).toContain("lineTo(200,110)");
     expect(r.strokes).toEqual([
-      { color: DEFAULT_THEME.alignmentGuideColor, width: 1 },
+      { color: DEFAULT_THEME.selectionColor, width: 1 },
     ]);
   });
 

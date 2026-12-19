@@ -169,7 +169,8 @@ describe("resize tool", () => {
   it("No handle for several nodes: a press on a corner starts a move", () => {
     const h = fixture();
     h.selection.replace([nodeKey(N("a")), nodeKey(N("b"))]);
-    h.down({ x: 38, y: 18 });
+    // Near the corner, beyond the right port's 12 px target.
+    h.down({ x: 30, y: 18 });
     expect(h.router.activeTool).toBe("select-move");
     h.move({ x: 58, y: 18 });
     h.up({ x: 58, y: 18 });
@@ -180,7 +181,8 @@ describe("resize tool", () => {
   it("No handle without the capability: a press on the corner moves instead", () => {
     const h = fixture(false);
     h.selection.replace([nodeKey(N("a"))]);
-    h.down({ x: 38, y: 18 });
+    // Near the corner, beyond the right port's 12 px target.
+    h.down({ x: 30, y: 18 });
     expect(h.router.activeTool).toBe("select-move");
   });
 

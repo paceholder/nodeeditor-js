@@ -455,7 +455,7 @@ This section answers how the entity under the pointer is found.
    skipped. A long wire whose overall box contains the
    point but whose pieces do not costs no distance computation at all.
 3. Tolerances are CSS pixels, divided by zoom, so they never scale with graph zoom. Port
-   capture radius defaults to 8 CSS pixels.
+   capture radius defaults to 12 CSS pixels, a target 24 across.
 4. Candidates are ordered by interactive layer (default: reverse of the paint layer order,
    so `port`, `node`, `connection`), then paint order descending, then nearest port, then
    ID. The app can change the order per scene (`layerOrder`) or per call (`order`).

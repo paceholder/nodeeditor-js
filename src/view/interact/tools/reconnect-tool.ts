@@ -34,12 +34,8 @@ import {
   portIsFull,
   sameEndpoint,
 } from "./connect-candidates.js";
-import {
-  cursorFor,
-  POINTER_CANCELS,
-  pairKey,
-  refusal,
-} from "./connect-tool.js";
+import { nearbyPorts } from "./connect-nearby.js";
+import { POINTER_CANCELS, pairKey, refusal } from "./connect-tool.js";
 import { GRAB_DISTANCE_PX, grabZoneAt } from "./grab-zone.js";
 import { distancePx, dragThreshold } from "./thresholds.js";
 import type {
@@ -188,7 +184,8 @@ function follow(
   asked: string | undefined,
   ctx: ToolContext,
 ): Transition<ReconnectState> {
-  const base = connectPreview(g.fixed, at, ctx, evaluator(g, ctx));
+  const evaluate = evaluator(g, ctx);
+  const base = connectPreview(g.fixed, at, ctx, evaluate);
   const movedKind = ctx.reader.getConnection(g.connection)?.kind;
   const preview = {
     kind: "reconnect",
@@ -199,6 +196,7 @@ function follow(
     pointer: base.pointer,
     target: base.target,
     candidates: base.candidates,
+    nearby: nearbyPorts(g.fixed, at, ctx, evaluate),
   } as const;
   const target = base.target;
   const pending =
@@ -221,7 +219,8 @@ function follow(
     state: { ...g, kind: "dragging", pointerId, at, asked: key ?? asked },
     effects: [
       { type: "preview", preview },
-      { type: "cursor", cursor: cursorFor(preview) },
+      // The port and its callout answer; the cursor stays the same (see the connect tool).
+      { type: "cursor", cursor: "crosshair" },
       ...ask,
     ],
   };

@@ -17,6 +17,7 @@ import { paintGestureDecorations } from "./gesture-decorations.js";
 import { previewedEntityIds } from "./ghost-entries.js";
 import { paintMarquee } from "./marquee-painter.js";
 import { paintMovePreview } from "./move-preview-painter.js";
+import { paintPortAnswers } from "./port-answers.js";
 import type { ToolPreview } from "./preview-types.js";
 import { paintReconnectPreview } from "./reconnect-preview-painter.js";
 import { paintResizePreview } from "./resize-preview-painter.js";
@@ -110,35 +111,27 @@ export function createPreviewHost(env: PreviewHostEnv): PreviewHost {
       if (!bound) return;
       switch (current.kind) {
         case "connect":
-          paintGestureDecorations(
-            ctx,
-            bound,
-            frame,
-            current,
-            paintConnectPreview(
-              ctx,
-              bound.scene,
-              bound.routes.defaultRouter,
-              frame,
-              current,
-            ),
-          );
+        case "reconnect": {
+          const path =
+            current.kind === "connect"
+              ? paintConnectPreview(
+                  ctx,
+                  bound.scene,
+                  bound.routes.defaultRouter,
+                  frame,
+                  current,
+                )
+              : paintReconnectPreview(
+                  ctx,
+                  bound.scene,
+                  bound.routes.defaultRouter,
+                  frame,
+                  current,
+                );
+          paintPortAnswers(ctx, bound, frame, current);
+          paintGestureDecorations(ctx, bound, frame, current, path);
           return;
-        case "reconnect":
-          paintGestureDecorations(
-            ctx,
-            bound,
-            frame,
-            current,
-            paintReconnectPreview(
-              ctx,
-              bound.scene,
-              bound.routes.defaultRouter,
-              frame,
-              current,
-            ),
-          );
-          return;
+        }
         case "move":
           paintMovePreview(ctx, bound, frame, current);
           return;

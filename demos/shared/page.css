@@ -479,25 +479,25 @@ kbd {
  * Dark values are the library's defaults, written out so the pair reads in one place.
  */
 .g-editor:not(.g-own-theme) {
-  --nodeeditor-background-color: light-dark(#f7f7f8, #1e2024);
-  --nodeeditor-grid-minor-color: light-dark(#ececef, #272b32);
-  --nodeeditor-grid-major-color: light-dark(#dcdce1, #323843);
+  --nodeeditor-background-color: light-dark(#f7f7f8, #1c1f25);
+  --nodeeditor-grid-minor-color: light-dark(#ececef, #23272e);
+  --nodeeditor-grid-major-color: light-dark(#dcdce1, #2e333c);
   --nodeeditor-grid-mark-color: light-dark(#b8b8c0, #454c59);
-  --nodeeditor-node-fill: light-dark(#ffffff, #2f3540);
-  --nodeeditor-node-stroke: light-dark(#8e8e99, #8a94a6);
+  --nodeeditor-node-fill: light-dark(#ffffff, #2b3039);
+  --nodeeditor-node-stroke: light-dark(#afafba, #67707f);
+  --nodeeditor-node-shadow-color: light-dark(
+    rgba(20, 20, 40, 0.13),
+    rgba(0, 0, 0, 0.5)
+  );
   --nodeeditor-text-color: light-dark(#1f1f24, #e6e9ef);
-  --nodeeditor-port-fill: light-dark(#ffffff, #d8dde6);
-  --nodeeditor-port-stroke: light-dark(#5c5c66, #1e2024);
-  --nodeeditor-connection-color: light-dark(#2f6fbd, #7fb0e0);
-  --nodeeditor-selection-color: light-dark(#b85c10, #ffb454);
+  --nodeeditor-connection-color: light-dark(#8a8a96, #7a8396);
+  --nodeeditor-selection-color: light-dark(#2f6fbd, #4ea1f3);
   --nodeeditor-error-color: light-dark(#c62828, #ef5350);
   --nodeeditor-warning-color: light-dark(#9a6700, #f2b84b);
   --nodeeditor-group-fill: light-dark(
-    rgba(90, 90, 110, 0.07),
-    rgba(138, 148, 166, 0.1)
+    rgba(90, 90, 110, 0.06),
+    rgba(138, 148, 166, 0.08)
   );
-  --nodeeditor-group-stroke: light-dark(#8e8e99, #8a94a6);
-  --nodeeditor-group-title-color: light-dark(#45454f, #c3c9d4);
   --nodeeditor-icon-tint: light-dark(#45454f, #c8ccd4);
 }
 

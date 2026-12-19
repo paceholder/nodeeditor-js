@@ -1,6 +1,5 @@
-// Panel pieces of this demo: the table of what may connect, the log,
-// and small pictures of the target badges for the legend. Plain DOM; nothing here touches
-// the editor.
+// Panel pieces of this demo: the table of what may connect and the log. Plain DOM; nothing
+// here touches the editor.
 import "./ports.css";
 
 export interface PortTypeRow {
@@ -71,41 +70,4 @@ export function createLog(
       while (list.childElementCount > max) list.lastElementChild?.remove();
     },
   };
-}
-
-/** The badge shapes the connect preview draws on a target port, for the legend. */
-export type Badge =
-  | "compatible"
-  | "incompatible"
-  | "occupied"
-  | "pending"
-  | "unavailable"
-  | "choice";
-
-const PATHS: Readonly<Record<Badge, string>> = {
-  compatible: "M4.5 8.5 L7 11 L11.5 5.5",
-  incompatible: "M5 5 L11 11 M11 5 L5 11",
-  occupied: "M11 8 A3 3 0 1 1 5 8 A3 3 0 1 1 11 8",
-  pending: "M5 4.5 H11 L5 11.5 H11 Z",
-  unavailable: "M5 7.5 H11 V11.5 H5 Z M6 7.5 V6.5 A2 2 0 0 1 10 6.5 V7.5",
-  choice: "M8 12 V8 L4.5 4.5 M8 8 L11.5 4.5",
-};
-
-/** The badge in the colour class the editor uses for that state. */
-export function badge(state: Badge, text: string): HTMLElement {
-  const term = document.createElement("span");
-  term.className = `p-badge p-${state}`;
-  const ns = "http://www.w3.org/2000/svg";
-  const svg = document.createElementNS(ns, "svg");
-  svg.setAttribute("viewBox", "0 0 16 16");
-  svg.setAttribute("aria-hidden", "true");
-  const ring = document.createElementNS(ns, "circle");
-  ring.setAttribute("cx", "8");
-  ring.setAttribute("cy", "8");
-  ring.setAttribute("r", "7.2");
-  const shape = document.createElementNS(ns, "path");
-  shape.setAttribute("d", PATHS[state]);
-  svg.append(ring, shape);
-  term.append(svg, text);
-  return term;
 }

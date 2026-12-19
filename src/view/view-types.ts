@@ -359,6 +359,10 @@ export interface ViewHandle {
    * new range is pulled back inside it (the viewport notifies). Throws for unusable limits.
    */
   setZoomLimits(limits?: ZoomLimits): void;
+  /**
+   * The theme's tokens as the defaults, the page's CSS and the app set them; a derived token
+   * left unset stays unset. `resolveTheme` (from `view/advanced`) gives the finished values.
+   */
   theme(): ThemeTokens;
   /**
    * Patch the theme; repaints background and scene, never touches geometry. Override

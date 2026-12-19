@@ -174,9 +174,7 @@ export function mount(root: HTMLElement): () => void {
     geometry.register(type, dataflow.card());
     painters.nodes.register(type, createCardPainter());
   }
-  const glyph = createPortGlyphPainter({
-    labelFont: "11px system-ui, sans-serif",
-  });
+  const glyph = createPortGlyphPainter();
   const routes = createRouteRegistry();
   const router = createOrthogonalRouter({ cornerRadius: 8 });
   for (const kind of KINDS) {

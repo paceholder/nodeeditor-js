@@ -15,6 +15,7 @@ import {
   makeHost,
   pixelAt,
 } from "../../browser-support.js";
+import { mouse } from "../../interact/input/input-test-support.js";
 import { mountView } from "../../mount-view.js";
 import { createPainterRegistries } from "../registries/painters.js";
 import { createCardPainter } from "./card-painter.js";
@@ -114,5 +115,70 @@ describe("card preset", () => {
     expect(texts).toContain("Adder");
     expect(texts).not.toContain("in A");
     expect(texts).not.toContain("sum");
+  });
+
+  it("the header is its own tint closed by a divider, and a hovered card's border is brighter", async () => {
+    const { view } = setup();
+    view.setTheme({
+      nodeFill: "#0000ff",
+      nodeHeaderFill: "#ff0000",
+      nodeDividerColor: "#00ff00",
+      nodeStroke: "#808080",
+      nodeHoverStroke: "#ffff00",
+      nodeShadowColor: "transparent",
+    });
+    await frames(2);
+    const rgb = (x: number, y: number) =>
+      pixelAt(view.canvases.scene, x, y).slice(0, 3);
+    // The card spans x 70..230 and y 55..145; its title bar is 28 high.
+    expect(rgb(150, 60)).toEqual([255, 0, 0]);
+    expect(
+      Math.max(rgb(150, 82)[1] ?? 0, rgb(150, 83)[1] ?? 0),
+    ).toBeGreaterThan(100);
+    expect(rgb(150, 130)).toEqual([0, 0, 255]);
+    // The border is a line on a pixel edge: browsers round its colour a step apart.
+    const near = (got: number[], want: number[]) => {
+      for (const [i, v] of want.entries())
+        expect(Math.abs((got[i] ?? 0) - v)).toBeLessThanOrEqual(3);
+    };
+    near(rgb(69, 130), [128, 128, 128]);
+    mouse(view).move(150, 130);
+    await frames(2);
+    near(rgb(69, 130), [255, 255, 0]);
+  });
+
+  it("unset header, divider and hover colours are derived from the fill, border and text colours", async () => {
+    const { view } = setup();
+    view.setTheme({
+      nodeFill: "#000000",
+      nodeStroke: "#000080",
+      textColor: "#ffffff",
+      nodeShadowColor: "transparent",
+    });
+    await frames(2);
+    const rgb = (x: number, y: number) =>
+      pixelAt(view.canvases.scene, x, y).slice(0, 3);
+    // The header is the black fill tinted a little towards white; the body stays black.
+    const header = rgb(150, 60)[0] ?? 0;
+    expect(header).toBeGreaterThan(0);
+    expect(header).toBeLessThan(40);
+    expect(rgb(150, 130)).toEqual([0, 0, 0]);
+    // Hovered, the navy border moves towards white.
+    const before = rgb(69, 130);
+    mouse(view).move(150, 130);
+    await frames(2);
+    const after = rgb(69, 130);
+    expect(after[0] ?? 0).toBeGreaterThan((before[0] ?? 0) + 60);
+    expect(after[2] ?? 0).toBeGreaterThan(before[2] ?? 0);
+  });
+
+  it("a card casts a soft shadow below it at full detail", async () => {
+    const { view } = setup();
+    view.setTheme({ nodeShadowColor: "#ff0000", backgroundColor: "#000000" });
+    await frames(2);
+    // Just under the bottom edge (y 145): a faint red, fading further down.
+    const a = (y: number) => pixelAt(view.canvases.scene, 150, y)[3] ?? 0;
+    expect(a(148)).toBeGreaterThan(0);
+    expect(a(156)).toBeLessThan(a(148));
   });
 });

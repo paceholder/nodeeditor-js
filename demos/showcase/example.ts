@@ -247,9 +247,7 @@ export function mount(root: HTMLElement): () => void {
     TANK,
     createTankPainter(() => productLevel()),
   );
-  const glyph = createPortGlyphPainter({
-    labelFont: "11px system-ui, sans-serif",
-  });
+  const glyph = createPortGlyphPainter();
   painters.portGlyphs.replace("flow", createPortGlyphPainter());
   painters.portGlyphs.replace("signal", glyph);
   painters.portGlyphs.replace("level", glyph);

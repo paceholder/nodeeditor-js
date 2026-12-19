@@ -13,7 +13,11 @@ import type {
 } from "../../../../core/index.js";
 import type { DecorationCache } from "../../decorations/decoration-cache.js";
 import type { ConnectionDecoration } from "../../decorations/decoration-types.js";
-import { type PaintFrame, setMatrix } from "../../primitives/frame.js";
+import {
+  type PaintFrame,
+  setMatrix,
+  sizeUnit,
+} from "../../primitives/frame.js";
 import type { PainterRegistries } from "../../registries/painters.js";
 import { resolveStyle } from "../../theme/resolve-style.js";
 import { contained, paintWireDecorations } from "../decoration-layer.js";
@@ -99,7 +103,7 @@ export function paintGestureDecorations(
     resolveStyle(frame.theme, { type: wire.kind, id: wire.id }),
     {
       px: 1 / zoom,
-      unit: frame.theme.screenSpaceLines ? 1 / zoom : 1,
+      unit: sizeUnit(frame.theme, zoom),
       theme: frame.theme,
     },
     (like) => decorationShown(like, detail, ports),

@@ -10,9 +10,7 @@ import { rethrowLater } from "../../platform/rethrow-later.js";
 import type { DecorationCache } from "../decorations/decoration-cache.js";
 import {
   type Placed,
-  placeConnectionDecorations,
   placeNodeDecorations,
-  type WireShape,
 } from "../decorations/decoration-layout.js";
 import type {
   ConnectionDecoration,
@@ -20,6 +18,10 @@ import type {
   DecorationDetail,
   DecorationScale,
 } from "../decorations/decoration-types.js";
+import {
+  placeConnectionDecorations,
+  type WireShape,
+} from "../decorations/decoration-wire-layout.js";
 import type { DecorationRegistry } from "../registries/painters.js";
 import type { ResolvedStyle } from "../theme/resolve-style.js";
 

@@ -76,7 +76,7 @@ describe("hit result identity and order", () => {
       ],
       [["c1", "a", "aR", "b", "bL"]],
     );
-    const at = { x: 40, y: 0 }; // inside node a's body and on the connection
+    const at = { x: 30, y: 0 }; // inside node a's body and on the connection, off the port
     const normal = createGeometryScene(model, { routes: straightRoutes() });
     const kinds = (hits: HitCandidate[]) => hits.map((h) => h.kind);
     expect(kinds(normal.pick(at, { zoom: 1 }))).toEqual(["node"]);
@@ -105,7 +105,7 @@ describe("hit result identity and order", () => {
 });
 
 describe("screen-space tolerances", () => {
-  it("capture radius at zoom 0.5 and 4 stays 8 CSS pixels", () => {
+  it("the default capture radius at zoom 0.5 and 4 stays 12 CSS pixels: a target 24 across", () => {
     const model = buildModel([twoPortNode("a", 0, 0, { w: 20, h: 20 })]);
     const scene = createGeometryScene(model);
     // Right port at world (10, 0). Probe points to its right, outside the 20x20 body.
@@ -113,12 +113,12 @@ describe("screen-space tolerances", () => {
       scene
         .pick({ x: 10 + d, y: 0 }, { zoom })
         .some((h) => h.kind === "port" && h.portId === "aR");
-    // Zoom 0.5: 8 px = 16 world units.
-    expect(portHit(15.9, 0.5)).toBe(true);
-    expect(portHit(16.1, 0.5)).toBe(false);
-    // Zoom 4: 8 px = 2 world units.
-    expect(portHit(1.9, 4)).toBe(true);
-    expect(portHit(2.1, 4)).toBe(false);
+    // Zoom 0.5: 12 px = 24 world units.
+    expect(portHit(23.9, 0.5)).toBe(true);
+    expect(portHit(24.1, 0.5)).toBe(false);
+    // Zoom 4: 12 px = 3 world units.
+    expect(portHit(2.9, 4)).toBe(true);
+    expect(portHit(3.1, 4)).toBe(false);
   });
 
   it("connection tolerance is in CSS pixels as well", () => {
