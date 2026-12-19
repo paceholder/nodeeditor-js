@@ -13,6 +13,7 @@ change is proposed, reprioritized, finished or archived.
 | [`cache-picking-polylines`](changes/cache-picking-polylines/proposal.md) | 9 of 9 | Owner decides the thresholds |
 | [`fix-safari-clipboard`](changes/fix-safari-clipboard/proposal.md) | 16 of 16 | Owner decides the scope; needs a real Safari (see the Safari item under Drawing and theming) |
 | [`add-keyboard-navigation`](changes/add-keyboard-navigation/proposal.md) | 15 of 15 | Owner approval (widens the accessibility decision, which is postponed) |
+| [`style-by-data`](changes/style-by-data/proposal.md) | analysis only | Owner picks where a data-driven look lives: a style key in the document, a view function, or both |
 
 ## Ideas
 
