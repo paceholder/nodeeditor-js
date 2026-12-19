@@ -20,6 +20,7 @@ import {
   sizeUnit,
 } from "../../primitives/frame.js";
 import { tracePortShape } from "../../primitives/port-mark.js";
+import { textDirectionOf } from "../../primitives/text-direction.js";
 import type { PainterRegistries } from "../../registries/painters.js";
 import { type ResolvedStyle, resolveStyle } from "../../theme/resolve-style.js";
 import { growAbout } from "../port-layer.js";
@@ -143,6 +144,9 @@ function paintGrown(
       unconfirmed: false,
       connected: env.reader.connectionsOfPort(port.id).length > 0,
       hovered: true,
+      textDirection: textDirectionOf(
+        env.scene.node(port.node)?.toWorld ?? { a: 1, b: 0 },
+      ),
     });
   } catch (error) {
     (env.fault ?? rethrowLater)(error);

@@ -440,8 +440,10 @@ painter need not.
 ### Port glyph and connection painters
 
 Port glyph painters run in *world* space and receive `port`, `position`, an outward unit
-`normal`, `style`, `detail`, `unit`, `unconfirmed`, `connected` (the port has a wire) and
-`hovered`. The built-in glyph draws a port in one colour, `portFill` (by default the node's
+`normal`, `style`, `detail`, `unit`, `unconfirmed`, `connected` (the port has a wire),
+`hovered` and `textDirection` (the way the node's own text runs on screen, never right to
+left). The built-in glyph lays its label along `textDirection`, so on a rotated node the labels
+turn with the title instead of colliding along the top or bottom edge. The built-in glyph draws a port in one colour, `portFill` (by default the node's
 border colour): a solid disc when connected, a 1.5-unit ring around the node fill when free.
 Both have the same outer edge, so connecting a wire moves nothing. The view grows the port
 under the pointer by 1.4 about its anchor, whatever the glyph draws; a glyph that sets
