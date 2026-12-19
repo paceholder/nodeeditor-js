@@ -90,7 +90,7 @@ function buildNode(
         ...(rotation !== 0 ? { rotation } : {}),
         ...(mirrored ? { mirrored } : {}),
         ports: portSnapshots,
-        payload: { asset: `symbol-${prng.int(8)}` },
+        payload: { asset: `symbol-${prng.int(8)}-${portCount}` },
       },
     };
   }
