@@ -1,19 +1,23 @@
 # @paceholder/nodeeditor-js
 
-A general-purpose node editor library for JavaScript and TypeScript, inspired by the
-C++/Qt library QtNodes: a headless graph model with patches and undo, a Canvas2D view, and
-React bindings.
-
 > **Alpha.** This is a 0.x version and the API is subject to change: names and options can
 > break between minor versions, without a compatibility layer. Changes are listed in the
 > [changelog](https://github.com/paceholder/nodeeditor-js/blob/main/CHANGELOG.md).
+
+A general-purpose node editor library for JavaScript and TypeScript, inspired by the
+C++/Qt library QtNodes: a headless graph model with patches and undo, a Canvas2D view, and
+React bindings.
 
 [![The editor: SVG and PNG symbols, canvas-painted content and HTML controls in one graph](https://raw.githubusercontent.com/paceholder/nodeeditor-js/main/docs/images/editor.png)](https://paceholder.github.io/nodeeditor-js/)
 
 [![The dark theme: groups, typed ports, orthogonal wires and a dotted background](https://raw.githubusercontent.com/paceholder/nodeeditor-js/main/docs/images/editor-dark.png)](https://paceholder.github.io/nodeeditor-js/)
 
+# Demo Gallery
+
 Try it in the browser in the [demo gallery](https://paceholder.github.io/nodeeditor-js/),
 which is built from `main`.
+
+# Features
 
 - **Headless core**: graph model with stable IDs, ports and connections, patches and
   history, commands with policy checks, snapshots, geometry and a spatial index. Runs in
