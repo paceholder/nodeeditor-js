@@ -182,10 +182,19 @@ for (const action of STRESS_ACTIONS) {
 stopButton.addEventListener("click", () => running?.abort());
 bitmapInput.addEventListener("change", () => void remount());
 loadButton.addEventListener("click", () => void load(specFromControls()));
-fixtureSelect.addEventListener("change", () => {
-  countInput.disabled = fixtureSelect.value !== "custom";
+// The field shows the node count that loads: a preset's own, read-only, or the custom count,
+// which is kept while a preset is chosen.
+let customCount = countInput.value;
+function showCount(): void {
+  const custom = fixtureSelect.value === "custom";
+  if (custom) countInput.value = customCount;
+  else countInput.value = String(specFromControls().nodes);
+  countInput.disabled = !custom;
+}
+countInput.addEventListener("input", () => {
+  customCount = countInput.value;
 });
-countInput.disabled = true;
+fixtureSelect.addEventListener("change", showCount);
 
 // ?fixture=F-LARGE or ?nodes=20000 pre-selects what loads at start; ?bitmap=1 turns
 // the gesture bitmap on.
@@ -194,13 +203,13 @@ bitmapInput.checked = params.get("bitmap") === "1";
 const nodes = Number(params.get("nodes"));
 if (nodes > 0) {
   fixtureSelect.value = "custom";
-  countInput.value = String(nodes);
-  countInput.disabled = false;
+  customCount = String(nodes);
 } else {
   const wanted = params.get("fixture");
   if (wanted && [...fixtureSelect.options].some((o) => o.value === wanted))
     fixtureSelect.value = wanted;
 }
+showCount();
 void load(specFromControls());
 
 // Hot reload: release the old view before the module is replaced.
