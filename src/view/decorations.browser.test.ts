@@ -102,9 +102,13 @@ describe("Node status border", () => {
       // The left edge of node a, centred at (150, 150) with a width of 120.
       const x = (150 - 60) * zoom;
       // Away from the middle, where port a's circle covers the edge.
+      // Zoomed out the border keeps half its width (about a pixel), smoothed: near the colour.
+      const off = zoom === 1 ? 0 : 90;
       const hits = [-30, -20, 20, 30].filter((dy) => {
         const c = rgb(x, 150 * zoom + dy * zoom);
-        return c[0] === ERROR[0] && c[1] === ERROR[1] && c[2] === ERROR[2];
+        return [0, 1, 2].every(
+          (i) => Math.abs((c[i] ?? 0) - (ERROR[i] ?? 0)) <= off,
+        );
       });
       expect(hits.length, `zoom ${zoom}`).toBeGreaterThan(zoom === 1 ? 3 : 0);
     }
@@ -168,6 +172,18 @@ describe("Decoration reach", () => {
 });
 
 describe("Library mechanics are not decorations", () => {
+  it("a selected node's own border turns the selection colour, with no glow and no second ring", async () => {
+    const { view, rgb } = mount({ decorations: {}, connection: false });
+    view.selection.replace([selNode("a")]);
+    await frames(3);
+    // Node a spans x 90..210; its left edge, away from the port in the middle.
+    expect(rgb(90, 175)).toEqual([...SELECTION]);
+    // A few pixels outside the canvas is untouched (it is transparent where nothing is
+    // drawn): no glow and no second ring.
+    const alpha = (x: number) => pixelAt(view.canvases.scene, x, 175)[3] ?? 0;
+    for (const x of [87, 85, 83, 81]) expect(alpha(x), `x ${x}`).toBe(0);
+  });
+
   it("with a policy that adds nothing a selected node is still drawn as selected", async () => {
     const { view, rgb } = mount({ decorations: {}, connection: false });
     view.selection.replace([selNode("a")]);

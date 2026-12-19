@@ -147,10 +147,7 @@ export function mount(root: HTMLElement): () => void {
     geometry.register(type, dataflow.card());
     painters.nodes.register(type, createCardPainter());
   }
-  painters.portGlyphs.replace(
-    "data",
-    createPortGlyphPainter({ labelFont: "11px system-ui, sans-serif" }),
-  );
+  painters.portGlyphs.replace("data", createPortGlyphPainter());
   painters.connections.replace(
     "control",
     createConnectionPainter({ dash: CONTROL_DASH }),

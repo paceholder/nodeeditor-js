@@ -82,7 +82,8 @@ describe("connect tool", () => {
       /cannot be joined/,
     );
     expect(preview?.target).toBeUndefined();
-    expect(h.log.cursors.at(-1)).toBe("not-allowed");
+    // The cursor does not change on a rejection: the port and its callout answer.
+    expect(h.log.cursors.at(-1)).toBe("crosshair");
     h.up({ x: 0, y: 10 });
     expect(h.log.commits).toEqual([]);
   });
@@ -683,5 +684,22 @@ describe("connect tool waits for a validator verdict", () => {
       "pending",
     );
     h.send({ type: "cancel", reason: "escape" });
+  });
+});
+
+describe("A port's pointer target is 24 pixels across", () => {
+  it("a press 10 pixels from a port's anchor on empty canvas starts a connection from it", () => {
+    const h = pair();
+    h.down({ x: 50, y: 10 });
+    expect(h.router.activeTool).toBe("connect");
+    for (let x = 60; x <= 200; x += 10) h.move({ x, y: 10 });
+    h.up({ x: 200, y: 10 });
+    expect(h.log.commits).toHaveLength(1);
+  });
+
+  it("a press 13 pixels away does not", () => {
+    const h = pair();
+    h.down({ x: 53, y: 10 });
+    expect(h.router.activeTool).not.toBe("connect");
   });
 });

@@ -215,6 +215,23 @@ describe("the minimap shows the whole document and the main view's frame", () =>
     expect(style.backgroundColor).toBe("rgb(7, 8, 9)");
     expect(style.borderTopColor).toBe("rgb(10, 11, 12)");
   });
+
+  it("without minimap colours of its own it follows the scheme: background, node border and selection", async () => {
+    const { view } = setup();
+    view.setTheme({
+      backgroundColor: "rgb(250, 250, 250)",
+      nodeStroke: "rgb(1, 2, 3)",
+      selectionColor: "rgb(0, 0, 255)",
+    });
+    await frames();
+    const boxStyle = getComputedStyle(box(view) as HTMLElement);
+    const frameStyle = getComputedStyle(frameOf(view) as HTMLElement);
+    // The box is the canvas colour, nearly opaque; the frame a faint wash of the accent.
+    expect(boxStyle.backgroundColor).toMatch(/250, 250, 250|0\.98/);
+    expect(boxStyle.borderTopColor).toBe("rgb(1, 2, 3)");
+    expect(frameStyle.borderTopColor).toBe("rgb(0, 0, 255)");
+    expect(frameStyle.backgroundColor).not.toBe("rgba(0, 0, 0, 0)");
+  });
 });
 
 describe("the minimap draws plain rectangles without details", () => {

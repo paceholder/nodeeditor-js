@@ -16,7 +16,7 @@ import {
   type Rect,
 } from "../../../core/index.js";
 import { rethrowLater } from "../../platform/rethrow-later.js";
-import { type PaintFrame, setMatrix } from "../primitives/frame.js";
+import { type PaintFrame, setMatrix, sizeUnit } from "../primitives/frame.js";
 import type { GroupFramePainter } from "../registries/painter-types.js";
 import { resolveGroupStyle } from "../theme/resolve-style.js";
 import { detailPolicy } from "./level-of-detail.js";
@@ -54,7 +54,7 @@ export function paintGroupFrames(
   if (items.length === 0 || !paint) return;
   const zoom = frame.viewport.zoom;
   const detail = detailPolicy(zoom, frame.theme);
-  const unit = frame.theme.screenSpaceLines ? 1 / zoom : 1;
+  const unit = sizeUnit(frame.theme, zoom);
   const fault = deps.fault ?? rethrowLater;
   setMatrix(ctx, frame.worldToDevice);
   for (const item of items) {
@@ -71,6 +71,7 @@ export function paintGroupFrames(
         theme: frame.theme,
         detail,
         unit,
+        px: 1 / zoom,
         state: {
           selected: deps.state.isSelected(record.id),
           hovered: deps.state.isHovered(record.id),

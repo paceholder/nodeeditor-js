@@ -1,4 +1,5 @@
 /// <reference types="@vitest/browser-playwright" />
+
 import { describe, expect, it } from "vitest";
 import { cdp } from "vitest/browser";
 import {
@@ -16,6 +17,8 @@ import {
 import { mountView } from "./mount-view.js";
 import { createImageSymbolPainter } from "./render/presets/image-symbol-painter.js";
 import { createPainterRegistries } from "./render/registries/painters.js";
+import { resolveTheme } from "./render/theme/resolve-style.js";
+import { DEFAULT_THEME } from "./render/theme/tokens.js";
 import type { ViewOptions } from "./view-types.js";
 
 const cleanup = cleanupScope();
@@ -127,8 +130,20 @@ describe("reading the theme from CSS custom properties", () => {
     expect(view.theme().selectionColor).not.toBe(view.theme().connectionColor);
   });
 
-  it("the alignment guide colour has a default, is read from the page and falls back when the value is bad", () => {
-    expect(mount(hostWith("")).theme().alignmentGuideColor).toBe("#3ea6ff");
+  it("a tie written in CSS: a port fill set to the text colour's variable is painted in that colour", () => {
+    const theme = mount(
+      hostWith(
+        "--nodeeditor-text-color:#123456;--nodeeditor-port-fill:var(--nodeeditor-text-color)",
+      ),
+    ).theme();
+    expect(resolveTheme(theme).portFill).toBe("#123456");
+  });
+
+  it("the alignment guide colour follows the selection colour, is read from the page and falls back when the value is bad", () => {
+    const guide = (css: string) =>
+      resolveTheme(mount(hostWith(css)).theme()).alignmentGuideColor;
+    expect(guide("--nodeeditor-selection-color:#aa0000")).toBe("#aa0000");
+    expect(mount(hostWith("")).theme().alignmentGuideColor).toBeUndefined();
     expect(
       mount(hostWith("--nodeeditor-alignment-guide-color:#112233")).theme()
         .alignmentGuideColor,
@@ -136,7 +151,7 @@ describe("reading the theme from CSS custom properties", () => {
     expect(
       mount(hostWith("--nodeeditor-alignment-guide-color:not-a-colour")).theme()
         .alignmentGuideColor,
-    ).toBe("#3ea6ff");
+    ).toBeUndefined();
   });
 
   it("an undefined variable, a value that is not a colour, currentColor, a negative width, a zero grid and a bad font are ignored", () => {
@@ -146,12 +161,12 @@ describe("reading the theme from CSS custom properties", () => {
       ),
     );
     const t = view.theme();
-    expect(t.nodeFill).toBe("#2f3540");
-    expect(t.selectionColor).toBe("#ffb454");
+    expect(t.nodeFill).toBe("#2b3039");
+    expect(t.selectionColor).toBe("#4ea1f3");
     expect(t.connectionWidth).toBe(2);
     expect(t.gridSpacing).toBe(20);
     expect(t.gridMajorEvery).toBe(5);
-    expect(t.font).toBe("13px system-ui, sans-serif");
+    expect(t.font).toBe(DEFAULT_THEME.font);
     expect(t.errorColor).toBe("#ef5350");
   });
 
@@ -179,14 +194,14 @@ describe("reading the theme from CSS custom properties", () => {
   it("with no property defined the view paints the built-in default", async () => {
     const view = mount(hostWith(""));
     await frames();
-    expect(background(view)).toEqual([0x1e, 0x20, 0x24]);
+    expect(background(view)).toEqual([0x1c, 0x1f, 0x25]);
   });
 
   it("cssTheme: false does not read the page", () => {
     const view = mount(hostWith("--nodeeditor-node-fill:#102030"), {
       cssTheme: false,
     });
-    expect(view.theme().nodeFill).toBe("#2f3540");
+    expect(view.theme().nodeFill).toBe("#2b3039");
   });
 
   it("a container that is detached at mount is read when it gets a size", async () => {
@@ -195,7 +210,7 @@ describe("reading the theme from CSS custom properties", () => {
       "width:300px;height:200px;--nodeeditor-background-color:#202020";
     const view = mountView(host, { model: buildModel([]) });
     cleanup(() => view.dispose());
-    expect(view.theme().backgroundColor).toBe("#1e2024");
+    expect(view.theme().backgroundColor).toBe("#1c1f25");
     document.body.append(host);
     cleanup(() => host.remove());
     await until(() => view.theme().backgroundColor === "#202020");
@@ -216,8 +231,8 @@ describe("layers: the page, then the code", () => {
     view.setTheme({ connectionColor: "#00ff00" });
     view.setTheme({}, { replace: true });
     expect(view.theme().selectionColor).toBe("#ff0000");
-    expect(view.theme().connectionColor).toBe("#7fb0e0");
-    expect(view.theme().nodeFill).toBe("#2f3540");
+    expect(view.theme().connectionColor).toBe("#7a8396");
+    expect(view.theme().nodeFill).toBe("#2b3039");
   });
 });
 
@@ -243,7 +258,7 @@ describe("the view follows the page", () => {
     outer.classList.remove("dark-mode");
     await frames();
     expect(events).toHaveLength(2);
-    expect(view.theme().backgroundColor).toBe("#1e2024");
+    expect(view.theme().backgroundColor).toBe("#1c1f25");
   });
 
   it("a theme attribute on an ancestor is noticed", async () => {
@@ -285,7 +300,7 @@ describe("the view follows the page", () => {
     shadowHost.attachShadow({ mode: "open" }).append(inner);
     const view = mount(inner);
     await frames();
-    expect(view.theme().backgroundColor).toBe("#1e2024");
+    expect(view.theme().backgroundColor).toBe("#1c1f25");
     shadowHost.classList.add("alt");
     await frames();
     expect(view.theme().backgroundColor).toBe("#242424");
@@ -461,7 +476,7 @@ describe("what triggers a re-read", () => {
     host.classList.add("contrast-a");
     const view = mount(host);
     await frames();
-    expect(view.theme().backgroundColor).toBe("#1e2024");
+    expect(view.theme().backgroundColor).toBe("#1c1f25");
     await emulate("more");
     await until(() => view.theme().backgroundColor === "#000000");
   });

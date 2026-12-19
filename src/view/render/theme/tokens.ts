@@ -15,13 +15,31 @@ export type GridPattern = "lines" | "dots" | "crosses" | "none";
 
 /** Everything a painter needs for one entity. */
 export interface StyleTokens {
+  /**
+   * The canvas behind everything. A style carries it so a painter can knock text out of
+   * what lies behind it (the halo of a symbol's label).
+   */
+  readonly backgroundColor: string;
   readonly nodeFill: string;
   readonly nodeStroke: string;
-  /** CSS pixels when `screenSpaceLines` is on, world units otherwise. */
+  /** Border of a node under the pointer. Unset: the text colour laid over the border at 45%. */
+  readonly nodeHoverStroke?: string;
+  /** The soft shadow under a node's body; `transparent` for none. */
+  readonly nodeShadowColor: string;
+  /** Fill of a card's header. Unset: the text colour laid over the node fill at 5%. */
+  readonly nodeHeaderFill?: string;
+  /** The line between a card's header and its body. Unset: the border colour, half strength. */
+  readonly nodeDividerColor?: string;
+  /** World units that follow the zoom, or CSS pixels when `scaleWithZoom` is off. */
   readonly nodeLineWidth: number;
   /** World units. */
   readonly nodeRadius: number;
   readonly textColor: string;
+  /**
+   * Quieter text: port labels and a card's secondary text. Unset: the text colour at 72%
+   * strength.
+   */
+  readonly secondaryTextColor?: string;
   /**
    * Colour for `currentColor` in a node's monochrome SVG icon, passed by the image-symbol
    * painter to `drawAsset`. Unset: the style's `textColor` (`iconTintOf`).
@@ -29,10 +47,18 @@ export interface StyleTokens {
   readonly iconTint?: string;
   /** Canvas font shorthand in world units (it scales with the node). */
   readonly font: string;
-  readonly portFill: string;
-  readonly portStroke: string;
+  /**
+   * Smaller text: port labels and a card's secondary text. Unset: the font at 90% of its size,
+   * rounded to a whole pixel (12 px for the default 13).
+   */
+  readonly secondaryFont?: string;
+  /**
+   * The port's colour: a connected port is a disc of it, a free one a ring of it around the
+   * node fill. Unset: the node's border colour.
+   */
+  readonly portFill?: string;
   readonly portShape: PortShape;
-  /** CSS pixels when `screenSpaceLines` is on, world units otherwise. */
+  /** World units that follow the zoom, or CSS pixels when `scaleWithZoom` is off. */
   readonly portRadius: number;
   readonly connectionColor: string;
   readonly connectionWidth: number;
@@ -47,12 +73,13 @@ export interface StyleTokens {
 /** The values one group frame is painted with. */
 export interface GroupStyleTokens {
   readonly groupFill: string;
-  readonly groupStroke: string;
-  readonly groupTitleColor: string;
+  /** Unset: the node border colour. */
+  readonly groupStroke?: string;
+  /** Unset: the text colour at 80% strength. */
+  readonly groupTitleColor?: string;
 }
 
 export interface ThemeTokens extends StyleTokens, GroupStyleTokens {
-  readonly backgroundColor: string;
   /** How the grid is drawn; `none` paints only the background colour. */
   readonly gridPattern: GridPattern;
   readonly gridMinorColor: string;
@@ -68,20 +95,33 @@ export interface ThemeTokens extends StyleTokens, GroupStyleTokens {
   readonly gridMajorEvery: number;
   readonly selectionColor: string;
   readonly selectionWidth: number;
-  /** The guide lines drawn between ports a dragged node levels with other nodes' ports. */
-  readonly alignmentGuideColor: string;
-  /** Background of the minimap's box; the view's own background shows through when transparent. */
-  readonly minimapFill: string;
-  /** Border of the minimap's box. */
-  readonly minimapStroke: string;
-  /** Fill of the minimap's frame, the area the main view shows. */
-  readonly minimapFrameFill: string;
-  /** Border of the minimap's frame. */
-  readonly minimapFrameStroke: string;
+  /**
+   * The guide lines drawn between ports a dragged node levels with other nodes' ports. Unset:
+   * the selection colour, the one accent.
+   */
+  readonly alignmentGuideColor?: string;
+  /** Background of the minimap's box. Unset: the background colour (`minimapColors`). */
+  readonly minimapFill?: string;
+  /** Border of the minimap's box. Unset: the node border colour. */
+  readonly minimapStroke?: string;
+  /** Fill of the minimap's frame, the area the main view shows. Unset: a faint selection colour. */
+  readonly minimapFrameFill?: string;
+  /** Border of the minimap's frame. Unset: the selection colour. */
+  readonly minimapFrameStroke?: string;
+  /**
+   * Fill of the callout that answers at a port, with no border. Unset: the text colour laid
+   * over the background at 20%, one step off the canvas.
+   */
+  readonly calloutFill?: string;
+  /** Text of that callout. Unset: the text colour. */
+  readonly calloutTextColor?: string;
   readonly errorColor: string;
   readonly warningColor: string;
-  /** Keep line widths constant on screen regardless of zoom. */
-  readonly screenSpaceLines: boolean;
+  /**
+   * Widths and port radii follow the zoom, as the rest of the scene does (true, the default),
+   * down to half their size; false keeps them their size in CSS pixels at every zoom.
+   */
+  readonly scaleWithZoom: boolean;
   /** Zoom below which the level is `reduced`. */
   readonly lodReducedBelow: number;
   /** Zoom below which the level is `minimal`. */
@@ -95,8 +135,8 @@ export interface ThemeTokens extends StyleTokens, GroupStyleTokens {
   readonly lodHidePortsBelow: number;
   /** Corner radius of a group frame, world units. */
   readonly groupRadius: number;
-  /** Border of a group that a dragged node is about to join. */
-  readonly groupJoinColor: string;
+  /** Border of a group that a dragged node is about to join. Unset: the selection colour. */
+  readonly groupJoinColor?: string;
   /** Named group styles: a group's `style` key selects one; unknown keys use the default. */
   readonly groupStyles: Readonly<Record<string, Partial<GroupStyleTokens>>>;
   /** Overrides by node type, port type, or connection kind. */
@@ -129,45 +169,40 @@ export interface ThemeInput
   >;
 }
 
+/** The system font stack the defaults use. */
+const SYSTEM_FONTS =
+  'ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
+
 export const DEFAULT_THEME: ThemeTokens = deepFreeze({
-  nodeFill: "#2f3540",
-  nodeStroke: "#8a94a6",
+  nodeFill: "#2b3039",
+  nodeStroke: "#67707f",
+  nodeShadowColor: "rgba(0, 0, 0, 0.5)",
   nodeLineWidth: 1.5,
   nodeRadius: 6,
   textColor: "#e6e9ef",
-  font: "13px system-ui, sans-serif",
-  portFill: "#d8dde6",
-  portStroke: "#1e2024",
+  font: `13px ${SYSTEM_FONTS}`,
   portShape: "circle",
   portRadius: 4,
-  connectionColor: "#7fb0e0",
+  connectionColor: "#7a8396",
   connectionWidth: 2,
-  backgroundColor: "#1e2024",
+  backgroundColor: "#1c1f25",
   gridPattern: "lines",
-  gridMinorColor: "#272b32",
-  gridMajorColor: "#323843",
+  gridMinorColor: "#23272e",
+  gridMajorColor: "#2e333c",
   gridMarkColor: "#454c59",
   gridSpacing: 20,
   gridMajorEvery: 5,
-  selectionColor: "#ffb454",
+  selectionColor: "#4ea1f3",
   selectionWidth: 2,
-  alignmentGuideColor: "#3ea6ff",
-  minimapFill: "rgba(30, 32, 36, 0.9)",
-  minimapStroke: "#454c59",
-  minimapFrameFill: "rgba(62, 166, 255, 0.16)",
-  minimapFrameStroke: "#3ea6ff",
   errorColor: "#ef5350",
   warningColor: "#f2b84b",
-  screenSpaceLines: true,
+  scaleWithZoom: true,
   lodReducedBelow: 0.6,
   lodMinimalBelow: 0.25,
   lodOverviewBelow: 0.15,
   lodHidePortsBelow: 0.25,
-  groupFill: "rgba(138, 148, 166, 0.10)",
-  groupStroke: "#8a94a6",
-  groupTitleColor: "#c3c9d4",
-  groupRadius: 8,
-  groupJoinColor: "#7fd08a",
+  groupFill: "rgba(138, 148, 166, 0.08)",
+  groupRadius: 10,
   groupStyles: {},
   typeOverrides: {},
   entityOverrides: {},

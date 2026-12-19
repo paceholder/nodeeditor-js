@@ -352,7 +352,7 @@ Without a chooser the view SHALL never pick among policy alternatives. Releasing
 
 #### Scenario: Choice required not color-only
 - **WHEN** a connection target requires a choice during a gesture
-- **THEN** the target shows a glyph distinct from the compatible, incompatible and pending cues
+- **THEN** the target's callout says that there are several ways to connect, in words distinct from the compatible, incompatible and pending answers
 
 ### Requirement: Keyboard editing shortcuts
 The view SHALL provide keyboard commands to focus or reveal entities, change selection, move selected nodes, delete, undo and redo, copy, cut, paste and duplicate, rotate and mirror selected nodes, and open context actions. A keyboard connection chooser is not required. The default keymap SHALL bind copy, cut, paste and duplicate to the platform's primary modifier with C, X, V and D, rotation to R (clockwise) and Shift+R (counter-clockwise), and mirroring to M (horizontal) and Shift+M (vertical), and each shortcut SHALL run the same command as the API. The menu key and Shift+F10 SHALL open context actions by raising the context-menu event for the selection.
@@ -1004,7 +1004,7 @@ While the grab cue of a connection is shown, the view SHALL draw one solid point
 
 #### Scenario: Point follows the pointer
 - **WHEN** the pointer moves along a connection inside a grab zone
-- **THEN** the point stays on the wire nearest the pointer, the wire is solid up to it and faded between it and the port, with nothing unfaded left beside the port
+- **THEN** the point stays on the wire nearest the pointer, the wire is solid up to it and faded between it and the port, right up to the port's edge and over a selected wire's outline, with the port itself not dimmed
 
 #### Scenario: Taken from a distance
 - **WHEN** the pointer is 9 CSS pixels from a connection inside a grab zone
@@ -1054,3 +1054,45 @@ While a connect gesture runs, the provisional connection SHALL have no direction
 #### Scenario: Arrow appears on a target
 - **WHEN** the user draws a connection whose finished form would have an arrow at its head and moves the pointer from empty canvas onto a port that gives a plan
 - **THEN** the provisional line has no arrow over empty canvas and has the arrow at its head while the pointer is on that port
+
+### Requirement: Nearby ports answer while a wire is dragged
+While a connection is drawn, the view SHALL check the ports near the pointer against the local connection rules and SHALL show the result on them. The check SHALL:
+- cover only ports within 80 screen pixels of the pointer, and at most the nearest 32 of them;
+- reuse a port's result for the rest of the gesture.
+
+The ports SHALL show the result as follows:
+- ports that fail are faded;
+- the nearest passing port grows with closeness within 40 screen pixels, up to 1.8 times its size;
+- the wire's loose end turns from pointing back at the source towards that port's own direction by the same closeness, so the wire does not jump when its end reaches the port.
+
+The backend SHALL be asked only about the port under the pointer. While its answer is pending, the callout at that port SHALL say it is being checked. Nothing SHALL be drawn for ports where ports are hidden by the detail level.
+
+#### Scenario: Bounded work
+- **WHEN** a wire is dragged across a graph of 10,000 nodes
+- **THEN** each pointer move checks at most 32 ports, and a port checked once in the gesture is not checked again
+
+#### Scenario: Passing and failing ports
+- **WHEN** the pointer is 20 pixels from a compatible port and 50 pixels from an incompatible one
+- **THEN** the compatible port is drawn larger than its size, the wire's loose end has turned part way towards that port's direction, and the incompatible one is faded
+
+#### Scenario: Pending backend answer
+- **WHEN** the pointer is over a port whose backend answer has not arrived
+- **THEN** a callout at the port says "Checking…"
+
+### Requirement: The port under a dragged wire carries one answer
+The port a dragged wire's end is on SHALL answer with its growth, and, when it rejects the wire, with an outline in the error colour; anything more is said in the callout. It SHALL show no badge, icon, halo or ring, and no point at the wire's loose end.
+
+#### Scenario: Wire on an accepting port
+- **WHEN** the end of a dragged wire is on a port the rules accept
+- **THEN** that port is grown, with nothing around it, no callout and no point at the wire's end
+
+### Requirement: A port's pointer target is 24 pixels across
+A press, hover or drop SHALL find a port within 12 screen pixels of its anchor when its geometry chooses no other capture radius, unless a node drawn above the port's node covers the anchor.
+
+#### Scenario: Near miss
+- **WHEN** the user presses 10 screen pixels from a port's anchor on empty canvas
+- **THEN** the press starts a connection from that port
+
+#### Scenario: Beyond the target
+- **WHEN** the user presses 13 screen pixels from the anchor on empty canvas
+- **THEN** no connection starts

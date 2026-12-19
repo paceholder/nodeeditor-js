@@ -22,7 +22,7 @@ describe("A dragged wire end shows a point", () => {
     const view = mountView(makeHost(500, 300), {
       model,
       input: { platform: "other" },
-      theme: { portFill: "#ff00ff", portStroke: "#ff00ff" },
+      theme: { portFill: "#ff00ff" },
     });
     cleanup(() => view.dispose());
     await frames(3);

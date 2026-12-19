@@ -6,7 +6,8 @@
  * the side that the app's `sideOf` names; the ports it leaves out alternate between the
  * two sides of the layout (left and right, or top and bottom when vertical) in model order,
  * starting with the first, counting only those ports. The ports of a side keep model order:
- * on the left and right they occupy rows of `rowPitch` below the title bar, so stretching
+ * on the left and right they occupy rows of `rowPitch` below the title bar, the first row's
+ * centre `rowTop` below the bar, so stretching
  * the card never moves them relative to each other; on the top and bottom they spread
  * evenly along the edge. Painted bounds add `labelMargin` because core does no text
  * measurement; the hit shape is the body only. Nothing here reads a port's signature; only
@@ -43,6 +44,8 @@ export interface CardOptions {
   readonly layout?: CardLayout;
   readonly titleHeight?: number;
   readonly rowPitch?: number;
+  /** From the title bar to the centre of the first row; default 18. */
+  readonly rowTop?: number;
   readonly labelMargin?: number;
   readonly captureRadiusPx?: number;
   /** The app's rule for the side of each port; omitted, every port takes the default. */
@@ -55,6 +58,7 @@ export function createCardGeometry(options: CardOptions = {}): NodeGeometry {
   const layout = options.layout ?? "horizontal";
   const titleHeight = options.titleHeight ?? 28;
   const rowPitch = options.rowPitch ?? 24;
+  const rowTop = options.rowTop ?? 18;
   const labelMargin = options.labelMargin ?? 16;
   const radius = options.captureRadiusPx ?? DEFAULT_CAPTURE_RADIUS_PX;
   const [firstSide, secondSide] = sidesFor(layout);
@@ -62,7 +66,7 @@ export function createCardGeometry(options: CardOptions = {}): NodeGeometry {
   /** Position of the `i`-th of `count` ports on `side`. */
   const slot = (side: Side, body: Rect<"local">, i: number, count: number) => {
     if (side === "left" || side === "right") {
-      const y = body.y + titleHeight + rowPitch * (i + 0.5);
+      const y = body.y + titleHeight + rowTop + rowPitch * i;
       const x = pointOnSide(side, body, 0).x;
       return { x, y: Math.min(y, body.y + body.h) };
     }

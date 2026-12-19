@@ -151,7 +151,8 @@ describe("reconnect tool", () => {
     const evaluation = lastReconnect(h.log.previews)?.candidates[0]?.evaluation;
     expect(evaluation?.state).toBe("incompatible");
     expect(evaluation?.reason).toMatch(/cannot be joined/);
-    expect(h.log.cursors.at(-1)).toBe("not-allowed");
+    // The cursor does not change on a rejection: the port and its callout answer.
+    expect(h.log.cursors.at(-1)).toBe("crosshair");
     h.up({ x: 0, y: 10 });
     expect(h.log.commits).toEqual([]);
     expect(endsOf(h)).toEqual({ ends: ["aR", "bL"] });

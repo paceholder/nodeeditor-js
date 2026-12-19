@@ -380,6 +380,6 @@ describe("the page's design tokens in React", () => {
     );
     rendered.push(r);
     await frames();
-    expect(seen.view?.theme().backgroundColor).toBe("#1e2024");
+    expect(seen.view?.theme().backgroundColor).toBe("#1c1f25");
   });
 });

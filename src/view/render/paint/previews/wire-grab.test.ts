@@ -39,7 +39,12 @@ function cueAt(t: number): WireGrabCue {
 
 interface Seen {
   readonly arcs: { x: number; y: number; r: number }[];
-  readonly strokes: { color: unknown; dash: unknown; arcs: number }[];
+  readonly strokes: {
+    color: unknown;
+    dash: unknown;
+    arcs: number;
+    width: unknown;
+  }[];
   /** The points the faded part is traced through. */
   readonly traced: { x: number; y: number }[];
   readonly fills: unknown[];
@@ -66,6 +71,7 @@ function paint(cue: WireGrabCue | undefined, themed: ThemeTokens = theme) {
             color: t.strokeStyle,
             dash,
             arcs: seen.arcs.length,
+            width: t.lineWidth,
           });
       if (typeof k === "string" && !(k in t)) return () => undefined;
       return t[k as string];
@@ -93,24 +99,35 @@ describe("the grab point of a wire that can be pulled off", () => {
     for (const t of [0.05, 0.2]) {
       const seen = paint(cueAt(t));
       const where = pathPointAt(path, t);
-      expect(seen.arcs).toHaveLength(1);
-      expect(seen.arcs[0]?.x).toBeCloseTo(where.x, 6);
-      expect(seen.arcs[0]?.y).toBeCloseTo(where.y, 6);
-      expect(seen.arcs[0]?.r).toBe(theme.portRadius);
-      expect(seen.fills).toEqual([theme.portFill]);
-      expect(seen.strokes.at(-1)?.color).toBe(theme.portStroke);
+      // The port's cut-out first, then the point.
+      expect(seen.arcs).toHaveLength(2);
+      expect(seen.arcs[1]?.x).toBeCloseTo(where.x, 6);
+      expect(seen.arcs[1]?.y).toBeCloseTo(where.y, 6);
+      expect(seen.arcs[1]?.r).toBe(theme.portRadius);
+      // A solid disc of the port's colour (the node's border colour by default), no ring.
+      expect(seen.fills).toEqual([theme.portFill ?? theme.nodeStroke]);
     }
   });
 
-  it("the wire is faded from the port's edge to the point, leaving no stub at the port", () => {
+  it("the wire is faded right up to the port's edge, with the port itself cut out", () => {
     const seen = paint(cueAt(0.2));
     const where = pathPointAt(path, 0.2);
     const port = pathPointAt(path, 0);
+    // The cut-out is the port's disc; the faded stroke starts inside it, so no gap is left.
+    expect(seen.arcs[0]).toEqual({ x: port.x, y: port.y, r: theme.portRadius });
     const start = seen.traced[0];
     expect(
       Math.hypot((start?.x ?? 0) - port.x, (start?.y ?? 0) - port.y),
-    ).toBeCloseTo(theme.portRadius + 0.5, 1);
+    ).toBeLessThan(theme.portRadius);
     expect(seen.traced.at(-1)?.x).toBeCloseTo(where.x, 6);
+  });
+
+  it("the fade is wide enough to cover a selected wire's outline", () => {
+    const fade = paint(cueAt(0.2)).strokes[0];
+    expect(fade?.color).toBe(theme.backgroundColor);
+    expect(fade?.width).toBeGreaterThan(
+      theme.connectionWidth + 2 * theme.selectionWidth,
+    );
   });
 
   it("the point is solid when the theme draws wires dashed", () => {
@@ -120,7 +137,7 @@ describe("the grab point of a wire that can be pulled off", () => {
 
   it("the point is as wide as the wire at least", () => {
     const wide = paint(cueAt(0.2), { ...theme, connectionWidth: 6 });
-    expect(wide.arcs[0]?.r).toBe(6);
+    expect(wide.arcs.at(-1)?.r).toBe(6);
   });
 
   it("nothing is drawn when the cue is gone", () => {

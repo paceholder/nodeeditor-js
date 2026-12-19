@@ -8,6 +8,7 @@
  * the box's size, the theme or the model changes. It never builds scene data of its own and
  * keeps no viewport of its own; its pointer input only moves the main view's viewport.
  */
+
 import type { Rect, Viewport } from "../core/index.js";
 import {
   createMinimapBox,
@@ -24,6 +25,7 @@ import {
   EMPTY_VIEW_STATE,
   type ViewState,
 } from "./render/paint/scene-layer.js";
+import { minimapColors } from "./render/theme/resolve-style.js";
 import {
   mergeTheme,
   type ThemeInput,
@@ -99,9 +101,9 @@ export function createMinimap(env: MinimapEnv): Minimap {
   const visible = (): boolean => shown && placement !== "none";
 
   const colours = (): void => {
-    const theme = mergeTheme(env.theme(), patch);
-    box?.paintBox(theme.minimapFill, theme.minimapStroke);
-    box?.paintFrame(theme.minimapFrameFill, theme.minimapFrameStroke);
+    const c = minimapColors(mergeTheme(env.theme(), patch));
+    box?.paintBox(c.fill, c.stroke);
+    box?.paintFrame(c.frameFill, c.frameStroke);
   };
   /** The picture as it is now. */
   const layout = (): MinimapFit | undefined => {

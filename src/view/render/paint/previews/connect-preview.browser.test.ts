@@ -2,7 +2,6 @@
 import { describe, expect, it } from "vitest";
 import {
   DEFAULT_CAPTURE_RADIUS_PX as CAPTURE,
-  createBezierRouter,
   createGeometryScene,
   nodeId,
   portId,
@@ -18,31 +17,24 @@ import {
   makeHost,
   setDpr,
 } from "../../../browser-support.js";
-import { clientOf, mouse } from "../../../interact/input/input-test-support.js";
+import { clientOf } from "../../../interact/input/input-test-support.js";
 import type {
   CandidateState,
   ToolPreview,
 } from "../../../interact/tools/tool-types.js";
 import { mountView } from "../../../mount-view.js";
-import { createPaintFrame, setMatrix } from "../../primitives/frame.js";
+import { createPaintFrame } from "../../primitives/frame.js";
+import { createPainterRegistries } from "../../registries/painters.js";
 import { DEFAULT_THEME } from "../../theme/tokens.js";
-import { paintConnectPreview } from "./connect-preview-painter.js";
+import { paintPortAnswers } from "./port-answers.js";
 
 const cleanup = cleanupScope();
-const STATES: readonly CandidateState[] = [
-  "compatible",
-  "incompatible",
-  "occupied",
-  "unavailable",
-  "pending",
-  "choice",
-];
-
-function pixels(
+/** What the answer of port b's left port in `state` paints: its pixels and its words. */
+function answer(
   state: CandidateState,
-  occupiedMark: boolean,
+  reason: string | undefined = undefined,
   theme: typeof DEFAULT_THEME = DEFAULT_THEME,
-): Uint8ClampedArray {
+): { data: Uint8ClampedArray; words: string[] } {
   const model = buildModel([
     twoPortNode("a", 40, 50),
     twoPortNode("b", 160, 50),
@@ -54,6 +46,12 @@ function pixels(
   canvas.height = 100;
   const ctx = canvas.getContext("2d");
   if (!ctx) throw new Error("no 2d context");
+  const words: string[] = [];
+  const fillText = ctx.fillText.bind(ctx);
+  ctx.fillText = (text: string, x: number, y: number) => {
+    words.push(text);
+    fillText(text, x, y);
+  };
   const viewport: Viewport = { zoom: 1, panX: 0, panY: 0 };
   const frame = createPaintFrame(
     { width: 220, height: 100, dpr: 1 },
@@ -69,101 +67,55 @@ function pixels(
     candidates: [
       {
         endpoint: target,
-        evaluation: { state, occupiedMark, reason: undefined, code: undefined },
+        evaluation: { state, occupiedMark: false, reason, code: undefined },
       },
     ],
   };
-  setMatrix(ctx, frame.worldToDevice);
   if (preview.kind === "connect")
-    paintConnectPreview(ctx, scene, createBezierRouter(), frame, preview);
-  return ctx.getImageData(0, 0, 220, 100).data;
+    paintPortAnswers(
+      ctx,
+      { reader: model.reader, scene, painters: createPainterRegistries() },
+      frame,
+      preview,
+    );
+  return { data: ctx.getImageData(0, 0, 220, 100).data, words };
 }
-
-const differs = (a: Uint8ClampedArray, b: Uint8ClampedArray): boolean =>
-  a.some((v, i) => v !== b[i]);
 
 describe("connect preview", () => {
-  it("each candidate state paints a distinct glyph", () => {
-    const painted = STATES.map((s) => pixels(s, false));
-    for (let i = 0; i < painted.length; i++) {
-      expect(
-        painted[i]?.some((v) => v !== 0),
-        STATES[i],
-      ).toBe(true);
-      for (let j = i + 1; j < painted.length; j++) {
-        const a = painted[i];
-        const b = painted[j];
-        expect(a && b && differs(a, b), `${STATES[i]} vs ${STATES[j]}`).toBe(
-          true,
-        );
-      }
-    }
-    // The occupied mark adds to a compatible glyph without changing the state's shape.
-    const plain = painted[0];
-    const marked = pixels("compatible", true);
-    expect(plain && differs(plain, marked)).toBe(true);
+  it("a rejected port is outlined in the error colour and its reason is put in words, with no icon", () => {
+    const theme = { ...DEFAULT_THEME, errorColor: "#ff0000" };
+    const { data, words } = answer("incompatible", "Types differ", theme);
+    expect(words).toEqual(["Can’t connect", "Types differ"]);
+    // b (40 wide, centred at 160) has its left port at (140, 50): the outline crosses the
+    // column above it.
+    const red = [...Array(14).keys()].some((d) => {
+      const i = ((50 - 4 - d) * 220 + 140) * 4;
+      // Smoothed at its edges: mostly red.
+      return (data[i] ?? 0) > 150 && (data[i + 1] ?? 255) < 60;
+    });
+    expect(red).toBe(true);
   });
 
-  it("Choice required not color-only: its glyph differs from compatible, incompatible and pending", () => {
-    // Choice shares the compatible color, so only its shape tells them apart.
-    const choice = pixels("choice", false);
-    for (const other of ["compatible", "incompatible", "pending"] as const) {
-      expect(differs(choice, pixels(other, false)), other).toBe(true);
-    }
+  it("a pending answer and a needed choice are said in words, not by colour; an accepted port gets neither words nor marks", () => {
+    expect(answer("pending").words).toEqual(["Checking…"]);
+    expect(answer("choice").words).toEqual(["Several ways to connect"]);
+    const accepted = answer("compatible");
+    expect(accepted.words).toEqual([]);
+    expect(accepted.data.some((v) => v !== 0)).toBe(false);
   });
 
-  it("pending is distinct from compatible, incompatible and choice-required in shape, not only in color", () => {
-    // One color for every state: whatever differs is the glyph.
-    const mono = {
-      ...DEFAULT_THEME,
-      connectionColor: "#336699",
-      error: "#336699",
-      warning: "#336699",
-      textColor: "#336699",
-    };
-    const pending = pixels("pending", false, mono);
-    expect(pending.some((v) => v !== 0)).toBe(true);
-    for (const other of ["compatible", "incompatible", "choice"] as const) {
-      expect(differs(pending, pixels(other, false, mono)), other).toBe(true);
-    }
-  });
-
-  it("states differ in shape, not only in color", () => {
-    // Occupied and unavailable share the warning color: only the glyph shape differs.
-    const occupied = pixels("occupied", false);
-    const unavailable = pixels("unavailable", false);
-    expect(differs(occupied, unavailable)).toBe(true);
+  it("only a rejection outlines the port", () => {
+    const theme = { ...DEFAULT_THEME, errorColor: "#ff0000" };
+    const hasRed = (d: Uint8ClampedArray) =>
+      d.some(
+        (v, i) => i % 4 === 0 && v === 255 && d[i + 1] === 0 && d[i + 2] === 0,
+      );
+    expect(hasRed(answer("occupied", "Port is full", theme).data)).toBe(true);
+    expect(hasRed(answer("unavailable", "Locked", theme).data)).toBe(true);
+    expect(hasRed(answer("pending", undefined, theme).data)).toBe(false);
+    expect(hasRed(answer("choice", undefined, theme).data)).toBe(false);
   });
 });
-
-/** Radius (CSS px) of the capture ring around bL, measured on the interaction canvas. */
-function ringRadius(
-  canvas: HTMLCanvasElement,
-  cx: number,
-  cy: number,
-  dpr: number,
-): number {
-  const ctx = canvas.getContext("2d");
-  if (!ctx) throw new Error("no 2d context");
-  const hits: number[] = [];
-  // The column through the port center: no wire or badge crosses it away from the center.
-  for (let dy = -30; dy <= 30; dy += 0.25) {
-    if (Math.abs(dy) < 6) continue;
-    const d = ctx.getImageData(
-      Math.round(cx * dpr),
-      Math.round((cy + dy) * dpr),
-      1,
-      1,
-    ).data;
-    if ((d[3] ?? 0) > 60) hits.push(dy);
-  }
-  const up = hits.filter((d) => d < 0);
-  const down = hits.filter((d) => d > 0);
-  if (up.length === 0 || down.length === 0) return Number.NaN;
-  const top = up.reduce((a, b) => a + b) / up.length;
-  const bottom = down.reduce((a, b) => a + b) / down.length;
-  return (bottom - top) / 2;
-}
 
 describe("connect preview: capture radius", () => {
   const cases = [0.5, 1, 4].flatMap((zoom) =>
@@ -191,29 +143,11 @@ describe("connect preview: capture radius", () => {
       await frames(3);
       expect(view.metrics().dpr).toBe(dpr);
       const port = clientOf(view, 140, 100);
-      const rect = host.getBoundingClientRect();
-      const cx = port.x - rect.left;
-      const cy = port.y - rect.top;
-
       // Picking: just inside the radius captures the port, just outside does not, at every zoom.
       const kinds = (dy: number) =>
         view.pick(port.x, port.y + dy).map((h) => h.kind);
       expect(kinds(-(CAPTURE - 1))).toContain("port");
       expect(kinds(-(CAPTURE + 2))).not.toContain("port");
-
-      // Painting: a drag toward the port shows the ring at the same 10 px.
-      const pointer = mouse(view);
-      pointer.down(100, 100);
-      pointer.move(120, 100);
-      const at = clientOf(view, 140, 100);
-      // Hover just inside the capture radius, above the port.
-      const world = (at.y - (CAPTURE - 1) - port.y) / zoom;
-      pointer.move(140, 100 + world);
-      await frames(3);
-      const radius = ringRadius(view.canvases.interaction, cx, cy, dpr);
-      expect(radius).toBeGreaterThan(CAPTURE - 1);
-      expect(radius).toBeLessThan(CAPTURE + 1.5);
-      pointer.up(140, 100 + world);
     });
   }
 });

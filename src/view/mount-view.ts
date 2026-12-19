@@ -221,10 +221,13 @@ export function mountView(
   ];
 
   let hovered: string | undefined;
+  // The port under the pointer; its node is `hovered`.
+  let hoveredPort: string | undefined;
   // What an external authority has not confirmed, when the model reports it.
   const viewState: ViewState = {
     isSelected: (id) => selection.isSelected(id) || baseState.isSelected(id),
-    isHovered: (id) => id === hovered || baseState.isHovered(id),
+    isHovered: (id) =>
+      id === hovered || id === hoveredPort || baseState.isHovered(id),
     isHidden: (id) => hidden.has(id) || baseState.isHidden?.(id) === true,
     isBlocked: (id) => blocked.has(id) || baseState.isBlocked?.(id) === true,
     ...mergePendingState(pendingStateOf(options.model), baseState),
@@ -446,12 +449,15 @@ export function mountView(
         : undefined,
     attachOverlay: overlay.attach,
     theme: themeCtl.current,
-    setHovered(id) {
-      if (id === hovered) return;
+    setHovered(id, port) {
+      if (id === hovered && port === hoveredPort) return;
       const left = hovered;
+      const portChanged = port !== hoveredPort;
       hovered = id;
-      // Only a painter that draws hover needs the scene repainted.
-      if (paintsHover(left) || paintsHover(id)) markDirty("scene");
+      hoveredPort = port;
+      // A hovered port grows; otherwise only a painter that draws hover needs the scene.
+      if (portChanged || paintsHover(left) || paintsHover(id))
+        markDirty("scene");
     },
     input: options.input ?? {},
     routeEditors,

@@ -201,8 +201,9 @@ describe("group title is shown and editable in the browser", () => {
     expect(field.selectionEnd).toBe(5);
     const rect = field.getBoundingClientRect();
     const origin = view.element.getBoundingClientRect();
-    // Over the title on the top edge: the title's gap starts 4 px before its text.
-    expect(rect.left - origin.left).toBeCloseTo(74, 0);
+    // Over the title on the top edge: past the corner radius (10), the title's gap starts
+    // 4 px before its text.
+    expect(rect.left - origin.left).toBeCloseTo(76, 0);
     expect(rect.top - origin.top).toBeCloseTo(64, 0);
     // No frame of its own: focus shows as the caret and the selected text.
     const look = getComputedStyle(field);

@@ -175,7 +175,7 @@ describe("group frame painter", () => {
       "yellow",
       DEFAULT_THEME.groupFill,
     ]);
-    expect(inputs[0]?.style.groupStroke).toBe(DEFAULT_THEME.groupStroke);
+    expect(inputs[0]?.style.groupStroke).toBe(DEFAULT_THEME.nodeStroke);
     expect(faults).toEqual([]);
   });
 
@@ -266,7 +266,7 @@ describe("default group frame painter: states differ by more than color", () => 
     const idle = paint({});
     const joining = paint({ joinTarget: true });
     expect(count(joining, "roundRect")).toBe(count(idle, "roundRect") + 1);
-    expect(joining).toContain(`strokeStyle=${DEFAULT_THEME.groupJoinColor}`);
+    expect(joining).toContain(`strokeStyle=${DEFAULT_THEME.selectionColor}`);
   });
 
   it("a locked group draws a closed, filled padlock and an unlocked one an open shackle", () => {

@@ -2,7 +2,7 @@
  * The theme tokens an app can set from CSS. Each scalar token has one CSS custom property,
  * its key in kebab-case after the prefix: `nodeFill` is `--nodeeditor-node-fill`. The kind says how
  * the property's text becomes a value. Tokens that tune behaviour rather than looks (the
- * detail-level thresholds, `screenSpaceLines`) and the override tables stay in code.
+ * detail-level thresholds, `scaleWithZoom`) and the override tables stay in code.
  */
 import type { GridPattern, PortShape, ThemeInput } from "./tokens.js";
 
@@ -58,13 +58,18 @@ export const CSS_TOKENS: readonly TokenSpec[] = [
   spec("gridMajorEvery", "number", { min: 1, whole: true }),
   spec("nodeFill", "color"),
   spec("nodeStroke", "color"),
+  spec("nodeHoverStroke", "color"),
+  spec("nodeShadowColor", "color"),
+  spec("nodeHeaderFill", "color"),
+  spec("nodeDividerColor", "color"),
   spec("nodeLineWidth", "number", size),
   spec("nodeRadius", "number", size),
   spec("textColor", "color"),
+  spec("secondaryTextColor", "color"),
   spec("iconTint", "color"),
   spec("font", "font"),
+  spec("secondaryFont", "font"),
   spec("portFill", "color"),
-  spec("portStroke", "color"),
   spec("portShape", "portShape"),
   spec("portRadius", "number", size),
   spec("connectionColor", "color"),
@@ -77,6 +82,8 @@ export const CSS_TOKENS: readonly TokenSpec[] = [
   spec("minimapStroke", "color"),
   spec("minimapFrameFill", "color"),
   spec("minimapFrameStroke", "color"),
+  spec("calloutFill", "color"),
+  spec("calloutTextColor", "color"),
   spec("errorColor", "color"),
   spec("warningColor", "color"),
   spec("groupFill", "color"),
@@ -88,7 +95,7 @@ export const CSS_TOKENS: readonly TokenSpec[] = [
 
 /** Scalar tokens that CSS does not set: they tune behaviour, not looks. */
 export const CODE_ONLY_TOKENS: readonly ScalarKey[] = [
-  "screenSpaceLines",
+  "scaleWithZoom",
   "lodReducedBelow",
   "lodMinimalBelow",
   "lodOverviewBelow",

@@ -110,31 +110,36 @@ The `marquee` tool option fixes one mode for every drag: `"direction"` (default)
 
 ## 4. Connecting ports
 
-This section answers how a drag from a port becomes a connection, and what the badges on
-candidate ports mean.
+This section answers how a drag from a port becomes a connection, and how a port shows the
+policy's answer.
 
 The connect tool arms on a press on a port and starts after the drag threshold. A dashed
 provisional wire follows the pointer. Ports inside their capture radius (a CSS-pixel
 distance, so it looks the same at every zoom and pixel ratio) are *candidates*. Each is
-asked to the connection policy, and the answer is drawn next to the port with its own
-glyph, so the state never depends on color alone:
+asked to the connection policy. The port answers through its own look, with no icons beside
+it, and anything that needs words is said in one callout pointing at the port, so the state
+never depends on colour alone:
 
-| State | Glyph | Meaning |
-| ----- | ----- | ------- |
-| compatible | check | The policy accepts. A small dot on the badge marks a port that already has connections its limit still allows. |
-| incompatible | cross | The policy rejects (type, the app's `compatible` rule, self-loop, duplicate...), or the connection validator refused (for example with `backend-rejected`, a backend's own reason). The reason is printed beside the hovered port. |
-| occupied | ring | The port's attachment limit is used up. |
-| unavailable | padlock | A capability denies connecting. |
-| pending | hourglass | The policy has not decided yet: the connection validator has not answered (section 4c). |
-| choice | fork | The policy offers several alternatives (for example two connection kinds); the app's chooser picks one (section 4b). |
+| State | On the port | In the callout | Meaning |
+| ----- | ----------- | -------------- | ------- |
+| compatible | grows | nothing | The policy accepts. |
+| incompatible | red outline | "Can't connect" and the reason | The policy rejects (type, the app's `compatible` rule, self-loop, duplicate...), or the connection validator refused (for example with `backend-rejected`, a backend's own reason). |
+| occupied | red outline | "Can't connect" and the reason | The port's attachment limit is used up. |
+| unavailable | red outline | "Can't connect" and the reason | A capability denies connecting. |
+| pending | grows | "Checking…" | The policy has not decided yet: the connection validator has not answered (section 4c). |
+| choice | grows | "Several ways to connect" | The policy offers several alternatives (for example two connection kinds); the app's chooser picks one (section 4b). |
+
+Before the end reaches a port, the ports within 80 screen pixels already answer: those the
+policy refuses fade, and the nearest accepting one grows within 40 pixels while the wire's
+loose end turns towards it.
 
 The wire snaps to the nearest candidate that is compatible, a choice, or (when a
 connection validator is installed) pending, by screen distance, ties by pick order.
 Releasing on a compatible port submits exactly one `connect` command; the planner checks it
 again at submission. Releasing anywhere else, pressing Escape, losing the pointer or
 removing the source port cancels the gesture and submits nothing, so no dangling
-connection can exist. The cursor turns to `not-allowed` while the nearest candidate is
-refused or undecided.
+connection can exist. The cursor stays a crosshair for the whole gesture; the port and the
+callout carry the answer.
 
 Policy answers are cached per candidate for the current model revision, so moving the
 pointer over a dense cluster of ports does not re-run the policy.
@@ -158,15 +163,15 @@ sequenceDiagram
   C->>P: plan connect, dry run (cached per revision)
   P-->>C: outcome
   C-->>T: candidate states
-  T->>H: preview (dashed wire, badges), cursor
+  T->>H: preview (dashed wire, port answers)
   alt accept
-    Note over H: check, the wire snaps to the port
+    Note over H: the port grows, the wire snaps to it
   else reject
-    Note over H: red cross (ring if full, padlock if denied), reason beside it
+    Note over H: red outline, callout "Can't connect" and the reason
   else choice required
-    Note over H: fork glyph, the wire snaps to the port
+    Note over H: the wire snaps, callout "Several ways to connect"
   else pending
-    Note over H: hourglass, the policy's reason
+    Note over H: the wire snaps, callout "Checking…"
   end
   U->>T: release
   alt a compatible port within the capture radius
@@ -244,8 +249,8 @@ ignored. A declined, failing or unknown answer also commits nothing. Blur does n
 cancel, because the picker may take focus. There is no timeout; an app that wants one
 combines `AbortSignal.timeout` with the signal and resolves `undefined`.
 
-**Without a chooser** a choice is never picked silently. The target shows the fork glyph,
-and releasing there commits nothing. A port the policy accepts directly connects as
+**Without a chooser** a choice is never picked silently. Its callout says "Several ways to
+connect", and releasing there commits nothing. A port the policy accepts directly connects as
 always, chooser or not.
 
 ```mermaid
@@ -294,7 +299,7 @@ With a connection validator (`connectionValidator`, the app's own asynchronous c
 a target whose answer is unknown is `pending`. The connect tool asks the validator once
 per pair through a `request-verdict` effect
 (the mount layer calls the model's verdict service; tools stay pure), and a `verdict` input
-re-reads the target whenever any answer settles, so the badge changes with no pointer move.
+re-reads the target whenever any answer settles, so the port's answer changes with no pointer move.
 
 A release on a pending target moves the tool to `awaiting`: no pointer is down (the router
 reports none, hover resumes, capture is released), the preview stays at the release point,

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { colourToSrgb } from "./colour.js";
+import { colourToSrgb, fadeColour, mixColour, readableOn } from "./colour.js";
 
 /** The channels of `#rrggbb`, to compare within a tolerance. */
 const channels = (c: string | undefined): number[] =>
@@ -77,5 +77,24 @@ describe("converting a computed colour to sRGB", () => {
     ]) {
       expect(colourToSrgb(bad), bad).toBeUndefined();
     }
+  });
+});
+
+describe("Colours are mixed and read without touching a canvas", () => {
+  it("laying a colour over another at a strength gives the colour painting it partly transparent would", () => {
+    expect(mixColour("#ffffff", "#000000", 0.5)).toBe("#808080");
+    expect(mixColour("#ff0000", "#0000ff", 0)).toBe("#0000ff");
+    expect(fadeColour("#ff0000", 0.25)).toBe("rgba(255, 0, 0, 0.25)");
+  });
+
+  it("a colour it does not understand is mixed by CSS color-mix instead", () => {
+    expect(mixColour("rebeccapurple", "#000000", 0.3)).toBe(
+      "color-mix(in srgb, rebeccapurple 30%, #000000)",
+    );
+  });
+
+  it("text on a colour is black or white, whichever contrasts more", () => {
+    expect(readableOn("#ffeb3b")).toBe("#000000");
+    expect(readableOn("#1a237e")).toBe("#ffffff");
   });
 });

@@ -69,12 +69,13 @@ describe("A dragged wire end shows a point", () => {
     expect(fills).toContainEqual({
       x: 100,
       y: 80,
-      fill: DEFAULT_THEME.portFill,
+      // The port colour, which is the node's border colour by default.
+      fill: DEFAULT_THEME.nodeStroke,
     });
   });
 
-  it("on a target port the point sits on that port", () => {
-    const { fills, anchor } = arcsFilled({ x: 118, y: 52 }, true);
-    expect(fills).toContainEqual({ ...anchor, fill: DEFAULT_THEME.portFill });
+  it("on a target port no point is drawn: the port itself answers", () => {
+    const { fills } = arcsFilled({ x: 118, y: 52 }, true);
+    expect(fills).toEqual([]);
   });
 });

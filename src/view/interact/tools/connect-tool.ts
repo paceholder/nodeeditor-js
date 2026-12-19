@@ -13,13 +13,16 @@
 import { type Endpoint, type Point, rejectionOf } from "../../../core/index.js";
 import { deepFreeze } from "../../platform/deep-freeze.js";
 import { nodeKey, type SelectionChange } from "../selection/selection-model.js";
-import { connectPreview, startPortAt } from "./connect-candidates.js";
+import {
+  connectPreview,
+  type Evaluate,
+  startPortAt,
+} from "./connect-candidates.js";
+import { nearbyPorts } from "./connect-nearby.js";
 import { distancePx, dragThreshold } from "./thresholds.js";
 import type {
   CancelReason,
-  ConnectCandidate,
   ConnectionEvaluation,
-  CursorKind,
   PointerType,
   Tool,
   ToolContext,
@@ -66,19 +69,6 @@ const END: readonly ToolEffect[] = [
   { type: "cursor", cursor: "default" },
 ];
 
-/** The cursor a connect or reconnect preview asks for: by the nearest candidate's state. */
-export function cursorFor(preview: {
-  readonly candidates: readonly ConnectCandidate[];
-}): CursorKind {
-  const state = preview.candidates[0]?.evaluation.state;
-  return state === undefined ||
-    state === "compatible" ||
-    state === "choice" ||
-    state === "pending"
-    ? "crosshair"
-    : "not-allowed";
-}
-
 export const pairKey = (source: Endpoint, target: Endpoint): string =>
   `${source.port}>${target.port}`;
 
@@ -89,7 +79,9 @@ function follow(
   asked: string | undefined,
   ctx: ToolContext,
 ): Transition<ConnectState> {
-  const preview = connectPreview(source, at, ctx);
+  const evaluate: Evaluate = (t) => ctx.evaluateConnection(source, t);
+  const base = connectPreview(source, at, ctx, evaluate);
+  const preview = { ...base, nearby: nearbyPorts(source, at, ctx, evaluate) };
   const target = preview.target;
   const pending =
     target &&
@@ -110,7 +102,9 @@ function follow(
     },
     effects: [
       { type: "preview", preview },
-      { type: "cursor", cursor: cursorFor(preview) },
+      // One cursor for the whole drag: the port and its callout give the answer, not the
+      // cursor (a platform "not allowed" cursor would repeat the callout's message).
+      { type: "cursor", cursor: "crosshair" },
       ...ask,
     ],
   };

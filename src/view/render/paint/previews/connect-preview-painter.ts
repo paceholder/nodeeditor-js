@@ -1,39 +1,26 @@
 /**
- * Connect preview painter (D7): the provisional path, a capture
- * ring and a state glyph on every candidate port, and the policy's reason next to the
- * hovered candidate. Ring and glyph sizes are CSS pixels, so the capture radius looks the
- * same at every zoom and device pixel ratio. Context starts in world space.
+ * Connect preview painter: the provisional path, dashed, in the colour of the connection's
+ * kind once it is known, and the port-shaped point at its loose end while that end is off a
+ * port. What the ports answer is drawn by `port-answers.ts`. Context starts in world space.
  */
 import {
   type ConnectionRouter,
-  DEFAULT_CAPTURE_RADIUS_PX,
-  type Endpoint,
   exitFrame,
   type GeometryScene,
   type GroupId,
   type PathGeometry,
-  type Point,
   type RouteEnd,
   rectContainsPoint,
   type WorldAnchor,
-  worldToViewport,
 } from "../../../../core/index.js";
-import type { PaintFrame } from "../../primitives/frame.js";
-import { setMatrix } from "../../primitives/frame.js";
+import { type PaintFrame, sizeUnit } from "../../primitives/frame.js";
 import { tracePath } from "../../primitives/trace-path.js";
 import { resolveStyle } from "../../theme/resolve-style.js";
-import { colorOf, drawGlyph, GLYPH_RADIUS_PX } from "./connect-glyphs.js";
+import { closenessAt, endpointAnchor } from "./port-answers.js";
 import { paintPortPoint } from "./port-point.js";
 import type { ToolPreview } from "./preview-types.js";
 
 type ConnectPreview = Extract<ToolPreview, { kind: "connect" }>;
-
-function anchorOf(
-  scene: Pick<GeometryScene, "node">,
-  e: Endpoint,
-): WorldAnchor | undefined {
-  return scene.node(e.node)?.anchors.find((a) => a.portId === e.port);
-}
 
 /**
  * The provisional path, routed with the default router: the connection's kind is
@@ -85,7 +72,7 @@ function pathTo(
   const dx = source.position.x - pointer.x;
   const dy = source.position.y - pointer.y;
   const len = Math.hypot(dx, dy) || 1;
-  const normal = { x: dx / len, y: dy / len };
+  const normal = approachNormal(scene, preview, { x: dx / len, y: dy / len });
   return router.route({
     first,
     second: { position: pointer, normal, body: undefined },
@@ -93,30 +80,29 @@ function pathTo(
   }).path;
 }
 
-/** Text next to the glyph: on the side the port faces. */
-function drawReason(
-  ctx: CanvasRenderingContext2D,
-  text: string,
-  color: string,
-  frame: PaintFrame,
-  normal: Point<"world">,
-): void {
-  ctx.font = "12px system-ui, sans-serif";
-  ctx.textBaseline = "middle";
-  const padding = 5;
-  const width = ctx.measureText(text).width + 2 * padding;
-  const side = normal.x < 0 ? -1 : 1;
-  const x0 = side > 0 ? GLYPH_RADIUS_PX + 4 : -GLYPH_RADIUS_PX - 4 - width;
-  ctx.fillStyle = frame.theme.backgroundColor;
-  ctx.globalAlpha = 0.92;
-  ctx.fillRect(x0, -9, width, 18);
-  ctx.globalAlpha = 1;
-  ctx.lineWidth = 1;
-  ctx.strokeStyle = color;
-  ctx.strokeRect(x0, -9, width, 18);
-  ctx.fillStyle = frame.theme.textColor;
-  ctx.textAlign = "left";
-  ctx.fillText(text, x0 + padding, 0.5);
+/**
+ * The direction the loose end leaves in: back towards the source, turned towards the nearest
+ * port that would take the wire as the pointer comes near it, by the same closeness that grows
+ * that port. On the port it is the port's own direction, so the wire does not jump when the
+ * end snaps to it.
+ */
+function approachNormal(
+  scene: Pick<GeometryScene, "node">,
+  preview: ConnectPreview,
+  back: { readonly x: number; readonly y: number },
+): { readonly x: number; readonly y: number } {
+  const near = preview.nearby?.find((p) => p.passes);
+  if (!near) return back;
+  const anchor = scene
+    .node(near.endpoint.node)
+    ?.anchors.find((a) => a.portId === near.endpoint.port);
+  if (!anchor) return back;
+  const w = closenessAt(near.distancePx);
+  const x = back.x + (anchor.normal.x - back.x) * w;
+  const y = back.y + (anchor.normal.y - back.y) * w;
+  const len = Math.hypot(x, y);
+  // Opposite directions halfway cancel out: keep the port's own direction there.
+  return len < 1e-6 ? anchor.normal : { x: x / len, y: y / len };
 }
 
 /** The kind the connection policy plans for the port under the pointer, if any. */
@@ -156,10 +142,13 @@ export function paintConnectPreview(
   moved?: MovedConnection,
 ): PathGeometry | undefined {
   const { theme, viewport } = frame;
-  const unit = 1 / viewport.zoom;
-  const source = anchorOf(scene, preview.source);
+  // The wire being drawn follows the zoom like a stored one, dashes included.
+  const unit = sizeUnit(theme, viewport.zoom);
+  const source = endpointAnchor(scene, preview.source);
   if (!source) return undefined;
-  const end = preview.target ? anchorOf(scene, preview.target) : undefined;
+  const end = preview.target
+    ? endpointAnchor(scene, preview.target)
+    : undefined;
 
   const path = pathTo(router, scene, preview, source, end);
   ctx.lineCap = "round";
@@ -171,47 +160,18 @@ export function paintConnectPreview(
   tracePath(ctx, path);
   ctx.stroke();
   ctx.setLineDash([]);
-  // The loose end: the point the grab cue draws, at the pointer or on the target port.
-  paintPortPoint(
-    ctx,
-    path.p1,
-    resolveStyle(theme, {
-      type: plannedKind(preview) ?? moved?.kind ?? "",
-      id: moved?.id ?? "",
-    }),
-    theme.screenSpaceLines ? unit : 1,
-  );
-
-  setMatrix(ctx, frame.viewportToDevice);
-  preview.candidates.forEach((c, i) => {
-    const a = anchorOf(scene, c.endpoint);
-    if (!a) return;
-    const { state, occupiedMark, reason } = c.evaluation;
-    const color = colorOf(state, theme);
-    const at = worldToViewport(viewport, a.position);
-    ctx.save();
-    ctx.translate(at.x, at.y);
-    // Capture ring: the pick radius in CSS pixels.
-    ctx.beginPath();
-    ctx.arc(
-      0,
-      0,
-      a.captureRadiusPx || DEFAULT_CAPTURE_RADIUS_PX,
-      0,
-      Math.PI * 2,
+  // The loose end: the point the grab cue draws, while it is not on a port. On a port the
+  // port itself answers (see `port-answers.ts`), so nothing stacks on it.
+  if (!end)
+    paintPortPoint(
+      ctx,
+      path.p1,
+      resolveStyle(theme, {
+        type: plannedKind(preview) ?? moved?.kind ?? "",
+        id: moved?.id ?? "",
+      }),
+      unit,
     );
-    ctx.globalAlpha = i === 0 ? 0.9 : 0.4;
-    ctx.lineWidth = 1;
-    ctx.strokeStyle = color;
-    ctx.stroke();
-    ctx.globalAlpha = 1;
-    // The badge sits outside the node, on the port's outward side.
-    const off =
-      (a.captureRadiusPx || DEFAULT_CAPTURE_RADIUS_PX) + GLYPH_RADIUS_PX - 2;
-    ctx.translate(a.normal.x * off, a.normal.y * off);
-    drawGlyph(ctx, state, color, theme.backgroundColor, occupiedMark);
-    if (i === 0 && reason) drawReason(ctx, reason, color, frame, a.normal);
-    ctx.restore();
-  });
+
   return path;
 }

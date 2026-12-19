@@ -42,6 +42,7 @@ export type {
   CandidateState,
   ConnectCandidate,
   ConnectionEvaluation,
+  NearbyPort,
   ToolPreview,
 } from "../../render/paint/previews/preview-types.js";
 
@@ -172,7 +173,6 @@ export type CursorKind =
   | "grabbing"
   | "move"
   | "crosshair"
-  | "not-allowed"
   /** Over or dragging a route handle. */
   | "ew-resize"
   | "ns-resize"

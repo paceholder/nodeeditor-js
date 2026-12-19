@@ -126,6 +126,14 @@ function hex(text: string): { rgb: Rgb; alpha: number } | undefined {
 }
 
 export function colourToSrgb(text: string): string | undefined {
+  const c = parseColour(text);
+  return c ? format(c.rgb, c.alpha) : undefined;
+}
+
+/** A colour as sRGB components from 0 to 1 and an alpha, or undefined when not understood. */
+function parseColour(text: string): { rgb: Rgb; alpha: number } | undefined {
+  if (text.trim().toLowerCase() === "transparent")
+    return { rgb: [0, 0, 0], alpha: 0 };
   let rgb: Rgb | undefined;
   let alpha = 1;
   const fromHex = hex(text);
@@ -216,6 +224,10 @@ export function colourToSrgb(text: string): string | undefined {
     }
   }
   if (!rgb || rgb.some((v) => !Number.isFinite(v))) return undefined;
+  return { rgb, alpha };
+}
+
+function format(rgb: Rgb, alpha: number): string {
   const [r, g, b] = rgb.map((v) =>
     Math.round(Math.min(1, Math.max(0, v)) * 255),
   ) as [number, number, number];
@@ -223,4 +235,41 @@ export function colourToSrgb(text: string): string | undefined {
     return `#${[r, g, b].map((v) => v.toString(16).padStart(2, "0")).join("")}`;
   }
   return `rgba(${r}, ${g}, ${b}, ${Math.round(alpha * 1000) / 1000})`;
+}
+
+/**
+ * `top` laid over `base` at `strength` (0 to 1), as painting it partly transparent would look:
+ * one colour, so a painter needs no second pass. Colours this module does not understand (a
+ * named colour other than `transparent`) give a CSS `color-mix`, which a canvas also accepts.
+ */
+export function mixColour(top: string, base: string, strength: number): string {
+  const t = parseColour(top);
+  const b = parseColour(base);
+  if (!t || !b)
+    return `color-mix(in srgb, ${top} ${Math.round(strength * 100)}%, ${base})`;
+  const over = t.alpha * strength;
+  const alpha = over + b.alpha * (1 - over);
+  if (alpha <= 0) return format([0, 0, 0], 0);
+  const rgb = t.rgb.map(
+    (v, i) => (v * over + (b.rgb[i] ?? 0) * b.alpha * (1 - over)) / alpha,
+  ) as unknown as Rgb;
+  return format(rgb, alpha);
+}
+
+/** `colour` at `strength` of its own opacity, to be laid over whatever is behind it. */
+export function fadeColour(colour: string, strength: number): string {
+  return mixColour(colour, "transparent", strength);
+}
+
+/**
+ * Black or white, whichever reads better on `colour` (by WCAG contrast); white when the colour
+ * is not understood.
+ */
+export function readableOn(colour: string): string {
+  const c = parseColour(colour);
+  if (!c) return "#ffffff";
+  const [r, g, b] = c.rgb.map(decode) as unknown as Rgb;
+  const lum = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  // Contrast with white (1.05 / (L + 0.05)) against contrast with black ((L + 0.05) / 0.05).
+  return 1.05 / (lum + 0.05) >= (lum + 0.05) / 0.05 ? "#ffffff" : "#000000";
 }

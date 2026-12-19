@@ -25,9 +25,30 @@ describe("the token registry", () => {
       ...CSS_TOKENS.map((t) => t.key),
       ...CODE_ONLY_TOKENS,
     ]);
-    // These two have no built-in value: the icon tint follows the text colour, and a
-    // connection is solid, when they are unset.
-    const optional = ["iconTint", "connectionDash"];
+    // These have no built-in value: they are derived from the core colours when unset (the icon
+    // tint and secondary text from the text colour, a port and a group's border from the node
+    // border, the guides and a joined group from the selection colour, ...), a connection is
+    // solid, and the minimap's colours follow the scheme, when they are unset.
+    const optional = [
+      "iconTint",
+      "portFill",
+      "nodeHoverStroke",
+      "nodeHeaderFill",
+      "nodeDividerColor",
+      "secondaryTextColor",
+      "secondaryFont",
+      "alignmentGuideColor",
+      "groupJoinColor",
+      "groupStroke",
+      "groupTitleColor",
+      "calloutFill",
+      "calloutTextColor",
+      "connectionDash",
+      "minimapFill",
+      "minimapStroke",
+      "minimapFrameFill",
+      "minimapFrameStroke",
+    ];
     const missing = [...scalars, ...optional].filter((k) => !known.has(k));
     expect(missing).toEqual([]);
     for (const key of known) {

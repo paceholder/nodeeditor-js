@@ -5,8 +5,7 @@
  */
 import type { Rect } from "../../../../core/index.js";
 import type { AssetDrawer } from "../../assets/asset-types.js";
-import type { PaintFrame } from "../../primitives/frame.js";
-import { iconTintOf } from "../../theme/resolve-style.js";
+import { type PaintFrame, sizeUnit } from "../../primitives/frame.js";
 
 export interface DropGhost {
   readonly rect: Rect<"world">;
@@ -25,7 +24,7 @@ export function paintDropGhost(
 ): void {
   const { theme } = frame;
   const { rect } = ghost;
-  const unit = theme.screenSpaceLines ? 1 / frame.viewport.zoom : 1;
+  const unit = sizeUnit(theme, frame.viewport.zoom);
   ctx.save();
   ctx.globalAlpha = 0.7;
   ctx.fillStyle = theme.nodeFill;
@@ -41,7 +40,7 @@ export function paintDropGhost(
     assets.drawAsset(
       ghost.icon.asset,
       rect as unknown as Rect<"local">,
-      ghost.icon.tint ?? iconTintOf(theme),
+      ghost.icon.tint ?? theme.iconTint,
     );
   }
   if (ghost.title) {

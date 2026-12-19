@@ -125,11 +125,12 @@ export function createGroupFramePainter(): GroupFramePainter {
     },
 
     paintLegend(ctx, input) {
-      const { group, frame, lockBox, pinBox, style, theme, unit } = input;
+      const { group, frame, lockBox, pinBox, style, theme, px } = input;
       const legend = legendOf(ctx, input, measurer);
       if (!legend.shown) return;
-      const line = ICON_LINE_PX * unit;
-      const halo = HALO_PX * unit;
+      // Icons keep their size on screen, strokes included.
+      const line = ICON_LINE_PX * px;
+      const halo = HALO_PX * px;
       ctx.lineJoin = "round";
       ctx.lineCap = "round";
       // Halo first, in the canvas colour, then the icons and the title.

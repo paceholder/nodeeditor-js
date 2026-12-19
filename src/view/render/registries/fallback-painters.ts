@@ -3,8 +3,10 @@
  * placeholder box, a round port dot, and a stroked path. Presets replace them later;
  * they exist so an unconfigured view still shows the graph.
  */
+
 import { deepFreeze } from "../../platform/deep-freeze.js";
 import { placeholderNodePainter } from "../primitives/placeholder.js";
+import { paintPortMark } from "../primitives/port-mark.js";
 import { tracePath } from "../primitives/trace-path.js";
 import { dashOf } from "../theme/resolve-style.js";
 import type {
@@ -41,19 +43,15 @@ export const boxNodePainter: NodePainter = deepFreeze({
 });
 
 export const fallbackPortGlyphPainter: PortGlyphPainter = deepFreeze({
-  paint(ctx, { position, style, unit }) {
-    const r = style.portRadius * unit;
-    ctx.beginPath();
-    if (style.portShape === "square") {
-      ctx.rect(position.x - r, position.y - r, 2 * r, 2 * r);
-    } else {
-      ctx.arc(position.x, position.y, r, 0, Math.PI * 2);
-    }
-    ctx.fillStyle = style.portFill;
-    ctx.fill();
-    ctx.lineWidth = unit;
-    ctx.strokeStyle = style.portStroke;
-    ctx.stroke();
+  paint(ctx, { position, style, unit, connected }) {
+    paintPortMark(
+      ctx,
+      position,
+      style,
+      style.portRadius * unit,
+      unit,
+      connected,
+    );
   },
 });
 

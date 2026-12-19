@@ -45,10 +45,9 @@ Ranked in groups; within a group roughly in order, as plain bullets so a move ne
 
 ### Drawing and theming
 
-- A size cue while a connection is dragged, driven by the distance (as in the C++ predecessor): compatible ports near the loose end grow, incompatible ones shrink; a second cue beside the target states, with no animation
 - Export the view or a selection as a PNG or an SVG image, for documentation and reports
 - Connection labels (needs discussion): text along a connection as decorations at a point along the path and near the ends, several per wire, with measuring, a halo and a declared reach, kept out of the model's graph data; an optional HTML label for app content
-- Selection look with decorations: how a node's status border sits next to the selection border and its glow, and port glyph painters told whether a port is connected (filled) or free (hollow)
+- Selection look with decorations: how a node's status border sits next to the selection border
 - Theming extras (nobody has asked yet):
     - a style key in the document, per connection and per node type, that a theme maps to tokens (groups already work this way); it also gives an icon tint per node type and per connection kind without one theme entry per node
     - reread the theme when a stylesheet finishes loading (cost check first; until then the app calls `refreshTheme`)

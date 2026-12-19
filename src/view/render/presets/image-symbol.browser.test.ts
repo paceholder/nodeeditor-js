@@ -113,8 +113,8 @@ describe("image-symbol preset", () => {
         for (const anchor of entry?.anchors ?? []) {
           const key = String(anchor.portId).slice(1);
           const { x, y } = anchor.position;
-          // Glyph centre sits exactly on the anchor.
-          near(pixelAt(canvas, x, y), [216, 221, 230]);
+          // Glyph centre sits exactly on the anchor: a free port, the node fill in a ring.
+          near(pixelAt(canvas, x, y), [43, 48, 57]);
           // Seven CSS pixels inward along the normal is inside this port's marker.
           const inward = pixelAt(
             canvas,
@@ -180,7 +180,7 @@ describe("image-symbol preset", () => {
       for (const p of [a?.position, b?.position]) {
         near(
           pixelAt(view.canvases.scene, p?.x ?? 0, p?.y ?? 0),
-          [127, 176, 224],
+          [122, 131, 150],
         );
       }
       view.dispose();

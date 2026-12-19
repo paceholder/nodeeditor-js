@@ -137,10 +137,7 @@ export function mount(root: HTMLElement): () => void {
       secondaryOf: (n) => (isFixed(n) ? "fixed" : undefined),
     }),
   );
-  painters.portGlyphs.replace(
-    "flow",
-    createPortGlyphPainter({ labelFont: "11px system-ui, sans-serif" }),
-  );
+  painters.portGlyphs.replace("flow", createPortGlyphPainter());
   const view = mountView(page.editor, {
     model,
     geometry,

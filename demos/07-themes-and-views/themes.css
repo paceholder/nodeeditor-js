@@ -4,8 +4,7 @@
  * follows a class that changes them. Nothing here is code of the library.
  */
 
-/* Light: the colours are set outright. Ports, group outlines and group titles follow the
-   text colour, the background and the node outline when they are not set. */
+/* Light: the colours are set outright, as in the gallery's light scheme. */
 .t-theme-light {
   color-scheme: light;
   --nodeeditor-background-color: #f7f7f8;
@@ -13,13 +12,14 @@
   --nodeeditor-grid-major-color: #dcdce1;
   --nodeeditor-grid-mark-color: #b8b8c0;
   --nodeeditor-node-fill: #ffffff;
-  --nodeeditor-node-stroke: #8e8e99;
+  --nodeeditor-node-stroke: #afafba;
+  --nodeeditor-node-shadow-color: rgba(20, 20, 40, 0.13);
   --nodeeditor-text-color: #1f1f24;
-  --nodeeditor-connection-color: #2f6fbd;
-  --nodeeditor-selection-color: #b85c10;
+  --nodeeditor-connection-color: #8a8a96;
+  --nodeeditor-selection-color: #2f6fbd;
   --nodeeditor-error-color: #c62828;
   --nodeeditor-warning-color: #9a6700;
-  --nodeeditor-group-fill: rgba(90, 90, 110, 0.07);
+  --nodeeditor-group-fill: rgba(90, 90, 110, 0.06);
 }
 
 /* Dark is the library's own default: nothing to set. */
@@ -36,6 +36,10 @@
   --nodeeditor-grid-mark-color: #3d6ea6;
   --nodeeditor-node-fill: #1b406c;
   --nodeeditor-node-stroke: #d6e6fa;
+  --nodeeditor-node-hover-stroke: #ffffff;
+  --nodeeditor-node-header-fill: #22497a;
+  --nodeeditor-node-divider-color: #3d6ea6;
+  --nodeeditor-secondary-text-color: #c9dcf5;
   --nodeeditor-text-color: #f2f7ff;
   --nodeeditor-connection-color: #f2f7ff;
   --nodeeditor-selection-color: #ffd75e;

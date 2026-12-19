@@ -3,6 +3,7 @@
  * coordinates. Drawn by a built-in interaction painter, so setting presence repaints only
  * the interaction layer and never touches the model or emits model events.
  */
+
 import {
   compose,
   type GeometryScene,
@@ -13,6 +14,8 @@ import {
 } from "../../../core/index.js";
 import type { InteractionPainter } from "../../render/paint/interaction-layer.js";
 import { setMatrix } from "../../render/primitives/frame.js";
+import { readableOn } from "../../render/theme/colour.js";
+import { fontFamilyOf } from "../../render/theme/derive.js";
 
 export type PresenceEntry =
   | {
@@ -37,8 +40,6 @@ export interface Presence {
   readonly active: boolean;
   readonly painter: InteractionPainter;
 }
-
-const CURSOR_FONT = "11px system-ui, sans-serif";
 
 export function createPresence(
   scene: () => GeometryScene | undefined,
@@ -68,7 +69,14 @@ export function createPresence(
             ctx.closePath();
             ctx.fill();
             if (entry.label)
-              drawTag(ctx, entry.label, p.x + 10, p.y + 12, entry.color);
+              drawTag(
+                ctx,
+                entry.label,
+                p.x + 10,
+                p.y + 12,
+                entry.color,
+                `11px ${fontFamilyOf(frame.theme.font)}`,
+              );
           } else {
             const s = scene();
             for (const id of entry.nodes) {
@@ -100,12 +108,14 @@ function drawTag(
   x: number,
   y: number,
   color: string,
+  font: string,
 ): void {
-  ctx.font = CURSOR_FONT;
+  ctx.font = font;
   const w = ctx.measureText(text).width + 8;
   ctx.fillStyle = color;
   ctx.fillRect(x, y, w, 16);
-  ctx.fillStyle = "#ffffff";
+  // Black or white, whichever reads on the person's colour.
+  ctx.fillStyle = readableOn(color);
   ctx.textBaseline = "middle";
   ctx.fillText(text, x + 4, y + 8.5);
 }

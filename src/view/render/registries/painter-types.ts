@@ -22,8 +22,11 @@ import type {
 import type { AssetDrawer } from "../assets/asset-types.js";
 import type { DetailPolicy } from "../paint/level-of-detail.js";
 import type { PaintFrame } from "../primitives/frame.js";
-import type { ResolvedStyle } from "../theme/resolve-style.js";
-import type { GroupStyleTokens, ThemeTokens } from "../theme/tokens.js";
+import type {
+  ResolvedGroupStyle,
+  ResolvedStyle,
+  ResolvedTheme,
+} from "../theme/resolve-style.js";
 
 export interface NodePaintInput {
   readonly node: NodeRecord;
@@ -56,8 +59,8 @@ export interface NodePainter {
   paint(ctx: CanvasRenderingContext2D, input: NodePaintInput): void;
   /**
    * The painter draws `state.hovered`, so the scene must repaint when a node it paints
-   * enters or leaves hover. Omitted: hover changes do not repaint the scene (no built-in
-   * painter draws hover; hover feedback can go on the interaction layer instead).
+   * enters or leaves hover. Omitted: hover changes do not repaint the scene (the card preset
+   * sets it for its brighter hover border; other hover feedback can go on the interaction layer).
    */
   readonly repaintOnHover?: boolean;
   /**
@@ -79,11 +82,21 @@ export interface PortGlyphInput {
   readonly unit: number;
   /** An edit of the port still awaits an external authority's answer. */
   readonly unconfirmed: boolean;
+  /** The port has at least one connection: the built-in glyph is filled, else a ring. */
+  readonly connected: boolean;
+  /** The pointer is on the port. */
+  readonly hovered: boolean;
 }
 
 /** Context transform: world space. No `save`/`restore` around the call (see above). */
 export interface PortGlyphPainter {
   paint(ctx: CanvasRenderingContext2D, input: PortGlyphInput): void;
+  /**
+   * The glyph draws the port under the pointer itself, from `input.hovered`, so the view does
+   * not scale it by 1.4: set it when a glyph draws more than its mark (a label) that should
+   * not grow. Omitted: the view grows the whole glyph about its anchor.
+   */
+  readonly drawsHover?: boolean;
 }
 
 export interface ConnectionPaintInput {
@@ -115,11 +128,14 @@ export interface GroupFramePaintInput {
   /** The pin icon's box, left of the lock's. */
   readonly pinBox: Rect<"world">;
   /** The group's colors: theme defaults, then the named style its `style` key selects. */
-  readonly style: Readonly<GroupStyleTokens>;
-  readonly theme: ThemeTokens;
+  readonly style: ResolvedGroupStyle;
+  readonly theme: ResolvedTheme;
   /** At the `overview` level a frame is drawn without title and lock icon. */
   readonly detail: DetailPolicy;
+  /** World units per theme unit: the frame's border width follows the zoom with it. */
   readonly unit: number;
+  /** World units per CSS pixel: icons and the title keep their size on screen with it. */
+  readonly px: number;
   readonly state: {
     readonly selected: boolean;
     readonly hovered: boolean;
