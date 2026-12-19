@@ -12,7 +12,7 @@ component is a thin layer over the [view](../glossary.md#view): read the
 [view guide](view.md) first, and [using the model](using-the-model.md) for the model side.
 
 A working example, a React slider inside nodes and an inspector form that edits node data
-with undo, is the React demo, `demos/09-react-app` (`npm run demo`).
+with undo, is the React demo, `demos/react-app` (`npm run demo`).
 
 ## 1. Installing React next to the library
 

@@ -145,7 +145,7 @@ numbers, not a lab measurement: one short run in headless Chrome 159 on a MacBoo
   [security policy](https://github.com/paceholder/nodeeditor-js/blob/main/SECURITY.md).
 
 Runnable demos live in the repository in `demos` (`npm run demo`), with a React page in
-`demos/09-react-app`.
+`demos/react-app`.
 
 ## License
 

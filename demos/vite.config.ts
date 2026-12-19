@@ -5,16 +5,13 @@ import { defineConfig } from "vite";
 const here = (p: string) => fileURLToPath(new URL(p, import.meta.url));
 const src = (p: string) => here(`../src/${p}`);
 
-// Every folder named NN-something with an index.html is a demo page.
+// Every folder with an index.html is a page: the demos, and the README pictures' pages
+// (showcase, showcase-flow), which the gallery does not list.
 const pages: Record<string, string> = { index: here("index.html") };
 for (const entry of readdirSync(here("."), { withFileTypes: true })) {
-  if (!entry.isDirectory() || !/^\d\d-/.test(entry.name)) continue;
   const page = here(`${entry.name}/index.html`);
-  if (existsSync(page)) pages[entry.name] = page;
+  if (entry.isDirectory() && existsSync(page)) pages[entry.name] = page;
 }
-// The README picture's page: not a demo, so not in the gallery list.
-pages.showcase = here("showcase/index.html");
-pages["showcase-flow"] = here("showcase-flow/index.html");
 
 // Gallery only: resolves the package entry points to source so edits reload at once.
 export default defineConfig({

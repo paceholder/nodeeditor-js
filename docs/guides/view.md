@@ -1474,7 +1474,7 @@ view.on("context-menu", (e) => {
 `edit.paste` with `{ at }` centres the pasted fragment at that world point instead of at
 the pointer, which also covers touch, where there is no hover pointer. A real menu skips
 commands that need arguments it cannot supply (`nodes.nudge`, `view.reveal`) and those
-without a label; `demos/01-first-graph/context-menu.ts` is a complete one with arrow keys,
+without a label; `demos/first-graph/context-menu.ts` is a complete one with arrow keys,
 Escape and click-away. Touch long-press waits `toolOptions.longPressMs` (default 500;
 `false` turns it off).
 
@@ -1537,7 +1537,7 @@ created when the verdict arrives, and a refusal reaches `connection-rejected`. E
 press elsewhere, locking, a reset and `dispose()` cancel that wait like they cancel the
 choice, and so do the removal of a port or node of the picked connection and an external
 change to one (reported as `gesture-cancelled`, as for a drag). The commit of the choice
-itself does not cancel it. `demos/04-ports-and-rules/choice-picker.ts` is a complete picker
+itself does not cancel it. `demos/ports-and-rules/choice-picker.ts` is a complete picker
 with a demo policy.
 
 ### Verdicts: connecting while a validator decides
@@ -1575,7 +1575,7 @@ or turns red with the reason as soon as the answer arrives, without the pointer 
   another verdict service, for a model that has none of its own. Several views on one model
   share a request, and disposing one aborts a request only when no other view wants it.
 
-Demo 4 (`demos/04-ports-and-rules/rules.ts`) wires a delayed validator that can refuse
+The ports and rules demo (`demos/ports-and-rules/rules.ts`) wires a delayed validator that can refuse
 new links into the Logger.
 
 ### Drop target: content dragged in from outside
@@ -1797,7 +1797,7 @@ const right = mountView(rightElement, {
 Selection is view information, not model information, so each view keeps its own and the
 selected nodes are drawn on top in that view only. Passing `geometry`, `routes` or `zOrder`
 together with `shareSceneWith` throws, as does a different model or a view that is already
-disposed. The scene lives until the last view using it is disposed. `demos/07-themes-and-views`
+disposed. The scene lives until the last view using it is disposed. `demos/two-views`
 mounts its second view this way.
 
 ### The minimap
@@ -1862,7 +1862,7 @@ Zoom and fit run the commands above, so a button is disabled with the command's 
 when the command is unavailable, and they work while the view is locked; the lock button follows
 the view's `"lock"` event. An app that draws its own panel uses `createControlsController`
 from `view/advanced`, which holds all of this behaviour (the React `ViewControls` is a thin
-renderer of it). `demos/12-minimap` shows the minimap and the panel together.
+renderer of it). `demos/minimap` shows the minimap and the panel together.
 
 ### Render statistics
 
@@ -1890,8 +1890,8 @@ This section answers where to find working code.
 
 The demos in `demos/` are complete, runnable pages, one idea each; `npm run demo` serves
 them with live reload, and the site built from `main` is at
-<https://paceholder.github.io/nodeeditor-js/>. Demo 1 (`demos/01-first-graph`) is the
-smallest: a model, a view, a context menu and the undo history. Demo 12
-(`demos/12-minimap`) shows the minimap and the controls panel.
+<https://paceholder.github.io/nodeeditor-js/>. The first graph demo (`demos/first-graph`) is the
+smallest: a model, a view, a context menu and the undo history. The minimap demo
+(`demos/minimap`) shows the minimap and the controls panel.
 
 Previous: [Using the model](using-the-model.md) | Next: [Dataflow](dataflow.md)

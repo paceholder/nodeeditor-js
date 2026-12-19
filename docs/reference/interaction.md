@@ -286,7 +286,7 @@ Only afterwards does it tell the driver the wait is over, because ending forgets
 verdicts and the commit must still see them. The router already ended the connect gesture
 at the release, so the mount layer does not end the driver's gesture while a choice is open.
 
-Demo 4's policy offers a choice of link kinds; `demos/04-ports-and-rules/choice-picker.ts`
+The ports and rules demo's policy offers a choice of link kinds; `demos/ports-and-rules/choice-picker.ts`
 is the picker.
 
 ## 4c. Waiting for a validator's verdict
@@ -679,7 +679,7 @@ sequenceDiagram
   M-->>U: one history entry (undo as for the shortcut)
 ```
 
-Demo 1 (`demos/01-first-graph/context-menu.ts`) has a complete menu in about a
+The first graph demo (`demos/first-graph/context-menu.ts`) has a complete menu in about a
 hundred lines: items from `view.commands.list()` with disabled entries showing the
 availability reason, arrow keys, Escape and click-away.
 

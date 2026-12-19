@@ -50,16 +50,95 @@ const README = [
 ];
 
 /**
- * Steps for a demo before the picture, through real keyboard input.
- * @type {Record<string, (page: import("playwright").Page) => Promise<void>>}
+ * @typedef {import("playwright").Page} Page
+ */
+
+/**
+ * Steps for a demo before the picture, through real mouse and keyboard input, so the
+ * thumbnail shows what the demo is about rather than one more graph. Points are in CSS
+ * pixels of the editor area, as the page lays it out for the picture (860 x 538).
+ * A step that leaves a gesture held returns true, so the focus stays where the gesture needs it.
+ * @type {Record<string, (page: import("playwright").Page, scheme: "light" | "dark") => Promise<void | boolean>>}
  */
 const PREPARE = {
+  // Wire shapes up close, with one wire selected so its route handles show.
+  connections: async (page) => {
+    await click(page, 505, 283);
+    await zoomAt(page, 430, 250, 3);
+  },
+  // A wire held over a port that rejects it: the answers of every port and the callout.
+  "ports-and-rules": async (page) => {
+    await press(page, 256, 373);
+    await moveTo(page, 352, 438);
+    return true;
+  },
+  // A symbol held where it snaps into line with the ports of its neighbour.
+  snapping: async (page) => {
+    await press(page, 329, 450);
+    await moveTo(page, 474, 428);
+    return true;
+  },
+  // Each scheme in a theme of the demo's own rather than the gallery's.
+  themes: async (page, scheme) => {
+    const theme = scheme === "light" ? "Solarized light" : "Blueprint";
+    await page.getByLabel(theme, { exact: true }).check();
+  },
+  // The two views differ: one is zoomed in, the other has a selection.
+  "two-views": async (page) => {
+    await click(page, 93, 220);
+    await zoomAt(page, 645, 270, 2);
+  },
+  // Close enough to read the steps the backend marks as required.
+  "backend-and-saving": async (page) => {
+    await zoomAt(page, 430, 270, 0.5);
+  },
   // The performance page opens zoomed in to a readable size; the picture shows it all.
-  "10-performance": async (page) => {
+  performance: async (page) => {
     await page.locator(".g-editor [tabindex]").first().focus();
     await page.keyboard.press("f");
   },
 };
+
+/**
+ * A point of the editor area in page coordinates.
+ * @param {Page} page @param {number} x @param {number} y
+ */
+async function at(page, x, y) {
+  const box = await page.locator(".g-editor").boundingBox();
+  if (!box) throw new Error("no editor area");
+  return { x: box.x + x, y: box.y + y };
+}
+/** @param {Page} page @param {number} x @param {number} y */
+async function click(page, x, y) {
+  const p = await at(page, x, y);
+  await page.mouse.click(p.x, p.y);
+}
+/**
+ * Press and keep the button down: the picture is taken mid-gesture.
+ * @param {Page} page @param {number} x @param {number} y
+ */
+async function press(page, x, y) {
+  const p = await at(page, x, y);
+  await page.mouse.move(p.x, p.y);
+  await page.mouse.down();
+}
+/** @param {Page} page @param {number} x @param {number} y */
+async function moveTo(page, x, y) {
+  const p = await at(page, x, y);
+  await page.mouse.move(p.x, p.y, { steps: 12 });
+}
+/**
+ * Zoom in about a point with the wheel: `notches` wheel steps, a fraction for less.
+ * @param {Page} page @param {number} x @param {number} y @param {number} notches
+ */
+async function zoomAt(page, x, y, notches) {
+  const p = await at(page, x, y);
+  await page.mouse.move(p.x, p.y);
+  for (let left = notches; left > 0; left -= 1)
+    await page.mouse.wheel(0, -100 * Math.min(1, left));
+  // Park the pointer outside the editor, so no hover shows.
+  await page.mouse.move(1, 1);
+}
 
 /** @type {Record<string, string>} */
 const TYPES = {
@@ -71,13 +150,14 @@ const TYPES = {
   ".webp": "image/webp",
 };
 
-/** The demo folders, found the way the gallery's Vite config finds the pages. */
+/** The demo folders, found the way the gallery's Vite config finds the pages, less the README pictures' pages. */
 function demoDirs() {
+  const readme = new Set(README.map((r) => r.dir));
   return readdirSync(GALLERY, { withFileTypes: true })
     .filter(
       (e) =>
         e.isDirectory() &&
-        /^\d\d-/.test(e.name) &&
+        !readme.has(e.name) &&
         existsSync(join(GALLERY, e.name, "index.html")),
     )
     .map((e) => e.name)
@@ -192,13 +272,14 @@ async function shoot(browser, origin, dir, scheme, readme) {
   await page.reload();
   await page.waitForSelector(".g-editor canvas");
   await page.waitForTimeout(600); // pictures load, the first fit settles
-  await PREPARE[dir]?.(page);
+  const held = (await PREPARE[dir]?.(page, scheme)) === true;
   await page.waitForTimeout(200);
-  // No focus ring and no hover in the picture.
-  await page.evaluate(() => {
-    const active = document.activeElement;
-    if (active instanceof HTMLElement) active.blur();
-  });
+  // No focus ring and no hover in the picture, unless a gesture is held for it.
+  if (!held)
+    await page.evaluate(() => {
+      const active = document.activeElement;
+      if (active instanceof HTMLElement) active.blur();
+    });
   await frames(page);
   const box = await page.locator(".g-editor").boundingBox();
   if (!box) throw new Error(`${dir}: no editor area`);
