@@ -16,6 +16,7 @@ import {
 } from "@paceholder/nodeeditor-js";
 import * as dataflow from "@paceholder/nodeeditor-js/dataflow";
 import {
+  arrowsAtHeads,
   COMMAND_IDS,
   createCardPainter,
   createConnectionPainter,
@@ -24,6 +25,7 @@ import {
   createPortGlyphPainter,
   createRouteEditorRegistry,
   DEFAULT_KEYMAP,
+  defaultDecorations,
   mountView,
   type ThemeInput,
 } from "@paceholder/nodeeditor-js/view";
@@ -64,8 +66,10 @@ export function mount(root: HTMLElement): () => void {
 
   // 1. The model: one port type, so any output may feed any free input (an input takes
   // one wire, its limit).
+  // Each wire runs from its output to its input; the view draws an arrow at the input.
   const model = createGraphModel({
     connectionPolicy: dataflow.policy(),
+    connectionDirection: dataflow.direction,
   });
   const port = (flow: Flow, label: string): PortSpec =>
     (flow === "input" ? dataflow.inputPort : dataflow.outputPort)("data", {
@@ -148,16 +152,8 @@ export function mount(root: HTMLElement): () => void {
     createPortGlyphPainter({ labelFont: "11px system-ui, sans-serif" }),
   );
   painters.connections.replace(
-    "default",
-    createConnectionPainter({ arrowhead: true }),
-  );
-  painters.connections.replace(
     "control",
-    createConnectionPainter({ arrowhead: true, dash: CONTROL_DASH }),
-  );
-  painters.connections.replace(
-    "bus",
-    createConnectionPainter({ arrowhead: true }),
+    createConnectionPainter({ dash: CONTROL_DASH }),
   );
   const routers: Readonly<Record<Routing, ConnectionRouter>> = {
     curved: createBezierRouter(),
@@ -187,6 +183,7 @@ export function mount(root: HTMLElement): () => void {
     routes,
     routeEditors,
     theme,
+    decorations: { ...defaultDecorations, connection: arrowsAtHeads },
     initialFit: true,
     input: {
       toolOptions: { reconnect: { onEmptyDrop: emptyDrop } },

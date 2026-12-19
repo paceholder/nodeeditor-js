@@ -13,6 +13,7 @@ import type {
 import type { InteractionLayer } from "../interaction-layer.js";
 import type { SceneLayerDeps } from "../scene-layer.js";
 import { paintConnectPreview } from "./connect-preview-painter.js";
+import { paintGestureDecorations } from "./gesture-decorations.js";
 import { previewedEntityIds } from "./ghost-entries.js";
 import { paintMarquee } from "./marquee-painter.js";
 import { paintMovePreview } from "./move-preview-painter.js";
@@ -47,7 +48,7 @@ export function createIdSet(): IdSet {
 export interface PreviewHostEnv {
   readonly interaction: Pick<InteractionLayer, "add" | "invalidate">;
   readonly hidden: IdSet;
-  /** Selected nodes the current drag cannot move; the scene layer draws their padlock badge. */
+  /** Selected nodes the current drag cannot move; the scene layer draws their padlock. */
   readonly blocked: IdSet;
   readonly invalidateScene: () => void;
   /** Present once the view is bound to a model; absent otherwise (previews then no-op). */
@@ -109,21 +110,33 @@ export function createPreviewHost(env: PreviewHostEnv): PreviewHost {
       if (!bound) return;
       switch (current.kind) {
         case "connect":
-          paintConnectPreview(
+          paintGestureDecorations(
             ctx,
-            bound.scene,
-            bound.routes.defaultRouter,
+            bound,
             frame,
             current,
+            paintConnectPreview(
+              ctx,
+              bound.scene,
+              bound.routes.defaultRouter,
+              frame,
+              current,
+            ),
           );
           return;
         case "reconnect":
-          paintReconnectPreview(
+          paintGestureDecorations(
             ctx,
-            bound.scene,
-            bound.routes.defaultRouter,
+            bound,
             frame,
             current,
+            paintReconnectPreview(
+              ctx,
+              bound.scene,
+              bound.routes.defaultRouter,
+              frame,
+              current,
+            ),
           );
           return;
         case "move":

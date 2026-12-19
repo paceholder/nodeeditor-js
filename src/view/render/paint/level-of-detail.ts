@@ -1,9 +1,9 @@
 /**
  * Level of detail by zoom.
  *
- * Low detail suppresses nonessential text. Selection, diagnostics, and connection
- * endpoints are typed as the literal `true`: no level can switch them off, so a painter
- * or the scene layer always has to draw them. At `overview` the scene layer draws nodes
+ * Low detail suppresses nonessential text. Selection is typed as the literal `true`: no level
+ * can switch it off, so the scene layer always draws it; a node's status is a decoration
+ * shown at every level. At `overview` the scene layer draws nodes
  * and connections itself, in batches, and calls no painters (D3).
  */
 import type { ThemeTokens } from "../theme/tokens.js";
@@ -17,8 +17,6 @@ export interface DetailPolicy {
   /** Port labels and other secondary text. */
   readonly secondaryLabels: boolean;
   readonly selection: true;
-  readonly diagnostics: true;
-  readonly endpoints: true;
 }
 
 const POLICIES: Readonly<Record<DetailLevel, DetailPolicy>> = {
@@ -27,32 +25,24 @@ const POLICIES: Readonly<Record<DetailLevel, DetailPolicy>> = {
     title: true,
     secondaryLabels: true,
     selection: true,
-    diagnostics: true,
-    endpoints: true,
   },
   reduced: {
     level: "reduced",
     title: true,
     secondaryLabels: false,
     selection: true,
-    diagnostics: true,
-    endpoints: true,
   },
   minimal: {
     level: "minimal",
     title: false,
     secondaryLabels: false,
     selection: true,
-    diagnostics: true,
-    endpoints: true,
   },
   overview: {
     level: "overview",
     title: false,
     secondaryLabels: false,
     selection: true,
-    diagnostics: true,
-    endpoints: true,
   },
 };
 
@@ -93,4 +83,28 @@ export function portsVisible(
   theme: Pick<ThemeTokens, "lodHidePortsBelow">,
 ): boolean {
   return zoom >= theme.lodHidePortsBelow;
+}
+
+/**
+ * Whether a decoration that behaves like `like` is shown: icons until the overview level,
+ * port-like marks while ports are, titles and secondary text while those are, and `always`
+ * at every level.
+ */
+export function decorationShown(
+  like: "icon" | "port" | "title" | "secondary-text" | "always",
+  detail: DetailPolicy,
+  ports: boolean,
+): boolean {
+  switch (like) {
+    case "icon":
+      return detail.level !== "overview";
+    case "port":
+      return ports;
+    case "title":
+      return detail.title;
+    case "secondary-text":
+      return detail.secondaryLabels;
+    case "always":
+      return true;
+  }
 }

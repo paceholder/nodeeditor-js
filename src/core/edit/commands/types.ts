@@ -15,6 +15,7 @@ import type {
 } from "../../base/ids/ids.js";
 import type { Rejection, RejectionCode } from "../../base/result.js";
 import type { MirrorAxis, ResizeFixed } from "../../data/model/node-frame.js";
+import type { NodeStatus } from "../../data/model/node-status.js";
 import type { GraphReader } from "../../data/model/reader.js";
 import type {
   Endpoint,
@@ -141,7 +142,8 @@ export type Command =
       readonly kind: "updateNode";
       readonly node: NodeId;
       readonly title?: string;
-      readonly status?: string;
+      /** A new status; `null` clears it (the node becomes valid). */
+      readonly status?: NodeStatus | null;
       readonly payload?: Payload;
     }
   /** Replace a connection's route constraints; an empty list clears them. */

@@ -36,6 +36,10 @@ context: |
     option replaces the type check. Input, output and one wire per input belong to the optional
     entry point `@paceholder/nodeeditor-js/dataflow`, built on these foundations from public core
     names only; core, view and react never import it.
+  - Direction: which way a connection runs is the model's connection direction policy, given by
+    the app, worked out from the connection, its ports and nodes, and never stored. The dataflow
+    entry supplies the output-to-input rule. Decorations (status border, arrows, app marks) come
+    from a decoration policy of each view; selection, padlock and other library marks do not.
   - IDs: opaque strings. Pluggable generator; default per-document counter with type prefix
     (n1, p1, c1) and a persisted high-water mark so deleted IDs are never reused.
   - Edits: the patch is the core primitive (+add / -remove / ~update with old and new values;

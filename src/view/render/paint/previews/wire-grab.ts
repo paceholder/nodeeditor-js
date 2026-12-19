@@ -10,8 +10,9 @@ import {
   type Point,
   pathPointAt,
 } from "../../../../core/index.js";
-import { type ResolvedStyle, resolveStyle } from "../../theme/resolve-style.js";
+import { resolveStyle } from "../../theme/resolve-style.js";
 import type { InteractionPainter } from "../interaction-layer.js";
+import { paintPortPoint } from "./port-point.js";
 import type { ToolPreview } from "./preview-types.js";
 
 /** What the cue shows: the path, where on it the pointer is, and the end that would move. */
@@ -73,25 +74,6 @@ function traceLoose(
   for (const p of points.slice(first)) ctx.lineTo(p.x, p.y);
 }
 
-/** The grab point: a port's shape and colours, never smaller than the wire is wide. */
-function paintPoint(
-  ctx: CanvasRenderingContext2D,
-  at: Point<"world">,
-  style: ResolvedStyle,
-  unit: number,
-): void {
-  const r = Math.max(style.portRadius, style.connectionWidth) * unit;
-  ctx.setLineDash([]);
-  ctx.beginPath();
-  if (style.portShape === "square") ctx.rect(at.x - r, at.y - r, 2 * r, 2 * r);
-  else ctx.arc(at.x, at.y, r, 0, Math.PI * 2);
-  ctx.fillStyle = style.portFill;
-  ctx.fill();
-  ctx.lineWidth = unit;
-  ctx.strokeStyle = style.portStroke;
-  ctx.stroke();
-}
-
 export interface WireGrabSource {
   /** The cue to draw now; undefined: none (tool off, pointer not over a pullable wire). */
   readonly cue: () => WireGrabCue | undefined;
@@ -129,7 +111,7 @@ export function createWireGrabPainter(
       ctx.strokeStyle = frame.theme.backgroundColor;
       ctx.stroke();
       ctx.globalAlpha = 1;
-      paintPoint(ctx, cue.at, style, unit);
+      paintPortPoint(ctx, cue.at, style, unit);
       ctx.restore();
     },
   };

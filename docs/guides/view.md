@@ -122,7 +122,7 @@ and redrawn as a whole, and only when something it shows has changed.
 | Layer | What it draws | Redrawn when |
 | ----- | ------------- | ------------ |
 | **background** (bottom) | The grid (or your background painter). | Pan, zoom, theme. |
-| **scene** | Group frames, connections, nodes, port glyphs, and the selection outlines and badges on top. | A committed model change, pan, zoom, theme, a painter or geometry registration, an asset that became ready or failed. |
+| **scene** | Group frames, connections, nodes, port glyphs, and the selection outlines, padlocks and decorations on top. | A committed model change, pan, zoom, theme, a painter or geometry registration, an asset that became ready or failed. |
 | **interaction** | Transient drawing: drag previews, the marquee, connection candidates, the resize handle, other users' presence, your own interaction painters. | A tool or presence changes, or you call `view.interaction.invalidate()`. |
 | **overlay** (top, DOM) | Real HTML elements: inline editors, menus, popovers, content on a node ([section 6](#6-overlays-html-content-on-the-view)). | Repositioned once per painted frame, only when elements are attached. |
 
@@ -250,14 +250,15 @@ const painters = createPainterRegistries();
 painters.nodes.register("pump", createImageSymbolPainter());
 painters.nodes.register("controller", createCardPainter());
 painters.portGlyphs.replace("pipe", createPortGlyphPainter());
-painters.connections.replace("default", createConnectionPainter({ arrowhead: true }));
+painters.connections.replace("default", createConnectionPainter());
 
 const view = mountView(container, { model, geometry, painters });
 ```
 
-`createConnectionPainter({ arrowhead: true })` draws an arrowhead on the second end of every
-wire (`ends[1]`). The ends keep the order in which the wire was drawn, so which end is the
-input is up to the app; a way to name the end is planned.
+`createConnectionPainter()` draws only the line. Ports show whether they are connected, so
+nothing is drawn at a wire's ends; an arrow at a wire's head is a
+[decoration](#decorations-what-the-app-shows-on-nodes-and-wires), placed by the direction
+the model gives each connection.
 
 - **Geometry** (core, headless) gives the body bounds, hit shape, painted bounds and port
   anchors in node-local space. Picking and culling use it, so they work without a browser.
@@ -418,7 +419,7 @@ The input object (`NodePaintInput`) carries:
 | `detail`   | `DetailPolicy`: whether to draw the title and secondary labels ([section 7](#7-level-of-detail)). |
 | `unit`     | Local units per CSS pixel when line widths are screen-space, else 1. Multiply pixel-sized strokes by it. |
 | `assets`   | `AssetDrawer`; `assets.drawAsset(ref, rect, tint?)` returns `"drawn"`, `"pending"` or `"failed"`. |
-| `state`    | `{ selected, hovered, unconfirmed, blocked, diagnostics }`, from the view state and the node's `status`. |
+| `state`    | `{ selected, hovered, unconfirmed, blocked }`, from the view state. |
 
 About `state`:
 
@@ -430,7 +431,11 @@ About `state`:
   [synced model](../glossary.md#synced-model)'s `unconfirmed()`). No built-in painter draws
   it; the look is yours.
 - `blocked` is true while the node is selected but the current drag cannot move it. The
-  scene layer draws a padlock badge for it (below), so a painter need not.
+  scene layer draws a padlock for it (below), so a painter need not.
+
+A node's `status` (`{ level: "error" | "warning", message? }`) is on `node`; the default
+[decorations](#decorations-what-the-app-shows-on-nodes-and-wires) draw it as a border, so a
+painter need not.
 
 ### Port glyph and connection painters
 
@@ -450,24 +455,137 @@ receive the `connection`, its `path` (`PathGeometry`), the `route` outcome
 ([section 9](#routes-how-a-connections-path-is-shaped)), `style`, `detail`, `unit`,
 `selected` and `unconfirmed`.
 
-Selection outlines and node badges are drawn by the scene layer *after* your painter, so no
-painter or detail level can hide them.
+Selection outlines, the padlock and decorations are drawn by the scene layer *after* your
+painter, so no painter or detail level can hide them.
 
-### Badges
+### Library marks
 
-Node badges are round filled discs of constant size on screen, in one row on the node's top
-edge: the first is centred on the body's top-right corner, the next ones further left with
-a small gap between discs. They are drawn in the node's own space, so they turn with a
-rotated node. An `error` or `warning` `status` gives a plain dot in the theme's `errorColor` or
-`warningColor` colour.
+Some marks are the library's own and look the same on every node and wire: the selection
+outline, the padlock, the error state of a painter that threw, the grab cue on a wire and the
+point at the loose end of a dragged wire. They are not decorations and no policy changes them.
 
 A selected node that the current drag cannot move (the view is locked, or a capability
-denies the move) gets a padlock badge for the duration of the drag, first in the row: a
-larger disc in the `warningColor` colour holding a closed padlock. It is the same icon, at the
-same size and line width, as a group frame's padlock (its box side is the group frame
-metric `lockSizePx`), drawn in whichever of `backgroundColor` and `textColor` contrasts more with
-the disc. Badges differ by shape and size, not only by colour. Only the scene layer repaints
-for the padlock, once when the drag starts and once when it ends.
+denies the move) shows a padlock for the duration of the drag, inside the body's top-right
+corner, in the `warningColor` colour. It is the same icon, at the same size and line width, as
+a group frame's padlock (its box side is the group frame metric `lockSizePx`), and it turns
+with a rotated node. Only the scene layer repaints for it, once when the drag starts and once
+when it ends.
+
+### Decorations: what the app shows on nodes and wires
+
+A decoration is a mark the app chooses, by rules that apply to any node type or connection
+kind, from the data: a status border, an arrow at a wire's head, a mark on a required port, a
+cardinality at a wire's end. Looks that belong to one type stay in its painter, and looks
+that differ by type or kind only in colour or width stay in the theme.
+
+The view asks a **decoration policy** (`decorations` in `mountView`'s options) what each node
+and connection shows. It is given the entity and its first neighbours only, and answers a
+list of `{ key, anchor, data? }`:
+
+```ts
+import { arrowsAtHeads, defaultDecorations, mountView } from "@paceholder/nodeeditor-js/view";
+
+const view = mountView(container, {
+  model,
+  decorations: {
+    // The status border of every node with a status (the default policy) ...
+    ...defaultDecorations,
+    // ... and one arrow at the head of a one-way wire, one at each end of a two-way one.
+    connection: arrowsAtHeads,
+  },
+});
+```
+
+| Asked about    | Given |
+| -------------- | ----- |
+| a node         | `node`, its `ports`, the `connections` on them |
+| a connection   | `connection`, its two `ports` and two `nodes` in the order of its ends, and its `direction` |
+
+The answer is kept until the entity or one of those neighbours changes. A policy that reads
+app state outside the model (a progress value, a live reading) calls
+`view.invalidateDecorations(ids)` when that state changes. The default policy,
+`defaultDecorations`, draws a status border on every node with a `status`: solid in
+`errorColor` for an error, dashed in `warningColor` for a warning, on the node's outline, at
+every detail level, the overview included.
+
+**Anchors** say where a decoration sits:
+
+| On a node | On a connection |
+| --------- | --------------- |
+| a point inside the body: `"top-left"`, `"top"`, `"top-right"`, `"right"`, `"bottom-right"`, `"bottom"`, `"bottom-left"`, `"left"` (inset from the edge) | `{ end: portId }`: the end at that port |
+| `"outline"`: the node's outline | `{ along: t }`: a point along the path, 0 at the first end and 1 at the second |
+| `{ port: portId }`: at a port, facing inward | `"path"`: the whole path |
+
+Several decorations at one anchor stand in a row in the policy's order: from a corner
+inward, centred on an edge's middle, from a wire's end along the wire. On a node too small
+for the row only the first is drawn.
+
+**Painters** draw them, registered by key in `painters.decorations`. The status border
+(`"status-border"`) and the arrow (`"arrow"`) are registered already. A decoration painter
+says how far it reaches past its anchor (the view culls with that margin), how much room it
+takes in a row, and which built-in element it behaves like as the zoom falls:
+
+| `behavesLike`      | Shown while |
+| ------------------ | ----------- |
+| `"icon"`           | the detail level is above the overview |
+| `"port"`           | ports are shown |
+| `"title"`          | titles are shown |
+| `"secondary-text"` | secondary labels are shown |
+| `"always"`         | always, the overview included |
+
+```ts
+view.painters.decorations.register("required", {
+  behavesLike: "port",
+  reach: ({ px }) => 6 * px,
+  span: ({ scale }) => 8 * scale.px,
+  paint(ctx, { place, scale }) {
+    if (place.kind !== "point") return;
+    ctx.beginPath();
+    ctx.arc(place.center.x, place.center.y, 3 * scale.px, 0, Math.PI * 2);
+    ctx.fillStyle = scale.theme.errorColor;
+    ctx.fill();
+  },
+});
+```
+
+A painter gets its `place` (a point with its start, centre and inward or forward direction, a
+node's outline, or a wire's path), the decoration's `data`, the entity's resolved `style` and
+the `scale` (`px`: units per CSS pixel; `unit`: the line-width unit; `theme`: the theme's
+tokens). Like other painters, one
+that throws is reported and does not stop the frame.
+
+### Connection direction
+
+Which way a connection runs is the model's: an option of `createGraphModel` (and of
+`createSyncedModel`), not a field stored on the connection. A **connection direction policy**
+is given the connection's kind and ends with its two ports and two nodes, and answers
+`{ way: "one", tail, head }` (naming the ports), `{ way: "both" }`, or `undefined` for none.
+The model calls it again only when the connection, its ports or their nodes change, and
+`model.directionOf(id)` reads it. Keep it pure and fast: it is also asked about the wire being
+drawn while the pointer moves.
+
+```ts
+import { createGraphModel } from "@paceholder/nodeeditor-js";
+import * as dataflow from "@paceholder/nodeeditor-js/dataflow";
+
+// Data runs from an output to an input: the dataflow entry has that rule.
+const flow = createGraphModel({ connectionDirection: dataflow.direction });
+
+// A state machine of your own: from the port named "leave" to the port named "enter".
+const states = createGraphModel({
+  connectionDirection: ({ ports: [p, q] }) =>
+    p.name === "leave" && q.name === "enter" ? { way: "one", tail: p.id, head: q.id }
+    : q.name === "leave" && p.name === "enter" ? { way: "one", tail: q.id, head: p.id }
+    : undefined,
+});
+```
+
+Direction is not data flow: a static diagram that moves no data can still have arrows. It
+drives what a decoration policy draws, arrows at the head or dashes moving one way, and is
+given to the policy as `direction`. The wire being drawn has no direction over empty canvas;
+on a port that accepts it, it takes the direction and decorations a finished connection
+between the two ports would have. A wire whose end is being moved keeps its own from the
+first frame.
 
 ### When a painter throws
 
@@ -477,11 +595,14 @@ from a reset context. The error goes to `view.on("paint-error", ({ layer, error 
 once per layer per frame; with no listener it is rethrown asynchronously, so it still
 reaches the console.
 
+A decoration policy or a connection direction policy that throws is reported the same way. The
+entity is drawn without decorations, and the policy is not asked about it again until the
+entity or one of its first neighbours changes or the app calls `view.invalidateDecorations`.
+
 A painter that threw is not called again for that node or connection until the entity
 changes, the painter is replaced or the theme changes, so it is reported once, not on every
 frame. Meanwhile the entity shows an error state: a node is drawn as a dashed outline in the
-theme's `errorColor` colour with an error badge, and a connection as a dashed line in that
-colour. A port glyph that throws loses only its own glyph, and is not called again for that
+theme's `errorColor` colour, and a connection as a dashed line in that colour. A port glyph that throws loses only its own glyph, and is not called again for that
 port under the same conditions.
 
 ### The coordinate chain
@@ -785,9 +906,9 @@ from the zoom and three theme thresholds: `lodReducedBelow` (default 0.6),
 | `minimal`  | 0.15 .. 0.25    | no      | no  | your painters |
 | `overview` | < 0.15          | no      | no  | the scene layer, in batches |
 
-Painters receive the policy as `detail` and decide what to skip. Selection, diagnostics and
-connection endpoints are typed as the literal `true` in every level: zoom can never switch
-them off. Overlay content on a node follows the same levels
+Painters receive the policy as `detail` and decide what to skip. Selection is typed as the
+literal `true` in every level: zoom can never switch it off. Decorations follow the element
+their painter behaves like, and the status border is shown at every level. Overlay content on a node follows the same levels
 ([section 6](#6-overlays-html-content-on-the-view)). `detailLevel(zoom, theme)` and
 `detailPolicy(zoom, theme)` are exported from `@paceholder/nodeeditor-js/view/advanced` if
 your own code needs the same decision.
@@ -808,7 +929,7 @@ flowchart LR
     direction LR
     shown["zoom ≥ 0.25<br/>painted and pickable"] -- "below 0.25" --> hidden["not painted,<br/>not picked"]
   end
-  always["every level: selection, diagnostics,<br/>connection endpoints, connections"]
+  always["every level: selection, the status border,<br/>the padlock, connections"]
 ```
 
 `DetailLevel` is the union `"full" | "reduced" | "minimal" | "overview"`. An exhaustive
@@ -834,8 +955,8 @@ draws the graph itself:
   with `overviewColor: "icon"`, as the image-symbol painter does; a painter that wraps another
   keeps the value. A picture with fixed colours of its own cannot be read, so set `iconTint`
   for its type to choose the colour.
-- **Selection outlines and node badges** are drawn per entity after each layer's
-  batches, so they stay visible on top.
+- **Decorations shown at the overview** (the status border), **selection outlines and the
+  padlock** are drawn per entity after each layer's batches, so they stay visible on top.
 
 Why batch? In Canvas2D every `fill()` or `stroke()` call is a separate rasterization
 request with its own fixed cost. Adding thousands of rectangles to one path and filling it
@@ -1048,8 +1169,8 @@ const view = mountView(container, { model, geometry, painters, routes });
   ```
 
 The connection painter needs no change for orthogonal wires: `tracePath` draws a
-polyline with `lineTo` and `arcTo`, endpoint dots sit on the ports, the arrowhead points
-along the last segment and a dash runs continuously around the corners.
+polyline with `lineTo` and `arcTo`, an arrow decoration at the head points along the last
+segment and a dash runs continuously around the corners.
 
 ### Route editors: shaping a wire segment by segment
 

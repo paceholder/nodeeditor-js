@@ -12,9 +12,12 @@ import {
 } from "@paceholder/nodeeditor-js";
 import * as dataflow from "@paceholder/nodeeditor-js/dataflow";
 import {
+  arrowsAtHeads,
   createCardPainter,
   createPainterRegistries,
   createPortGlyphPainter,
+  type DecorationPolicy,
+  defaultDecorations,
   type PainterRegistries,
 } from "@paceholder/nodeeditor-js/view";
 
@@ -50,11 +53,14 @@ export interface Demo {
   readonly model: GraphModel;
   readonly geometry: GeometryRegistry;
   readonly painters: PainterRegistries;
+  /** An arrow where each wire points, and the default status border. */
+  readonly decorations: DecorationPolicy;
 }
 
 export function createDemo(): Demo {
   const model = createGraphModel({
     connectionPolicy: dataflow.policy(),
+    connectionDirection: dataflow.direction,
   });
   model.registry.register({
     type: "value",
@@ -127,5 +133,9 @@ export function createDemo(): Demo {
     "data",
     createPortGlyphPainter({ labelFont: "11px system-ui, sans-serif" }),
   );
-  return { model, geometry, painters };
+  const decorations: DecorationPolicy = {
+    ...defaultDecorations,
+    connection: arrowsAtHeads,
+  };
+  return { model, geometry, painters, decorations };
 }

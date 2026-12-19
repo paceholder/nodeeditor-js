@@ -16,7 +16,12 @@ export const planUpdateNode: PlannerFor<"updateNode"> = (command, ctx) => {
           new: next,
         };
   const title = change(node.title, command.title);
-  const status = change(node.status, command.status);
+  const status =
+    command.status === null
+      ? node.status === undefined
+        ? undefined
+        : { old: node.status }
+      : change(node.status, command.status);
   const payload = change(node.payload, command.payload);
   const fields: NodeFieldChanges = {
     ...(title ? { title } : {}),

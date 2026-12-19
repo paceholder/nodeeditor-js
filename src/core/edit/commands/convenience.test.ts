@@ -43,8 +43,14 @@ describe("convenience methods equal commands", () => {
     });
     viaMethods.rotateNodes([a.id], 1);
     viaCommands.execute({ kind: "rotateNodes", nodes: [a.id], turns: 1 });
-    viaMethods.updateNode(b.id, { status: "ok" });
-    viaCommands.execute({ kind: "updateNode", node: b.id, status: "ok" });
+    viaMethods.updateNode(b.id, {
+      status: { level: "warning", message: "ok" },
+    });
+    viaCommands.execute({
+      kind: "updateNode",
+      node: b.id,
+      status: { level: "warning", message: "ok" },
+    });
     const conn = viaMethods.reader.connections()[0];
     if (!conn) throw new Error("setup");
     viaMethods.disconnect(conn.id);

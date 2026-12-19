@@ -110,4 +110,12 @@ export const DEMOS: readonly DemoInfo[] = [
       "and lock, each placed in any corner.",
     load: () => import("./12-minimap/example.js"),
   },
+  {
+    dir: "13-decorations",
+    title: "Decorations",
+    summary:
+      "Marks the app chooses from the data: status borders, arrows where wires point, and a " +
+      "ring around a required input left free.",
+    load: () => import("./13-decorations/example.js"),
+  },
 ];

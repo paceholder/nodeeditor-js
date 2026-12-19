@@ -67,6 +67,22 @@ One named value of the theme, such as the node fill. Each has a CSS custom prope
 can set, and a key that code can set. The guide lists them all in
 [the token reference](guides/theming.md).
 
+### Decoration
+
+A mark the app chooses through the view's decoration policy, by a rule that applies to any node
+type or connection kind, from the data: a node's status border, an arrow at a wire's head, a
+mark on a port. It sits at an anchor (a point inside a node's body, its outline, a port, a
+wire's end, a point along a wire, the whole wire) and is drawn after the painters. A look that
+belongs to one type is the painter's; one that differs only in colour or width is the theme's.
+See [decorations](guides/view.md#decorations-what-the-app-shows-on-nodes-and-wires).
+
+### Library mark
+
+A mark the library draws the same way on every entity, which no policy changes: the selection
+outline, the padlock of a node a drag cannot move, the error state of a painter that threw, the
+grab cue on a wire and the point at the loose end of a dragged wire. See
+[library marks](guides/view.md#library-marks).
+
 ## The four kinds of entity
 
 ### Node
@@ -113,6 +129,13 @@ A wire between two ports (`ConnectionRecord`). Its two ends, each a node and a p
 `ends` in the order they were drawn; the order has no meaning, and nothing turns a
 connection round. It has its own ID, so it is never addressed by its two ports. See
 [connecting](guides/using-the-model.md#3-connecting-and-what-a-rejection-looks-like).
+
+### Direction
+
+Which way a connection runs: one way from a tail port to a head port, both ways, or none. The
+model's connection direction policy works it out from the connection's ports and nodes; it is
+never stored. Direction is not data flow: a diagram that moves no data can still point one
+way. See [connection direction](guides/view.md#connection-direction).
 
 ### Group
 

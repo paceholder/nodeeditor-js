@@ -9,12 +9,14 @@ import {
 } from "@paceholder/nodeeditor-js";
 import * as dataflow from "@paceholder/nodeeditor-js/dataflow";
 import {
+  arrowsAtHeads,
   COMMAND_IDS,
   createCardPainter,
   createImageSymbolPainter,
   createPainterRegistries,
   createPortGlyphPainter,
   DEFAULT_KEYMAP,
+  defaultDecorations,
   mountView,
   type ViewHandle,
 } from "@paceholder/nodeeditor-js/view";
@@ -66,6 +68,7 @@ function mountOne(
   pane.host.classList.add(themeClass(theme));
   return mountView(pane.host, {
     model,
+    decorations: { ...defaultDecorations, connection: arrowsAtHeads },
     // The geometry belongs to the scene, so a view that shares the first view's scene takes
     // its registrations from it; each view still has its own painters and theme.
     ...(shareWith

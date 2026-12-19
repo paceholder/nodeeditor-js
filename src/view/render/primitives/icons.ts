@@ -1,6 +1,6 @@
 /**
  * Icons the library draws in more than one place: the padlock (group frames, the connect
- * preview's "unavailable" glyph, the badge of a node a drag cannot move) and the pin (group
+ * preview's "unavailable" glyph, the mark of a node a drag cannot move) and the pin (group
  * frames). One drawing per icon, so the same meaning always has the same picture. Each icon
  * fills and strokes with the context's current `fillStyle` and `strokeStyle`, in whatever
  * space the transform is set to; `box` is the square the icon fits in.

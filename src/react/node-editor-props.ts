@@ -25,6 +25,7 @@ export const OPTION_KIND: { readonly [K in keyof ViewOptions]-?: OptionKind } =
     routeEditors: "remount",
     zOrder: "remount",
     painters: "remount",
+    decorations: "remount",
     assets: "remount",
     viewState: "remount",
     verdicts: "remount",

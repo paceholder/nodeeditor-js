@@ -25,10 +25,6 @@ import type { PaintFrame } from "../primitives/frame.js";
 import type { ResolvedStyle } from "../theme/resolve-style.js";
 import type { GroupStyleTokens, ThemeTokens } from "../theme/tokens.js";
 
-export interface DiagnosticBadge {
-  readonly severity: "error" | "warning";
-}
-
 export interface NodePaintInput {
   readonly node: NodeRecord;
   /** Body box in node-local space (origin at the body center). */
@@ -49,10 +45,9 @@ export interface NodePaintInput {
     readonly unconfirmed: boolean;
     /**
      * The node is selected but the current drag cannot move it. The scene layer draws a
-     * padlock badge for it after the painter; a painter may add its own look.
+     * padlock inside its top-right corner after the painter; a painter may add its own look.
      */
     readonly blocked: boolean;
-    readonly diagnostics: readonly DiagnosticBadge[];
   };
 }
 

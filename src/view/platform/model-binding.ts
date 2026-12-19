@@ -16,7 +16,10 @@
  * - theme and viewport changes never reach this module, so they cannot touch geometry.
  */
 import {
+  type ConnectionDirection,
+  type ConnectionId,
   createGeometryScene,
+  type Endpoint,
   type GeometryRegistry,
   type GeometryScene,
   type RouteRegistry,
@@ -25,8 +28,17 @@ import {
 } from "../../core/index.js";
 import type { LayerName } from "./frame-scheduler.js";
 
-/** What a view needs from a model: reads plus committed-change events. */
-export type ViewModel = SceneSource;
+/**
+ * What a view needs from a model: reads plus committed-change events, and the direction of
+ * each connection when the model has a connection direction policy (a `GraphModel` has).
+ */
+export interface ViewModel extends SceneSource {
+  directionOf?(connection: ConnectionId): ConnectionDirection | undefined;
+  directionOfProposal?(
+    ends: readonly [Endpoint, Endpoint],
+    kind: string,
+  ): ConnectionDirection | undefined;
+}
 
 export interface ModelBinding {
   /** This view's way of looking at the scene: nodes are raised by this view's selection. */

@@ -363,6 +363,10 @@ GroupRecord       id, title, locked, pinned, style?
 
 - **`payload`** is the app's data. The library stores it and never interprets it.
   It must be JSON-compatible.
+- **`status`** is a node's health, `{ level: "error" | "warning", message? }`, saved and
+  undone like any field. The default view draws it as a border; what is shown for it is the
+  view's decoration policy's choice. Progress and processing state are the app's, outside the
+  model.
 - **`type`** is what the default connection policy compares, for example `"hydraulic"`
   or `"signal"`; it also picks the port's look, and `kindFromSharedType` can name a wire's kind
   from it.
@@ -536,7 +540,7 @@ type:
 - **Painter** (view): an object with `paint(ctx, input)` that draws into a Canvas2D
   context already transformed to the node's local space. The input carries the node
   record, its body bounds, the resolved style, the level-of-detail policy, an asset
-  drawer, and the visual state (selected, hovered, unconfirmed, blocked, diagnostics).
+  drawer, and the visual state (selected, hovered, unconfirmed, blocked).
   Port glyph painters (keyed by port type), connection painters (keyed by connection
   kind), the group frame painter and the background are separate slots. An unregistered
   key falls back to a placeholder, a dot or a plain path.
@@ -593,8 +597,10 @@ the interaction layer, not the thousands of nodes underneath. Each canvas's pixe
 follows the container's size in device pixels, capped in area, and is resized and
 repainted at once when the container or the pixel ratio changes. The scene layer asks the
 geometry scene for the items in the visible rectangle (culling), paints them in the
-configured z-order, and then always draws selection and diagnostic decorations, whatever a
-painter did.
+configured z-order, and then always draws the decorations the view's decoration policy chose
+for each entity and the library's own marks (selection, the padlock), whatever a painter did.
+Which way a connection runs is the model's: a connection direction policy, an option of the
+model, works it out from the connection's ports and nodes and is never stored.
 
 Painters are app code, so the view does not trust them. Every call is isolated: the
 canvas state is restored after a painter that throws, the rest of the frame paints, each
@@ -755,7 +761,8 @@ src/core/                                                    (@paceholder/nodeed
                                  frozen state, node frame, route constraints
               node-types/        node type registry, diagnostics
               patch/             patches: apply, invert, integrity, validators
-  edit/       policy/            connection policy, verdict cache
+  edit/       policy/            connection policy, verdict cache, connection
+                                 direction policy
               capabilities/      permissions
               commands/          command planners, size limits
               adapter/ events/   adapter contract, local adapter,
@@ -790,6 +797,8 @@ src/view/                                             (@paceholder/nodeeditor-js
                                  registry, fallbacks
               presets/           image-symbol, card, group frame, port glyph and
                                  connection painters
+              decorations/       decoration policy contract, per-entity cache,
+                                 anchors and stacking, status border and arrow
               paint/             background, scene and interaction layers, level
                                  of detail, overview, gesture bitmap, previews,
                                  painter faults

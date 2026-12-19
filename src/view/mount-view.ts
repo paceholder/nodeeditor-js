@@ -7,9 +7,11 @@
  * bitmap and DOM node.
  */
 import {
+  type ConnectionId,
   createGeometryRegistry,
   createRouteRegistry,
   DEFAULT_VIEWPORT,
+  type Endpoint,
   nodeId,
   portId,
   rejectionOf,
@@ -45,6 +47,8 @@ import { createViewportNotifier } from "./platform/viewport-notify.js";
 import { createViewportState } from "./platform/viewport-state.js";
 import { createZoomLimits } from "./platform/zoom-limits.js";
 import { createAssetService } from "./render/assets/asset-service.js";
+import { createDecorationCache } from "./render/decorations/decoration-cache.js";
+import { defaultDecorations } from "./render/decorations/decoration-presets.js";
 import { createGestureBitmap } from "./render/paint/gesture-bitmap.js";
 import { createInteractionLayer } from "./render/paint/interaction-layer.js";
 import { createLayerPainter } from "./render/paint/layer-painter.js";
@@ -169,6 +173,25 @@ export function mountView(
     : undefined;
   const reader = options.model?.reader;
   const scene = binding?.scene;
+  const model = options.model;
+  const decorations =
+    model && reader
+      ? createDecorationCache({
+          reader,
+          policy: options.decorations ?? defaultDecorations,
+          ...(model.directionOf
+            ? { directionOf: (id: ConnectionId) => model.directionOf?.(id) }
+            : {}),
+          ...(model.directionOfProposal
+            ? {
+                directionOfProposal: (
+                  ends: readonly [Endpoint, Endpoint],
+                  kind: string,
+                ) => model.directionOfProposal?.(ends, kind),
+              }
+            : {}),
+        })
+      : undefined;
 
   const presence = createPresence(() => scene);
   const overlay = createOverlayHost({
@@ -187,7 +210,7 @@ export function mountView(
 
   // Entities a drag preview draws itself are hidden from the scene layer (D6).
   const hidden = createIdSet();
-  // Selected nodes the current drag leaves in place; they get a padlock badge.
+  // Selected nodes the current drag leaves in place; they get a padlock.
   const blocked = createIdSet();
   const baseState = options.viewState ?? EMPTY_VIEW_STATE;
   // The view's own selection and hover feed the painters next to any app-supplied state.
@@ -221,6 +244,7 @@ export function mountView(
     bound: () => (reader && scene ? { reader, scene } : undefined),
     minimap: () => minimap.picture(),
     onError: (layer, error) => reportPaintError(layer, error),
+    ...(decorations ? { decorations } : {}),
   });
   // Painter errors go to `"paint-error"` listeners, else are rethrown outside the frame.
   const reportPaintError = (layer: LayerName, error: unknown): void => {
@@ -284,6 +308,7 @@ export function mountView(
             state: viewState,
             assets,
             routeEditors,
+            ...(decorations ? { decorations } : {}),
           }
         : undefined,
   });
@@ -567,6 +592,10 @@ export function mountView(
     theme: themeCtl.current,
     setTheme: (patch, opts) => themeCtl.setCode(patch, opts?.replace),
     refreshTheme: themeCtl.refresh,
+    invalidateDecorations(ids) {
+      decorations?.invalidate(ids);
+      markDirty("scene");
+    },
     setLabel(label) {
       stack.root.setAttribute("aria-label", label ?? DEFAULT_VIEW_LABEL);
     },

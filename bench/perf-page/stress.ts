@@ -5,7 +5,11 @@
  * move tool and its preview are exercised; the live stream submits batch patches to the
  * model the way app code would.
  */
-import type { GraphModel, PatchOp } from "@paceholder/nodeeditor-js";
+import type {
+  GraphModel,
+  NodeStatus,
+  PatchOp,
+} from "@paceholder/nodeeditor-js";
 import { COMMAND_IDS, type ViewHandle } from "@paceholder/nodeeditor-js/view";
 import { createPrng } from "../fixtures/prng.js";
 import {
@@ -259,7 +263,12 @@ const snapDrag = moveAction("snap", "Drag with snapping", 1, {
   portSnapping: {},
 });
 
-const STATUSES = ["ok", "warning", "error"] as const;
+/** `undefined` is a valid node: no status. */
+const STATUSES: readonly (NodeStatus | undefined)[] = [
+  undefined,
+  { level: "warning" },
+  { level: "error" },
+];
 const LIVE_PERIOD_MS = 1000 / 30;
 const LIVE_COUNT = 1000;
 
@@ -296,18 +305,18 @@ const liveStream: StressAction = {
           for (let i = 0; i < count; i++) {
             const node = nodes[prng.int(nodes.length)];
             if (!node) continue;
-            const next = STATUSES[prng.int(STATUSES.length)] ?? "ok";
+            const next = STATUSES[prng.int(STATUSES.length)];
             const current = model.reader.getNode(node.id)?.status;
-            if (current === next) continue;
+            if (current?.level === next?.level) continue;
             ops.push({
               op: "update",
               entity: "node",
               id: node.id,
               fields: {
-                status:
-                  current === undefined
-                    ? { new: next }
-                    : { old: current, new: next },
+                status: {
+                  ...(current === undefined ? {} : { old: current }),
+                  ...(next === undefined ? {} : { new: next }),
+                },
               },
             });
           }

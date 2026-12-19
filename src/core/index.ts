@@ -30,6 +30,7 @@ export { findPort } from "./data/model/find-port.js";
 export type { GraphStructureOptions } from "./data/model/graph-structure.js";
 export type { MirrorAxis, ResizeFixed } from "./data/model/node-frame.js";
 export { anchoredPosition } from "./data/model/node-frame.js";
+export type { NodeStatus } from "./data/model/node-status.js";
 export type { GraphReader } from "./data/model/reader.js";
 export type {
   AttachmentLimit,
@@ -149,6 +150,11 @@ export type { DefaultPolicyOptions } from "./edit/policy/default-policy.js";
  * signature and keeps the proposed order of the ends. Cycles are allowed.
  */
 export { createDefaultConnectionPolicy } from "./edit/policy/default-policy.js";
+export type {
+  ConnectionDirection,
+  ConnectionDirectionPolicy,
+  ConnectionNeighbours,
+} from "./edit/policy/direction-policy.js";
 /** A ready-made `kindOf`: the shared port type, or `default` when the types differ. */
 export { kindFromSharedType } from "./edit/policy/kind-from-shared-type.js";
 export type {

@@ -73,6 +73,17 @@ The dataflow entry point SHALL provide readers over a graph reader: `outputOf(re
 - **WHEN** a node has ports in the order input, output, input, and a port without a flow
 - **THEN** `inputsOf` returns the two inputs in that order and `outputsOf` the one output
 
+### Requirement: Dataflow connection direction
+The dataflow entry point SHALL provide `direction`, a connection direction policy. It SHALL give a connection between an output and an input one way, from the output's port as tail to the input's port as head, whichever end was drawn first. It SHALL give any other connection no direction.
+
+#### Scenario: Drawn from the input
+- **WHEN** a connection was drawn from an input to an output and the model's direction policy is `direction`
+- **THEN** the connection's tail is the output's port and its head the input's port
+
+#### Scenario: Two outputs
+- **WHEN** a connection joins two outputs
+- **THEN** it has no direction
+
 ### Requirement: Core stays free of dataflow
 Core, view and react SHALL NOT import the dataflow entry point, and core SHALL NOT read a port's signature. An app that does not import the dataflow entry point SHALL see no port treated as an input or an output.
 

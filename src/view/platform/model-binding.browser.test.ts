@@ -39,16 +39,16 @@ describe("model binding in the view", () => {
     expect(view.geometryStats()).toEqual(before);
   });
 
-  it("status decoration update: badge appears, geometry is not recomputed", async () => {
+  it("status update: the status border appears, geometry is not recomputed", async () => {
     const { model, view } = setup();
     await frames();
     const before = view.geometryStats();
     const frameCount = view.renderStats().framesPainted;
-    model.updateNode(nodeId("a"), { status: "error" });
+    model.updateNode(nodeId("a"), { status: { level: "error" } });
     await frames();
     expect(view.renderStats().framesPainted).toBe(frameCount + 1);
     expect(view.geometryStats()).toEqual(before);
-    // An error badge is drawn in the theme's error colour somewhere on the node.
+    // The status border is drawn in the theme's error colour somewhere on the node.
     let found = false;
     for (let x = 70; x <= 130 && !found; x += 2) {
       for (let y = 60; y <= 90 && !found; y += 2) {

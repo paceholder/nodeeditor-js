@@ -9,7 +9,7 @@ describe("model side", () => {
     model.connect(end(a), end(b));
     const result = model.updateNode(a.node, {
       title: "Renamed",
-      status: "warning",
+      status: { level: "warning", message: "Script failed" },
       payload: { k: [1, 2] },
     });
     expect(result.status).toBe("accepted");
@@ -17,7 +17,7 @@ describe("model side", () => {
     expect(node).toMatchObject({
       id: a.node,
       title: "Renamed",
-      status: "warning",
+      status: { level: "warning", message: "Script failed" },
       payload: { k: [1, 2] },
     });
     expect(model.reader.connectionsOfNode(a.node)).toHaveLength(1);
@@ -28,6 +28,21 @@ describe("model side", () => {
     expect(model.updateNode("x" as never, { title: "t" }).status).toBe(
       "rejected",
     );
+  });
+
+  it("a status of null clears the status, and undo brings it back", () => {
+    const model = makeModel();
+    const a = make(model, "source");
+    model.updateNode(a.node, {
+      status: { level: "error", message: "No supply" },
+    });
+    expect(model.updateNode(a.node, { status: null }).status).toBe("accepted");
+    expect(model.reader.getNode(a.node)?.status).toBeUndefined();
+    model.undo();
+    expect(model.reader.getNode(a.node)?.status).toEqual({
+      level: "error",
+      message: "No supply",
+    });
   });
 
   it("an update that changes nothing is an empty accepted edit", () => {

@@ -196,11 +196,11 @@ Moving a node SHALL invalidate its incident routes and only those non-incident r
 - **THEN** only incident routes and routes crossing its old or new expanded bounds are recomputed
 
 ### Requirement: Decorations without policy
-Path painting SHALL support labels, arrowheads, dashed lines, multiple lanes, and diagnostic decorations without embedding connection policy in the painter. Expanded painted bounds SHALL participate in culling.
+Path painting SHALL support dashed lines, multiple lanes, and decorations an app adds at a connection's ends or along its path, without embedding connection policy in the painter. Expanded painted bounds SHALL participate in culling.
 
 #### Scenario: Restyle a connection
-- **WHEN** a connection is given a dashed style, an arrowhead, and a label
-- **THEN** its bindings and policy outcome are unchanged and its painted bounds include the label and arrowhead
+- **WHEN** a connection is given a dashed style and an arrow at its head
+- **THEN** its bindings and policy outcome are unchanged and the arrow is drawn whenever it reaches into the visible area
 
 ### Requirement: Bounded asynchronous routing
 If routing runs asynchronously, pending work SHALL be bounded and superseded or out-of-order results SHALL be discarded by route and scene revision. Routing failure SHALL NOT block pan, pick, or cancel.

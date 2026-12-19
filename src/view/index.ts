@@ -147,6 +147,25 @@ export type {
 } from "./render/assets/asset-types.js";
 export type { SvgInfo, SvgScreen } from "./render/assets/svg-safety.js";
 export { screenSvg } from "./render/assets/svg-safety.js";
+export {
+  arrowsAtHeads,
+  defaultDecorations,
+} from "./render/decorations/decoration-presets.js";
+export type {
+  ConnectionAnchor,
+  ConnectionDecoration,
+  ConnectionDecorationInput,
+  Decoration,
+  DecorationDetail,
+  DecorationPainter,
+  DecorationPaintInput,
+  DecorationPlace,
+  DecorationPolicy,
+  DecorationScale,
+  NodeAnchor,
+  NodeDecoration,
+  NodeDecorationInput,
+} from "./render/decorations/decoration-types.js";
 export type { GestureBitmapOptions } from "./render/paint/gesture-bitmap.js";
 export type { InteractionPainter } from "./render/paint/interaction-layer.js";
 export type {
@@ -171,7 +190,6 @@ export type {
   BackgroundPainter,
   ConnectionPainter,
   ConnectionPaintInput,
-  DiagnosticBadge,
   GroupFramePainter,
   GroupFramePaintInput,
   NodePainter,
@@ -180,6 +198,7 @@ export type {
   PortGlyphPainter,
 } from "./render/registries/painter-types.js";
 export type {
+  DecorationRegistry,
   PainterRegistries,
   PainterRegistry,
   PainterSlot,

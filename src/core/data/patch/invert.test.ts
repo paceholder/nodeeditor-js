@@ -16,7 +16,7 @@ const patch: Patch = {
       fields: {
         position: { old: { x: 0, y: 0 }, new: { x: 1, y: 1 } },
         title: { new: "A" },
-        status: { old: "x" },
+        status: { old: { level: "warning" } },
       },
     },
     {
@@ -52,7 +52,7 @@ describe("inverse construction", () => {
       fields: {
         position: { old: { x: 1, y: 1 }, new: { x: 0, y: 0 } },
         title: { old: "A" },
-        status: { new: "x" },
+        status: { new: { level: "warning" } },
       },
     });
     expect(JSON.stringify(update)).not.toContain("undefined");

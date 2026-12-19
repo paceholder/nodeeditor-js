@@ -65,6 +65,8 @@ Rules:
 - Positions lie in the supported world range: each coordinate within plus or minus 1e7,
   each node width and height at most 2e7. Anything outside fails with `out-of-range`.
 - `payload` is application data. It must be plain JSON (see section 5). Use `null` for none.
+- A node's `status` is `{ "level": "error" | "warning", "message"?: string }`. Any other
+  level, or any other key, fails with `invalid-shape` at its path.
 - A port's `signature` is any plain JSON value the app chooses and is checked like a
   payload: plain data only, nested no deeper than `maxPayloadDepth`, and inside a
   document or clipboard text within `maxDocumentChars`. A key named `__proto__` is kept

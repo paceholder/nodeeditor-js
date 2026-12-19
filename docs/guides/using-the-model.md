@@ -503,7 +503,7 @@ const model = createGraphModel({
   registry,
   // `fromType` holds the resolved type limits; return undefined to keep them.
   sizeLimits: (node, fromType) =>
-    node.status === "fixed" ? { min: node.size, max: node.size } : undefined,
+    node.type === "fixed-panel" ? { min: node.size, max: node.size } : undefined,
 });
 model.sizeLimits(t.id);   // { min, max }: default, then type, then hook
 ```

@@ -112,11 +112,19 @@ Resizing SHALL be governed by the node's resize capability and SHALL respect typ
 - **THEN** the change is applied, because external changes are already decided by their authority
 
 ### Requirement: Independent labels and decorations
-Node title, optional secondary label, port labels, tooltip/inspector metadata, validation state, and progress/status decorations SHALL be independently updatable. Updating status SHALL NOT require replacing the node or changing its identity.
+Node title, optional secondary label, port labels, tooltip/inspector metadata, and status SHALL be independently updatable. A node's status SHALL be either absent, meaning valid, or a level, error or warning, with an optional message. Updating status SHALL NOT require replacing the node or changing its identity.
 
 #### Scenario: Status update keeps identity
-- **WHEN** an app sets a node's status decoration to "error"
-- **THEN** the node keeps its ID, payload, connections, and selection, and only its decoration changes
+- **WHEN** an app sets a node's status to an error with the message "Script failed"
+- **THEN** the node keeps its ID, payload, connections, and selection, and only its status changes
+
+#### Scenario: Status saved with its message
+- **WHEN** a node with a warning status and a message is saved and loaded
+- **THEN** the loaded node has the same level and message
+
+#### Scenario: Unknown level rejected
+- **WHEN** a snapshot gives a node a status whose level is neither error nor warning
+- **THEN** loading reports a malformed record naming that node
 
 ### Requirement: Interactive React node content
 The library SHALL support interactive React content inside node bodies and focused overlay editors. Form input inside such content SHALL NOT trigger graph-level delete, duplicate, or navigation commands. Delivery is scheduled after the symbol renderer meets its performance budgets; earlier slices only reserve the DOM overlay slot.

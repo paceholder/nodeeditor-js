@@ -11,11 +11,13 @@ import {
 } from "@paceholder/nodeeditor-js";
 import * as dataflow from "@paceholder/nodeeditor-js/dataflow";
 import {
+  arrowsAtHeads,
   COMMAND_IDS,
   createCardPainter,
   createPainterRegistries,
   createPortGlyphPainter,
   DEFAULT_KEYMAP,
+  defaultDecorations,
   mountView,
   type ThemeInput,
 } from "@paceholder/nodeeditor-js/view";
@@ -58,6 +60,7 @@ export function mount(root: HTMLElement): () => void {
   // rule of the policy decide what it may connect to (here equal types, output to input).
   const model = createGraphModel({
     connectionPolicy: dataflow.policy(),
+    connectionDirection: dataflow.direction,
   });
   const data = (flow: Flow, label: string): PortSpec =>
     (flow === "input" ? dataflow.inputPort : dataflow.outputPort)("data", {
@@ -152,6 +155,7 @@ export function mount(root: HTMLElement): () => void {
   // keymap are built in; F for "fit all" is added here.
   const view = mountView(page.editor, {
     model,
+    decorations: { ...defaultDecorations, connection: arrowsAtHeads },
     geometry,
     painters,
     theme,

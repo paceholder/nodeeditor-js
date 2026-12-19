@@ -10,6 +10,7 @@ import type {
   NodeId,
   PortId,
 } from "../../base/ids/ids.js";
+import type { NodeStatus } from "./node-status.js";
 import type { QuarterTurns, Size, Vec2 } from "./values.js";
 
 /** JSON-compatible, deep-readonly application data, opaque to the library. */
@@ -52,7 +53,8 @@ export interface NodeRecord {
   /** Presentation order of this node's ports. */
   readonly ports: readonly PortId[];
   readonly title?: string;
-  readonly status?: string;
+  /** Absent when the node is valid. */
+  readonly status?: NodeStatus;
   readonly payload: Payload;
   readonly capabilities?: CapabilityOverrides;
   /** The group this node belongs to; absent for a free node. */

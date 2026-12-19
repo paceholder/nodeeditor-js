@@ -1,20 +1,14 @@
 /**
- * Decorations the scene layer draws itself, after the painter, at every detail level:
- * selection outlines here, the badge row in `node-badges.ts`. Keeping them out of painters
- * means a custom painter cannot lose them, and low detail cannot hide them.
+ * Library marks the scene layer draws itself, after the painter, at every detail level:
+ * selection outlines and the error state of a painter that threw (the padlock is in
+ * `node-padlock.ts`). Keeping them out of painters means a custom painter cannot lose them,
+ * and low detail cannot hide them. What an app chooses to show is a decoration instead.
  */
 import type { PathGeometry, Rect } from "../../../core/index.js";
 import { tracePath } from "../primitives/trace-path.js";
-import type { DiagnosticBadge } from "../registries/painter-types.js";
 import type { ThemeTokens } from "../theme/tokens.js";
 
 const SELECTION_GAP_PX = 3;
-
-/** Map the free-form `status` field to badges. Unknown statuses draw nothing. */
-export function diagnosticsOf(status: string | undefined): DiagnosticBadge[] {
-  if (status === "error" || status === "warning") return [{ severity: status }];
-  return [];
-}
 
 /** Context transform: node-local space. */
 export function drawNodeSelection(

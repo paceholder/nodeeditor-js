@@ -8,6 +8,7 @@
  */
 import type { IdCounters } from "../../base/ids/id-generator.js";
 import type { Rejection } from "../../base/result.js";
+import type { NodeStatus } from "../../data/model/node-status.js";
 import type {
   AttachmentLimit,
   CapabilityOverrides,
@@ -43,7 +44,7 @@ export interface NodeSnapshot {
   readonly mirrored?: boolean;
   readonly z?: number;
   readonly title?: string;
-  readonly status?: string;
+  readonly status?: NodeStatus;
   readonly capabilities?: CapabilityOverrides;
   /** ID of the group this node belongs to; omitted for a free node. */
   readonly group?: string;

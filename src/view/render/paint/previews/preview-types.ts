@@ -79,7 +79,7 @@ export type ToolPreview =
       readonly moving: readonly NodeId[];
       /**
        * Selected nodes that stay put because a capability denies the move. The scene layer
-       * shows them with a padlock badge while the preview lasts.
+       * shows them with a padlock while the preview lasts.
        */
       readonly locked: readonly NodeId[];
       /**

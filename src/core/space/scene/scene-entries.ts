@@ -93,7 +93,7 @@ export interface ConnectionEntry {
   readonly route: RouteOutcome | undefined;
   /** Path segment realizing each route constraint, -1 when ignored. */
   readonly realized?: readonly number[];
-  /** Path bounds grown by stroke and arrowhead margins. */
+  /** Path bounds grown by the stroke margin. */
   readonly paintedBounds: Rect<W> | undefined;
   /** The path split into pieces for the spatial index; empty without a path. */
   readonly segments: readonly PathGeometry[];

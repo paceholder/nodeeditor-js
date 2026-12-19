@@ -104,10 +104,12 @@ routes.register("inheritance", createOrthogonalRouter());
 ```
 
 - Ports may have no signature at all, or one that says which end of the relation a port is.
-- `createConnectionPainter({ arrowhead: true })` draws an arrowhead on the second end of a wire
-  (`ends[1]`). The ends keep the order in which the wire was drawn, so which end is the input is
-  up to the app; a way to name the end is planned.
-- Labels at the ends of a wire and a minimum number of connections are not offered yet.
+- Which way a relation points is the model's
+  [connection direction](../guides/view.md#connection-direction), read from the ports'
+  signatures: a generalization points at the parent whichever end was drawn first. The view's
+  decoration policy then draws what each end shows: an arrow at the head, a diamond or a
+  multiplicity read from the end's signature.
+- Text labels along a wire and a minimum number of connections are not offered yet.
 
 ## 4. A workflow or a dependency graph
 

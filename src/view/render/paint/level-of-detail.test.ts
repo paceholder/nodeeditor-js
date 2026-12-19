@@ -6,6 +6,8 @@ import {
 } from "../../../core/space/scene/scene-fixtures.js";
 import { fakeContext, testFrame } from "../../test-support.js";
 import { createAssetService } from "../assets/asset-service.js";
+import { createDecorationCache } from "../decorations/decoration-cache.js";
+import { defaultDecorations } from "../decorations/decoration-presets.js";
 import type { NodePaintInput } from "../registries/painter-types.js";
 import { createPainterRegistries } from "../registries/painters.js";
 import { DEFAULT_THEME } from "../theme/tokens.js";
@@ -34,12 +36,10 @@ describe("level of detail", () => {
     expect(detailLevel(0.01, noOverview)).toBe("minimal");
   });
 
-  it("selection, diagnostics and endpoints stay on at every level", () => {
+  it("selection stays on at every level", () => {
     for (const zoom of [1, 0.4, 0.2, 0.1]) {
       const p = detailPolicy(zoom, DEFAULT_THEME);
       expect(p.selection).toBe(true);
-      expect(p.diagnostics).toBe(true);
-      expect(p.endpoints).toBe(true);
     }
     expect(detailPolicy(0.1, DEFAULT_THEME)).toMatchObject({
       level: "overview",
@@ -109,7 +109,7 @@ describe("level of detail", () => {
     expect(called).toEqual(["port", "port", "port", "port"]);
   });
 
-  it("zoomed far out: labels hidden, selection and error badges still requested", () => {
+  it("zoomed far out: labels hidden, selection and the error border still drawn", () => {
     const model = buildModel([
       twoPortNode("a", 0, 0),
       twoPortNode("b", 100, 0),
@@ -120,7 +120,7 @@ describe("level of detail", () => {
           op: "update",
           entity: "node",
           id: nodeId("b"),
-          fields: { status: { new: "error" } },
+          fields: { status: { new: { level: "error" } } },
         },
       ],
     });
@@ -139,6 +139,10 @@ describe("level of detail", () => {
         zOrder: DEFAULT_Z_ORDER,
         state: { isSelected: (id) => id === "a", isHovered: () => false },
         assets: createAssetService(),
+        decorations: createDecorationCache({
+          reader: model.reader,
+          policy: defaultDecorations,
+        }),
       },
       testFrame({ zoom: 0.2, panX: 400, panY: 300 }),
     );
@@ -148,11 +152,10 @@ describe("level of detail", () => {
       expect(i.detail.title).toBe(false);
       expect(i.detail.secondaryLabels).toBe(false);
     }
-    // Selection outline for "a" (selection colour stroke) and a badge arc for "b".
+    // Selection outline for "a" and the status border of "b", both strokes.
     expect(calls).toContain(`strokeStyle=${DEFAULT_THEME.selectionColor}`);
-    expect(calls).toContain(`fillStyle=${DEFAULT_THEME.errorColor}`);
+    expect(calls).toContain(`strokeStyle=${DEFAULT_THEME.errorColor}`);
     expect(detailPolicy(0.01, DEFAULT_THEME).selection).toBe(true);
-    expect(detailPolicy(0.01, DEFAULT_THEME).diagnostics).toBe(true);
   });
 });
 
