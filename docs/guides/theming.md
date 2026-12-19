@@ -253,7 +253,7 @@ A theme sets a few core values, and the finer ones follow from them unless it se
 So a theme that sets only the background, node, text and selection colours is complete. The
 derived values follow the overrides too: a node type that sets its own `nodeFill` gets a header
 tinted from that fill. A painter of your own reads them finished from its `style` (or
-`frame.theme`) and mixes nothing; `resolveStyle` and `resolveTheme` in
+`frame.theme`) and mixes nothing; `resolveNodeStyle`, `resolvePortStyle`, `resolveConnectionStyle` and `resolveTheme` in
 `@paceholder/nodeeditor-js/view/advanced` give them outside painting.
 
 The grid colours are not derived. Tie them to the others with `color-mix()` if you like:
@@ -268,8 +268,8 @@ The grid colours are not derived. Tie them to the others with `color-mix()` if y
 
 ### What stays in code
 
-The tables for one node type, one entity and one group style (`typeOverrides`, `entityOverrides`,
-`groupStyles`) and the settings that tune behaviour (`scaleWithZoom` and the `lod*` zoom
+The override tables (by node type, port type, connection kind and by ID) and the named group
+styles (`groupStyles`) and the settings that tune behaviour (`scaleWithZoom` and the `lod*` zoom
 thresholds) are set in code only. A custom property cannot say "for pump nodes". See
 [themes and overrides](view.md#4-themes-and-overrides).
 

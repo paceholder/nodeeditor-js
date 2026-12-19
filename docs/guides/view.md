@@ -651,25 +651,38 @@ reads from its own element and follows when the page changes (a class, a theme a
 system's light or dark setting). That is covered, with every setting, in the
 [theming guide](theming.md). The rest of this section is about code.
 
-Overrides tailor individual node types, port types, connection kinds or single entities:
+Overrides tailor node types, port types, connection kinds or single entities, one table per
+kind of key, so a port type and a connection kind of the same name never share an entry:
 
-- `typeOverrides` is keyed by node type, port `type`, or connection `kind`.
-- `entityOverrides` is keyed by entity ID and wins over a type override.
-- Resolution order: theme defaults, then the type override, then the entity override.
+| Table | Keyed by | Wins over |
+| ----- | -------- | --------- |
+| `nodeTypeOverrides` | node `type` | the theme |
+| `nodeOverrides` | node ID | its node type |
+| `portTypeOverrides` | port `type` | the port's node |
+| `portOverrides` | port ID | its port type |
+| `connectionKindOverrides` | connection `kind` | the theme |
+| `connectionOverrides` | connection ID | its kind |
+
+A port takes its node's style first, so ports on a node type with its own border are drawn in
+that border colour, and the inside of a free port is that node's fill, unless the port's own
+type or the port sets them. Derived values follow all of it.
 
 ```ts
 view.setTheme({
-  typeOverrides: {
-    pump: { nodeStroke: "#4caf50" },
-    signal: { connectionColor: "#ffb454" }, // connections of kind "signal"
-  },
-  entityOverrides: { n7: { nodeFill: "#5a2d2d" } },
+  nodeTypeOverrides: { pump: { nodeStroke: "#4caf50" } },
+  portTypeOverrides: { signal: { portFill: "#ffb454" } },
+  connectionKindOverrides: { signal: { connectionColor: "#ffb454" } },
+  nodeOverrides: { n7: { nodeFill: "#5a2d2d" } },
 });
 
 // Override tables merge per key, so the call above did not drop anything else.
 // To remove an override, set its key to undefined:
-view.setTheme({ typeOverrides: { pump: undefined } });
+view.setTheme({ nodeTypeOverrides: { pump: undefined } });
 ```
+
+A painter of your own gets its entity's resolved style in its input. Outside painting,
+`resolveNodeStyle`, `resolvePortStyle` (with the port's node) and `resolveConnectionStyle`
+from `@paceholder/nodeeditor-js/view/advanced` give the same values.
 
 A connection has the kind `default` unless the policy or the command names another one, so
 a wire gets a kind colour only when something sets its kind. The default policy can do it
@@ -701,7 +714,7 @@ gap in world units, so the pattern scales with the zoom (and keeps scaling below
 where the line width stops shrinking). Absent or empty is solid, so
 `view.setTheme({ connectionDash: [6, 3] })` dashes every connection and
 `view.setTheme({ connectionDash: [] })` turns it off. It follows the override tables, so
-`typeOverrides: { signal: { connectionDash: [2, 2] } }` dashes one connection kind. A pattern
+`connectionKindOverrides: { signal: { connectionDash: [2, 2] } }` dashes one connection kind. A pattern
 with a negative or non-finite number is ignored by the built-in painters, and the overview
 level (zoomed far out) draws connections solid; a painter of your own reads
 `style.connectionDash` and checks it itself.
@@ -1157,7 +1170,7 @@ const view = mountView(container, { model, geometry, painters, routes });
   kind's shape on every frame. The provisional wire of a connection drag uses
   `routes.defaultRouter`, because the kind is decided only when the connection is
   committed (sometimes by a chooser); set the default to orthogonal if all your wires
-  are. The wire being drawn takes the colour of its kind (through `typeOverrides`, as a
+  are. The wire being drawn takes the colour of its kind (through `connectionKindOverrides`, as a
   finished wire does) as soon as the kind is known: from the first frame when a wire end
   is moved, and for a new wire once the pointer is on a port that gives a plan. Before
   that it has the general connection colour, and it stays dashed.
