@@ -36,6 +36,15 @@ const LINE_BELOW_PX = 3;
 /** A polyline whose vertex box is smaller than this on screen (CSS px) is a line. */
 const POLYLINE_LINE_BELOW_PX = 12;
 
+/**
+ * An entity's decorations at overview: `has` is asked first, so the many entities without
+ * any cost no transform or style.
+ */
+export interface OverviewDecorations<E, D> {
+  has(e: E): boolean;
+  readonly draw: D;
+}
+
 export interface OverviewState {
   isSelected(id: string): boolean;
   isBlocked?(id: string): boolean;
@@ -121,8 +130,11 @@ export function paintOverviewConnections(
   list: readonly ConnectionEntry[],
   state: OverviewState,
   unit: number,
-  /** Draws a connection's decorations (world space); omitted: none. */
-  decorate?: (e: ConnectionEntry, style: ResolvedStyle) => void,
+  /** Draws connection decorations (world space); omitted: none. */
+  decorate?: OverviewDecorations<
+    ConnectionEntry,
+    (e: ConnectionEntry, style: ResolvedStyle) => void
+  >,
 ): void {
   const zoom = frame.viewport.zoom;
   ctx.save();
@@ -147,7 +159,8 @@ export function paintOverviewConnections(
   }
   if (decorate)
     for (const e of list)
-      if (e.path) decorate(e, resolveConnectionStyle(frame.theme, e.record));
+      if (e.path && decorate.has(e))
+        decorate.draw(e, resolveConnectionStyle(frame.theme, e.record));
   ctx.restore();
 }
 
@@ -183,12 +196,11 @@ export function paintOverviewNodes(
   unit: number,
   padlock: PadlockScale,
   isIcon: (type: string) => boolean,
-  /** Draws a node's decorations (node-local space); omitted: none. */
-  decorate?: (
-    e: NodeEntry,
-    bounds: Rect<"local">,
-    style: ResolvedStyle,
-  ) => void,
+  /** Draws node decorations (node-local space); omitted: none. */
+  decorate?: OverviewDecorations<
+    NodeEntry,
+    (e: NodeEntry, bounds: Rect<"local">, style: ResolvedStyle) => void
+  >,
 ): void {
   ctx.save();
   setMatrix(ctx, frame.worldToDevice);
@@ -213,8 +225,10 @@ export function paintOverviewNodes(
   // Decorations shown at this level (the status border always), then selection and the padlock.
   if (decorate) {
     for (const e of list) {
+      // Most nodes have none: skip the transform and style for them.
+      if (!decorate.has(e)) continue;
       setMatrix(ctx, compose(frame.worldToDevice, e.toWorld));
-      decorate(
+      decorate.draw(
         e,
         transformRect(e.toLocal, e.bodyBounds),
         resolveNodeStyle(frame.theme, e.record),

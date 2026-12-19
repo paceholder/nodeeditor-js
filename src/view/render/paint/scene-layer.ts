@@ -314,7 +314,10 @@ export function paintEntries(
             connections,
             deps.state,
             unit,
-            decorate && ((e, style) => decorate.connection(ctx, e, style)),
+            decorate && {
+              has: decorate.connectionHas,
+              draw: (e, style) => decorate.connection(ctx, e, style),
+            },
           );
         else
           paintConnections(
@@ -338,8 +341,10 @@ export function paintEntries(
             unit,
             padlock,
             (type) => deps.painters.nodes.get(type).overviewColor === "icon",
-            decorate &&
-              ((e, bounds, style) => decorate.node(ctx, e, bounds, style)),
+            decorate && {
+              has: decorate.nodeHas,
+              draw: (e, bounds, style) => decorate.node(ctx, e, bounds, style),
+            },
           );
         else
           paintNodes(

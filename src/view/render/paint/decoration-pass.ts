@@ -19,6 +19,7 @@ import type { DecorationRegistry } from "../registries/painters.js";
 import type { ResolvedStyle } from "../theme/resolve-style.js";
 import {
   decorationReach,
+  hasShownDecorations,
   paintConnectionDecorations,
   paintNodeDecorations,
 } from "./decoration-layer.js";
@@ -32,6 +33,10 @@ export interface DecorationPassDeps {
 
 /** Draws the decorations of one entity after its painter. */
 export interface DecorationPass {
+  /** Whether the node has a decoration shown at this level. */
+  nodeHas(e: NodeEntry): boolean;
+  /** Whether the connection has a decoration shown at this level. */
+  connectionHas(e: ConnectionEntry): boolean;
   /** Context transform: node-local space. */
   node(
     ctx: CanvasRenderingContext2D,
@@ -70,6 +75,10 @@ export function decorationPass(
   };
   const scale = scaleOf(frame);
   return {
+    nodeHas: (e) =>
+      hasShownDecorations(layer, () => layer.cache.node(e.record), shown),
+    connectionHas: (e) =>
+      hasShownDecorations(layer, () => layer.cache.connection(e.record), shown),
     node: (ctx, e, bounds, style) =>
       paintNodeDecorations(ctx, layer, e, bounds, style, scale, shown),
     connection: (ctx, e, style) =>

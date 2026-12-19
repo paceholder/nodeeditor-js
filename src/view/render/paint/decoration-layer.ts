@@ -83,6 +83,23 @@ function spanOf(
     deps.painters.get(d.key).span?.({ data: d.data, style, scale }) ?? 0;
 }
 
+/**
+ * Whether any decoration of the entity is shown at this level. Lets a pass that draws many
+ * entities in batches skip the per-entity setup for the many that have none. A policy that
+ * throws is reported and counts as none.
+ */
+export function hasShownDecorations(
+  deps: DecorationLayerDeps,
+  list: () => readonly Decoration<unknown>[],
+  shown: (like: DecorationDetail) => boolean,
+): boolean {
+  let has = false;
+  contained(deps, () => {
+    has = list().some((d) => shown(deps.painters.get(d.key).behavesLike));
+  });
+  return has;
+}
+
 /** Context transform: node-local space. */
 export function paintNodeDecorations(
   ctx: CanvasRenderingContext2D,
