@@ -5,7 +5,7 @@
  * repaints the canvases.
  */
 import type { GraphModel } from "@paceholder/nodeeditor-js";
-import { COMMAND_IDS, type ViewHandle } from "@paceholder/nodeeditor-js/view";
+import type { ViewHandle, ViewOptions } from "@paceholder/nodeeditor-js/view";
 import {
   customSpec,
   DEFAULT_SEED,
@@ -22,6 +22,9 @@ import { generateFixture } from "../fixtures/generate-fixture.js";
 import { createFrameSampler, type FrameSampler } from "./frame-sampler.js";
 import { createStatsPanel, type StatsPanel } from "./stats-panel.js";
 import { STRESS_ACTIONS } from "./stress.js";
+
+/** A freshly loaded graph is shown at least this large. */
+const READABLE_ZOOM = 0.4;
 
 const byId = <T extends HTMLElement>(id: string): T => {
   const el = document.getElementById(id);
@@ -87,8 +90,12 @@ function unload(): void {
 }
 
 /** Mount a view of `model` with the current options, and its sampler and panel. */
-async function attach(model: GraphModel): Promise<ViewHandle> {
+async function attach(
+  model: GraphModel,
+  place: Pick<ViewOptions, "initialFit" | "initialViewport">,
+): Promise<ViewHandle> {
   const view = mountFixtureView(host, model, {
+    ...place,
     ...(bitmapInput.checked ? { gestureBitmap: {} } : {}),
   });
   await nextFrame();
@@ -113,8 +120,7 @@ async function remount(): Promise<void> {
   view.dispose();
   loaded = undefined;
   setBusy(true);
-  const next = await attach(model);
-  next.viewport.set(viewport);
+  await attach(model, { initialViewport: viewport });
   setBusy(false);
 }
 
@@ -128,16 +134,9 @@ async function load(spec: FixtureSpec): Promise<void> {
   const t1 = performance.now();
   const model = createFixtureModel(snapshot);
   const t2 = performance.now();
-  const view = await attach(model);
-  view.commands.run(COMMAND_IDS.fitAll);
-  // Fit-all of a huge graph leaves nodes a few pixels wide; start at a readable zoom.
-  if (view.viewport.get().zoom < 0.25) {
-    const { width, height } = view.metrics();
-    view.viewport.zoomAt(
-      { x: width / 2, y: height / 2 },
-      0.4 / view.viewport.get().zoom,
-    );
-  }
+  // Centred once the view has its size; a fit of a huge graph would leave nodes a few
+  // pixels wide, so it stops at a readable zoom.
+  await attach(model, { initialFit: { minZoom: READABLE_ZOOM } });
   status.textContent = `${spec.name}: generated in ${(t1 - t0).toFixed(0)} ms, loaded in ${(t2 - t1).toFixed(0)} ms`;
   setBusy(false);
 }
