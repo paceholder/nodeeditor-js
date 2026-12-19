@@ -52,6 +52,7 @@ describe("one shared padlock icon", () => {
         hovered: false,
         joinTarget: false,
         unconfirmed: false,
+        editing: false,
       },
     });
     expect(vi.mocked(drawPadlock).mock.calls[0]?.[2]).toBe(true);

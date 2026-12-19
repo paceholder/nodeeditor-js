@@ -42,6 +42,8 @@ export interface GroupTitleEditorDeps {
   rename(group: GroupId, title: string): void;
   /** Give keyboard focus back to the editor's root after the field closes. */
   focusView(): void;
+  /** The group whose title is edited changed (undefined: none); the painted title hides. */
+  editingChanged(group: GroupId | undefined): void;
 }
 
 export interface GroupTitleEditor {
@@ -81,6 +83,7 @@ export function createGroupTitleEditor(
     const hadFocus = deps.document.activeElement === current.field;
     const title = current.field.value;
     current.handle.dispose();
+    deps.editingChanged(undefined);
     if (hadFocus) deps.focusView();
     if (commit && title !== deps.reader.getGroup(current.group)?.title)
       deps.rename(current.group, title);
@@ -140,6 +143,7 @@ export function createGroupTitleEditor(
         scale: true,
       });
       open = { group, field, handle };
+      deps.editingChanged(group);
       deps.document.addEventListener("pointerdown", pressOutside, true);
       field.focus();
       field.select();

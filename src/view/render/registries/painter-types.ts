@@ -148,6 +148,8 @@ export interface GroupFramePaintInput {
     readonly joinTarget: boolean;
     /** An edit of the group still awaits an external authority's answer. */
     readonly unconfirmed: boolean;
+    /** The title is being edited in place: the editor shows it, so leave it out. */
+    readonly editing: boolean;
   };
 }
 

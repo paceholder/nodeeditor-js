@@ -6,6 +6,8 @@ contain breaking changes.
 
 ## Unreleased
 
+- Fixed: while a group title is edited in place, the canvas no longer draws the old title under the field, so a shorter text shows no old letters behind it. View state and group painters gain `isEditing` and `state.editing`; an app with its own title editor can set it too.
+
 ## 0.9.0
 
 - Changed (breaking): `typeOverrides` and `entityOverrides` are replaced by one table per kind of key: `nodeTypeOverrides`, `portTypeOverrides`, `connectionKindOverrides`, `nodeOverrides`, `portOverrides` and `connectionOverrides`, so a port type and a connection kind of the same name no longer share an entry. A port now takes its node's style first, then its type's and its own, so ports on a node with its own border and fill follow that node. `resolveStyle` and `StyleKey` are replaced by `resolveNodeStyle`, `resolvePortStyle` (which takes the port's node) and `resolveConnectionStyle`, and `Styled`.

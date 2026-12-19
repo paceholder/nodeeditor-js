@@ -89,6 +89,12 @@ export interface ViewState {
    */
   isBlocked?(id: string): boolean;
   /**
+   * Whether the entity's text is being edited in place: a group title in the view's field or
+   * in an editor of the app's. Group painters receive it as `editing`; the default one then
+   * leaves the title out, so only the field shows it. Omitted: none is.
+   */
+  isEditing?(id: string): boolean;
+  /**
    * Nodes a delegated creation will add once the backend has named them. Not in the scene;
    * interaction painters receive them and the library draws nothing. Omitted: none.
    */
