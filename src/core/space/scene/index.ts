@@ -1,3 +1,4 @@
+export { exitFrame } from "./exit-frame.js";
 export type {
   GeometryScene,
   GeometrySceneOptions,

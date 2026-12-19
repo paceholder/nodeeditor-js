@@ -2,8 +2,10 @@
  * Frame of a group, derived from its members.
  *
  * A group stores no rectangle: the frame is the union of the members' body bounds, grown
- * by a padding and by a title strip along the top. The lock icon's box sits in the
- * strip's right corner and keeps a constant size on screen, so it takes the zoom.
+ * by the same padding on every side. The title strip is a band centred on the frame's top
+ * edge, half outside it, so the title sits on the border line and adds nothing to the
+ * padding. The lock and pin boxes sit on that edge at the right and keep a constant size
+ * on screen, so they take the zoom.
  */
 import {
   rectBottom,
@@ -18,7 +20,7 @@ type W = "world";
 export interface GroupFrameMetrics {
   /** Space between the members and the frame's edge, world units. */
   readonly padding: number;
-  /** Height of the title strip above the members, world units. */
+  /** Height of the title strip, a band centred on the frame's top edge, world units. */
   readonly titleHeight: number;
   /** Side of the lock icon's pointer target, CSS pixels. */
   readonly lockSizePx: number;
@@ -28,7 +30,7 @@ export interface GroupFrameMetrics {
 
 export const DEFAULT_GROUP_FRAME_METRICS: GroupFrameMetrics = {
   padding: 16,
-  titleHeight: 24,
+  titleHeight: 20,
   lockSizePx: 16,
   lockInsetPx: 4,
 };
@@ -46,9 +48,9 @@ export function groupFrame(
   const content = members.slice(1).reduce(unionRects, first);
   const frame = rect<W>(
     content.x - metrics.padding,
-    content.y - metrics.padding - metrics.titleHeight,
+    content.y - metrics.padding,
     content.w + 2 * metrics.padding,
-    content.h + 2 * metrics.padding + metrics.titleHeight,
+    content.h + 2 * metrics.padding,
   );
   return isFiniteRect(frame) ? frame : undefined;
 }
@@ -59,13 +61,21 @@ export function groupTitleStrip(
 ): Rect<W> {
   return rect<W>(
     frame.x,
-    frame.y,
+    frame.y - metrics.titleHeight / 2,
     frame.w,
-    Math.min(metrics.titleHeight, frame.h),
+    metrics.titleHeight,
   );
 }
 
-/** The lock icon's box at `zoom`: a square of constant screen size in the top-right corner. */
+/** What a frame paints: the frame and the outer half of its title strip. */
+export function groupPaintedBounds(
+  frame: Rect<W>,
+  metrics: GroupFrameMetrics,
+): Rect<W> {
+  return unionRects(frame, groupTitleStrip(frame, metrics));
+}
+
+/** The lock icon's box at `zoom`: a square of constant screen size centred on the top edge, at the right. */
 export function groupLockBox(
   frame: Rect<W>,
   metrics: GroupFrameMetrics,
@@ -73,7 +83,13 @@ export function groupLockBox(
 ): Rect<W> {
   const side = metrics.lockSizePx / zoom;
   const inset = metrics.lockInsetPx / zoom;
-  return rect<W>(rectRight(frame) - inset - side, frame.y + inset, side, side);
+  const right = rectRight(frame) - Math.max(inset, groupCornerRoom(metrics));
+  return rect<W>(right - side, frame.y - side / 2, side, side);
+}
+
+/** Room the top-edge items keep from the frame's corners: the padding, so they clear the rounded corner. */
+function groupCornerRoom(metrics: GroupFrameMetrics): number {
+  return metrics.padding / 2;
 }
 
 /** The pin icon's box at `zoom`: the same size as the lock's, just left of it. */

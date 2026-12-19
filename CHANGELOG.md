@@ -6,6 +6,9 @@ contain breaking changes.
 
 ## Unreleased
 
+- Changed: a group frame holds its members and the wires between them, grown by the same padding on every side; the title strip no longer adds to the top. The title, the pin and the padlock sit on the frame's top edge in gaps of the border, and the title strip is a band centred on that edge (`titleHeight` now defaults to 20 and sets its height). The title editor opens over the title there, as wide as its text. The frame painter has an optional second method, `paintLegend`, which the view runs above the connections and beneath the nodes; the default painter draws the title and icons there over a halo, so a wire leaving through the top edge passes under the title.
+- Changed: a wire from a group member to a node outside the group carries the group's frame in its route end (the new `frame` field), so an orthogonal wire leaves the frame, turns outside it and does not cross it again. An orthogonal route from a port inside its end's body runs to the body's edge before the clearance counts. Wires inside one group are unchanged. New in core: `exitFrame`, which tells the frame an end leaves; straight and curved routers ignore it.
+
 ## 0.8.0
 
 - Added: `view.minimap.setOptions(options | false)` replaces the minimap's placement, inset, width and theme at run time (a field left out returns to its default). The React `minimap` prop now applies all of them without a remount, and `<ViewControls corner="none" />` shows no panel.

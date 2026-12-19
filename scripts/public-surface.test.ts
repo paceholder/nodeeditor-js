@@ -88,6 +88,8 @@ type Entry = keyof typeof ENTRIES;
  * `CardSideOf` (the type of the card's `sideOf` option) and `CardLayout` (the card layout,
  * once `Orientation`); removed `Orientation` (renamed) and the port direction type (ports
  * have no direction).
+ * Wires that leave a group added one name and one value to core (`exitFrame`, the group frame
+ * a connection leaves at one end), so a custom preview fills route ends as the scene does.
  * The optional dataflow entry starts at fourteen names and ten values: the port helpers
  * (`inputPort`, `outputPort`), the policy and its rule (`policy`, `compatible`), the card
  * (`card`), the readers (`outputOf`, `inputOf`, `inputsOf`, `outputsOf`, `flowOf`), the
@@ -95,14 +97,14 @@ type Entry = keyof typeof ENTRIES;
  * (`DataflowPortOptions`, `DataflowPolicyOptions`, `DataflowCardOptions`).
  */
 const MAX_NAMES: Record<Entry, number> = {
-  core: 327,
+  core: 328,
   view: 159,
   advanced: 108,
   react: 26,
   dataflow: 14,
 };
 const MAX_VALUES: Record<Entry, number> = {
-  core: 118,
+  core: 119,
   view: 21,
   advanced: 56,
   react: 16,

@@ -1,6 +1,9 @@
 /**
- * In-place editor of a group title: one text field in the overlay, over the title strip.
- * It has no border of its own: the title turns into editable text with a caret.
+ * In-place editor of a group title: one text field in the overlay, over the title on the
+ * frame's top edge, where the default painter draws it. It has no border of its own: the
+ * title turns into editable text with a caret, and the field covers the border as the
+ * painter's gap does. It is as wide as its text plus that gap, growing as letters are typed,
+ * up to the pin.
  *
  * Enter and leaving the field commit the text as one rename when it differs from the
  * current title; Escape closes without a change. The field is created on demand and
@@ -13,15 +16,21 @@ import {
   type GeometryScene,
   type GraphReader,
   type GroupId,
-  groupLockBox,
+  groupPinBox,
   MAX_GROUP_TITLE_LENGTH,
 } from "../../../core/index.js";
+import {
+  GROUP_EDGE_GAP_PX,
+  groupTitleStart,
+} from "../../render/presets/group-frame-painter.js";
 import { resolveGroupStyle } from "../../render/theme/resolve-style.js";
 import type { ThemeTokens } from "../../render/theme/tokens.js";
 import type { OverlayAnchor, OverlayHandle } from "./overlay-host.js";
 
-/** Left inset of the text, the same as the default painter's title. */
-const TITLE_PAD = 8;
+/** The narrowest the field gets, CSS pixels at zoom 1 (an empty title stays clickable). */
+const MIN_WIDTH = 40;
+/** Room after the text for the caret. */
+const CARET = 2;
 
 export interface GroupTitleEditorDeps {
   readonly document: Document;
@@ -85,10 +94,10 @@ export function createGroupTitleEditor(
       const theme = deps.theme();
       const style = resolveGroupStyle(theme, entry.record.style);
       const strip = entry.titleStrip;
-      // World units: the anchor scales the field with the zoom, like the painted title.
-      const lock = groupLockBox(entry.frame, deps.scene.groupMetrics, 1);
-      // Inside the frame's border, so the field never covers the border or the rounded corner.
-      const inset = theme.selectionWidth;
+      // World units at zoom 1: the anchor scales the field with the zoom, like the painted title.
+      const pin = groupPinBox(entry.frame, deps.scene.groupMetrics, 1);
+      const gap = GROUP_EDGE_GAP_PX;
+      const left = groupTitleStart(entry.frame, theme, 1) - gap;
       const field = deps.document.createElement("input");
       field.type = "text";
       field.value = entry.record.title;
@@ -97,12 +106,22 @@ export function createGroupTitleEditor(
       field.spellcheck = false;
       // No border and no ring: the field looks like the painted title it covers, on the
       // frame's own fill, and the caret and the selected text show that it has focus.
+      // The upper half lies outside the frame, on the canvas; the lower half on the fill.
+      const widest = Math.max(MIN_WIDTH, pin.x - gap - left);
+      const measure = deps.document.createElement("canvas").getContext("2d");
+      if (measure) measure.font = theme.font;
+      // The text's width, the gap on both sides and room for the caret.
+      const fitWidth = (): void => {
+        const text = measure?.measureText(field.value).width ?? widest;
+        const w = Math.min(widest, Math.max(MIN_WIDTH, text + 2 * gap + CARET));
+        field.style.width = `${w}px`;
+      };
       field.style.cssText =
-        `box-sizing:border-box;width:${Math.max(40, lock.x - strip.x - inset - 4)}px;` +
-        `height:${strip.h - inset}px;margin:0;padding:0 ${TITLE_PAD}px 0 ${TITLE_PAD - inset}px;font:${theme.font};` +
+        `box-sizing:border-box;` +
+        `height:${strip.h}px;margin:0;padding:0 ${gap}px;font:${theme.font};` +
         `color:${style.groupTitleColor};caret-color:${theme.selectionColor};` +
-        `background:linear-gradient(${style.groupFill},${style.groupFill}),` +
-        `${theme.backgroundColor};border:0;border-radius:${Math.max(0, theme.groupRadius - inset)}px 0 0 0;outline:none;`;
+        `background:linear-gradient(transparent 50%,${style.groupFill} 50%),` +
+        `${theme.backgroundColor};border:0;outline:none;`;
       field.addEventListener("keydown", (event) => {
         if (event.key === "Enter") {
           event.preventDefault();
@@ -112,10 +131,12 @@ export function createGroupTitleEditor(
           close(false);
         }
       });
+      fitWidth();
+      field.addEventListener("input", fitWidth);
       field.addEventListener("blur", () => close(true));
       const handle = deps.attach(field, {
         kind: "world",
-        point: { x: strip.x + inset, y: strip.y + inset },
+        point: { x: left, y: strip.y },
         scale: true,
       });
       open = { group, field, handle };

@@ -48,7 +48,7 @@ describe("one shared padlock icon", () => {
     vi.mocked(drawPin).mockClear();
     const { ctx } = fakeContext();
     const frame = box(0, 0, 200);
-    createGroupFramePainter().paint(ctx, {
+    createGroupFramePainter().paintLegend?.(ctx, {
       group: { id: groupId("g1"), title: "", locked: true, pinned: false },
       frame,
       titleStrip: { ...frame, h: 24 },

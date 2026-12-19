@@ -8,8 +8,12 @@ import {
   type ConnectionRouter,
   DEFAULT_CAPTURE_RADIUS_PX,
   type Endpoint,
+  exitFrame,
   type GeometryScene,
+  type GroupId,
   type Point,
+  type RouteEnd,
+  rectContainsPoint,
   type WorldAnchor,
   worldToViewport,
 } from "../../../../core/index.js";
@@ -33,24 +37,45 @@ function anchorOf(
  * The provisional path, routed with the default router: the connection's kind is
  * decided only at commit. A free end has no body and a normal facing back
  * toward the source, which gives a smooth curve or an L or S that follows the pointer.
+ * Each end carries the group frame it leaves (`exitFrame`), as the stored wire will; the
+ * free end counts as inside the source's group while the pointer is inside its frame.
  */
 function pathTo(
   router: ConnectionRouter,
-  scene: Pick<GeometryScene, "node">,
+  scene: Pick<GeometryScene, "node" | "group">,
   preview: ConnectPreview,
   source: WorldAnchor,
   end: WorldAnchor | undefined,
 ) {
-  const first = {
+  const frameOf = (g: GroupId) => scene.group(g)?.frame;
+  const sourceNode = scene.node(preview.source.node);
+  const targetNode = preview.target && scene.node(preview.target.node);
+  const sourceGroup = sourceNode?.record.group;
+  const sourceFrame =
+    sourceGroup === undefined ? undefined : frameOf(sourceGroup);
+  const otherGroup =
+    end && preview.target
+      ? targetNode?.record.group
+      : sourceFrame && rectContainsPoint(sourceFrame, preview.pointer)
+        ? sourceGroup
+        : undefined;
+  const leaving = exitFrame(sourceGroup, otherGroup, frameOf);
+  const first: RouteEnd = {
     position: source.position,
     normal: source.normal,
-    body: scene.node(preview.source.node)?.bodyBounds,
+    body: sourceNode?.bodyBounds,
+    ...(leaving ? { frame: leaving } : {}),
   };
   if (end && preview.target) {
-    const body = scene.node(preview.target.node)?.bodyBounds;
+    const entering = exitFrame(targetNode?.record.group, sourceGroup, frameOf);
     return router.route({
       first,
-      second: { ...end, body },
+      second: {
+        position: end.position,
+        normal: end.normal,
+        body: targetNode?.bodyBounds,
+        ...(entering ? { frame: entering } : {}),
+      },
       constraints: [],
     }).path;
   }
@@ -118,7 +143,7 @@ export interface MovedConnection {
 
 export function paintConnectPreview(
   ctx: CanvasRenderingContext2D,
-  scene: Pick<GeometryScene, "node">,
+  scene: Pick<GeometryScene, "node" | "group">,
   router: ConnectionRouter,
   frame: PaintFrame,
   preview: ConnectPreview,

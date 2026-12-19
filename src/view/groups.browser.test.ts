@@ -23,8 +23,8 @@ const KEY = MOD === "Meta" ? { meta: true } : { ctrl: true };
 
 /**
  * Three 40 x 20 nodes centred at (100,100), (200,100) and (400,100). With a and b grouped
- * the frame spans x 64..236 and y 50..126; its title strip ends at y 74 and its lock
- * icon is centred at (224, 62).
+ * the frame spans x 64..236 and y 74..126; its title strip is the band y 64..84 on the
+ * top edge, the title starts at x 78 and the lock icon is centred at (220, 74).
  */
 function setup(options: Partial<ViewOptions> = {}) {
   const model = clipboardModel(
@@ -51,8 +51,8 @@ function group(model: GraphModel, ids: readonly string[]): GroupId {
   return made.changed.groups[0] as GroupId;
 }
 
-const TITLE = [120, 62] as const;
-const LOCK = [224, 62] as const;
+const TITLE = [120, 70] as const;
+const LOCK = [220, 74] as const;
 const members = (model: GraphModel, id: GroupId) =>
   model.reader.groupMembers(id).map((n) => n.id);
 const editorOf = (view: { element: HTMLElement }) =>
@@ -201,9 +201,9 @@ describe("group title is shown and editable in the browser", () => {
     expect(field.selectionEnd).toBe(5);
     const rect = field.getBoundingClientRect();
     const origin = view.element.getBoundingClientRect();
-    // Inside the frame's 2 px border, so the field never covers the border.
-    expect(rect.left - origin.left).toBeCloseTo(66, 0);
-    expect(rect.top - origin.top).toBeCloseTo(52, 0);
+    // Over the title on the top edge: the title's gap starts 4 px before its text.
+    expect(rect.left - origin.left).toBeCloseTo(74, 0);
+    expect(rect.top - origin.top).toBeCloseTo(64, 0);
     // No frame of its own: focus shows as the caret and the selected text.
     const look = getComputedStyle(field);
     expect(look.outlineStyle).toBe("none");
@@ -215,6 +215,16 @@ describe("group title is shown and editable in the browser", () => {
     expect(model.historyState().undoLabel).toBe("Rename group");
     await chord("z");
     expect(model.reader.getGroup(id)?.title).toBe("Group");
+  });
+
+  it("the editor is as wide as its title, not the whole strip, and grows as letters are typed", async () => {
+    const { field } = await openByDoubleClick();
+    const before = field.getBoundingClientRect().width;
+    // "Group" with the 4 px gap on both sides: far narrower than the frame's top edge.
+    expect(before).toBeGreaterThan(40);
+    expect(before).toBeLessThan(80);
+    await userEvent.keyboard("{End} and more");
+    expect(field.getBoundingClientRect().width).toBeGreaterThan(before + 30);
   });
 
   it("Escape closes the editor without a change and without a history entry", async () => {
@@ -293,7 +303,7 @@ describe("group title is shown and editable in the browser", () => {
     expect(seen[0]).toMatchObject({
       group: id,
       title: "Group",
-      rect: { left: origin.left + 64, top: origin.top + 50, height: 24 },
+      rect: { left: origin.left + 64, top: origin.top + 64, height: 20 },
     });
     // The first click selected the group, so the app commits with the rename command.
     expect(view.selection.groups()).toEqual([id]);

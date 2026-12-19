@@ -18,6 +18,13 @@ export interface RouteEnd {
   readonly normal: Point<W>;
   /** The end node's body box; undefined for a free end (a connection drag). */
   readonly body: Rect<W> | undefined;
+  /**
+   * The frame of a group the connection leaves at this end: the end's node is in the group
+   * and the other end is not. A router that keeps wires clear of bodies keeps this end's
+   * wire clear of the frame as well; a router that does not ignores it. Absent when the
+   * connection leaves no group here.
+   */
+  readonly frame?: Rect<W>;
 }
 
 export interface RouteInput {

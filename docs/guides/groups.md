@@ -86,8 +86,11 @@ or a sync never change which group a node belongs to on their own.
 
 This section answers where a group's frame comes from and which parts of it can be hit.
 
-The frame is the smallest rectangle around the members' bodies, grown by a padding
-(default 16 world units) and by a title strip on top (default 24). It follows the members
+The frame is the smallest rectangle around the members' bodies and the wires between them,
+grown by the same padding on every side (default 16 world units). The title strip is a band centred on the frame's
+top edge (default 20 high), so the title, the pin and the padlock sit on the border line,
+like the legend of a form's field group, and the top padding is no larger than the others.
+It follows the members
 when one is moved, resized, rotated, added or removed. Frames are computed by the geometry
 scene, which a view builds for itself; the model stores none of this.
 
@@ -97,6 +100,13 @@ scene.group(id)?.frame;        // Rect in world units
 scene.group(id)?.titleStrip;
 scene.groups(visibleRect);     // frames meeting a rectangle, in document order
 ```
+
+A wire from a member to a node outside the group routes with the frame as that end's
+body: an orthogonal wire runs out of the frame along the port's direction, turns only
+outside it and stays clear of it after that. A wire between two members of one group routes
+as if there were no group, and the frame grows to hold it. When a wire cannot keep clear
+of the frame (its other end lies on the frame), it routes as if there were no frame. There is no option for this; the scene reroutes such wires when
+the frame changes or a node joins or leaves.
 
 Picking reports four parts of a frame, after every node, port and connection at the same
 point: `lock` (the padlock) and `pin` (left of it), both squares of constant size on
@@ -122,7 +132,7 @@ gestures is on the [interaction page](../reference/interaction.md).
 | Click the pin | Pins or unpins. |
 | Drag a pinned group | Scrolls the view. Its blank interior behaves as empty canvas. |
 | Drag a member of a locked group | Moves the whole group. |
-| Double-click the title, or F2 | Edits the title in place. Enter or clicking away commits, Escape cancels. |
+| Double-click the title, or F2 | Edits the title in place, in a field as wide as the text. Enter or clicking away commits, Escape cancels. |
 | Ctrl/Cmd+G | Groups the selected nodes, selects the new group and opens its title editor. |
 | Ctrl/Cmd+Shift+G | Ungroups the selected groups and the groups of the selected nodes. |
 | Delete with a group selected | Removes the frame only. Select the nodes too to delete them. |
@@ -183,11 +193,16 @@ painters.group.set({
   paint(ctx, { group, frame, titleStrip, lockBox, pinBox, style, state, detail, unit }) {
     // world space; draw the frame, the title, the lock and the pin as you like
   },
+  // Optional: drawn above the connections and beneath the nodes. The default draws the
+  // title and icons here, so a wire leaving through the top edge passes under the title.
+  paintLegend(ctx, input) {},
 });
 ```
 
 The default (`createGroupFramePainter()`) draws a filled rounded rectangle, the title, a
-pin (upright and filled when pinned, tilted and hollow when not) and a padlock. Its states
+pin (upright and filled when pinned, tilted and hollow when not) and a padlock. The title
+and the two icons sit on the top edge, each in a gap of the border, and are drawn above
+the wires over a halo of the background colour. Its states
 differ by more than color: the border is dashed when idle, solid and thicker when selected, and doubled while a node is about to join; the padlock is
 drawn closed or open. Frames are painted beneath connections and nodes, and at the
 overview level of detail without title and icons. A custom frame painter, or a legend of

@@ -1,7 +1,9 @@
 /**
  * Group frame painting, shared by the scene layer and the move preview.
  *
- * Frames are painted in document order, beneath connections and nodes, in world space.
+ * Frames are painted in document order, beneath connections and nodes, in world space. A
+ * painter with a legend gets a second pass above the connections and beneath the nodes,
+ * for the title and icons (`part: "legend"`).
  * The painter is app code: every call is isolated, its saved state is always restored
  * and an error goes to `fault` while the other frames still paint.
  */
@@ -37,13 +39,19 @@ export interface GroupLayerDeps {
   readonly fault?: (error: unknown) => void;
 }
 
+/** Which pass of the frame painter to run: the frame itself, or its title and icons. */
+export type GroupFramePart = "frame" | "legend";
+
 export function paintGroupFrames(
   ctx: CanvasRenderingContext2D,
   deps: GroupLayerDeps,
   frame: PaintFrame,
   items: readonly GroupFrameItem[],
+  part: GroupFramePart = "frame",
 ): void {
-  if (items.length === 0) return;
+  const { painter } = deps;
+  const paint = part === "frame" ? painter.paint : painter.paintLegend;
+  if (items.length === 0 || !paint) return;
   const zoom = frame.viewport.zoom;
   const detail = detailPolicy(zoom, frame.theme);
   const unit = frame.theme.screenSpaceLines ? 1 / zoom : 1;
@@ -53,7 +61,7 @@ export function paintGroupFrames(
     const { record } = item;
     ctx.save();
     try {
-      deps.painter.paint(ctx, {
+      paint.call(painter, ctx, {
         group: record,
         frame: item.frame,
         titleStrip: groupTitleStrip(item.frame, deps.metrics),

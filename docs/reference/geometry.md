@@ -250,7 +250,10 @@ two ends, checked, and scored.
    right, bottom, left, top); without a body, or with the anchor at the body centre, the
    dominant axis toward the other end, and +x when the ends coincide. A port's signature is
    never read.
-2. **Escape points** `E = anchor + direction * clearance`.
+2. **Escape points** `E = anchor + direction * clearance`. An anchor inside its body (a
+   member's port when the end routes with its group's frame) is first moved along its
+   direction to the body's edge, and the clearance counts from there; the anchor is joined
+   back onto the finished path.
 3. **Candidates**, in this family order:
    - *straight*: facing ports aligned within 1e-6 units, the second end ahead;
    - *L*: perpendicular escapes whose corner lies at least the clearance ahead of both;
@@ -430,8 +433,12 @@ z change invalidates it.
 
 [Groups](../guides/groups.md) are few compared with nodes, so they are not in the spatial
 index. The scene keeps one entry per group (`scene.group(id)`, `scene.groups(rect?)`) with
-its frame and title strip, derived from the body bounds of its member nodes, in document
-order. A group stores no rectangle of its own, so a frame follows its members.
+its frame (the members' body bounds and the paths of the wires between members, plus the
+padding on every side) and its title strip
+(a band centred on the frame's top edge), in document order. Frames are built before
+routes: a connection with one end in a group and the other outside it carries the frame in
+that route end's `frame` field (`exitFrame`), and a changed frame reroutes those connections.
+Only the orthogonal router reads the field. A group stores no rectangle of its own, so a frame follows its members.
 
 ## Picking
 

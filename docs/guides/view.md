@@ -1000,7 +1000,9 @@ const view = mountView(container, { model, geometry, painters, routes });
 
 - `createOrthogonalRouter({ clearance, cornerRadius })` draws horizontal and vertical
   segments with the fewest bends. `clearance` (default 20 world units) is how far a wire
-  leaves and enters each port along its facing direction before turning; ports facing
+  leaves and enters each port along its facing direction before turning, counted from the
+  edge of the end's body when the port lies inside it (a wire that leaves a group counts
+  from the group's frame); ports facing
   each other closer than twice that meet halfway. `cornerRadius` (default 0, sharp)
   rounds the corners; a radius too large for a short segment is reduced to fit. The
   rounded path is the one that is picked and culled, not only the one that is drawn.
