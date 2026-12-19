@@ -9,7 +9,12 @@
  * never reach the spatial index, where one bad box would hide every other entry.
  */
 
-import type { ConnectionId, NodeId, PortId } from "../../base/ids/ids.js";
+import type {
+  ConnectionId,
+  GroupId,
+  NodeId,
+  PortId,
+} from "../../base/ids/ids.js";
 import type { ConnectionRecord, NodeRecord } from "../../data/model/records.js";
 import {
   type Affine2,
@@ -38,7 +43,12 @@ import {
   type Point,
   type Rect,
 } from "../geometry/spaces.js";
-import type { ConnectionRouter, RouteOutcome } from "../routing/route-types.js";
+import type {
+  ConnectionRouter,
+  RouteEnd,
+  RouteOutcome,
+} from "../routing/route-types.js";
+import { exitFrame } from "./exit-frame.js";
 
 type W = "world";
 
@@ -150,12 +160,29 @@ export function anchorOf(
   return entry?.anchors.find((a) => a.portId === port);
 }
 
+/** A route end at `anchor` of `node`, with the frame it leaves when the other end is outside its group. */
+function routeEnd(
+  anchor: WorldAnchor,
+  node: NodeEntry | undefined,
+  other: NodeEntry | undefined,
+  frameOf: (group: GroupId) => Rect<"world"> | undefined,
+): RouteEnd {
+  const frame = exitFrame(node?.record.group, other?.record.group, frameOf);
+  return {
+    position: anchor.position,
+    normal: anchor.normal,
+    body: node?.bodyBounds,
+    ...(frame ? { frame } : {}),
+  };
+}
+
 export function buildConnectionEntry(
   record: ConnectionRecord,
   seq: number,
   nodes: (id: NodeId) => NodeEntry | undefined,
   router: ConnectionRouter,
   margin: number,
+  frameOf: (group: GroupId) => Rect<"world"> | undefined = () => undefined,
 ): ConnectionEntry {
   const [firstEnd, secondEnd] = record.ends;
   const firstNode = nodes(firstEnd.node);
@@ -166,16 +193,8 @@ export function buildConnectionEntry(
     return pathless(record, seq);
   }
   const { path, outcome, realized } = router.route({
-    first: {
-      position: first.position,
-      normal: first.normal,
-      body: firstNode?.bodyBounds,
-    },
-    second: {
-      position: second.position,
-      normal: second.normal,
-      body: secondNode?.bodyBounds,
-    },
+    first: routeEnd(first, firstNode, secondNode, frameOf),
+    second: routeEnd(second, secondNode, firstNode, frameOf),
     constraints: record.route ?? [],
   });
   if (!isFinitePath(path)) {

@@ -111,10 +111,11 @@ export interface ConnectionPainter {
 
 export interface GroupFramePaintInput {
   readonly group: GroupRecord;
-  /** The whole frame, title strip included. */
+  /** The frame: the members and the wires between them, plus the padding. */
   readonly frame: Rect<"world">;
+  /** A band centred on the frame's top edge, half of it outside the frame. */
   readonly titleStrip: Rect<"world">;
-  /** Where the lock icon goes: a square of constant screen size in the strip's corner. */
+  /** Where the lock icon goes: a square of constant screen size on the top edge, at the right. */
   readonly lockBox: Rect<"world">;
   /** The pin icon's box, left of the lock's. */
   readonly pinBox: Rect<"world">;
@@ -141,6 +142,15 @@ export interface GroupFramePaintInput {
  */
 export interface GroupFramePainter {
   paint(ctx: CanvasRenderingContext2D, input: GroupFramePaintInput): void;
+  /**
+   * Paints the frame's title and icons above the connections and beneath the nodes, so a
+   * wire that leaves the group through its top edge passes under the title. Optional: a
+   * painter without it draws everything in `paint`.
+   */
+  paintLegend?(
+    ctx: CanvasRenderingContext2D,
+    input: GroupFramePaintInput,
+  ): void;
 }
 
 /** Fills the whole layer; the context starts in CSS-pixel (viewport) space. */

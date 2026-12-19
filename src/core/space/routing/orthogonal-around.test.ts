@@ -143,13 +143,20 @@ describe("orthogonal route clear of its endpoint nodes", () => {
     );
   });
 
-  it("a port anchored inside its body box falls back", () => {
+  it("a port anchored inside its body box runs to the body's edge before the clearance counts", () => {
     const r = route(
       end(w(50, 30), RIGHT, box(0, 0, 100, 60)),
       end(w(-300, 30), LEFT, box(-300, 0, 100, 60)),
     );
-    expect(r.outcome).toEqual({ status: "unroutable", clearOf: "nothing" });
-    expect(r.path.p0).toEqual(w(50, 30));
+    expect(r.outcome).toEqual({
+      status: "complete",
+      clearOf: "endpoint-nodes",
+    });
+    const [p0, bend] = verticesOf(r.path);
+    expect(p0).toEqual(w(50, 30));
+    // Straight out to the edge at x = 100, then at least the clearance of 20.
+    expect(bend?.y).toBe(30);
+    expect(bend?.x).toBeGreaterThanOrEqual(120);
   });
 
   it("no built-in router reports a scope beyond endpoint-nodes", () => {
@@ -181,5 +188,18 @@ describe("orthogonal route clear of its endpoint nodes", () => {
           expect(outcome.clearOf).toBe("nothing");
       }
     }
+  });
+});
+
+describe("a wire that leaves a group stays out of its frame: when it cannot", () => {
+  it("routes as if there were no frame when the other end lies inside the frame, so the path never doubles back", () => {
+    // The first end's frame also covers the second end's node (a node dragged half out).
+    const frame = box(-20, -20, 300, 120);
+    const first = { ...end(w(40, 30), RIGHT, box(0, 0, 40, 60)), frame };
+    const second = end(w(120, 70), LEFT, box(120, 50, 40, 40));
+    const r = route(first, second);
+    const plain = route(end(w(40, 30), RIGHT, box(0, 0, 40, 60)), second);
+    expect(verticesOf(r.path)).toEqual(verticesOf(plain.path));
+    expect(r.outcome).toEqual(COMPLETE);
   });
 });

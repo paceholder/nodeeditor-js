@@ -15,7 +15,7 @@ type ReconnectPreview = Extract<ToolPreview, { kind: "reconnect" }>;
 
 export function paintReconnectPreview(
   ctx: CanvasRenderingContext2D,
-  scene: Pick<GeometryScene, "node" | "connection">,
+  scene: Pick<GeometryScene, "node" | "connection" | "group">,
   router: ConnectionRouter,
   frame: PaintFrame,
   preview: ReconnectPreview,

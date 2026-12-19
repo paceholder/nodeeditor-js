@@ -37,7 +37,9 @@ vi.mock("../primitives/icons.js", async (original) => {
 /** A context that records each call with its arguments and each property set. */
 function recordingContext() {
   const calls: { name: string; args: unknown[] }[] = [];
-  const props: Record<string | symbol, unknown> = {};
+  const props: Record<string | symbol, unknown> = {
+    measureText: (text: string) => ({ width: text.length * 6 }),
+  };
   const ctx = new Proxy(props, {
     get: (t, k) =>
       k in t
@@ -242,8 +244,9 @@ describe("the node padlock is the group frame's padlock at the same size on scre
       );
       scene.dispose();
       const calls = vi.mocked(drawPadlock).mock.calls;
-      expect(calls).toHaveLength(2);
-      const [groupCall, nodeCall] = calls;
+      // The group's padlock is drawn twice (its halo, then the icon), then the node's.
+      expect(calls).toHaveLength(3);
+      const [, groupCall, nodeCall] = calls;
       expect((groupCall?.[1].w ?? 0) * zoom).toBeCloseTo(LOCK_PX);
       expect((nodeCall?.[1].w ?? 0) * zoom).toBeCloseTo(LOCK_PX);
       expect(nodeCall?.[1].h).toBeCloseTo(groupCall?.[1].h ?? 0);

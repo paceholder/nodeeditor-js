@@ -24,8 +24,9 @@ const members = (h: ToolHarness, id: GroupId) =>
 
 /**
  * a and b side by side in one group; c and d free. Nodes are 40 x 20 with their top-left
- * corner at the given point, so the group's frame spans x -16..156 and y -40..36, with
- * the title strip above y -16 and the lock icon around (144, -28).
+ * corner at the given point, so the group's frame spans x -16..156 and y -16..36, with
+ * the title strip a band from y -26 to -6 on its top edge, the lock icon around (140, -16)
+ * and the pin around (120, -16).
  */
 function setup(options: ToolOptionsInput = {}, locked = false) {
   const h = createToolHarness({
@@ -41,8 +42,8 @@ function setup(options: ToolOptionsInput = {}, locked = false) {
   return { h, id };
 }
 
-const TITLE = { x: 70, y: -30 };
-const LOCK = { x: 144, y: -28 };
+const TITLE = { x: 70, y: -20 };
+const LOCK = { x: 140, y: -16 };
 const BLANK_INSIDE = { x: 70, y: 10 };
 
 /** Press at `from`, drag to `to` in two steps and release. */
@@ -231,7 +232,7 @@ describe("group lock", () => {
 });
 
 describe("group pin", () => {
-  const PIN = { x: 124, y: -28 };
+  const PIN = { x: 120, y: -16 };
   const pinnedSetup = (locked = false) => {
     const made = setup({}, locked);
     made.h.model.setGroupPinned(made.id, true);
@@ -431,7 +432,7 @@ describe("drop to join, and drag out with the modifier to leave", () => {
           cornerNode("c", 300, 0),
         ],
       });
-      // Frames: first x -16..56, second x 44..116; both y -40..36.
+      // Frames: first x -16..56, second x 44..116; both y -16..36, title strips y -26..-6.
       return { h, first: group(h, ["a"]), second: group(h, ["b"]) };
     };
     const centre = build();

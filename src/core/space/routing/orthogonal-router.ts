@@ -14,6 +14,12 @@
  * With route constraints (pinned segments) the candidate families are not used: the route
  * is built by `orthogonal-pins.ts` and `realized` reports the segment of each pin.
  * Pins that lie on a port's own stub line leave the automatic route in place.
+ *
+ * An end that leaves a group's frame is kept clear of the frame instead of its node's body;
+ * the escape direction still comes from the node. A port inside the box it must clear is
+ * moved to the box's edge first (`orthogonal-exit.ts`). The frame is a preference: when no
+ * route clears it (the other end lies in it, say while a node is dragged out), the
+ * connection is routed as if there were no frame.
  */
 
 import type { RouteConstraint } from "../../data/model/records.js";
@@ -22,17 +28,19 @@ import {
   polylinePath,
   polylineVertices,
 } from "../geometry/polyline.js";
-import type { Point, Rect } from "../geometry/spaces.js";
+import type { Point } from "../geometry/spaces.js";
 import { escapeDirection } from "./escape.js";
 import {
   type OrthogonalEnd,
   orthogonalCandidates,
 } from "./orthogonal-candidates.js";
 import { chooseCandidate, isValidCandidate } from "./orthogonal-check.js";
+import { joinPorts, toBodyEdge } from "./orthogonal-exit.js";
 import { realizedSegments, routeThroughPins } from "./orthogonal-pins.js";
 import type {
   ConnectionRoute,
   ConnectionRouter,
+  RouteEnd,
   RouteInput,
   RouteOutcome,
 } from "./route-types.js";
@@ -122,38 +130,67 @@ export function createOrthogonalRouter(
 ): ConnectionRouter {
   const clearance = nonNegative(options.clearance, DEFAULT_CLEARANCE);
   const radius = nonNegative(options.cornerRadius, 0);
-  const end = (
-    position: Point<W>,
-    normal: Point<W>,
-    body: Rect<W> | undefined,
-    other: Point<W>,
-  ): OrthogonalEnd => ({
-    position,
-    dir: escapeDirection(position, normal, body, other),
-    body,
+  // The direction comes from the node; the box to clear is the frame the wire leaves, if any.
+  const end = (e: RouteEnd, other: Point<W>): OrthogonalEnd => ({
+    position: e.position,
+    dir: escapeDirection(e.position, e.normal, e.body, other),
+    body: e.frame ?? e.body,
   });
-  return {
-    route({ first, second, constraints }: RouteInput): ConnectionRoute {
-      const a = end(first.position, first.normal, first.body, second.position);
-      const b = end(
-        second.position,
-        second.normal,
-        second.body,
-        first.position,
-      );
-      const swap = compareEnds(a, b) > 0;
-      // Pins are listed from the first end to the second; the canonical walk goes the other way.
-      const pins = swap ? [...constraints].reverse() : constraints;
-      const routed = swap
-        ? routeOrdered(b, a, clearance, radius, pins)
-        : routeOrdered(a, b, clearance, radius, pins);
-      const path = swap ? reversed(routed.path) : routed.path;
-      if (constraints.length === 0) return { path, outcome: routed.outcome };
-      return {
-        path,
-        outcome: routed.outcome,
-        realized: realizedSegments(polylineVertices(path), constraints),
-      };
+  const withoutFrame = ({ frame: _frame, ...rest }: RouteEnd): RouteEnd => rest;
+  const router: ConnectionRouter = {
+    route(input: RouteInput): ConnectionRoute {
+      const routed = routeEnds(input);
+      const { first, second } = input;
+      if (
+        routed.outcome.status !== "unroutable" ||
+        (!first.frame && !second.frame)
+      )
+        return routed;
+      return routeEnds({
+        ...input,
+        first: withoutFrame(first),
+        second: withoutFrame(second),
+      });
     },
   };
+  return router;
+
+  function routeEnds({
+    first,
+    second,
+    constraints,
+  }: RouteInput): ConnectionRoute {
+    // Coincident ends stay a point: there is nothing to leave a body for.
+    const lift =
+      first.position.x === second.position.x &&
+      first.position.y === second.position.y
+        ? (e: OrthogonalEnd) => e
+        : toBodyEdge;
+    const a = lift(end(first, second.position));
+    const b = lift(end(second, first.position));
+    const swap = compareEnds(a, b) > 0;
+    // Pins are listed from the first end to the second; the canonical walk goes the other way.
+    const pins = swap ? [...constraints].reverse() : constraints;
+    const routed = swap
+      ? routeOrdered(b, a, clearance, radius, pins)
+      : routeOrdered(a, b, clearance, radius, pins);
+    const ordered = swap ? reversed(routed.path) : routed.path;
+    const path =
+      a.position === first.position && b.position === second.position
+        ? ordered
+        : polylinePath(
+            joinPorts(
+              polylineVertices(ordered),
+              first.position,
+              second.position,
+            ),
+            radius,
+          );
+    if (constraints.length === 0) return { path, outcome: routed.outcome };
+    return {
+      path,
+      outcome: routed.outcome,
+      realized: realizedSegments(polylineVertices(path), constraints),
+    };
+  }
 }

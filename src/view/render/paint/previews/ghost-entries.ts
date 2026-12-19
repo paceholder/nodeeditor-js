@@ -3,15 +3,19 @@
  * at a hypothetical placement hides them and their incident connections from the scene
  * layer, then paints replacements on the interaction layer: the changed node entries,
  * and incident connections re-routed between the changed anchors and the anchors of
- * nodes that stay where they are, each with the router of its kind.
+ * nodes that stay where they are, each with the router of its kind. Each end carries the
+ * group frame it leaves (`exitFrame`), from the groups the preview shows when it shows any.
  */
 import {
   type ConnectionEntry,
   type ConnectionId,
+  exitFrame,
   type GeometryScene,
   type GraphReader,
+  type GroupId,
   type NodeEntry,
   type NodeId,
+  type Rect,
   type RouteConstraint,
   type RouteEnd,
   type RouteRegistry,
@@ -20,8 +24,22 @@ import {
 
 export interface GhostSource {
   readonly reader: GraphReader;
-  readonly scene: Pick<GeometryScene, "node" | "connection">;
+  readonly scene: Pick<GeometryScene, "node" | "connection" | "group">;
   readonly routes: Pick<RouteRegistry, "get">;
+}
+
+/** Groups as a preview shows them: who belongs where, and the frames drawn. */
+export interface GhostGroups {
+  groupOf(node: NodeId): GroupId | undefined;
+  frameOf(group: GroupId): Rect<"world"> | undefined;
+}
+
+/** The groups of the stored document, for previews that change no membership or frame. */
+function storedGroups(source: GhostSource): GhostGroups {
+  return {
+    groupOf: (node) => source.scene.node(node)?.record.group,
+    frameOf: (group) => source.scene.group(group)?.frame,
+  };
 }
 
 /** IDs the scene layer must skip while a preview draws `nodes`: them and their paths. */
@@ -64,17 +82,31 @@ function ghostConnection(
   changed: ReadonlyMap<string, NodeEntry>,
   source: GhostSource,
   pins: readonly RouteConstraint[] = ghostPins(e, changed, source),
+  groups: GhostGroups = storedGroups(source),
 ): ConnectionEntry | undefined {
-  const end = (node: string, port: string): RouteEnd | undefined => {
-    const entry = changed.get(node) ?? source.scene.node(node as NodeId);
-    const a = entry?.anchors.find((x) => x.portId === port);
-    return a && entry
-      ? { position: a.position, normal: a.normal, body: entry.bodyBounds }
-      : undefined;
-  };
   const [firstEnd, secondEnd] = e.record.ends;
-  const first = end(firstEnd.node, firstEnd.port);
-  const second = end(secondEnd.node, secondEnd.port);
+  const end = (
+    node: NodeId,
+    port: string,
+    other: NodeId,
+  ): RouteEnd | undefined => {
+    const entry = changed.get(node) ?? source.scene.node(node);
+    const a = entry?.anchors.find((x) => x.portId === port);
+    if (!a || !entry) return undefined;
+    const frame = exitFrame(
+      groups.groupOf(node),
+      groups.groupOf(other),
+      groups.frameOf,
+    );
+    return {
+      position: a.position,
+      normal: a.normal,
+      body: entry.bodyBounds,
+      ...(frame ? { frame } : {}),
+    };
+  };
+  const first = end(firstEnd.node, firstEnd.port, secondEnd.node);
+  const second = end(secondEnd.node, secondEnd.port, firstEnd.node);
   if (!first || !second) return undefined;
   const { path, outcome, realized } = source.routes
     .get(e.record.kind)
@@ -89,10 +121,15 @@ function ghostConnection(
   };
 }
 
-/** Incident connections of the changed nodes, each once, routed to the new anchors. */
+/**
+ * Incident connections of the changed nodes, each once, routed to the new anchors; only
+ * those `include` accepts when it is given.
+ */
 export function ghostConnections(
   changed: ReadonlyMap<string, NodeEntry>,
   source: GhostSource,
+  groups: GhostGroups = storedGroups(source),
+  include: (connection: ConnectionEntry) => boolean = () => true,
 ): ConnectionEntry[] {
   const out: ConnectionEntry[] = [];
   const seen = new Set<string>();
@@ -101,7 +138,16 @@ export function ghostConnections(
       if (seen.has(c.id)) continue;
       seen.add(c.id);
       const entry = source.scene.connection(c.id);
-      const ghost = entry && ghostConnection(entry, changed, source);
+      const ghost =
+        entry &&
+        include(entry) &&
+        ghostConnection(
+          entry,
+          changed,
+          source,
+          ghostPins(entry, changed, source),
+          groups,
+        );
       if (ghost) out.push(ghost);
     }
   }

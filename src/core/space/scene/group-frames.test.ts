@@ -32,12 +32,12 @@ function scene3() {
 }
 
 describe("group frame derived from members", () => {
-  it("is the union of the members' body bounds plus padding and a title strip, without a browser", () => {
+  it("is the union of the members' body bounds plus the same padding on every side, with the title strip centred on the top edge, without a browser", () => {
     const { model, scene } = scene3();
     const id = group(model, [a, b]);
     // Bodies span x -20..120 and y -10..50; padding 16, title strip 24.
-    expect(scene.group(id)?.frame).toEqual(rect(-36, -50, 172, 116));
-    expect(scene.group(id)?.titleStrip).toEqual(rect(-36, -50, 172, 24));
+    expect(scene.group(id)?.frame).toEqual(rect(-36, -26, 172, 92));
+    expect(scene.group(id)?.titleStrip).toEqual(rect(-36, -36, 172, 20));
     expect(scene.group(id)?.members).toEqual([a, b]);
     expect(scene.groupMetrics).toEqual(DEFAULT_GROUP_FRAME_METRICS);
   });
@@ -56,7 +56,7 @@ describe("group frame derived from members", () => {
     const id = group(model, [a, b]);
     const frame = () => scene.group(id)?.frame;
     model.moveNodes([{ node: b, position: { x: 200, y: 40 } }]);
-    expect(frame()).toEqual(rect(-36, -50, 272, 116));
+    expect(frame()).toEqual(rect(-36, -26, 272, 92));
     model.submit({
       ops: [
         {
@@ -82,14 +82,14 @@ describe("group frame derived from members", () => {
         },
       ],
     });
-    expect(frame()).toEqual(rect(-36, -50, 292, 116));
+    expect(frame()).toEqual(rect(-36, -26, 292, 92));
     model.rotateNodes([b], 1);
     // An 80 x 20 body turned a quarter is 20 x 80 around (200, 40).
-    expect(frame()).toEqual(rect(-36, -50, 262, 146));
+    expect(frame()).toEqual(rect(-36, -26, 262, 122));
     model.addToGroup(id, [c]);
     expect(frame()?.w).toBe(1072);
     model.removeFromGroup([b, c]);
-    expect(frame()).toEqual(rect(-36, -50, 72, 76));
+    expect(frame()).toEqual(rect(-36, -26, 72, 52));
   });
 
   it("drops the frame when the group is removed and restores it on undo", () => {
@@ -135,7 +135,7 @@ describe("group frame derived from members", () => {
         [rect(0, 0, 10, 10), rect(20, 20, 10, 10)],
         DEFAULT_GROUP_FRAME_METRICS,
       ),
-    ).toEqual(rect(-16, -40, 62, 86));
+    ).toEqual(rect(-16, -16, 62, 62));
   });
 });
 
@@ -153,7 +153,7 @@ describe("group picking (z-order and interactive order)", () => {
   it("the title strip and the border are hits naming their part", () => {
     const { model, scene } = scene3();
     const id = group(model, [a, b]);
-    expect(scene.pick({ x: 0, y: -40 }, { zoom: 1 })).toEqual([
+    expect(scene.pick({ x: 0, y: -26 }, { zoom: 1 })).toEqual([
       { kind: "group", groupId: id, part: "title" },
     ]);
     // Bottom edge is at y 66; left edge at x -36.
@@ -170,17 +170,17 @@ describe("group picking (z-order and interactive order)", () => {
     const { model, scene } = scene3();
     const id = group(model, [a, b]);
     // A free node dropped by keyboard onto the title strip keeps priority over it.
-    model.moveNodes([{ node: c, position: { x: 0, y: -40 } }]);
-    expect(scene.pick({ x: 0, y: -40 }, { zoom: 1 })).toEqual([
+    model.moveNodes([{ node: c, position: { x: 0, y: -26 } }]);
+    expect(scene.pick({ x: 0, y: -26 }, { zoom: 1 })).toEqual([
       { kind: "node", nodeId: c },
       { kind: "group", groupId: id, part: "title" },
     ]);
-    expect(scene.pick({ x: 60, y: -40 }, { zoom: 1, groups: false })).toEqual(
+    expect(scene.pick({ x: 60, y: -26 }, { zoom: 1, groups: false })).toEqual(
       [],
     );
   });
 
-  it("the lock target keeps a constant size in screen pixels at zoom 0.5 and 2", () => {
+  it("the lock target keeps a constant size in screen pixels at zoom 0.5 and 2 and sits on the top edge", () => {
     const { model, scene } = scene3();
     const id = group(model, [a, b]);
     const frame = scene.group(id)?.frame;
@@ -188,7 +188,12 @@ describe("group picking (z-order and interactive order)", () => {
     for (const zoom of [0.5, 2]) {
       const box = groupLockBox(frame, scene.groupMetrics, zoom);
       expect(box.w * zoom).toBeCloseTo(16);
-      expect((frame.x + frame.w - (box.x + box.w)) * zoom).toBeCloseTo(4);
+      // Clear of the rounded corner: half the padding, or the inset in pixels when that is more.
+      expect(frame.x + frame.w - (box.x + box.w)).toBeCloseTo(
+        Math.max(4 / zoom, 8),
+      );
+      // Centred on the top edge.
+      expect(box.y + box.h / 2).toBeCloseTo(frame.y);
       const centre = { x: box.x + box.w / 2, y: box.y + box.h / 2 };
       expect(scene.pick(centre, { zoom })).toEqual([
         { kind: "group", groupId: id, part: "lock" },
@@ -204,7 +209,7 @@ describe("group picking (z-order and interactive order)", () => {
     const first = group(model, [a]);
     const second = group(model, [b]);
     model.moveNodes([{ node: b, position: { x: 10, y: 0 } }]);
-    const hits = scene.pick({ x: 5, y: -40 }, { zoom: 1 });
+    const hits = scene.pick({ x: 5, y: -26 }, { zoom: 1 });
     expect(hits.map((h) => (h.kind === "group" ? h.groupId : ""))).toEqual([
       second,
       first,

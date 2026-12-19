@@ -19,6 +19,7 @@ import {
 import {
   DEFAULT_GROUP_FRAME_METRICS,
   type GroupFrameMetrics,
+  groupPaintedBounds,
 } from "../geometry/group-frame.js";
 import { unionRects } from "../geometry/rect.js";
 import type { Point, Rect } from "../geometry/spaces.js";
@@ -53,6 +54,7 @@ import { createSceneQuery, raise, type SceneItem } from "./scene-query.js";
 import {
   applyChange,
   applyRouteChange,
+  leavesGroup,
   type SceneOps,
 } from "./scene-update.js";
 
@@ -181,7 +183,12 @@ export function createGeometryScene(
     ...DEFAULT_GROUP_FRAME_METRICS,
     ...options.groupFrame,
   };
-  const groups = createGroupFrames(reader, (id) => nodes.get(id), groupMetrics);
+  const groups = createGroupFrames(
+    reader,
+    (id) => nodes.get(id),
+    groupMetrics,
+    (id) => connections.get(id),
+  );
 
   const ops: SceneOps = {
     reader,
@@ -225,6 +232,7 @@ export function createGeometryScene(
         (n) => nodes.get(n),
         routes.get(record.kind),
         margin,
+        (g) => groups.get(g)?.frame,
       );
       stats.connectionRebuilds++;
       index.putConnection(entry, connections.get(id));
@@ -262,8 +270,13 @@ export function createGeometryScene(
     groups.clear();
     maxCapture = 0;
     for (const n of reader.nodes()) ops.setNode(n.id);
-    for (const c of reader.connections()) ops.setConnection(c.id);
+    // Wires inside a group or outside every group first, then the frames that hold them,
+    // then the wires that leave a frame.
+    const leaving = reader.connections().filter((c) => leavesGroup(reader, c));
+    for (const c of reader.connections())
+      if (!leavesGroup(reader, c)) ops.setConnection(c.id);
     for (const g of reader.groups()) groups.set(g.id);
+    for (const c of leaving) ops.setConnection(c.id);
   }
   rebuild();
 
@@ -341,8 +354,11 @@ export function createGeometryScene(
     },
     contentBounds() {
       let box = index.extent();
-      for (const g of groups.list())
-        box = box ? unionRects(box, g.frame) : g.frame;
+      // The title strip pokes above the frame by half its height.
+      for (const g of groups.list()) {
+        const painted = groupPaintedBounds(g.frame, groupMetrics);
+        box = box ? unionRects(box, painted) : painted;
+      }
       return box;
     },
     stats: () => ({

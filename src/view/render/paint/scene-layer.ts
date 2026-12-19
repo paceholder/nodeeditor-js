@@ -270,6 +270,8 @@ export function paintEntries(
   frame: PaintFrame,
   nodes: readonly NodeEntry[],
   connections: readonly ConnectionEntry[],
+  /** Painted right after the connections and beneath the nodes: the group legends. */
+  overConnections?: () => void,
 ): void {
   const zoom = frame.viewport.zoom;
   const detail = detailPolicy(zoom, frame.theme);
@@ -294,6 +296,7 @@ export function paintEntries(
         if (overview)
           paintOverviewConnections(ctx, frame, connections, deps.state, unit);
         else paintConnections(ctx, deps, frame, connections, detail, unit);
+        overConnections?.();
         break;
       case "node":
         if (overview)
@@ -336,17 +339,13 @@ export function paintScene(
   const groups = deps.scene
     .groups(frame.visibleWorld)
     .filter((g) => !hidden?.(g.id));
-  paintGroupFrames(
-    ctx,
-    {
-      painter: deps.painters.group.get(),
-      metrics: deps.scene.groupMetrics,
-      state: deps.state,
-      ...(deps.fault ? { fault: deps.fault } : {}),
-    },
-    frame,
-    groups,
-  );
+  const groupDeps = {
+    painter: deps.painters.group.get(),
+    metrics: deps.scene.groupMetrics,
+    state: deps.state,
+    ...(deps.fault ? { fault: deps.fault } : {}),
+  };
+  paintGroupFrames(ctx, groupDeps, frame, groups);
   for (const item of deps.scene.queryRect(frame.visibleWorld, "painted")) {
     if (hidden?.(item.id)) continue;
     if (item.kind === "node") {
@@ -357,7 +356,9 @@ export function paintScene(
       if (e) connections.push(e);
     }
   }
-  paintEntries(ctx, deps, frame, nodes, connections);
+  paintEntries(ctx, deps, frame, nodes, connections, () =>
+    paintGroupFrames(ctx, groupDeps, frame, groups, "legend"),
+  );
   return {
     nodes: nodes.length,
     connections: connections.length,
