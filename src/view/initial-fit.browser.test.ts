@@ -49,6 +49,19 @@ describe("initial fit", () => {
     expect(changes).toBe(1);
   });
 
+  it("Fit on first load: a minimum zoom stops the fit there, with the content still centred", async () => {
+    const view = mounted({ initialFit: { minZoom: 0.5 } });
+    await frames();
+    const v = view.viewport.get();
+    expect(v.zoom).toBe(0.5);
+    // The middle of the content's extent (-500..2000+, 0..1200+) is at the container's middle.
+    const centre = viewportToWorld(v, { x: 250, y: 150 });
+    expect(centre.x).toBeGreaterThan(700);
+    expect(centre.x).toBeLessThan(800);
+    expect(centre.y).toBeGreaterThan(580);
+    expect(centre.y).toBeLessThan(680);
+  });
+
   it("Fit on first load: skipped with an initial viewport", async () => {
     const initialViewport = { zoom: 1, panX: 7, panY: 9 };
     const view = mounted({ initialFit: true, initialViewport });

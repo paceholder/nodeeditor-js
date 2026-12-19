@@ -6,6 +6,7 @@ contain breaking changes.
 
 ## Unreleased
 
+- Fixed: the `minZoom` fit option is honoured; the view replaced it with its own zoom limit, so `initialFit: { minZoom }` and a fit command with it zoomed out further than asked.
 - Fixed: zoomed out to the level where nodes are drawn as plain blocks, a large graph no longer slows to a few frames a second. Since decorations were added, every visible node and connection was set up for decorations even when it had none; now only those with a decoration shown are (10,000 nodes: about 300 ms a frame down to 14 ms).
 - Fixed: while a group title is edited in place, the canvas no longer draws the old title under the field, so a shorter text shows no old letters behind it. View state and group painters gain `isEditing` and `state.editing`; an app with its own title editor can set it too.
 
