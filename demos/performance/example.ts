@@ -11,6 +11,7 @@ import {
 import {
   customSpec,
   DEFAULT_SEED,
+  F_HUGE,
   F_LARGE,
   F_SMALL,
   F_TYPICAL,
@@ -35,11 +36,17 @@ import { createDemoPage } from "../shared/page.js";
 import { addSettings } from "./settings.js";
 import { addStatsTables } from "./stats-markup.js";
 
+/** The ready-made graph sizes, by the name the page shows; the count field shows the nodes. */
 const SIZES: Readonly<Record<string, FixtureSpec>> = {
-  "F-SMALL": F_SMALL,
-  "F-TYPICAL": F_TYPICAL,
-  "F-LARGE": F_LARGE,
+  Small: F_SMALL,
+  Medium: F_TYPICAL,
+  Large: F_LARGE,
+  "Very large": F_HUGE,
 };
+
+/** A graph as the status line names it: its node count. */
+const sizeName = (spec: FixtureSpec): string =>
+  `${spec.nodes.toLocaleString("en-US")} nodes`;
 
 interface Loaded {
   readonly view: ViewHandle;
@@ -119,7 +126,7 @@ export function mount(root: HTMLElement): () => void {
     const t1 = performance.now();
     const model = createFixtureModel(snapshot);
     const t2 = performance.now();
-    const view = attach(model, spec.name);
+    const view = attach(model, sizeName(spec));
     view.commands.run(COMMAND_IDS.fitAll);
     // Fit-all of a huge graph leaves nodes a few pixels wide; start at a readable zoom.
     if (view.viewport.get().zoom < 0.25) {
@@ -129,16 +136,19 @@ export function mount(root: HTMLElement): () => void {
         0.4 / view.viewport.get().zoom,
       );
     }
-    status.textContent = `${spec.name}: generated in ${(t1 - t0).toFixed(0)} ms, loaded in ${(t2 - t1).toFixed(0)} ms.`;
+    status.textContent = `${sizeName(spec)}: generated in ${(t1 - t0).toFixed(0)} ms, loaded in ${(t2 - t1).toFixed(0)} ms.`;
   }
 
   const settings = addSettings(page.section("settings"), {
-    sizes: Object.keys(SIZES),
-    initialSize: "F-TYPICAL",
+    sizes: Object.entries(SIZES).map(([name, spec]) => ({
+      name,
+      nodes: spec.nodes,
+    })),
+    initialSize: "Medium",
     actions: STRESS_ACTIONS.map((a) => a.label),
     onLoad(size, customNodes) {
       const spec = SIZES[size] ?? customSpec(customNodes);
-      status.textContent = `Generating ${spec.nodes} nodes...`;
+      status.textContent = `Generating ${sizeName(spec)}...`;
       // Let the status paint before the generator blocks the page.
       setTimeout(() => {
         if (!disposed) load(spec);
