@@ -333,9 +333,12 @@ This section answers which rules decide where a piece of code belongs.
   it computed (from a title, a picture or a painter) into the model. The app can still
   set a size with its own patch or by loading a graph.
 - **Styling comes in tiers.** The view's theme gives every entity its defaults; a type
-  override (`typeOverrides`, keyed by node type, port type or connection kind) changes
-  one kind of entity; an entity override (`entityOverrides`, keyed by ID) changes one
-  entity and wins over the type. Groups pick a named style from `groupStyles` by their
+  override changes one kind of entity and an entity override, keyed by ID, changes one
+  entity and wins over its type. There is one table per kind of key (`nodeTypeOverrides`,
+  `portTypeOverrides`, `connectionKindOverrides`, `nodeOverrides`, `portOverrides`,
+  `connectionOverrides`), so names never collide across kinds, and a port takes its node's
+  style before its own, so it follows a node that sets its own colours. Finer values the
+  theme leaves unset are derived from its core ones, after the overrides. Groups pick a named style from `groupStyles` by their
   `style` key instead. The theme is layered: the built-in default, then the CSS custom
   properties of the page (design tokens, so an app's own design system and its light and
   dark modes reach the canvas), then what code sets, which wins. The theme belongs to the view, so two views of one model can look

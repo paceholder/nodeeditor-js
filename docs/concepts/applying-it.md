@@ -75,7 +75,7 @@ const policy = createDefaultConnectionPolicy({
 });
 const model = createGraphModel({ registry, connectionPolicy: policy });
 const theme: ThemeInput = {
-  typeOverrides: { electrical: { connectionColor: "#b33" }, thermal: { connectionColor: "#e80" } },
+  connectionKindOverrides: { electrical: { connectionColor: "#b33" }, thermal: { connectionColor: "#e80" } },
 };
 ```
 
@@ -97,7 +97,7 @@ const policy = createDefaultConnectionPolicy({
 });
 const model = createGraphModel({ registry, connectionPolicy: policy });
 const theme: ThemeInput = {
-  typeOverrides: { inheritance: { connectionColor: "#333" }, composition: { connectionColor: "#a33" } },
+  connectionKindOverrides: { inheritance: { connectionColor: "#333" }, composition: { connectionColor: "#a33" } },
 };
 const routes = createRouteRegistry();
 routes.register("inheritance", createOrthogonalRouter());
