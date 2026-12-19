@@ -7,6 +7,7 @@ import {
   COMMAND_IDS,
   DEFAULT_KEYMAP,
   type ViewHandle,
+  type ViewOptions,
 } from "@paceholder/nodeeditor-js/view";
 import {
   customSpec,
@@ -35,6 +36,9 @@ import { addLegend } from "../shared/controls.js";
 import { createDemoPage } from "../shared/page.js";
 import { addSettings } from "./settings.js";
 import { addStatsTables } from "./stats-markup.js";
+
+/** A freshly loaded graph is shown at least this large. */
+const READABLE_ZOOM = 0.4;
 
 /** The ready-made graph sizes, by the name the page shows; the count field shows the nodes. */
 const SIZES: Readonly<Record<string, FixtureSpec>> = {
@@ -89,8 +93,13 @@ export function mount(root: HTMLElement): () => void {
   state.append(resultsHeading, results);
 
   /** Mount a view of `model` with the current options, with its sampler and stats. */
-  function attach(model: GraphModel, name: string): ViewHandle {
+  function attach(
+    model: GraphModel,
+    name: string,
+    place: Pick<ViewOptions, "initialFit" | "initialViewport">,
+  ): ViewHandle {
     const view = mountFixtureView(page.editor, model, {
+      ...place,
       ...(bitmap ? { gestureBitmap: {} } : {}),
       input: {
         keymap: [
@@ -126,16 +135,9 @@ export function mount(root: HTMLElement): () => void {
     const t1 = performance.now();
     const model = createFixtureModel(snapshot);
     const t2 = performance.now();
-    const view = attach(model, sizeName(spec));
-    view.commands.run(COMMAND_IDS.fitAll);
-    // Fit-all of a huge graph leaves nodes a few pixels wide; start at a readable zoom.
-    if (view.viewport.get().zoom < 0.25) {
-      const { width, height } = view.metrics();
-      view.viewport.zoomAt(
-        { x: width / 2, y: height / 2 },
-        0.4 / view.viewport.get().zoom,
-      );
-    }
+    // Centred once the view has its size; a fit of a huge graph would leave nodes a few
+    // pixels wide, so it stops at a readable zoom.
+    attach(model, sizeName(spec), { initialFit: { minZoom: READABLE_ZOOM } });
     status.textContent = `${sizeName(spec)}: generated in ${(t1 - t0).toFixed(0)} ms, loaded in ${(t2 - t1).toFixed(0)} ms.`;
   }
 
@@ -160,7 +162,7 @@ export function mount(root: HTMLElement): () => void {
       const viewport = loaded.view.viewport.get();
       const name = loaded.name;
       const model = detach();
-      if (model) attach(model, name).viewport.set(viewport);
+      if (model) attach(model, name, { initialViewport: viewport });
     },
     async onAction(index) {
       const action = STRESS_ACTIONS[index];
