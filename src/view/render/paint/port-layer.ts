@@ -7,6 +7,7 @@ import type { NodeEntry, Point } from "../../../core/index.js";
 import { rethrowLater } from "../../platform/rethrow-later.js";
 import { type PaintFrame, setMatrix } from "../primitives/frame.js";
 import { HOVER_SCALE } from "../primitives/port-mark.js";
+import { textDirectionOf } from "../primitives/text-direction.js";
 import { createStyleLookup } from "../theme/resolve-style.js";
 import type { DetailPolicy } from "./level-of-detail.js";
 import type { SceneLayerDeps } from "./scene-layer.js";
@@ -43,6 +44,7 @@ export function createPortPainter(
     const connected = new Set<string>();
     for (const c of deps.reader.connectionsOfNode(e.id))
       for (const end of c.ends) if (end.node === e.id) connected.add(end.port);
+    const textDirection = textDirectionOf(e.toWorld);
     ctx.save();
     setMatrix(ctx, frame.worldToDevice);
     for (const anchor of e.anchors) {
@@ -75,6 +77,7 @@ export function createPortPainter(
           unconfirmed: deps.state.isUnconfirmed?.(port.id) === true,
           connected: connected.has(port.id),
           hovered,
+          textDirection,
         });
         if (grow) ctx.restore();
       } catch (error) {

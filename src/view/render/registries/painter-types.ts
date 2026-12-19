@@ -86,6 +86,11 @@ export interface PortGlyphInput {
   readonly connected: boolean;
   /** The pointer is on the port. */
   readonly hovered: boolean;
+  /**
+   * The unit direction the node's own text runs in on screen (its local x axis, never reading
+   * right to left): a label laid along it turns with a rotated node, as its title does.
+   */
+  readonly textDirection: Point<"world">;
 }
 
 /** Context transform: world space. No `save`/`restore` around the call (see above). */

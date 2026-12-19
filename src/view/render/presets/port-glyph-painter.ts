@@ -1,7 +1,8 @@
 /**
  * Port glyph preset. Draws a circle or square at the anchor (the
  * theme's `portShape`), filled when the port is connected and a ring when it is free, and, when the detail level allows secondary labels, the port's
- * label just inside the node, upright whatever the node rotation. Under the pointer only the
+ * label just inside the node, running the way the node's text runs (`textDirection`), so a
+ * rotated node's labels turn with its title and never read upside down. Under the pointer only the
  * mark grows; the label stays as it is. Independent of node
  * painters and geometry: it only receives the anchor position and outward normal.
  */
@@ -23,10 +24,17 @@ export function createPortGlyphPainter(
   return {
     // Only the mark grows under the pointer; the label keeps its size and place.
     drawsHover: true,
-    paint(
-      ctx,
-      { port, position, normal, style, detail, unit, connected, hovered },
-    ) {
+    paint(ctx, input) {
+      const {
+        port,
+        position,
+        normal,
+        style,
+        detail,
+        unit,
+        connected,
+        hovered,
+      } = input;
       const r = style.portRadius * unit;
       const grown = hovered ? r * HOVER_SCALE : r;
       paintPortMark(ctx, position, style, grown, unit, connected);
@@ -39,14 +47,28 @@ export function createPortGlyphPainter(
       // Quieter and smaller than the title: the theme's secondary text.
       ctx.fillStyle = style.secondaryTextColor;
       ctx.font = options.labelFont ?? style.secondaryFont;
-      if (Math.abs(normal.x) >= Math.abs(normal.y)) {
-        ctx.textAlign = normal.x < 0 ? "left" : "right";
+      // Laid out in the node's text frame, so a rotated node's labels turn with its title
+      // instead of colliding side by side along its top or bottom edge.
+      const t = input.textDirection;
+      const nx = normal.x * t.x + normal.y * t.y;
+      const ny = -normal.x * t.y + normal.y * t.x;
+      if (Math.abs(nx) >= Math.abs(ny)) {
+        ctx.textAlign = nx < 0 ? "left" : "right";
         ctx.textBaseline = "middle";
       } else {
         ctx.textAlign = "center";
-        ctx.textBaseline = normal.y < 0 ? "top" : "bottom";
+        ctx.textBaseline = ny < 0 ? "top" : "bottom";
       }
-      ctx.fillText(port.label, x, y);
+      if (t.x !== 1) {
+        const angle = Math.atan2(t.y, t.x);
+        ctx.translate(x, y);
+        ctx.rotate(angle);
+        ctx.fillText(port.label, 0, 0);
+        ctx.rotate(-angle);
+        ctx.translate(-x, -y);
+      } else {
+        ctx.fillText(port.label, x, y);
+      }
     },
   };
 }
