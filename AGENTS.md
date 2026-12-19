@@ -56,7 +56,7 @@ addressing, and a model base class every app's model must inherit.
 ```bash
 npm install
 npm run build        # tsup → dist/{core,view,react}/index.js + .d.ts (ESM only)
-npm run typecheck    # whole project + core-only pass with no DOM lib + demos + bench
+npm run typecheck    # whole project + core-only pass with no DOM lib + demos + bench, scripts and tool configs
 npm test             # vitest, Node project (headless tests)
 npm run test:browser # vitest browser mode in the installed Google Chrome (*.browser.test.ts)
 npm run test:browser:firefox # the same tests in Playwright's Firefox (`npx playwright install firefox` once)
