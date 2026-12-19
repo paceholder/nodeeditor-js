@@ -13,6 +13,7 @@ type Flow = dataflow.DataflowSignature["flow"];
 
 const port = (flow: Flow, label: string): PortSpec =>
   (flow === "input" ? dataflow.inputPort : dataflow.outputPort)("data", {
+    name: label,
     label,
   });
 
@@ -41,9 +42,10 @@ export function createDemoModel(): GraphModel {
     label: "Pump",
     defaultSize: { width: 80, height: 80 },
     ports: () => [
-      dataflow.inputPort("data", { label: "in", placement: { x: 0, y: 0.55 } }),
+      // Named, not labelled: a label would be drawn over the picture.
+      dataflow.inputPort("data", { name: "in", placement: { x: 0, y: 0.55 } }),
       dataflow.outputPort("data", {
-        label: "out",
+        name: "out",
         placement: { x: 1, y: 0.225 },
       }),
     ],
@@ -72,9 +74,9 @@ export function createDemoModel(): GraphModel {
     if (id === undefined) throw new Error(`${title} was not created`);
     return id;
   };
-  const end = (id: NodeId, label: string): Endpoint => {
-    const found = model.reader.portsOf(id).find((p) => p.label === label);
-    if (!found) throw new Error(`no port ${label}`);
+  const end = (id: NodeId, name: string): Endpoint => {
+    const found = model.reader.portsOf(id).find((p) => p.name === name);
+    if (!found) throw new Error(`no port ${name}`);
     return { node: id, port: found.id };
   };
   const inputA = node("input", "Input A", 0, 0);
