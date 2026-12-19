@@ -38,12 +38,7 @@
   color: var(--g-muted);
 }
 .h-refused .h-answer {
-  color: #ef5350;
-}
-@media (prefers-color-scheme: light) {
-  .h-refused .h-answer {
-    color: #d32f2f;
-  }
+  color: light-dark(#d32f2f, #ef5350);
 }
 
 /* The legend's mark for a node the backend has not made yet. */
