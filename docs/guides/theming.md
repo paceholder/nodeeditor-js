@@ -160,6 +160,46 @@ follow too.
 To force one scheme on one editor, put `color-scheme: light` or `color-scheme: dark` on its
 container, for example through a class. The React demo does this.
 
+### A Light, Dark and Auto switch
+
+With `light-dark()` colours, a switch only has to set `color-scheme`; every colour, the page's
+and the canvas's, follows from it. The demo gallery works this way:
+
+```css
+:root { color-scheme: light dark; } /* Auto until the visitor picks */
+.editor { --nodeeditor-background-color: light-dark(#f7f7f8, #1e2024); }
+```
+
+```ts
+function setScheme(scheme: "light" | "dark" | "auto"): void {
+  // Auto: "light dark", so the system decides.
+  document.documentElement.style.colorScheme =
+    scheme === "auto" ? "light dark" : scheme;
+}
+```
+
+The view watches the inline `style` of its ancestors, so it reads the colours again at once.
+If your switch sets `color-scheme` through some other attribute (`data-scheme="dark"` with a CSS
+rule), use one the view watches (listed above), or call `view.refreshTheme()` after the switch.
+Keep the choice in `localStorage` if it should survive a reload.
+
+### Keep `light-dark()` in your build
+
+A bundler that targets older browsers rewrites `light-dark()` into a fallback that follows only
+the system setting (`prefers-color-scheme`) and ignores `color-scheme`. In development the CSS
+is not rewritten, so the switch works there and does nothing in the built site; only Auto still
+changes the colours. Set the CSS target to browsers that support `light-dark()` (Chrome and
+Edge 123, Firefox 120, Safari 17.5). With Vite:
+
+```ts
+export default defineConfig({
+  build: { cssTarget: ["chrome123", "edge123", "firefox120", "safari17.5"] },
+});
+```
+
+With Lightning CSS, esbuild or PostCSS, set the same browsers as their targets (or in your
+`browserslist`). To check, search the built CSS: `light-dark(` must still be there.
+
 ## 4. What you can set
 
 ### Colours
@@ -344,6 +384,7 @@ in [tying tokens together](#tying-tokens-together) says how.
 | A property has no effect. | The value is not a colour, is a number out of range, or uses an unsupported unit. | Check it in the browser's developer tools: a valid value shows resolved. Use a plain number or `px`. |
 | A property has no effect on one editor. | It is set on an element that is not above the view's element. | Put it on the container you mount into, or on an ancestor. |
 | It works but ignores your dark mode. | The page's `color-scheme` is not `light dark`, or your switch is not a class or attribute that the view watches. | Add `color-scheme: light dark`, or call `view.refreshTheme()` after your switch. |
+| Light and Dark work in development but not in the built site; only Auto does. | The build rewrote `light-dark()` into a fallback that follows only the system setting. | Set the CSS target to browsers that support `light-dark()`, see [keep `light-dark()` in your build](#keep-light-dark-in-your-build). |
 | You swapped a stylesheet and nothing changed. | A stylesheet swap cannot be noticed. | Call `view.refreshTheme()`, or in React change the `themeKey` prop of `NodeEditor`. |
 | The code value wins over your CSS. | Code is the top layer. | Remove the value from code, or set it to `undefined`. |
 | A custom font looks wrong for a moment. | The font was still loading. | Nothing: the view repaints when it is ready. |
@@ -357,11 +398,36 @@ answers agree, which drops a missing or invalid property and `currentColor`. The
 converted to sRGB by arithmetic. Reading is cheap: the raw property texts and the colour-scheme
 state are compared with the last read first, and nothing else happens when they are equal.
 
-The browser tests, the CSS layer's included, run in Chrome and in Firefox on every change. Safari
+The CSS layer itself needs nothing newer than custom properties; `light-dark()` in your own CSS
+needs Chrome and Edge 123, Firefox 120 or Safari 17.5. The browser tests, the CSS layer's
+included, run in Chrome and in Firefox on every change. Safari
 is not tested yet, so treat the CSS layer there as unverified. The design of the layers is in
 [the architecture page](../concepts/architecture.md#2-design-principles).
 
 ## 9. Upgrading
+
+### From 0.8 to 0.9
+
+The override tables are split by the kind of key, so a port type and a connection kind of the
+same name no longer share an entry:
+
+| Before | Now |
+| ------ | --- |
+| `typeOverrides` keyed by a node type | `nodeTypeOverrides` |
+| `typeOverrides` keyed by a port type | `portTypeOverrides` |
+| `typeOverrides` keyed by a connection kind | `connectionKindOverrides` |
+| `entityOverrides` keyed by a node, port or connection ID | `nodeOverrides`, `portOverrides`, `connectionOverrides` |
+| `resolveStyle(theme, { type, id })` | `resolveNodeStyle(theme, node)`, `resolvePortStyle(theme, port, node)`, `resolveConnectionStyle(theme, connection)` |
+| `iconTintOf(style)` | `style.iconTint` |
+
+A port now takes its node's style before its own, so ports on a node type that sets its own
+`nodeStroke` are drawn in that colour; set `portFill` in `portTypeOverrides` to keep the old
+look. The default colours changed, and finer values (header, divider, hover border, secondary
+text, callout, group border and title) are derived from the core ones unless you set them; a
+theme that set only a few colours may look different. Wires, borders and ports now follow the
+zoom; `scaleWithZoom: false` keeps them a fixed number of screen pixels.
+
+### From 0.5 to 0.6
 
 Seven theme keys got a `Color` suffix, so that the CSS names are even. Code that sets them in
 `theme` or `setTheme`, or reads them from `view.theme()`, must use the new names:
