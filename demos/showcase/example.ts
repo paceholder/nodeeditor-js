@@ -240,7 +240,7 @@ export function mount(root: HTMLElement): () => void {
   const painters = createPainterRegistries();
   for (const [type, , , , , symbol] of TYPES) {
     if (symbol) {
-      geometry.register(type, createImageSymbolGeometry({ paintedMargin: 22 }));
+      geometry.register(type, createImageSymbolGeometry());
       painters.nodes.register(type, createImageSymbolPainter());
     } else geometry.register(type, dataflow.card());
   }

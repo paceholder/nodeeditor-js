@@ -1,11 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { type GroupId, groupId, nodeId } from "../../base/ids/ids.js";
 import type { GraphModel } from "../../graph-model.js";
+import { createGeometryRegistry } from "../geometry/geometry-registry.js";
 import {
   DEFAULT_GROUP_FRAME_METRICS,
   groupFrame,
   groupLockBox,
 } from "../geometry/group-frame.js";
+import { createImageSymbolGeometry } from "../geometry/presets/image-symbol-geometry.js";
 import { rect } from "../geometry/spaces.js";
 import { createGeometryScene } from "./geometry-scene.js";
 import { buildModel, twoPortNode } from "./scene-fixtures.js";
@@ -40,6 +42,17 @@ describe("group frame derived from members", () => {
     expect(scene.group(id)?.titleStrip).toEqual(rect(-36, -36, 172, 20));
     expect(scene.group(id)?.members).toEqual([a, b]);
     expect(scene.groupMetrics).toEqual(DEFAULT_GROUP_FRAME_METRICS);
+  });
+
+  it("covers the label a member draws under its body, so the frame never touches a symbol's title", () => {
+    const model = buildModel([twoPortNode("a", 0, 0)]);
+    const registry = createGeometryRegistry();
+    registry.register("t", createImageSymbolGeometry({ labelHeight: 20 }));
+    const scene = createGeometryScene(model, { registry });
+    const id = group(model, [a]);
+    // Body y -10..10, label band 10..30, padding 16 below the label.
+    expect(scene.group(id)?.frame).toEqual(rect(-36, -26, 72, 72));
+    expect(scene.node(a)?.paintedBounds).toEqual(rect(-20, -10, 40, 40));
   });
 
   it("takes padding and title height from the scene options", () => {

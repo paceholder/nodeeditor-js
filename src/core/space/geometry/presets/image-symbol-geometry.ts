@@ -2,7 +2,8 @@
  * Image-symbol geometry preset.
  *
  * The body is a rectangle of the stored size centered on the node origin. The hit shape is
- * that rectangle unless the type supplies an outline polygon. Port anchors resolve in
+ * that rectangle unless the type supplies an outline polygon. A band under the body holds the
+ * node's title (see `labelHeight`). Port anchors resolve in
  * order: the port's durable placement; then the type-level placement; then even
  * distribution along two sides, the ports alternating in model order. A placement without an
  * orientation faces out of the nearest body edge.
@@ -31,7 +32,14 @@ export interface ImageSymbolOptions {
   readonly captureRadiusPx?: number;
   /** Extra painted margin around the body (shadow, glow) in world units. */
   readonly paintedMargin?: number;
+  /**
+   * Height of the title drawn under the symbol, in world units (default 20: the painter's
+   * 4-unit gap and one line of the 13-pixel theme font); 0 when the painter draws none.
+   */
+  readonly labelHeight?: number;
 }
+
+const DEFAULT_LABEL_HEIGHT = 20;
 
 export function bodyOf(view: NodeView): Rect<"local"> {
   const { width, height } = view.node.size;
@@ -43,8 +51,11 @@ export function createImageSymbolGeometry(
 ): NodeGeometry {
   const radius = options.captureRadiusPx ?? DEFAULT_CAPTURE_RADIUS_PX;
   const margin = options.paintedMargin ?? 0;
+  const labelHeight = options.labelHeight ?? DEFAULT_LABEL_HEIGHT;
   return {
     bodyBounds: bodyOf,
+    // Kept for every node, titled or not, so a rename never rebuilds the geometry.
+    labelBelow: () => labelHeight,
     hitShape(view): Shape {
       const body = bodyOf(view);
       if (options.outline) {

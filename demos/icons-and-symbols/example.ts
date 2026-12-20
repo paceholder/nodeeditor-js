@@ -189,7 +189,7 @@ export function mount(root: HTMLElement): () => void {
   const geometry = createGeometryRegistry();
   const painters = createPainterRegistries();
   for (const [type] of SYMBOLS) {
-    geometry.register(type, createImageSymbolGeometry({ paintedMargin: 22 }));
+    geometry.register(type, createImageSymbolGeometry());
     painters.nodes.register(type, createImageSymbolPainter());
   }
   painters.portGlyphs.replace("flow", createPortGlyphPainter());

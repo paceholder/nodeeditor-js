@@ -1,7 +1,8 @@
 /**
  * Group frames of the geometry scene.
  *
- * One entry per group, derived from the body bounds of its member nodes and the paths of
+ * One entry per group, derived from the extent of its member nodes (the body and a label under
+ * it) and the paths of
  * the connections between them, so a wire inside the group stays inside its frame. Groups are few
  * compared with nodes, so they are kept in a plain map and scanned in document order
  * instead of going into the spatial index.
@@ -88,7 +89,7 @@ export function createGroupFrames(
         const entry = node(member.id);
         if (!entry) continue;
         members.push(member.id);
-        bounds.push(entry.bodyBounds);
+        bounds.push(entry.extentBounds);
         // Each wire between two members once: from its first end.
         for (const c of reader.connectionsOfNode(member.id)) {
           const [a, b] = c.ends;

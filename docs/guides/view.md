@@ -243,7 +243,7 @@ import {
 } from "@paceholder/nodeeditor-js/view";
 
 const geometry = createGeometryRegistry();
-geometry.register("pump", createImageSymbolGeometry({ paintedMargin: 22 }));
+geometry.register("pump", createImageSymbolGeometry());
 geometry.register("controller", createCardGeometry());
 
 const painters = createPainterRegistries();
@@ -333,8 +333,10 @@ model fields set by `model.rotateNodes([id], 1)` and `model.mirrorNodes([id])`. 
 anchors and picking all use *one* transform (mirror, then rotate, then translate), and the
 painter draws in node-local space under that transform, so the picture and its ports can
 never disagree. The title is the exception by design: it is drawn upright below the node's
-on-screen extent whatever the rotation. Reserve room for it with `paintedMargin`, which
-extends the painted bounds (used for culling) without changing the hit shape.
+on-screen extent whatever the rotation. The geometry reserves a band for it under the body
+(`labelHeight`, 20 world units by default, 0 if your painter draws no title): the band is part
+of the painted bounds (used for culling) and of a group's frame, but not of the hit shape.
+`paintedMargin` adds room on every side for a shadow or a glow.
 
 If the picture is still loading, the painter draws nothing for it. If it failed, a
 placeholder with a "missing image" label is drawn over the real bounds, so the node keeps
