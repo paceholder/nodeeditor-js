@@ -48,7 +48,8 @@ export function mount(root: HTMLElement): () => void {
     tryThis: [
       "Drag empty space to pan; turn the wheel to zoom.",
       "Wire Source B's square level port to the Filter's cutoff. A round port is refused.",
-      "Drag a node. `Shift` + click adds to the selection; `Shift` + drag draws a box.",
+      "Drag a node. `Shift` + click adds to the selection.",
+      "`Shift` + drag a box to the right: it selects what is fully inside. To the left: what it touches.",
       `Copy with \`${mod}+C\` and paste at the pointer with \`${mod}+V\`.`,
       "Drag a wire near its end and drop that end on another port.",
       "Right-click a node or empty space for the context menu.",
