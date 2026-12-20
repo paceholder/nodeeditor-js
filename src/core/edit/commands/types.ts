@@ -100,6 +100,27 @@ export type Command =
         readonly group: GroupId | null;
       }[];
     }
+  /**
+   * Move nodes and join ports in one edit: one patch, one history entry, all or nothing.
+   * `moves` and `membership` are those of `moveNodes`, and every entry of `connects` is a
+   * `connect` without its `kind`, checked against the graph after the move.
+   */
+  | {
+      readonly kind: "moveAndConnect";
+      readonly moves: readonly {
+        readonly node: NodeId;
+        readonly position: Vec2;
+      }[];
+      readonly membership?: readonly {
+        readonly node: NodeId;
+        readonly group: GroupId | null;
+      }[];
+      readonly connects: readonly {
+        readonly ends: readonly [Endpoint, Endpoint];
+        readonly connectionKind?: string;
+        readonly choice?: string;
+      }[];
+    }
   /** `turns` are clockwise quarter turns. */
   | {
       readonly kind: "rotateNodes";

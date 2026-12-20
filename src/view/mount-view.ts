@@ -306,6 +306,8 @@ export function mountView(
     hidden,
     blocked,
     invalidateScene: () => markDirty("scene"),
+    reducedMotion: () =>
+      win.matchMedia("(prefers-reduced-motion: reduce)").matches,
     bound: () =>
       reader && scene
         ? {

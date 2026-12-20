@@ -77,7 +77,8 @@ function ghostPins(
   return translateConstraints(route, dx, dy);
 }
 
-function ghostConnection(
+/** `e` routed between the changed anchors and those of nodes that stay where they are. */
+export function ghostConnection(
   e: ConnectionEntry,
   changed: ReadonlyMap<string, NodeEntry>,
   source: GhostSource,

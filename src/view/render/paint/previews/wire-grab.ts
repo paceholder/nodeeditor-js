@@ -17,8 +17,8 @@ import { sizeUnit } from "../../primitives/frame.js";
 import { tracePortShape } from "../../primitives/port-mark.js";
 import { resolveConnectionStyle } from "../../theme/resolve-style.js";
 import type { InteractionPainter } from "../interaction-painters.js";
+import { type PortReader, styleOfPort } from "../pair-outline.js";
 import { paintPortPoint } from "./port-point.js";
-import { type PortReader, styleOfPort } from "./port-style.js";
 import type { ToolPreview } from "./preview-types.js";
 
 /** What the cue shows: the path, where on it the pointer is, and the end that would move. */

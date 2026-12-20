@@ -19,9 +19,9 @@ import {
 import { type PaintFrame, sizeUnit } from "../../primitives/frame.js";
 import { tracePath } from "../../primitives/trace-path.js";
 import { resolveConnectionStyle } from "../../theme/resolve-style.js";
+import { styleOfPort } from "../pair-outline.js";
 import { closenessAt, endpointAnchor } from "./port-answers.js";
 import { paintPortPoint } from "./port-point.js";
-import { styleOfPort } from "./port-style.js";
 import type { ToolPreview } from "./preview-types.js";
 
 type ConnectPreview = Extract<ToolPreview, { kind: "connect" }>;

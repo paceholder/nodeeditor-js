@@ -56,3 +56,40 @@ describe("the smallest snapping angle is a number from 0 to 180", () => {
     }
   });
 });
+
+describe("hold to connect is opt-in", () => {
+  it("is off unless the app sets an object", () => {
+    expect(DEFAULT_INTERACTION_OPTIONS.holdToConnect).toBe(false);
+    expect(resolveInteractionOptions().holdToConnect).toBe(false);
+    expect(
+      resolveInteractionOptions({ holdToConnect: false }).holdToConnect,
+    ).toBe(false);
+  });
+
+  it("an empty object turns it on with 400 ms, and a set time replaces it", () => {
+    expect(
+      resolveInteractionOptions({ holdToConnect: {} }).holdToConnect,
+    ).toEqual({
+      holdMs: 400,
+    });
+    expect(
+      resolveInteractionOptions({ holdToConnect: { holdMs: 0 } }).holdToConnect,
+    ).toEqual({ holdMs: 0 });
+  });
+
+  it("does not turn port snapping on", () => {
+    expect(resolveInteractionOptions({ holdToConnect: {} }).portSnapping).toBe(
+      false,
+    );
+  });
+
+  it("throws for a negative, non-finite or non-number time (programmer misuse)", () => {
+    for (const holdMs of [-1, Number.NaN, Infinity, "500"]) {
+      expect(() =>
+        resolveInteractionOptions({
+          holdToConnect: { holdMs: holdMs as number },
+        }),
+      ).toThrow(RangeError);
+    }
+  });
+});

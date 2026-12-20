@@ -17,6 +17,7 @@ import {
 import { createAutoPanDriver } from "./auto-pan-driver.js";
 import type { DomInput, DomInputDeps } from "./dom-input-types.js";
 import { createEffectRunner } from "./effect-runner.js";
+import { createHoldDriver } from "./hold-driver.js";
 import { createIdleCursor } from "./idle-cursor.js";
 import { isTypingTarget, targetRole } from "./input-scope.js";
 import { createKeyInput } from "./key-input.js";
@@ -90,6 +91,7 @@ export function attachDomInput(
       }
       return result;
     });
+  const holds = createHoldDriver({ clock: deps.clock, router, send });
   const driver = deps.autoPan
     ? createAutoPanDriver({
         clock: deps.autoPan.clock,
@@ -98,13 +100,17 @@ export function attachDomInput(
         options: () => deps.context().options.autoPan,
         panBy: (dx, dy) => deps.host.viewport({ kind: "panBy", dx, dy }),
         toWorld: (p) => viewportToWorld(deps.context().viewport, p),
-        send,
+        send(input) {
+          send(input);
+          holds.update();
+        },
       })
     : undefined;
   // Every routed input re-evaluates auto-pan; its replays use `send` only (D10).
   const route = (input: ToolInput) => {
     const result = send(input);
     driver?.update(input);
+    holds.update();
     return result;
   };
 
@@ -268,13 +274,14 @@ export function attachDomInput(
     onKey: deps.onKey,
   });
 
-  const onBlur = (): void => {
+  const onBlur = (e: Event): void => {
     cancel("blur");
     // A key released while another window had focus never reaches us.
     route({
       type: "key-up",
       key: " ",
       modifiers: NO_MODIFIERS,
+      time: e.timeStamp,
     });
     if (router.activePointer === undefined) setCursor("default");
   };
@@ -314,6 +321,7 @@ export function attachDomInput(
         if (!result.cancelled) return;
         run(result.effects);
         driver?.update({ type: "cancel", reason: result.cancelled.reason });
+        holds.update();
         if (wasActive && router.activePointer === undefined) {
           deps.hover.gestureEnded();
         }
@@ -344,6 +352,7 @@ export function attachDomInput(
       cancel("dispose");
       idle.dispose();
       driver?.dispose();
+      holds.dispose();
       for (const [target, type, fn, opts] of listeners) {
         target.removeEventListener(type, fn, opts);
       }

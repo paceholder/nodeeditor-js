@@ -11,6 +11,10 @@ import {
   type SnapMode,
 } from "../snapping/snap-mode.js";
 import { type AutoPanOptions, DEFAULT_AUTO_PAN } from "./auto-pan.js";
+import {
+  DEFAULT_HOLD_TO_CONNECT,
+  type HoldToConnectOptions,
+} from "./hold-to-connect.js";
 
 /** How group frames respond to the pointer. */
 export interface GroupOptions {
@@ -63,6 +67,13 @@ export interface InteractionOptions {
    * keeps the defaults of the fields it omits.
    */
   readonly portSnapping: PortSnappingOptions | false;
+  /**
+   * Hold to connect: ports that port snapping has put together are joined once they have been
+   * held for `holdMs` and the connection policy accepts all of them. The release connects
+   * them, also when the node has been pulled away since. Does nothing without `portSnapping`.
+   * Off by default; an empty object turns it on with the defaults.
+   */
+  readonly holdToConnect: HoldToConnectOptions | false;
   /**
    * Grid step in world units; `undefined` means no grid. It is also the step of keyboard
    * nudging, whatever the snapping mode.
@@ -125,6 +136,7 @@ export const DEFAULT_INTERACTION_OPTIONS: InteractionOptions = deepFreeze({
   snapMode: "grid",
   alignmentReach: 1,
   portSnapping: false,
+  holdToConnect: false,
   gridStep: undefined,
   emptyDrag: "pan",
   marquee: "direction",
@@ -138,23 +150,28 @@ export const DEFAULT_INTERACTION_OPTIONS: InteractionOptions = deepFreeze({
   reconnect: false,
 });
 
-/** `InteractionOptions` as app code gives them: nested group and reconnect options may be partial. */
+/** `InteractionOptions` as app code gives them: nested options may be partial. */
 export type InteractionOptionsInput = Partial<
-  Omit<InteractionOptions, "groups" | "reconnect" | "portSnapping">
+  Omit<
+    InteractionOptions,
+    "groups" | "reconnect" | "portSnapping" | "holdToConnect"
+  >
 > & {
   readonly groups?: Partial<GroupOptions> | false;
   readonly reconnect?: Partial<ReconnectOptions> | false;
   readonly portSnapping?: Partial<PortSnappingOptions> | false;
+  readonly holdToConnect?: Partial<HoldToConnectOptions> | false;
 };
 
 /**
  * Fill in the defaults. Throws a `RangeError` for a `portSnapping.minAngle` that is not a
- * finite number from 0 to 180 (programmer misuse, like unusable zoom limits).
+ * finite number from 0 to 180 and a `holdToConnect.holdMs` that is not a finite number of 0
+ * or more (programmer misuse, like unusable zoom limits).
  */
 export function resolveInteractionOptions(
   over: InteractionOptionsInput = {},
 ): InteractionOptions {
-  const { groups, reconnect, portSnapping, ...rest } = over;
+  const { groups, reconnect, portSnapping, holdToConnect, ...rest } = over;
   const minAngle = portSnapping ? portSnapping.minAngle : undefined;
   if (
     minAngle !== undefined &&
@@ -162,6 +179,12 @@ export function resolveInteractionOptions(
   ) {
     throw new RangeError(
       `Invalid portSnapping.minAngle: ${minAngle} (a number from 0 to 180)`,
+    );
+  }
+  const holdMs = holdToConnect ? holdToConnect.holdMs : undefined;
+  if (holdMs !== undefined && !(Number.isFinite(holdMs) && holdMs >= 0)) {
+    throw new RangeError(
+      `Invalid holdToConnect.holdMs: ${holdMs} (a number of 0 or more)`,
     );
   }
   return {
@@ -176,6 +199,10 @@ export function resolveInteractionOptions(
       portSnapping === undefined || portSnapping === false
         ? false
         : { ...DEFAULT_PORT_SNAPPING, ...portSnapping },
+    holdToConnect:
+      holdToConnect === undefined || holdToConnect === false
+        ? false
+        : { ...DEFAULT_HOLD_TO_CONNECT, ...holdToConnect },
   };
 }
 

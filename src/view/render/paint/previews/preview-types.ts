@@ -65,6 +65,21 @@ export interface SnapPoint extends Vec2 {
   readonly target: PortId;
 }
 
+/** A moved port that lies on a port of another node, with the policy's answer for the two. */
+export interface HeldPair {
+  readonly moving: Endpoint;
+  readonly target: Endpoint;
+  /** Where the two ports lie. */
+  readonly position: Vec2;
+  readonly evaluation: ConnectionEvaluation;
+}
+
+/** A pair that has been held long enough: the release connects it. */
+export interface JoinedPair extends HeldPair {
+  /** The two ports lie on each other now; otherwise the wire between them is drawn. */
+  readonly touching: boolean;
+}
+
 /** One group frame of a move preview. */
 export interface GroupFramePreview {
   readonly group: GroupId;
@@ -110,6 +125,18 @@ export type ToolPreview =
       readonly guides?: readonly SnapGuide[];
       /** Points where a moved port lies on another node's port, outlined. Omitted: none. */
       readonly snaps?: readonly SnapPoint[];
+      /**
+       * With hold to connect on, the coinciding pairs that could be joined, with their answers;
+       * they are not in `snaps`. Omitted: none.
+       */
+      readonly held?: readonly HeldPair[];
+      /**
+       * How much of the hold has passed, 0 to 1. Omitted: a pair is rejected or unanswered, so
+       * time alone will not join them, or reduced motion is asked for.
+       */
+      readonly heldProgress?: number;
+      /** Pairs the release connects, wherever the node is by then. Omitted: none. */
+      readonly joined?: readonly JoinedPair[];
     }
   /** A node at a preview size, with `fixed` held in place. */
   | {

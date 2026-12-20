@@ -101,6 +101,7 @@ import type { ToolPreview } from "./interact/tools/tool-types.js";
 import { createWireGrabWiring } from "./interact/tools/wire-grab.js";
 import {
   createVerdictDriver,
+  VERDICT_TOOLS,
   type VerdictDriver,
 } from "./interact/verdicts/verdict-driver.js";
 import type { FrameClock } from "./platform/frame-scheduler.js";
@@ -434,9 +435,7 @@ export function attachEditing(deps: EditingDeps): Editing {
         verdicts,
         plan: (command) => editable.plan(command),
         gestureActive: () =>
-          router.activeTool === "connect" ||
-          router.activeTool === "reconnect" ||
-          choices?.pending() === true,
+          VERDICT_TOOLS.has(router.activeTool) || choices?.pending() === true,
         // A verdict changes no model revision, so cached evaluations are dropped by hand.
         settled() {
           context.invalidate();
@@ -477,6 +476,7 @@ export function attachEditing(deps: EditingDeps): Editing {
         choose: (release) => choices?.open(release),
         requestVerdict: (source, target, command) =>
           verdictDriver?.request(source, target, command),
+        requestVerdicts: (pairs) => verdictDriver?.requestPairs(pairs),
         rejected: (rejection) =>
           events.emit("connection-rejected", { rejection, source: "gesture" }),
         editGroupTitle: (group) => void editGroupTitle(group),

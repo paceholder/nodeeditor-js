@@ -28,6 +28,8 @@ export interface Gesture {
   isIdle(): boolean;
   /** The tool's `autoPans` for the current state. */
   autoPans(): boolean;
+  /** The tool's `needsTicks` for the current state. */
+  needsTicks(): boolean;
   /** The entities the gesture involves in its current state. */
   involved(): readonly string[];
   /** The tool's `awaiting` for the current state. */
@@ -48,6 +50,7 @@ export function toolSlot<S>(tool: Tool<S>): ToolSlot {
         },
         isIdle: () => tool.isIdle(state),
         autoPans: () => tool.autoPans?.(state) === true,
+        needsTicks: () => tool.needsTicks?.(state) === true,
         involved: () => tool.involved?.(state) ?? [],
         awaiting: () => tool.awaiting?.(state) === true,
       };
@@ -86,6 +89,8 @@ export interface ToolRouter {
   readonly spaceHeld: boolean;
   /** Whether the active gesture wants auto-pan near the view edge now. */
   autoPanning(): boolean;
+  /** Whether the active gesture waits for time and wants a `tick` per frame now. */
+  needsTicks(): boolean;
   /**
    * A model change was committed: cancels the gesture when an entity it involves was
    * removed or changed, from any origin. Anything else leaves the gesture running.
@@ -93,6 +98,8 @@ export interface ToolRouter {
   changed(change: GestureChange, ctx: ToolContext): RouteResult;
 }
 
+/** Keys that change what a running gesture does. */
+const MODIFIER_KEYS: ReadonlySet<string> = new Set(["Control", "Meta", "Alt"]);
 const IGNORED: RouteResult = { effects: [], handled: false };
 
 /** DOM `buttons` bit of each `button` value: primary 1, middle 4, secondary 2. */
@@ -122,14 +129,14 @@ export function createToolRouter(tools: readonly ToolSlot[]): ToolRouter {
   }
 
   /**
-   * Control or Meta going down or up during a gesture is the gesture's business, so its
+   * Control, Meta or Alt going down or up during a gesture is the gesture's business, so its
    * preview can answer without a pointer move. The key itself is left to the page.
    */
   function modifierKey(
     input: Extract<ToolInput, { type: "key-down" | "key-up" }>,
     ctx: ToolContext,
   ): RouteResult {
-    if (input.key !== "Control" && input.key !== "Meta") return IGNORED;
+    if (!MODIFIER_KEYS.has(input.key)) return IGNORED;
     if (!active || active.gesture.awaiting()) return IGNORED;
     return { effects: feed(input, ctx).effects, handled: false };
   }
@@ -175,6 +182,7 @@ export function createToolRouter(tools: readonly ToolSlot[]): ToolRouter {
       return space;
     },
     autoPanning: () => active?.gesture.autoPans() === true,
+    needsTicks: () => active?.gesture.needsTicks() === true,
     changed(change, ctx) {
       if (!active) return IGNORED;
       const involved = active.gesture.involved();
@@ -245,6 +253,7 @@ export function createToolRouter(tools: readonly ToolSlot[]): ToolRouter {
           return modifierKey(input, ctx);
         case "cancel":
         case "verdict":
+        case "tick":
           return feed(input, ctx);
       }
     },

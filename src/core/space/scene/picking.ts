@@ -19,7 +19,11 @@ import type {
 } from "../../base/ids/ids.js";
 import type { GroupFramePart } from "../geometry/group-frame.js";
 import { clampZoom } from "../geometry/limits.js";
-import { pathDistance } from "../geometry/path-geometry.js";
+import {
+  endsCoincide,
+  type PathGeometry,
+  pathDistance,
+} from "../geometry/path-geometry.js";
 import type { Point } from "../geometry/spaces.js";
 import {
   compareKeys,
@@ -144,7 +148,7 @@ export function pickAt(
     const entry = ref.entry;
     if (hitConnections.has(entry)) continue;
     const piece = entry.segments[ref.piece];
-    if (piece && pathDistance(piece, point) <= tolerance) {
+    if (piece && distanceTo(entry, piece, point) <= tolerance) {
       hitConnections.add(entry);
       found.push(connectionHit(entry, rank));
     }
@@ -155,6 +159,17 @@ export function pickAt(
       scorePorts(node, covering, point, zoom.value, rank, found, source.raised);
   }
   return found.sort(compareScored).map((s) => s.hit);
+}
+
+/** A connection whose ends coincide is there only, not along a path no view draws. */
+function distanceTo(
+  { path }: ConnectionEntry,
+  piece: PathGeometry,
+  p: Point<"world">,
+): number {
+  return path && endsCoincide(path)
+    ? Math.hypot(p.x - path.p0.x, p.y - path.p0.y)
+    : pathDistance(piece, p);
 }
 
 function connectionHit(

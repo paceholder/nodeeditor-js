@@ -11,6 +11,7 @@ import { shapeContains } from "../geometry/shapes.js";
 import { rect } from "../geometry/spaces.js";
 import { between, seededRandom } from "../geometry/test-utils.js";
 import { createStraightRouter } from "../routing/basic-routers.js";
+import { createOrthogonalRouter } from "../routing/orthogonal-router.js";
 import { createRouterRegistry } from "../routing/router-registry.js";
 import { createBruteForceIndex } from "../spatial-index/brute-force-index.js";
 import { createGeometryScene } from "./geometry-scene.js";
@@ -37,6 +38,31 @@ describe("hit result identity and order", () => {
       { kind: "port", nodeId: "a", portId: "aR" },
       { kind: "node", nodeId: "a" },
     ]);
+  });
+
+  it("a connection whose ends lie on one point is hit there, not along its stored route", () => {
+    const model = buildModel(
+      [twoPortNode("a", 0, 0), twoPortNode("b", 40, 0)],
+      [["w", "a", "aR", "b", "bL"]],
+    );
+    const id = connectionId("w");
+    model.execute({
+      kind: "setRoute",
+      connection: id,
+      route: [{ kind: "segment", orientation: "horizontal", at: 100 }],
+    });
+    const scene = createGeometryScene(model, {
+      routers: createRouterRegistry({ default: createOrthogonalRouter() }),
+    });
+    const path = scene.connection(id)?.path;
+    if (!path) throw new Error("no path");
+    expect(pathDistance(path, { x: 20, y: 100 } as typeof path.p0)).toBe(0);
+    const wires = (y: number) =>
+      scene
+        .pick({ x: 20, y }, { zoom: 1 })
+        .filter((h) => h.kind === "connection");
+    expect(wires(100)).toEqual([]);
+    expect(wires(0)).toHaveLength(1);
   });
 
   it("coincident paths: both are returned in a deterministic order", () => {

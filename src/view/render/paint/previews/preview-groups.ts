@@ -17,6 +17,7 @@ import type { GroupFrameItem } from "../group-layer.js";
 import {
   type GhostGroups,
   type GhostSource,
+  ghostConnection,
   ghostConnections,
 } from "./ghost-entries.js";
 import type { GroupFramePreview } from "./preview-types.js";
@@ -36,6 +37,8 @@ export function previewGroups(
       readonly groupMetrics: Parameters<typeof groupFrame>[1];
     };
   },
+  /** Wires between moved nodes and others that the model does not hold yet. */
+  added: readonly ConnectionEntry[] = [],
 ): PreviewGroups {
   const shownIn = new Map<NodeId, GroupId>();
   for (const g of shown) for (const id of g.members) shownIn.set(id, g.group);
@@ -49,10 +52,17 @@ export function previewGroups(
   };
 
   // 1. Every wire of a moved node, with no frame to leave yet.
-  const plain = ghostConnections(moved, source, {
-    groupOf,
-    frameOf: () => undefined,
-  });
+  const route = (
+    groups: GhostGroups,
+    include: (c: ConnectionEntry) => boolean = () => true,
+  ): ConnectionEntry[] => [
+    ...ghostConnections(moved, source, groups, include),
+    ...added.filter(include).flatMap((c) => {
+      const ghost = ghostConnection(c, moved, source, [], groups);
+      return ghost ? [ghost] : [];
+    }),
+  ];
+  const plain = route({ groupOf, frameOf: () => undefined });
   const ghostOf = new Map(plain.map((c) => [c.id as string, c]));
 
   // 2. Frames around the members and the wires between them.
@@ -72,6 +82,11 @@ export function previewGroups(
         if (path) bounds.push(pathBounds(path));
       }
     }
+    for (const { id, record } of added) {
+      const path = ghostOf.get(id)?.path;
+      if (path && record.ends.every((e) => members.has(e.node)))
+        bounds.push(pathBounds(path));
+    }
     const rect = groupFrame(bounds, source.scene.groupMetrics);
     const record = source.reader.getGroup(g.group);
     if (!rect) continue;
@@ -88,9 +103,7 @@ export function previewGroups(
     const [a, b] = c.record.ends;
     return groupOf(a.node) !== groupOf(b.node);
   };
-  const rerouted = new Map(
-    ghostConnections(moved, source, groups, leaves).map((c) => [c.id, c]),
-  );
+  const rerouted = new Map(route(groups, leaves).map((c) => [c.id, c]));
   const connections = plain.map((c) => rerouted.get(c.id) ?? c);
   return { frames, connections };
 }
