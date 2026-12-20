@@ -42,6 +42,10 @@ export {
   DEFAULT_CONTROLS_LABELS,
   DEFAULT_CONTROLS_ZOOM_STEP,
 } from "./interact/controls/controls-controller.js";
+export {
+  applyControlsLook,
+  type ControlsLookTarget,
+} from "./interact/controls/controls-look.js";
 export type {
   AutoPanDriver,
   AutoPanDriverDeps,

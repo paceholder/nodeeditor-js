@@ -2,7 +2,8 @@
  * The controls panel as plain DOM: zoom in, zoom out, fit and a lock toggle in a corner of
  * the view. It draws the state of the shared controller (`createControlsController`) and
  * forwards presses to it, so it behaves exactly like the React component. Plain buttons with
- * stable class names, inline SVG icons and no stylesheet: apps restyle it with CSS.
+ * stable class names and inline SVG icons, in the view's theme by default (controls-look.ts):
+ * apps restyle it with CSS, which always wins over that look.
  * It sits in the view's overlay layer, so a press or a wheel turn on it is not the canvas's.
  */
 import {
@@ -13,6 +14,7 @@ import {
   type ControlsState,
   createControlsController,
 } from "./interact/controls/controls-controller.js";
+import { applyControlsLook } from "./interact/controls/controls-look.js";
 import type { ViewHandle } from "./view-types.js";
 
 const SVG = "http://www.w3.org/2000/svg";
@@ -64,6 +66,7 @@ export function mountViewControls(
   const parent = view.overlayElement;
   const doc = parent.ownerDocument;
   const controller = createControlsController(view, options);
+  const offLook = applyControlsLook(view);
   const panel = doc.createElement("div");
   panel.className = "nodeeditor-controls";
   Object.assign(panel.style, {
@@ -123,6 +126,7 @@ export function mountViewControls(
     if (disposed) return;
     disposed = true;
     off();
+    offLook();
     panel.remove();
   };
   return {

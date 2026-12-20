@@ -2,8 +2,8 @@
  * Optional controls panel: zoom in, zoom out, fit to content and a lock toggle.
  * A thin renderer of the view's controls controller (`createControlsController`): buttons,
  * names, availability, the lock state and what a press does all come from there, the same
- * as for the plain DOM panel. Plain buttons with stable class names, inline SVG icons and no
- * bundled stylesheet, placed in a corner of the view (bottom-left by default). Apps restyle
+ * as for the plain DOM panel. Plain buttons with stable class names and inline SVG icons, in
+ * the view's theme by default (`applyControlsLook`; app CSS wins), placed in a corner of the view (bottom-left by default). Apps restyle
  * it, move it, drop single buttons, replace the icons, add buttons of their own as children,
  * or render their own controls with the hooks instead.
  */
@@ -12,11 +12,13 @@ import {
   type CSSProperties,
   createElement,
   type ReactNode,
+  useEffect,
   useMemo,
   useSyncExternalStore,
 } from "react";
 import { createPortal } from "react-dom";
 import {
+  applyControlsLook,
   CONTROLS_ICON_PATHS,
   type ControlsState,
   createControlsController,
@@ -123,6 +125,8 @@ export function ViewControls(props: ViewControlsProps): ReactNode {
     buttons: { ...props.buttons },
     labels: { ...props.labels },
   });
+  // The theme's look for the buttons; the app's CSS on the class names still wins.
+  useEffect(() => (view ? applyControlsLook(view) : undefined), [view]);
   const state = useSyncExternalStore(
     controller ? controller.subscribe : NEVER,
     () => controller?.state() ?? NO_STATE,
