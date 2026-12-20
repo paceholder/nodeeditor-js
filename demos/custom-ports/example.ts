@@ -21,7 +21,7 @@ import {
   type ThemeInput,
 } from "@paceholder/nodeeditor-js/view";
 import { createDemoPage } from "../shared/page.js";
-import { createPathGlyph, DIAMOND, TRIANGLE } from "./path-glyph.js";
+import { createPathGlyph, DIAMOND, STAR } from "./path-glyph.js";
 import { pictureOf, SIZE, SYMBOLS } from "./symbols.js";
 
 const COLOURS = {
@@ -62,8 +62,8 @@ export function mount(root: HTMLElement): () => void {
     label: "Controller",
     defaultSize: { width: 130, height: 50 },
     ports: () => [
-      { type: "signal", name: "out", placement: { x: 0, y: 0.68 } },
-      { type: "signal", name: "in", placement: { x: 1, y: 0.68 } },
+      { type: "signal", placement: { x: 0, y: 0.68 } },
+      { type: "signal", placement: { x: 1, y: 0.68 } },
     ],
   });
 
@@ -123,14 +123,14 @@ export function mount(root: HTMLElement): () => void {
   painters.portGlyphs.register("water", createPortGlyphPainter());
   painters.portGlyphs.register("power", createPortGlyphPainter());
   painters.portGlyphs.register("heat", createPathGlyph(DIAMOND));
-  painters.portGlyphs.register("signal", createPathGlyph(TRIANGLE));
+  painters.portGlyphs.register("signal", createPathGlyph(STAR));
   const theme: ThemeInput = {
     portRadius: 5,
     portTypeOverrides: {
       water: { portFill: COLOURS.water },
       power: { portFill: COLOURS.power, portShape: "square" },
       heat: { portFill: COLOURS.heat, portRadius: 7 },
-      signal: { portFill: COLOURS.signal, portRadius: 7 },
+      signal: { portFill: COLOURS.signal, portRadius: 8 },
     },
     // A wire's kind is the type of its ports.
     connectionKindOverrides: Object.fromEntries(
