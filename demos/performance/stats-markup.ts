@@ -31,7 +31,7 @@ const GROUPS: readonly (readonly [
     [
       ["Nodes painted / culled", "nodes"],
       ["Paths painted / culled", "paths"],
-      ["Scene frames exact / reused", "scenePaints"],
+      ["Scene frames", "scenePaints"],
       ["Model", "model"],
       ["Zoom", "zoom"],
       ["Device pixel ratio", "dpr"],

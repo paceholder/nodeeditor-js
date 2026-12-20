@@ -384,10 +384,10 @@ describe("fonts", () => {
   it("a font that finishes loading repaints the view", async () => {
     const view = mount(hostWith(""));
     await frames();
-    const before = view.renderStats().scenePaints.exact;
+    const before = view.renderStats().scenePaints;
     document.fonts.dispatchEvent(new Event("loadingdone"));
     await frames();
-    expect(view.renderStats().scenePaints.exact).toBeGreaterThan(before);
+    expect(view.renderStats().scenePaints).toBeGreaterThan(before);
   });
 });
 

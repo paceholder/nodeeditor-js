@@ -3,8 +3,8 @@
  *
  * Creates the layer stack, tracks container metrics, owns the frame scheduler, binds the
  * model (own geometry scene, committed changes mark layers dirty), and returns a handle
- * whose `dispose()` releases every observer, listener, frame request, subscription,
- * bitmap and DOM node.
+ * whose `dispose()` releases every observer, listener, frame request, subscription
+ * and DOM node.
  */
 import {
   type ConnectionId,
@@ -49,7 +49,6 @@ import { createZoomLimits } from "./platform/zoom-limits.js";
 import { createAssetService } from "./render/assets/asset-service.js";
 import { createDecorationCache } from "./render/decorations/decoration-cache.js";
 import { defaultDecorations } from "./render/decorations/decoration-presets.js";
-import { createGestureBitmap } from "./render/paint/gesture-bitmap.js";
 import { createInteractionPainters } from "./render/paint/interaction-painters.js";
 import { createLayerPainter } from "./render/paint/layer-painter.js";
 import { detailLevel, portsVisible } from "./render/paint/level-of-detail.js";
@@ -134,21 +133,8 @@ export function mountView(
       repaintMinimap();
     },
   });
-  // Opt-in gesture bitmap. Every scene mark except a viewport change forces
-  // an exact repaint, so `markDirty` below is the path for all other sources.
-  const bitmap = options.gestureBitmap
-    ? createGestureBitmap({
-        options: options.gestureBitmap,
-        createCanvas: () => container.ownerDocument.createElement("canvas"),
-        setTimer: (fn, ms) => win.setTimeout(fn, ms),
-        clearTimer: (h) => win.clearTimeout(h),
-        settle: () => scheduler.markDirty("scene"),
-      })
-    : undefined;
-  const markDirty = (...layers: readonly LayerName[]): void => {
-    if (bitmap && layers.includes("scene")) bitmap.invalidate();
+  const markDirty = (...layers: readonly LayerName[]): void =>
     scheduler.markDirty(...layers);
-  };
   /** The minimap follows the viewport, the size, the theme and the model; nothing else. */
   const repaintMinimap = (): void => {
     if (minimap.active) scheduler.markDirty("minimap");
@@ -268,21 +254,8 @@ export function mountView(
       // Zero-size containers wait for measurable bounds.
       if (!metrics.isMeasurable()) return;
       const t0 = win.performance.now();
-      const sceneCanvas = stack.canvases.scene;
-      if (
-        layer === "scene" &&
-        bitmap?.reuse(sceneCanvas, viewport.get(), backing.dpr)
-      ) {
-        stats.layerPainted(layer, win.performance.now() - t0);
-        stats.sceneReused();
-        return;
-      }
       const painted = paintLayer(layer);
       stats.layerPainted(layer, win.performance.now() - t0);
-      if (painted) {
-        const visible = painted.nodes + painted.connections;
-        bitmap?.captured(sceneCanvas, viewport.get(), backing.dpr, visible);
-      }
       if (painted && reader) {
         stats.scenePainted(painted, {
           nodes: reader.nodes().length,
@@ -378,8 +351,6 @@ export function mountView(
     () => {
       contentFit = undefined;
       viewportNotifier.markChanged();
-      // The only viewport-only scene reason: the next frame may reuse the bitmap.
-      bitmap?.viewportChanged();
       scheduler.markDirty("background", "scene");
       minimap.follow();
       // Presence, the resize handle and the grab cue are in world space: they follow the viewport.
@@ -672,7 +643,6 @@ export function mountView(
       binding?.dispose();
       scheduler.dispose();
       viewportNotifier.clear();
-      bitmap?.dispose();
       overlay.dispose();
       assets.dispose();
       metrics.dispose();

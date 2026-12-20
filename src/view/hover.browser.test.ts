@@ -216,7 +216,7 @@ describe("hover repaint on request", () => {
   it("a hover change does not repaint the scene when no node painter asks for it", async () => {
     const { view, centre, events } = setup(false);
     await frames();
-    const before = view.renderStats().scenePaints.exact;
+    const before = view.renderStats().scenePaints;
     const [ax, ay] = centre("a");
     mouse(view).move(ax, ay);
     await frames();
@@ -227,17 +227,17 @@ describe("hover repaint on request", () => {
       { kind: "node", node: "a" },
       { kind: "node", node: "b" },
     ]);
-    expect(view.renderStats().scenePaints.exact).toBe(before);
+    expect(view.renderStats().scenePaints).toBe(before);
   });
 
   it("a hover change repaints the scene for a painter that asks, which sees the hover", async () => {
     const { view, centre, hovered } = setup(true);
     await frames();
-    const before = view.renderStats().scenePaints.exact;
+    const before = view.renderStats().scenePaints;
     const [ax, ay] = centre("a");
     mouse(view).move(ax, ay);
     await frames();
-    expect(view.renderStats().scenePaints.exact).toBeGreaterThan(before);
+    expect(view.renderStats().scenePaints).toBeGreaterThan(before);
     expect([...hovered]).toEqual(["a"]);
   });
 });

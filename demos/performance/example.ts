@@ -70,7 +70,6 @@ export function mount(root: HTMLElement): () => void {
     tryThis: [
       "Pan and zoom the 1,000-node graph and watch the frame rate and the slow frames.",
       "Load 10,000 nodes and zoom out: nodes turn into outlines.",
-      "Run Zoom sweep with and without the gesture bitmap and compare the results.",
       "Leave the view alone: painting stops, and the painted frames read idle.",
     ],
   });
@@ -78,7 +77,6 @@ export function mount(root: HTMLElement): () => void {
   let loaded: Loaded | undefined;
   let running: AbortController | undefined;
   let disposed = false;
-  let bitmap = false;
 
   // State: a status line, the live tables, and the results of the stress runs.
   const state = page.section("state");
@@ -100,7 +98,6 @@ export function mount(root: HTMLElement): () => void {
   ): ViewHandle {
     const view = mountFixtureView(page.editor, model, {
       ...place,
-      ...(bitmap ? { gestureBitmap: {} } : {}),
       input: {
         keymap: [
           ...DEFAULT_KEYMAP,
@@ -156,14 +153,6 @@ export function mount(root: HTMLElement): () => void {
         if (!disposed) load(spec);
       }, 0);
     },
-    onBitmap(on) {
-      bitmap = on;
-      if (!loaded || running) return;
-      const viewport = loaded.view.viewport.get();
-      const name = loaded.name;
-      const model = detach();
-      if (model) attach(model, name, { initialViewport: viewport });
-    },
     async onAction(index) {
       const action = STRESS_ACTIONS[index];
       if (!action || !loaded || running) return;
@@ -173,7 +162,7 @@ export function mount(root: HTMLElement): () => void {
       try {
         const line = await action.run({ ...current, signal: running.signal });
         const item = document.createElement("li");
-        item.textContent = `${current.name}${bitmap ? ", bitmap" : ""}: ${line}`;
+        item.textContent = `${current.name}: ${line}`;
         results.prepend(item);
         while (results.children.length > 8) results.lastElementChild?.remove();
       } finally {
@@ -196,7 +185,6 @@ export function mount(root: HTMLElement): () => void {
   addLegend(page.legend(), "Numbers", [
     ["p50, p95", "half, or 95 in 100, of frame intervals are shorter"],
     ["culled", "outside the view, not painted"],
-    ["reused", "scene redrawn from the last frame while moving"],
   ]);
 
   load(F_TYPICAL);
