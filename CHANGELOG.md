@@ -6,6 +6,8 @@ contain breaking changes.
 
 ## Unreleased
 
+## 0.9.1
+
 - Fixed: copying a box selection that also took a wire running between two unselected nodes no longer makes a fragment that every paste rejects. Such a wire is left out of the fragment and reported as excluded.
 - Changed: zoomed out to the level where nodes are drawn as plain blocks, a picture node is outlined in its icon colour and filled with it at 20%, instead of a solid block of it, so a picture of thin lines weighs about as much as a card.
 - Fixed: the `minZoom` fit option is honoured; the view replaced it with its own zoom limit, so `initialFit: { minZoom }` and a fit command with it zoomed out further than asked.
