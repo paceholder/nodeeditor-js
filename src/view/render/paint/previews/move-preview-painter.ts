@@ -95,5 +95,5 @@ export function paintMovePreview(
     ctx.restore();
   });
   ctx.restore();
-  paintSnapMarks(ctx, frame, preview);
+  paintSnapMarks(ctx, deps.reader, frame, preview);
 }

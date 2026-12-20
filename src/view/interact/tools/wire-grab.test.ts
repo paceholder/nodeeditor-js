@@ -63,10 +63,10 @@ describe("grabbing a connection close to an end pulls that end off", () => {
     const { h, id } = setup();
     const ctx = contextOf(h);
     const near = wireGrabAt(onWire(h, id, 0.15), ctx);
-    expect(near).toMatchObject({ connection: id, end: "first" });
+    expect(near).toMatchObject({ connection: id, end: "first", port: "aR" });
     expect(near?.fixed).toEqual({ node: nodeId("b"), port: portId("bL") });
     const far = wireGrabAt(onWire(h, id, 0.85), ctx);
-    expect(far).toMatchObject({ connection: id, end: "second" });
+    expect(far).toMatchObject({ connection: id, end: "second", port: "bL" });
     expect(far?.fixed).toEqual({ node: nodeId("a"), port: portId("aR") });
   });
 

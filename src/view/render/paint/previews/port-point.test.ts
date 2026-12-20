@@ -10,22 +10,36 @@ import {
   twoPortNode,
 } from "../../../../core/space/scene/scene-fixtures.js";
 import { createPaintFrame } from "../../primitives/frame.js";
-import { DEFAULT_THEME } from "../../theme/tokens.js";
-import { paintConnectPreview } from "./connect-preview-painter.js";
+import { DEFAULT_THEME, mergeTheme } from "../../theme/tokens.js";
+import {
+  type MovedConnection,
+  paintConnectPreview,
+} from "./connect-preview-painter.js";
 
 /** Each filled arc: its centre and the fill colour in effect. */
-function arcsFilled(pointer: { x: number; y: number }, onTarget: boolean) {
-  const scene = createGeometryScene(
-    buildModel([twoPortNode("a", 40, 50), twoPortNode("b", 160, 50)]),
+function arcsFilled(
+  pointer: { x: number; y: number },
+  onTarget: boolean,
+  theme = DEFAULT_THEME,
+  moved?: MovedConnection,
+) {
+  const model = buildModel(
+    [twoPortNode("a", 40, 50), twoPortNode("b", 160, 50)],
+    [["w", "a", "aR", "b", "bL"]],
   );
+  const scene = createGeometryScene(model);
   const state: Record<string, unknown> = {};
-  const arcs: { x: number; y: number }[] = [];
-  const fills: { x: number; y: number; fill: unknown }[] = [];
+  const arcs: { x: number; y: number; side?: number }[] = [];
+  const fills: ((typeof arcs)[number] & { fill: unknown })[] = [];
   const ctx = new Proxy(state, {
     get: (t, k) => {
       if (k === "arc")
         return (x: number, y: number) => {
           arcs.push({ x, y });
+        };
+      if (k === "roundRect")
+        return (x: number, y: number, side: number) => {
+          arcs.push({ x: x + side / 2, y: y + side / 2, side });
         };
       if (k === "beginPath") return () => (arcs.length = 0);
       if (k === "fill")
@@ -43,12 +57,12 @@ function arcsFilled(pointer: { x: number; y: number }, onTarget: boolean) {
   const target = { node: nodeId("b"), port: portId("bL") };
   paintConnectPreview(
     ctx,
-    scene,
+    { reader: model.reader, scene },
     createBezierRouter(),
     createPaintFrame(
       { width: 220, height: 100, dpr: 1 },
       { zoom: 1, panX: 0, panY: 0 },
-      DEFAULT_THEME,
+      theme,
     ),
     {
       kind: "connect",
@@ -57,6 +71,7 @@ function arcsFilled(pointer: { x: number; y: number }, onTarget: boolean) {
       target: onTarget ? target : undefined,
       candidates: [],
     },
+    moved,
   );
   const anchor = scene.node(nodeId("b"))?.anchors[0]?.position;
   scene.dispose();
@@ -77,5 +92,25 @@ describe("A dragged wire end shows a point", () => {
   it("on a target port no point is drawn: the port itself answers", () => {
     const { fills } = arcsFilled({ x: 118, y: 52 }, true);
     expect(fills).toEqual([]);
+  });
+
+  const own = mergeTheme(DEFAULT_THEME, {
+    portOverrides: {
+      aR: { portShape: "square", portRadius: 6, portFill: "#00aa00" },
+      bL: { portShape: "square", portRadius: 9, portFill: "#aa0000" },
+    },
+  });
+
+  it("looks like the port a new wire starts from", () => {
+    const { fills } = arcsFilled({ x: 100, y: 80 }, false, own);
+    expect(fills).toEqual([{ x: 100, y: 80, side: 12, fill: "#00aa00" }]);
+  });
+
+  it("looks like the port a moved end was pulled off", () => {
+    const { fills } = arcsFilled({ x: 100, y: 80 }, false, own, {
+      id: "w",
+      kind: "default",
+    });
+    expect(fills).toEqual([{ x: 100, y: 80, side: 18, fill: "#aa0000" }]);
   });
 });

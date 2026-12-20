@@ -116,14 +116,14 @@ export function createPreviewHost(env: PreviewHostEnv): PreviewHost {
             current.kind === "connect"
               ? paintConnectPreview(
                   ctx,
-                  bound.scene,
+                  bound,
                   bound.routes.defaultRouter,
                   frame,
                   current,
                 )
               : paintReconnectPreview(
                   ctx,
-                  bound.scene,
+                  bound,
                   bound.routes.defaultRouter,
                   frame,
                   current,

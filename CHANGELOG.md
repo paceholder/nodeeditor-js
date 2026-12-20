@@ -6,6 +6,9 @@ contain breaking changes.
 
 ## Unreleased
 
+- Fixed: the outline where ports snap together, the fade where a wire can be grabbed and the point at a wire's loose end follow the port's own shape, size and colour (`portShape`, `portRadius`, `portFill` of its type or the port itself) instead of the theme's. The snap outline also stays outside the port when zoomed in. Each entry of a move preview's `snaps` now names its two ports, `moving` and `target`.
+- Added: a custom ports demo, with a port shape and colour each for water, power, heat and signals.
+
 ## 0.9.1
 
 - Fixed: copying a box selection that also took a wire running between two unselected nodes no longer makes a fragment that every paste rejects. Such a wire is left out of the fragment and reported as excluded.

@@ -10,6 +10,7 @@ import type {
   GroupId,
   NodeId,
   Point,
+  PortId,
   Rect,
   RejectionCode,
   ResizeFixed,
@@ -58,6 +59,12 @@ export interface ConnectCandidate {
   readonly evaluation: ConnectionEvaluation;
 }
 
+/** A point where a moved port lies on another node's port. */
+export interface SnapPoint extends Vec2 {
+  readonly moving: PortId;
+  readonly target: PortId;
+}
+
 /** One group frame of a move preview. */
 export interface GroupFramePreview {
   readonly group: GroupId;
@@ -101,8 +108,8 @@ export type ToolPreview =
        * guide colour. Omitted: none.
        */
       readonly guides?: readonly SnapGuide[];
-      /** Points where a moved port lies on another node's port, ringed. Omitted: none. */
-      readonly snaps?: readonly Vec2[];
+      /** Points where a moved port lies on another node's port, outlined. Omitted: none. */
+      readonly snaps?: readonly SnapPoint[];
     }
   /** A node at a preview size, with `fixed` held in place. */
   | {

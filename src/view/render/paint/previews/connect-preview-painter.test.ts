@@ -47,9 +47,11 @@ function line(
   hovered: boolean,
   moved?: MovedConnection,
 ) {
-  const scene = createGeometryScene(
-    buildModel([twoPortNode("a", 40, 50), twoPortNode("b", 160, 50)]),
-  );
+  const model = buildModel([
+    twoPortNode("a", 40, 50),
+    twoPortNode("b", 160, 50),
+  ]);
+  const scene = createGeometryScene(model);
   const strokes: unknown[] = [];
   const dashes: unknown[] = [];
   const state: Record<string, unknown> = {};
@@ -75,7 +77,7 @@ function line(
   );
   paintConnectPreview(
     ctx,
-    scene,
+    { reader: model.reader, scene },
     createBezierRouter(),
     frame,
     {
@@ -125,9 +127,11 @@ describe("the connection being drawn takes the colour of its kind", () => {
 describe("The loose end of a dragged wire turns towards the port it approaches", () => {
   /** The direction the loose end is routed with, the pointer at (120, 20). */
   function looseNormal(nearby?: readonly NearbyPort[]) {
-    const scene = createGeometryScene(
-      buildModel([twoPortNode("a", 40, 50), twoPortNode("b", 160, 50)]),
-    );
+    const model = buildModel([
+      twoPortNode("a", 40, 50),
+      twoPortNode("b", 160, 50),
+    ]);
+    const scene = createGeometryScene(model);
     let seen: { x: number; y: number } | undefined;
     const bezier = createBezierRouter();
     const router: ConnectionRouter = {
@@ -143,7 +147,7 @@ describe("The loose end of a dragged wire turns towards the port it approaches",
     ) as unknown as CanvasRenderingContext2D;
     paintConnectPreview(
       ctx,
-      scene,
+      { reader: model.reader, scene },
       router,
       createPaintFrame(
         { width: 220, height: 100, dpr: 1 },

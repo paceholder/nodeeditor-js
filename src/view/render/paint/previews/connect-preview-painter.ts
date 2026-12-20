@@ -5,10 +5,13 @@
  */
 import {
   type ConnectionRouter,
+  connectionId,
   exitFrame,
   type GeometryScene,
+  type GraphReader,
   type GroupId,
   type PathGeometry,
+  type PortId,
   type RouteEnd,
   rectContainsPoint,
   type WorldAnchor,
@@ -18,6 +21,7 @@ import { tracePath } from "../../primitives/trace-path.js";
 import { resolveConnectionStyle } from "../../theme/resolve-style.js";
 import { closenessAt, endpointAnchor } from "./port-answers.js";
 import { paintPortPoint } from "./port-point.js";
+import { styleOfPort } from "./port-style.js";
 import type { ToolPreview } from "./preview-types.js";
 
 type ConnectPreview = Extract<ToolPreview, { kind: "connect" }>;
@@ -128,6 +132,25 @@ function lineColor(
     .connectionColor;
 }
 
+export interface ConnectPreviewEnv {
+  readonly reader: Pick<GraphReader, "getPort" | "getNode" | "getConnection">;
+  readonly scene: Pick<GeometryScene, "node" | "group">;
+}
+
+/**
+ * The port the loose end looks like: the one a moved end was pulled off, as under the grab cue,
+ * or the one a new wire starts from.
+ */
+function looseLikePort(
+  reader: ConnectPreviewEnv["reader"],
+  preview: ConnectPreview,
+  moved: MovedConnection | undefined,
+): PortId {
+  const from = preview.source.port;
+  const ends = moved && reader.getConnection(connectionId(moved.id))?.ends;
+  return ends?.find((e) => e.port !== from)?.port ?? from;
+}
+
 /** The connection a reconnect moves: its ID picks its own overrides, its kind the kind's. */
 export interface MovedConnection {
   readonly id: string;
@@ -136,7 +159,7 @@ export interface MovedConnection {
 
 export function paintConnectPreview(
   ctx: CanvasRenderingContext2D,
-  scene: Pick<GeometryScene, "node" | "group">,
+  { reader, scene }: ConnectPreviewEnv,
   router: ConnectionRouter,
   frame: PaintFrame,
   preview: ConnectPreview,
@@ -163,16 +186,18 @@ export function paintConnectPreview(
   ctx.setLineDash([]);
   // The loose end: the point the grab cue draws, while it is not on a port. On a port the
   // port itself answers (see `port-answers.ts`), so nothing stacks on it.
-  if (!end)
-    paintPortPoint(
-      ctx,
-      path.p1,
-      resolveConnectionStyle(theme, {
-        kind: plannedKind(preview) ?? moved?.kind ?? "",
-        id: moved?.id ?? "",
-      }),
-      unit,
-    );
+  const like = styleOfPort(
+    theme,
+    reader,
+    looseLikePort(reader, preview, moved),
+  );
+  if (!end && like) {
+    const { connectionWidth } = resolveConnectionStyle(theme, {
+      kind: plannedKind(preview) ?? moved?.kind ?? "",
+      id: moved?.id ?? "",
+    });
+    paintPortPoint(ctx, path.p1, { ...like, connectionWidth }, unit);
+  }
 
   return path;
 }
