@@ -736,7 +736,7 @@ grow with the graph. Levelling is geometric: it does not ask the connection poli
 
 `portSnapping` is a separate option, `false` by default, and works with every mode including `"off"`:
 `{ radiusPx: 12, minAngle: 45 }` (a partial object keeps the defaults of the fields it omits) pulls a moved port onto a
-port of another node that comes within the radius, on both axes, and rings the pair while it is held.
+port of another node that comes within the radius, on both axes, and outlines the pair in the ports' shape while it is held.
 `minAngle` is the smallest angle, in degrees, between the [orientations](../glossary.md#orientation)
 of two ports that may snap, measured the smaller way round (0 to 180, so -45 and 135 are 180
 apart). With the default 45, ports that face the same way do not snap, while opposite (180),
@@ -748,7 +748,7 @@ an orientation snaps with any, and levelling ignores `minAngle`. Otherwise every
 node is a target, unless a node above its own covers it (that goes for
 levelling too), whatever the connection policy would say, and nothing is
 connected: the release only moves the node. When the geometry of the two nodes makes more than one pair
-coincide, each pair is ringed. The three behaviours have a fixed priority: port snapping where it
+coincide, each pair is outlined. The three behaviours have a fixed priority: port snapping where it
 captures, then alignment (each axis on its own), then the grid, then the raw position. Alt suppresses all
 of them, and below the zoom where ports are hidden (the theme's `lodHidePortsBelow`) alignment and port
 snapping do nothing. Alignment and port snapping apply to moves only: a resize, the arrow keys and the

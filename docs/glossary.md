@@ -78,9 +78,10 @@ See [decorations](guides/view.md#decorations-what-the-app-shows-on-nodes-and-wir
 
 ### Library mark
 
-A mark the library draws the same way on every entity, which no policy changes: the selection
-outline, the padlock of a node a drag cannot move, the error state of a painter that threw, the
-grab cue on a wire and the point at the loose end of a dragged wire. See
+A mark the library draws itself and no policy changes: the selection outline, the padlock of a
+node a drag cannot move and the error state of a painter that threw, and, in the shape of the port
+they belong to, the grab cue on a wire, the point at the loose end of a dragged wire and the
+outline of snapped ports. See
 [library marks](guides/view.md#library-marks).
 
 ## The four kinds of entity

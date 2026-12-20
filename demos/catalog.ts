@@ -55,6 +55,14 @@ export const DEMOS: readonly DemoInfo[] = [
     load: () => import("./icons-and-symbols/example.js"),
   },
   {
+    dir: "custom-ports",
+    title: "Custom ports",
+    summary:
+      "Water, power, heat and signal ports with a shape and colour each, the same on every " +
+      "node, empty while free and solid once connected.",
+    load: () => import("./custom-ports/example.js"),
+  },
+  {
     dir: "decorations",
     title: "Decorations",
     summary:
