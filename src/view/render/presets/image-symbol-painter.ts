@@ -8,7 +8,8 @@
  * loading draws nothing; one that failed shows the missing-asset placeholder while the
  * node keeps its geometry and ports.
  *
- * Reserve room for the label with the geometry's `paintedMargin` so culling keeps it.
+ * The image-symbol geometry reserves a band under the body for the label (`labelHeight`), so
+ * culling keeps it and a group frame covers it.
  */
 import type { NodeRecord, Payload, Rect } from "../../../core/index.js";
 import { drawPlaceholder } from "../primitives/placeholder.js";

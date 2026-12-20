@@ -95,7 +95,7 @@ A node SHALL belong to one group or to none. A group SHALL always have at least 
 - **THEN** the patch is rejected with a structural error naming the group and nothing changes
 
 ### Requirement: Group frame derived from members
-A group SHALL store no rectangle. Its frame SHALL be the smallest axis-aligned rectangle containing the body bounds of all its members and the paths of the connections between two members, enlarged by the same configurable padding on all four sides. The title strip SHALL be a band of configurable height centred on the frame's top edge, half inside the frame and half outside; it SHALL NOT enlarge the frame. The frame SHALL follow its members whenever a member is moved, resized, rotated, added or removed, including while an uncommitted move is previewed. Frame geometry SHALL be computable without a browser.
+A group SHALL store no rectangle. Its frame SHALL be the smallest axis-aligned rectangle containing the body bounds of all its members, the label each member's geometry declares under its body, and the paths of the connections between two members, enlarged by the same configurable padding on all four sides. The title strip SHALL be a band of configurable height centred on the frame's top edge, half inside the frame and half outside; it SHALL NOT enlarge the frame. The frame SHALL follow its members whenever a member is moved, resized, rotated, added or removed, including while an uncommitted move is previewed. Frame geometry SHALL be computable without a browser.
 
 #### Scenario: Frame follows a moved member
 - **WHEN** one member of a group is moved 100 world units to the right and still overlaps the frame formed by the other members
@@ -112,6 +112,10 @@ A group SHALL store no rectangle. Its frame SHALL be the smallest axis-aligned r
 #### Scenario: Equal padding on every side
 - **WHEN** a group has one member and the padding is 16 world units
 - **THEN** the frame's top, right, bottom and left edges each lie 16 world units from the member's body bounds
+
+#### Scenario: A label under a member stays inside the frame
+- **WHEN** a member is an image-symbol node whose title is drawn in a band under its body
+- **THEN** the frame's bottom edge lies 16 world units below that band, so the frame does not touch the title
 
 ### Requirement: Group selection and movement
 A group SHALL be selectable by a press on its title strip, its border or its empty interior, alone or together with nodes and connections, and a marquee SHALL select a group whose frame it covers under the marquee's containment or intersection mode. A press on the interior that hits a node, a port or a connection SHALL belong to that entity, and one with Shift or the primary modifier held SHALL start a marquee. Dragging a group SHALL move all its members by the same offset as one committed command and one history entry, with the same snapping as a node move; members that may not move SHALL be marked in the preview and SHALL stay in place. A pinned group follows the rules of the pin instead.

@@ -35,13 +35,19 @@ import {
   pathBounds,
 } from "../geometry/path-geometry.js";
 import { controlBounds, splitPath } from "../geometry/path-pieces.js";
-import { inflateRect, transformRect, unionRects } from "../geometry/rect.js";
+import {
+  inflateRect,
+  rectBottom,
+  transformRect,
+  unionRects,
+} from "../geometry/rect.js";
 import { type Shape, shapeBounds } from "../geometry/shapes.js";
 import {
   isFinitePoint,
   isFiniteRect,
   type Point,
   type Rect,
+  rect,
 } from "../geometry/spaces.js";
 import type {
   ConnectionRouter,
@@ -76,6 +82,8 @@ export interface NodeEntry {
   /** Hit shape in node-local space. */
   readonly hitShape: Shape;
   readonly bodyBounds: Rect<W>;
+  /** The body with the label under it, if the geometry declares one: what a group frame covers. */
+  readonly extentBounds: Rect<W>;
   readonly hitBounds: Rect<W>;
   readonly paintedBounds: Rect<W>;
   /** Index bounds: hit and painted bounds together. */
@@ -112,8 +120,25 @@ export function buildNodeEntry(
   if (!inverse.ok || !isFiniteAffine(toWorld)) return undefined;
   const hitShape = geometry.hitShape(view);
   const hitBounds = transformRect(toWorld, shapeBounds(hitShape));
-  const paintedBounds = transformRect(toWorld, geometry.paintedBounds(view));
   const bodyBounds = transformRect(toWorld, geometry.bodyBounds(view));
+  // The label stands upright under the body's world box, whatever the rotation.
+  const labelHeight = geometry.labelBelow?.(view) ?? 0;
+  const extentBounds =
+    labelHeight > 0
+      ? unionRects(
+          bodyBounds,
+          rect<W>(
+            bodyBounds.x,
+            rectBottom(bodyBounds),
+            bodyBounds.w,
+            labelHeight,
+          ),
+        )
+      : bodyBounds;
+  const paintedBounds = unionRects(
+    transformRect(toWorld, geometry.paintedBounds(view)),
+    extentBounds,
+  );
   const anchors = geometry.anchors(view).map((a): WorldAnchor => {
     const normal = applyVector(toWorld, a.normal);
     return {
@@ -131,6 +156,7 @@ export function buildNodeEntry(
     isFiniteRect(hitBounds) &&
     isFiniteRect(paintedBounds) &&
     isFiniteRect(bodyBounds) &&
+    isFiniteRect(extentBounds) &&
     anchors.every(
       (a) =>
         isFinitePoint(a.position) &&
@@ -146,6 +172,7 @@ export function buildNodeEntry(
     toLocal: inverse.value,
     hitShape,
     bodyBounds,
+    extentBounds,
     hitBounds,
     paintedBounds,
     indexBounds: unionRects(hitBounds, paintedBounds),

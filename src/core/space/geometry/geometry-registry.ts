@@ -15,7 +15,10 @@ import {
 import type { NodeGeometry } from "./node-geometry.js";
 import { createImageSymbolGeometry } from "./presets/image-symbol-geometry.js";
 
-export const placeholderGeometry: NodeGeometry = createImageSymbolGeometry();
+// The placeholder painter draws inside the box, so no label band under it.
+export const placeholderGeometry: NodeGeometry = createImageSymbolGeometry({
+  labelHeight: 0,
+});
 
 export interface GeometryRegistry {
   /** Geometry for the type, or the placeholder when none is registered. */

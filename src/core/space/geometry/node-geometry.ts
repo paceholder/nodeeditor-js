@@ -47,6 +47,12 @@ export interface NodeGeometry {
   hitShape(view: NodeView): Shape;
   /** Superset of the body: includes declared label and shadow margins. */
   paintedBounds(view: NodeView): Rect<"local">;
+  /**
+   * Height in world units of a label drawn upright under the body's world box, as wide as
+   * that box; 0 or absent for none. The scene adds it to the node's painted bounds and a
+   * group frame covers it, so a member's label never touches the frame.
+   */
+  labelBelow?(view: NodeView): number;
   /** One anchor per port, in model port order. */
   anchors(view: NodeView): readonly PortAnchor[];
 }

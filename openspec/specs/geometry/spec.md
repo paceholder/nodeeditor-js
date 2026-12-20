@@ -38,7 +38,7 @@ Movement, quarter-turn rotation, and horizontal mirroring of a node SHALL be exp
 - **THEN** the port's anchor moves to the mirrored position and its normal faces left
 
 ### Requirement: Node geometry contract
-A node geometry SHALL supply body bounds, a precise hit shape, and port anchor positions with outward normals in node-local space, independently of the painter. Ports MAY be placed anywhere on or inside the outline.
+A node geometry SHALL supply body bounds, a precise hit shape, and port anchor positions with outward normals in node-local space, independently of the painter. It MAY declare the height of a label drawn upright under the body's world box, as wide as that box; the node's painted bounds SHALL include that band. The image-symbol preset SHALL declare such a band for its title (20 world units by default). Ports MAY be placed anywhere on or inside the outline.
 
 #### Scenario: Custom port positions
 - **WHEN** a geometry places three ports at arbitrary points on a non-rectangular outline
