@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { extractFragment } from "./extract.js";
+import { fragmentToText, parseFragmentText } from "./fragment-text.js";
 import { FRAGMENT_FORMAT } from "./fragment-types.js";
 import { dateCodecs, end, make, makeModel, setRawPayload } from "./test-kit.js";
 
@@ -78,6 +79,25 @@ describe("external connections are listed, not copied", () => {
       { connection: ab, reason: "external" },
       { connection: bc, reason: "external" },
     ]);
+  });
+
+  it("leaves out a selected connection with neither end copied, so the fragment still pastes", () => {
+    // A box selection can take a wire that only crosses it, between two unselected nodes.
+    const { model, c, ab } = chain();
+    const r = extractFragment(model.reader, {
+      nodes: [c.node],
+      connections: [ab],
+    });
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    // An external entry has exactly one end inside; this one has none, so it is not listed.
+    expect(r.value.fragment.external.map((x) => x.id)).not.toContain(ab);
+    expect(r.value.excluded).toContainEqual({
+      connection: ab,
+      reason: "external",
+    });
+    const text = fragmentToText(r.value.fragment);
+    expect(parseFragmentText(text).ok).toBe(true);
   });
 });
 
