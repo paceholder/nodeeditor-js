@@ -76,7 +76,7 @@ None.
 - Screen-reader parity: no DOM element or accessibility node per entity, no
   `aria-activedescendant` tree, no browse or reading mode over the graph.
 - Keyboard reconnection of an existing connection's end, keyboard route editing, keyboard
-  resize and keyboard docking.
+  resize and connecting by moving a node with the keys.
 - Spatial navigation into connections (a connection can still be selected by pointer or by
   the API; whether focus should visit connections is listed as an open question).
 - A shipped chooser or menu UI: the library keeps shipping none.

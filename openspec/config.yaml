@@ -62,7 +62,7 @@ context: |
     replace-node downgraded to SHOULD; heavy performance process replaced by a repeatable
     benchmark suite (F-SMALL, F-TYPICAL, F-LARGE, F-LIVE).
     Group collapse stays SHOULD, hierarchy stays MAY.
-  - Kept in R1: composite ports, provided values, identifiable junctions, docking, orthogonal
+  - Kept in R1: composite ports, provided values, identifiable junctions, hold to connect, orthogonal
     routing, ports without a direction.
   - Support matrix: current and previous stable Chromium, Firefox, Safari; React 19; ES2022;
     Node 20+.

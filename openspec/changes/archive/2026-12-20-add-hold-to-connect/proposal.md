@@ -13,16 +13,17 @@ connect.
 ## What Changes
 
 - **An opt-in option.** `InteractionOptions.holdToConnect: HoldToConnectOptions | false`, default `false`;
-  an object turns it on (`{ confirmMs: 500 }`). It needs port snapping: it acts on the pairs of
+  an object turns it on (`{ holdMs: 400 }`). It needs port snapping: it acts on the pairs of
   ports that coincide, so with `portSnapping` off it does nothing.
 - **A hold confirms.** While a coinciding pair that the connection policy accepts is held in place for
-  `confirmMs` (default 500 ms, 0 means at once), it is confirmed, shown by a change of colour and a
-  one-step change of the port size, with no animation. Releasing while confirmed connects the pair in
+  `holdMs` (default 400 ms, 0 means at once), it is confirmed, shown by a change of colour and a
+  one-step change of the port size, with a ring that fills while it waits. Releasing while confirmed connects the pair in
   the same single history entry as the move (one `moveAndConnect` command; one undo reverts both).
-  Releasing before confirmation, or after moving away, only moves the node.
+  A confirmed pair stays joined for the rest of the drag, so the node can be pulled into place before
+  the release. Releasing before confirmation only moves the node.
 - **Several pairs, all or nothing.** When more than one pair of ports coincides, the hold confirms
   only if the policy accepts every pair, and then all of them connect in the same entry. If any coinciding
-  pair is refused, nothing confirms or connects: a refused pair would otherwise touch with no wire,
+  pair is rejected, nothing confirms or connects: a rejected pair would otherwise touch with no wire,
   which looks the same as a joined pair once the wire of coincident ends is hidden.
 - **Policy decides, asynchronous verdicts included.** Compatibility comes from the connection policy
   through the connect planner. A pending pair keeps the pending state and cannot be confirmed; a
@@ -73,8 +74,7 @@ facing with hysteresis, target states, the zero-length ring, undocking and the i
 
 ## Dependencies
 
-- `add-port-snapping`, which needs `add-snapping-modes`. Planned order: `add-snapping-modes`,
-  `add-port-snapping`, this change.
+- Port snapping and the snapping modes, both merged.
 
 ## Impact
 
@@ -82,5 +82,5 @@ facing with hysteresis, target states, the zero-length ring, undocking and the i
   tool, a time event, a driver), `interaction-options.ts` (the option), a preview state and its painter,
   `scene-layer.ts` and the overview painter (skip coincident wires), the selected ring, docs and the
   demo.
-- Public surface: `HoldToConnectOptions` is a type of the `view` entry, which is at its ceiling of
-  exported names; the owner decides what to export.
+- Public surface: `HoldToConnectOptions` is a type of the `view` entry, whose ceiling of
+  exported names rises by one for it.

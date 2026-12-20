@@ -144,6 +144,7 @@ ports: () => [
   ports may snap when the angle between them, the smaller way round (0 to 180), is at least
   `minAngle`, 45 by default. Ports that face the same
   way do not snap; opposite, perpendicular and diagonal pairs do. `minAngle: 0` lets all pairs snap.
+  Snapping only puts ports together; the `holdToConnect` option connects them when they are held.
 - **Defaults and sides assume a card-like body.** A port without a placement alternates left and
   right in model order, and the card's `sideOf` names `left`, `right`, `top` or `bottom`. For any
   other shape, give each port its own placement.

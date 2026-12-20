@@ -82,8 +82,8 @@ export const DEMOS: readonly DemoInfo[] = [
     dir: "snapping",
     title: "Snapping",
     summary:
-      "Drag engineering symbols so their ports line up and pipes run straight, or put " +
-      "one port on another.",
+      "Drag engineering symbols so their ports line up and pipes run straight, or hold " +
+      "two ports together to connect them.",
     load: () => import("./snapping/example.js"),
   },
   {

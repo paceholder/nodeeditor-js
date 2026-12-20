@@ -489,8 +489,9 @@ painter, so no painter or detail level can hide them.
 
 Some marks are the library's own and look the same on every node and wire: the selection
 outline, the padlock and the error state of a painter that threw. The grab cue on a wire, the point
-at the loose end of a dragged wire and the outline of snapped ports are the library's too, in the
-shape of the port they belong to. None of them are decorations and no policy changes them.
+at the loose end of a dragged wire, the outline of snapped or held ports and the joint mark of
+connected ports at the same point are the library's too, in the shape of the port they belong to.
+None of them are decorations and no policy changes them.
 
 A selected node that the current drag cannot move (the view is locked, or a capability
 denies the move) shows a padlock for the duration of the drag, inside the body's top-right
@@ -1276,6 +1277,32 @@ mountView(container, { model, routers, routeEditors });
 - Limits: there are no waypoints and no snapping of segments, and Bezier or straight kinds
   have no editor. Pinned routes ignore the bodies of unrelated nodes, like automatic
   routing.
+
+### Connected ports at the same point
+
+When the two ends of a connection lie on the same point, no wire is drawn, at any zoom and whatever
+the router or the connection painter (which is not called). A joint mark takes its place: the
+glyphs of the two ports, drawn as connected with the colour of the connection's kind as their
+`style.portFill`, so a port glyph of your own keeps its shape. It tells two
+connected ports from two that only touch, and it is hidden where ports are.
+
+The connection itself is unchanged, but a pointer finds it only at that point, not along a stored
+route. It can still be selected, inspected and deleted through commands; while it is selected, an
+outline in the selection colour and the ports' shape surrounds the mark at every zoom. Its
+decorations are not drawn, since there is no wire to put them on. As soon as the nodes move apart,
+the wire is drawn again with its stored route.
+
+To let users join ports by dragging a node, turn on `holdToConnect`:
+
+```ts
+mountView(container, {
+  model,
+  interaction: { portSnapping: {}, holdToConnect: { holdMs: 400 } },
+});
+```
+
+The gesture is described in [interaction](../reference/interaction.md#4e-hold-to-connect), and the
+snapping demo (`demos/snapping`) shows it.
 
 ### Reconnecting a wire's end
 

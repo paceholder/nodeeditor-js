@@ -80,9 +80,21 @@ See [decorations](guides/view.md#decorations-what-the-app-shows-on-nodes-and-wir
 
 A mark the library draws itself and no policy changes: the selection outline, the padlock of a
 node a drag cannot move and the error state of a painter that threw, and, in the shape of the port
-they belong to, the grab cue on a wire, the point at the loose end of a dragged wire and the
-outline of snapped ports. See
+they belong to, the grab cue on a wire, the point at the loose end of a dragged wire, the outline
+of snapped or held ports and the [joint mark](#joint-mark). See
 [library marks](guides/view.md#library-marks).
+
+### Hold to connect
+
+An optional way to connect: drag a node until its ports lie on another node's ports and hold it
+there for a moment; the release connects them. See
+[hold to connect](reference/interaction.md#4e-hold-to-connect).
+
+### Joint mark
+
+What is drawn instead of a wire while the two connected ports lie on the same point: the glyphs
+of both ports, filled in the wire's colour. See
+[connected ports at the same point](guides/view.md#connected-ports-at-the-same-point).
 
 ## The four kinds of entity
 

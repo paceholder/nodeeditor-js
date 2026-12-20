@@ -383,6 +383,20 @@ model.reader.connections();                // []
 never interprets it. There are also `rotateNodes`, `mirrorNodes`, `resizeNode`,
 `reorderNodes`, `reconnect`, `disconnect` and `setPorts`; see `ConvenienceMethods`.
 
+To move nodes and join ports in one undo step, run the `moveAndConnect` command. It is all or
+nothing: a connection the policy rejects rejects the move too.
+
+```ts
+model.execute({
+  kind: "moveAndConnect",
+  moves: [{ node: pump, position: { x: 10, y: 10 } }],
+  // As in `connect`: ends, connectionKind, choice.
+  connects: [{ ends: [{ node: pump, port: outlet }, { node: tank, port: inlet }] }],
+});
+```
+
+Like `moveNodes` it also takes `membership`, the groups the moved nodes join or leave.
+
 `setPorts(node, ports, affected)` states the whole list of a node's ports: an entry with an
 `id` updates that port, one without adds a port, and a port left out is removed. Each entry
 is the whole port, so a `limit`, `label`, `name`, `signature` or `placement` it leaves out is
@@ -661,7 +675,7 @@ model.reader.getNode(a.id)?.title;   // "Main pump"
 call, or deleting a node together with its wires, is a single undo step, and the history
 label says what it was (`"Move"`, `"Delete"`, `"Connect"`). A drag in the view behaves
 the same way: the intermediate positions are only a preview, and release submits
-one `moveNodes`. Rejected commands, loads, and `history: "skip"` submissions leave no
+one `moveNodes`, or one `moveAndConnect` when it also joins ports. Rejected commands, loads, and `history: "skip"` submissions leave no
 entry.
 
 There are no command objects with `undo()` and `redo()` methods. Undo applies the inverse
