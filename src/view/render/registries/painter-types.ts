@@ -65,9 +65,9 @@ export interface NodePainter {
   readonly repaintOnHover?: boolean;
   /**
    * The colour of its nodes at the `overview` level, where no painter is called. `"icon"`:
-   * fill and outline take the icon colour (`iconTintOf`), for a painter that draws only an
-   * icon. Omitted: `nodeFill` and `nodeStroke`. A wrapper keeps the value of the painter it
-   * wraps.
+   * for a painter that draws only an icon, the block is outlined in the icon colour
+   * (`style.iconTint`) and filled with it lightly, so it weighs about as much as a card.
+   * Omitted: `nodeFill` and `nodeStroke`. A wrapper keeps the value of the painter it wraps.
    */
   readonly overviewColor?: "icon";
 }

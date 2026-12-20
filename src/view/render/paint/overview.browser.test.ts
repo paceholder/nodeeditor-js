@@ -20,6 +20,7 @@ import { createCardPainter } from "../presets/card-painter.js";
 import { createImageSymbolPainter } from "../presets/image-symbol-painter.js";
 import { createPainterRegistries } from "../registries/painters.js";
 import { DEFAULT_THEME } from "../theme/tokens.js";
+import { OVERVIEW_ICON_FILL_ALPHA } from "./overview-painter.js";
 
 const cleanup = cleanupScope();
 
@@ -93,7 +94,7 @@ describe("overview level", () => {
 });
 
 describe("icon nodes at the overview level", () => {
-  it("a node drawn as an icon keeps its icon colour at overview, and a card keeps the node colours", async () => {
+  it("a node drawn as an icon keeps its icon colour at overview, outlined in it and lightly filled, and a card keeps the node colours", async () => {
     // 200 x 200 nodes, 20 CSS px at zoom 0.1; world origin at (100, 100).
     const big = { w: 200, h: 200 };
     const model = buildModel(
@@ -113,8 +114,25 @@ describe("icon nodes at the overview level", () => {
     cleanup(() => view.dispose());
     await frames();
     const scene = view.canvases.scene;
-    expect(distance(pixelAt(scene, 100, 100), DEFAULT_THEME.textColor)).toBe(0);
-    expect(distance(pixelAt(scene, 200, 100), "#3cc4ff")).toBe(0);
+    // The scene canvas is transparent: the middle of a block is its colour at the light fill's
+    // opacity, and its outline (the block's top edge at y = 90) is the full colour.
+    const light = Math.round(OVERVIEW_ICON_FILL_ALPHA * 255);
+    const middle = pixelAt(scene, 100, 100);
+    expect(distance(middle, DEFAULT_THEME.textColor)).toBeLessThanOrEqual(2);
+    expect(Math.abs((middle[3] ?? 0) - light)).toBeLessThanOrEqual(2);
+    const tinted = pixelAt(scene, 200, 100);
+    expect(distance(tinted, "#3cc4ff")).toBeLessThanOrEqual(2);
+    expect(Math.abs((tinted[3] ?? 0) - light)).toBeLessThanOrEqual(2);
+    // The outline is about one pixel wide here, so it is antialiased across two rows:
+    // clearly more opaque than the fill, in the same colour.
+    const edge = [89, 90, 91].map((y) => pixelAt(scene, 100, y));
+    expect(
+      edge.some(
+        (p) =>
+          (p[3] ?? 0) >= light + 60 &&
+          distance(p, DEFAULT_THEME.textColor) <= 3,
+      ),
+    ).toBe(true);
 
     painters.nodes.replace(type, createCardPainter());
     await frames();
