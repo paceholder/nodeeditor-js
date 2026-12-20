@@ -38,6 +38,10 @@ The view SHALL support single, additive, and toggle selection, clear selection, 
 - **WHEN** the user drags a marquee in containment mode that fully covers one node and partially covers another
 - **THEN** only the fully covered node is selected
 
+#### Scenario: Marquee mode follows the drag direction by default
+- **WHEN** with the default options the user drags a marquee from left to right, then another from right to left, each fully covering one node and partially covering another
+- **THEN** the first selects only the fully covered node, with a solid outline, and the second selects both, with a dashed outline
+
 #### Scenario: Clear selection
 - **WHEN** the user clicks empty canvas without modifiers
 - **THEN** the selection becomes empty
