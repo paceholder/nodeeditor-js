@@ -50,9 +50,10 @@ All options are optional:
 | `theme`           | A theme patch applied over `DEFAULT_THEME` ([section 4](#4-themes-and-overrides)). |
 | `assets`          | `{ resolve, budgetBytes?, maxSvgChars? }`: your asset resolver and the cache budget ([section 5](#5-assets-pictures-without-the-library-fetching-anything)). |
 | `zOrder`          | Paint order of `"connection"`, `"node"`, `"port"`, bottom to top. Default: connections, nodes, ports. While ports directly follow nodes, each node is painted with its own ports and covers those beneath it. |
-| `viewState`       | `{ isSelected(id), isHovered(id), isHidden?(id), isUnconfirmed?(id), isBlocked?(id), placeholders?() }`, merged with the view's own selection and hover, and with what a synced model reports as unconfirmed. Default: nothing extra. |
-| `input`           | Tools, tool options, keymap, platform, clipboard options and the connection chooser, or `false` for no input (see [interaction](../reference/interaction.md)). Default: the built-in tools and keymap. |
-| `routes`          | A `RouteRegistry`: how each connection kind's path is shaped (Bezier unless you register another router; [section 9](#9-wires-routes-route-editors-and-moving-an-end)). |
+| `itemState`       | `{ isSelected(id), isHovered(id), isHidden?(id), isUnconfirmed?(id), isBlocked?(id), placeholders?() }`, merged with the view's own selection and hover, and with what a synced model reports as unconfirmed. Default: nothing extra. |
+| `interaction`     | How the view behaves under the pointer: snapping, reconnecting, marquee, wheel, auto-pan, groups ([all options](../reference/interaction.md#8-options)). Default: `DEFAULT_INTERACTION_OPTIONS`. |
+| `input`           | Tools, keymap, platform, clipboard options and the connection chooser, or `false` for no input (see [interaction](../reference/interaction.md)). Default: the built-in tools and keymap. |
+| `routers`         | A `RouterRegistry`: how each connection kind's path is shaped (Bezier unless you register another router; [section 9](#9-wires-routes-route-editors-and-moving-an-end)). |
 | `routeEditors`    | A `RouteEditorRegistry`: the editors that let a user drag a wire's segments ([section 9](#route-editors-shaping-a-wire-segment-by-segment)). |
 | `verdicts`        | Where connection verdicts come from. Default: the model's own `verdicts`, present when it was created with a `connectionValidator` ([verdicts](#verdicts-connecting-while-a-validator-decides)). |
 | `initialViewport` | `{ zoom, panX, panY }`. |
@@ -123,7 +124,7 @@ and redrawn as a whole, and only when something it shows has changed.
 | ----- | ------------- | ------------ |
 | **background** (bottom) | The grid (or your background painter). | Pan, zoom, theme. |
 | **scene** | Group frames, connections, nodes, port glyphs, and the selection outlines, padlocks and decorations on top. | A committed model change, pan, zoom, theme, a painter or geometry registration, an asset that became ready or failed. |
-| **interaction** | Transient drawing: drag previews, the marquee, connection candidates, the resize handle, other users' presence, your own interaction painters. | A tool or presence changes, or you call `view.interaction.invalidate()`. |
+| **interaction** | Transient drawing: drag previews, the marquee, connection candidates, the resize handle, other users' presence, your own interaction painters. | A tool or presence changes, or you call `view.invalidate("interaction")`. |
 | **overlay** (top, DOM) | Real HTML elements: inline editors, menus, popovers, content on a node ([section 6](#6-overlays-html-content-on-the-view)). | Repositioned once per painted frame, only when elements are attached. |
 
 The layers are separate so that the expensive part is not redrawn when only a cheap part
@@ -190,7 +191,7 @@ What marks which layer dirty:
 | Asset became ready or failed            | scene |
 | Container resized or pixel ratio changed | all three, painted at once (see below) |
 | Hover moved to or from a node whose painter sets `repaintOnHover` | scene (otherwise nothing) |
-| `interaction.add/invalidate`, `setPresence` | interaction |
+| `interactionPainters.add`, `invalidate("interaction")`, `setPresence` | interaction |
 | Selection change; a committed change while a resize handle may show | interaction (the handle) |
 | Auto-pan frame during a drag | background, scene (the pan), interaction (the preview) |
 
@@ -288,7 +289,7 @@ never write to the model. Any cache (such as text measurement) belongs to the pa
 instance, not to a module. Painters never load images or fetch anything themselves; they
 ask the `assets` drawer ([section 5](#5-assets-pictures-without-the-library-fetching-anything)).
 
-How a connection's path is shaped is a third registration, the route registry; it is
+How a connection's path is shaped is a third registration, the router registry; it is
 covered with the other wire settings in
 [section 9](#9-wires-routes-route-editors-and-moving-an-end).
 
@@ -419,7 +420,7 @@ The input object (`NodePaintInput`) carries:
 | `detail`   | `DetailPolicy`: whether to draw the title and secondary labels ([section 7](#7-level-of-detail)). |
 | `unit`     | Local units per CSS pixel when line widths are screen-space, else 1. Multiply pixel-sized strokes by it. |
 | `assets`   | `AssetDrawer`; `assets.drawAsset(ref, rect, tint?)` returns `"drawn"`, `"pending"` or `"failed"`. |
-| `state`    | `{ selected, hovered, unconfirmed, blocked }`, from the view state. |
+| `state`    | `{ selected, hovered, unconfirmed, blocked }`, from the item state. |
 
 About `state`:
 
@@ -710,9 +711,9 @@ from the port types: see `kindOf` and `kindFromSharedType` in
 colours every wire of that kind.
 
 To state the whole theme at once, pass `{ replace: true }`: the patch is then applied to the
-default theme and the CSS layer, as at mount, and earlier patches no longer count. `setToolOptions(patch,
-{ replace: true })` likewise makes the patch the whole set of tool overrides. The React
-component uses these two forms for its `theme` and `input.toolOptions` props.
+default theme and the CSS layer, as at mount, and earlier patches no longer count. `setInteractionOptions(patch,
+{ replace: true })` likewise makes the patch the whole set of overrides. The React
+component uses these two forms for its `theme` and `interaction` props.
 
 Widths and radii (line widths, the selection width, port radii) follow the zoom like the rest
 of the scene while `scaleWithZoom` is on, the default: zoom in and wires, borders and ports
@@ -1152,12 +1153,12 @@ Without one, every connection is a cubic Bezier.
 ```ts
 import {
   createOrthogonalRouter,
-  createRouteRegistry,
+  createRouterRegistry,
 } from "@paceholder/nodeeditor-js";
 
-const routes = createRouteRegistry(); // unregistered kinds: Bezier
-routes.register("signal", createOrthogonalRouter({ cornerRadius: 6 }));
-routes.register("bus", createOrthogonalRouter({ clearance: 40 }));
+const routers = createRouterRegistry(); // unregistered kinds: Bezier
+routers.register("signal", createOrthogonalRouter({ cornerRadius: 6 }));
+routers.register("bus", createOrthogonalRouter({ clearance: 40 }));
 
 const view = mountView(container, { model, geometry, painters, routes });
 ```
@@ -1172,14 +1173,14 @@ const view = mountView(container, { model, geometry, painters, routes });
   rounded path is the one that is picked and culled, not only the one that is drawn.
 - `createStraightRouter()` and `createBezierRouter()` are the other built-ins. To make
   every unregistered kind orthogonal, pass
-  `createRouteRegistry({ default: createOrthogonalRouter() })`.
+  `createRouterRegistry({ default: createOrthogonalRouter() })`.
 - `view.routes` is the registry (the one you passed, or a fresh one). Switching a kind
   live recomputes only that kind's paths and repaints the scene layer. It is not an
   edit, so nothing goes into the undo history:
 
   ```ts
   checkbox.addEventListener("change", () => {
-    view.routes.replace(
+    view.routers.replace(
       "default",
       checkbox.checked ? createOrthogonalRouter() : createBezierRouter(),
     );
@@ -1188,7 +1189,7 @@ const view = mountView(container, { model, geometry, painters, routes });
 
 - Drag previews follow the same routes: a moved or resized node's wires keep their
   kind's shape on every frame. The provisional wire of a connection drag uses
-  `routes.defaultRouter`, because the kind is decided only when the connection is
+  `routers.defaultRouter`, because the kind is decided only when the connection is
   committed (sometimes by a chooser); set the default to orthogonal if all your wires
   are. The wire being drawn takes the colour of its kind (through `connectionKindOverrides`, as a
   finished wire does) as soon as the kind is known: from the first frame when a wire end
@@ -1229,12 +1230,12 @@ import {
   mountView,
 } from "@paceholder/nodeeditor-js/view";
 
-const routes = createRouteRegistry();
-routes.register("signal", createOrthogonalRouter({ cornerRadius: 6 }));
+const routers = createRouterRegistry();
+routers.register("signal", createOrthogonalRouter({ cornerRadius: 6 }));
 const routeEditors = createRouteEditorRegistry();
 routeEditors.register("signal", createOrthogonalSegmentEditor());
 
-mountView(container, { model, routes, routeEditors });
+mountView(container, { model, routers, routeEditors });
 ```
 
 - Select an orthogonal wire: a small square grip appears on **every** segment, the first
@@ -1255,12 +1256,12 @@ mountView(container, { model, routes, routeEditors });
 - On release the editor drops every pin whose removal leaves the routed path unchanged,
   so dragging a step back into line removes its bends, and a drag that ends where it
   started stores nothing and adds no history entry. The editor learns about routing
-  through the `reroute` callback of its context, not through the route registry.
+  through the `reroute` callback of its context, not through the router registry.
 - The orthogonal router then runs the wire through its pins in order and adapts only the
   free segments. A pin keeps its coordinate when a node moves; if that puts it behind a
   port, the wire gains bends to reach the port from its facing direction.
 - Double-click a pinned segment to free it (one history entry; other pins stay). The
-  second press must come within `toolOptions.doubleClickMs` (default 500) and the drag
+  second press must come within `interaction.doubleClickMs` (default 500) and the drag
   threshold of the first. Double-clicking a free segment does nothing.
 - The `route.reset` command (no default key) removes every pin from the selected wires in
   one entry. It is unavailable when none of them has a pin.
@@ -1287,7 +1288,7 @@ defaults):
 ```ts
 mountView(container, {
   model,
-  input: { toolOptions: { reconnect: { onEmptyDrop: "cancel" } } },
+  interaction: { reconnect: { onEmptyDrop: "cancel" } },
 });
 ```
 
@@ -1389,14 +1390,14 @@ view.commands.register({
 ### Auto-pan
 
 Auto-pan during node, connection, marquee and resize drags is on by default. Tune it or
-turn it off through the tool options, at mount or later:
+turn it off through the interaction options, at mount or later:
 
 ```ts
 mountView(container, {
   model,
-  input: { toolOptions: { autoPan: { edgePx: 48, maxSpeedPxPerSecond: 900 } } },
+  interaction: { autoPan: { edgePx: 48, maxSpeedPxPerSecond: 900 } },
 });
-view.setToolOptions({ autoPan: false });
+view.setInteractionOptions({ autoPan: false });
 ```
 
 The defaults are `edgePx: 32` and `maxSpeedPxPerSecond: 600`. Auto-pan requests animation
@@ -1495,7 +1496,7 @@ view.on("context-menu", (e) => {
 the pointer, which also covers touch, where there is no hover pointer. A real menu skips
 commands that need arguments it cannot supply (`nodes.nudge`, `view.reveal`) and those
 without a label; `demos/first-graph/context-menu.ts` is a complete one with arrow keys,
-Escape and click-away. Touch long-press waits `toolOptions.longPressMs` (default 500;
+Escape and click-away. Touch long-press waits `interaction.longPressMs` (default 500;
 `false` turns it off).
 
 ### What the ports say while a wire is dragged
@@ -1745,7 +1746,7 @@ highlights). They are ordered and run in world space; set `ctx.setTransform` to
 `frame.viewportToDevice` to draw in CSS pixels.
 
 ```ts
-const remove = view.interaction.add({
+const remove = view.interactionPainters.add({
   order: 10, // lower paints first; default 0
   paint(ctx, frame) {
     ctx.strokeStyle = frame.theme.selection;
@@ -1753,19 +1754,19 @@ const remove = view.interaction.add({
     ctx.strokeRect(0, 0, 100, 60);
   },
 });
-view.interaction.invalidate(); // repaint just this layer after your state changed
+view.invalidate("interaction"); // repaint just this layer after your state changed
 remove();                      // adding and removing both request a repaint
 ```
 
 The built-in gesture previews paint at order 10, the resize handle at 20 and presence at
 100.
 
-The third argument of `paint` is the view state the scene painters read. Its
+The third argument of `paint` is the item state the scene painters read. Its
 `placeholders()` lists the pending node creations of a synced model whose backend names
 new nodes (type, requested position, state); the library does not draw them. A new
 placeholder, or an accepted edit that clears an `unconfirmed` flag, changes nothing in the
 graph the view reads, so the view does not repaint for it by itself. If you draw them, call
-`view.invalidate("scene")` or `view.interaction.invalidate()` when your app code hands over
+`view.invalidate("scene")` or `view.invalidate("interaction")` when your app code hands over
 or answers an edit.
 
 ### Presence
@@ -1815,7 +1816,7 @@ const right = mountView(rightElement, {
 ```
 
 Selection is view information, not model information, so each view keeps its own and the
-selected nodes are drawn on top in that view only. Passing `geometry`, `routes` or `zOrder`
+selected nodes are drawn on top in that view only. Passing `geometry`, `routers` or `zOrder`
 together with `shareSceneWith` throws, as does a different model or a view that is already
 disposed. The scene lives until the last view using it is disposed. `demos/two-views`
 mounts its second view this way.

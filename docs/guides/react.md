@@ -101,9 +101,9 @@ This answers which props can change on a live view and which replace it.
 
 | Kind | Props | What a change does |
 | --- | --- | --- |
-| Live | `theme`, `themeKey`, `locked`, `label`, `zoomLimits`, `input.toolOptions`, `input.chooseConnection` | Applied to the live view. Selection, viewport and any gesture stay; `chooseConnection` can be an inline function (the view always calls the latest one, and a pending choice is kept). |
+| Live | `theme`, `themeKey`, `locked`, `label`, `zoomLimits`, `interaction`, `input.chooseConnection` | Applied to the live view. Selection, viewport and any gesture stay; `chooseConnection` can be an inline function (the view always calls the latest one, and a pending choice is kept). |
 | Initial | `initialViewport`, `initialFit`, `cssTheme` | Read once at mount and ignored afterwards, like a `defaultValue`. An inline object costs nothing. To move the view later, use `view.viewport.set` or the fit command. |
-| Remount | `model`, `geometry`, `routes`, `routeEditors`, `zOrder`, `painters`, `assets`, `viewState`, `verdicts`, `gestureBitmap`, `frameClock`, `input` (on or off), `input.tools`, `input.keymap`, `input.platform`, `input.clipboard` | A fresh view replaces the old one, which is disposed first. |
+| Remount | `model`, `geometry`, `routers`, `routeEditors`, `zOrder`, `painters`, `assets`, `itemState`, `verdicts`, `gestureBitmap`, `frameClock`, `input` (on or off), `input.tools`, `input.keymap`, `input.platform`, `input.clipboard` | A fresh view replaces the old one, which is disposed first. |
 
 Every view option is sorted into one of these kinds in the source, so a new option cannot
 be added without deciding which kind it is.
@@ -117,17 +117,17 @@ would replace the graph with an empty one.
 When a remount happens for the same model (a remount prop changed, or the editor was hidden
 with `<Activity>` and shown again), the new view starts with the viewport, the selection
 and the lock state the previous one had. A different model starts fresh. If you pass your
-own `viewState`, the selection lives there. In development the component warns once when
+own `itemState`, the selection lives there. In development the component warns once when
 the view remounts on three renders in a row, which usually means a remount prop is created
 anew on every render.
 
-### Theme and tool options describe the whole value
+### Theme and interaction options describe the whole value
 
-This answers what happens when a `theme` or `input.toolOptions` prop changes.
+This answers what happens when a `theme` or `interaction` prop changes.
 
-`theme` and `input.toolOptions` are replaced, not patched, when they change: a key you drop
-is back at its default (or at the value of the page's `--nodeeditor-*` custom properties, which sit below the prop), and removing the prop restores the default theme or tool options.
-The imperative `view.setTheme(patch)` and `view.setToolOptions(patch)` still merge. The design
+`theme` and `interaction` are replaced, not patched, when they change: a key you drop
+is back at its default (or at the value of the page's `--nodeeditor-*` custom properties, which sit below the prop), and removing the prop restores the default theme or interaction options.
+The imperative `view.setTheme(patch)` and `view.setInteractionOptions(patch)` still merge. The design
 tokens of the page need no prop: the component's `className` or `style` can set the `--nodeeditor-*`
 properties ([design tokens](theming.md)); `cssTheme={false}`
 turns them off at mount, and the view handle has `refreshTheme()` and the `"theme"` event.

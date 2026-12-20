@@ -10,7 +10,7 @@ import { rectsIntersect } from "../geometry/rect.js";
 import { rect } from "../geometry/spaces.js";
 import { between, seededRandom } from "../geometry/test-utils.js";
 import { createStraightRouter } from "../routing/basic-routers.js";
-import { createRouteRegistry } from "../routing/route-registry.js";
+import { createRouterRegistry } from "../routing/router-registry.js";
 import { createBruteForceIndex } from "../spatial-index/brute-force-index.js";
 import type { SpatialIndex } from "../spatial-index/spatial-index.js";
 import { createGeometryScene } from "./geometry-scene.js";
@@ -18,7 +18,7 @@ import { buildModel, graphOps, twoPortNode } from "./scene-fixtures.js";
 import { sceneReference } from "./scene-reference.js";
 
 const straightRoutes = () =>
-  createRouteRegistry({ default: createStraightRouter() });
+  createRouterRegistry({ default: createStraightRouter() });
 
 const n = nodeId;
 const c = connectionId;
@@ -190,7 +190,7 @@ describe("culling by painted bounds", () => {
       [twoPortNode("a", -2000, 0), twoPortNode("b", 2000, 0)],
       [["c1", "a", "aR", "b", "bL"]],
     );
-    const scene = createGeometryScene(model, { routes: straightRoutes() });
+    const scene = createGeometryScene(model, { routers: straightRoutes() });
     const viewport = rect<"world">(-50, -50, 100, 100);
     expect(scene.queryRect(viewport)).toEqual([
       { kind: "connection", id: "c1" },
@@ -241,7 +241,7 @@ describe("culling by painted bounds", () => {
       model.reader.paintOrder().map((nr) => `node:${nr.id}`),
     );
     const flipped = createGeometryScene(model, {
-      layerOrder: ["node", "connection", "port"],
+      zOrder: ["node", "connection", "port"],
     });
     expect(flipped.queryRect(rect(-100, -100, 400, 400))[3]).toEqual({
       kind: "connection",

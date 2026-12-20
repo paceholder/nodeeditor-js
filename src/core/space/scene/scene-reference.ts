@@ -8,18 +8,22 @@ import type { GraphReader } from "../../data/model/reader.js";
 import { rectsIntersect } from "../geometry/rect.js";
 import type { Rect } from "../geometry/spaces.js";
 import { compareKeys } from "../spatial-index/spatial-index.js";
-import type { GeometryScene, SceneItem, SceneLayer } from "./geometry-scene.js";
+import type {
+  GeometryScene,
+  SceneItem,
+  SceneItemKind,
+} from "./geometry-scene.js";
 
-const DEFAULT_LAYERS: readonly SceneLayer[] = ["connection", "node", "port"];
+const DEFAULT_LAYERS: readonly SceneItemKind[] = ["connection", "node", "port"];
 
 export function sceneReference(
   scene: GeometryScene,
   reader: GraphReader,
   area: Rect<"world">,
   bounds: "painted" | "hit" = "painted",
-  layers: readonly SceneLayer[] = DEFAULT_LAYERS,
+  layers: readonly SceneItemKind[] = DEFAULT_LAYERS,
 ): SceneItem[] {
-  const rank = (kind: SceneLayer): number => {
+  const rank = (kind: SceneItemKind): number => {
     const i = layers.indexOf(kind);
     return i < 0 ? layers.length : i;
   };

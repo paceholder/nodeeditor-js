@@ -24,7 +24,7 @@ import type {
   RouteHandle,
 } from "../../render/registries/route-editor-registry.js";
 import { connectionKey } from "../selection/selection-model.js";
-import { distancePx, dragThreshold } from "./thresholds.js";
+import { distancePx, dragThreshold } from "./interaction-options.js";
 import type {
   CursorKind,
   PointerInput,

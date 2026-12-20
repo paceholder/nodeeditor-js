@@ -149,20 +149,20 @@ function moveAction(
   id: string,
   label: string,
   limit: number,
-  tool?: Parameters<ViewHandle["setToolOptions"]>[0],
+  tool?: Parameters<ViewHandle["setInteractionOptions"]>[0],
 ): StressAction {
   return {
     id,
     label,
     async run(ctx) {
       const { view } = ctx;
-      const before = tool ? view.toolOptions() : undefined;
-      if (tool) view.setToolOptions(tool);
+      const before = tool ? view.interactionOptions() : undefined;
+      if (tool) view.setInteractionOptions(tool);
       try {
         return await moveRun(ctx, label, limit);
       } finally {
         if (before)
-          view.setToolOptions({
+          view.setInteractionOptions({
             snapMode: before.snapMode,
             portSnapping: before.portSnapping,
             alignmentReach: before.alignmentReach,

@@ -3,8 +3,8 @@ import { describe, expect, it, vi } from "vitest";
 import {
   createGraphModel,
   createOrthogonalRouter,
-  createRouteRegistry,
-  type RouteRegistry,
+  createRouterRegistry,
+  type RouterRegistry,
 } from "../../../core/index.js";
 import {
   buildModel,
@@ -30,7 +30,7 @@ const cleanup = cleanupScope();
  * and port glyphs paint nothing, so scene pixels come from the connection only.
  */
 async function mount(
-  routes: RouteRegistry,
+  routers: RouterRegistry,
   painterOptions = {},
   arrows = false,
 ) {
@@ -57,7 +57,7 @@ async function mount(
   const view = mountView(makeHost(500, 350), {
     model,
     painters,
-    routes,
+    routers,
     ...(arrows ? { decorations: { connection: arrowsAtHeads } } : {}),
     initialViewport: { zoom: 1, panX: 0, panY: 0 },
   });
@@ -68,7 +68,7 @@ async function mount(
 }
 
 const orthogonal = (cornerRadius = 0) =>
-  createRouteRegistry({ default: createOrthogonalRouter({ cornerRadius }) });
+  createRouterRegistry({ default: createOrthogonalRouter({ cornerRadius }) });
 
 describe("painting orthogonal connections", () => {
   it("pixels on each segment are painted; the sharp corner is painted", async () => {
@@ -138,7 +138,7 @@ describe("orthogonal connections in the overview", () => {
     );
     const view = mountView(makeHost(600, 400), {
       model,
-      routes: createRouteRegistry({
+      routers: createRouterRegistry({
         default: createOrthogonalRouter({ cornerRadius: 50 }),
       }),
       initialViewport: { zoom: 0.1, panX: 300, panY: 200 },
@@ -171,7 +171,7 @@ describe("orthogonal connections in the overview", () => {
     );
     const view = mountView(makeHost(600, 400), {
       model,
-      routes: createRouteRegistry({ default: createOrthogonalRouter() }),
+      routers: createRouterRegistry({ default: createOrthogonalRouter() }),
       initialViewport: { zoom: 0.1, panX: 300, panY: 200 },
     });
     cleanup(() => view.dispose());

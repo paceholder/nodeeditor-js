@@ -22,8 +22,8 @@ import {
   type MinimapFit,
 } from "./platform/minimap-fit.js";
 import {
-  EMPTY_VIEW_STATE,
-  type ViewState,
+  EMPTY_ITEM_STATE,
+  type ItemState,
 } from "./render/paint/scene-layer.js";
 import { minimapColors } from "./render/theme/resolve-style.js";
 import {
@@ -69,7 +69,7 @@ export interface Minimap {
         readonly size: { width: number; height: number; dpr: number };
         readonly viewport: Viewport;
         readonly theme: ThemeTokens;
-        readonly state: ViewState;
+        readonly state: ItemState;
       }
     | undefined;
   /** Whether a change of the view's viewport, size, theme or model needs a repaint of it. */
@@ -197,7 +197,7 @@ export function createMinimap(env: MinimapEnv): Minimap {
           ...mergeTheme(env.theme(), patch),
           lodOverviewBelow: Number.POSITIVE_INFINITY,
         },
-        state: EMPTY_VIEW_STATE,
+        state: EMPTY_ITEM_STATE,
       };
     },
     follow: followView,

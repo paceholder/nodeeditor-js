@@ -38,7 +38,7 @@ import {
 import { nearbyPorts } from "./connect-nearby.js";
 import { POINTER_CANCELS, pairKey, refusal } from "./connect-tool.js";
 import { GRAB_DISTANCE_PX, grabZoneAt } from "./grab-zone.js";
-import { distancePx, dragThreshold } from "./thresholds.js";
+import { distancePx, dragThreshold } from "./interaction-options.js";
 import type {
   ConnectionEvaluation,
   Modifiers,

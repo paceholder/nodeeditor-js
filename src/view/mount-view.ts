@@ -9,7 +9,7 @@
 import {
   type ConnectionId,
   createGeometryRegistry,
-  createRouteRegistry,
+  createRouterRegistry,
   DEFAULT_VIEWPORT,
   type Endpoint,
   nodeId,
@@ -50,7 +50,7 @@ import { createAssetService } from "./render/assets/asset-service.js";
 import { createDecorationCache } from "./render/decorations/decoration-cache.js";
 import { defaultDecorations } from "./render/decorations/decoration-presets.js";
 import { createGestureBitmap } from "./render/paint/gesture-bitmap.js";
-import { createInteractionLayer } from "./render/paint/interaction-layer.js";
+import { createInteractionPainters } from "./render/paint/interaction-painters.js";
 import { createLayerPainter } from "./render/paint/layer-painter.js";
 import { detailLevel, portsVisible } from "./render/paint/level-of-detail.js";
 import {
@@ -59,8 +59,8 @@ import {
 } from "./render/paint/previews/preview-host.js";
 import {
   DEFAULT_Z_ORDER,
-  EMPTY_VIEW_STATE,
-  type ViewState,
+  EMPTY_ITEM_STATE,
+  type ItemState,
 } from "./render/paint/scene-layer.js";
 import { createPainterRegistries } from "./render/registries/painters.js";
 import { createRouteEditorRegistry } from "./render/registries/route-editor-registry.js";
@@ -85,9 +85,9 @@ export function mountView(
     if (!sharing) {
       throw new Error("shareSceneWith needs a view that has a model");
     }
-    if (options.geometry || options.routes || options.zOrder) {
+    if (options.geometry || options.routers || options.zOrder) {
       throw new Error(
-        "a view that shares a scene takes its geometry, routes and zOrder from it",
+        "a view that shares a scene takes its geometry, routers and zOrder from it",
       );
     }
     if (options.model !== sharing.model) {
@@ -110,7 +110,7 @@ export function mountView(
   const painters = options.painters ?? createPainterRegistries();
   const geometry =
     sharing?.geometry ?? options.geometry ?? createGeometryRegistry();
-  const routes = sharing?.routes ?? options.routes ?? createRouteRegistry();
+  const routers = sharing?.routers ?? options.routers ?? createRouterRegistry();
   const zOrder = sharing?.zOrder ?? options.zOrder ?? DEFAULT_Z_ORDER;
   const routeEditors = options.routeEditors ?? createRouteEditorRegistry();
   const assets = createAssetService(options.assets);
@@ -157,15 +157,17 @@ export function mountView(
     () => viewport.get(),
     options.initialViewport ?? DEFAULT_VIEWPORT,
   );
-  const interaction = createInteractionLayer(() => markDirty("interaction"));
+  const interactionPainters = createInteractionPainters(() =>
+    markDirty("interaction"),
+  );
 
   const binding: ModelBinding | undefined = options.model
     ? bindModel(options.model, {
         geometry,
-        routes,
+        routers,
         zOrder,
         // Selected nodes stay on top, so a node just moved onto others can still be used.
-        raised: (id) => viewState.isSelected(id),
+        raised: (id) => itemState.isSelected(id),
         markDirty: (...layers) => markDirty(...layers),
         changed: repaintMinimap,
         ...(sharing ? { share: sharing } : {}),
@@ -212,7 +214,7 @@ export function mountView(
   const hidden = createIdSet();
   // Selected nodes the current drag leaves in place; they get a padlock.
   const blocked = createIdSet();
-  const baseState = options.viewState ?? EMPTY_VIEW_STATE;
+  const baseState = options.itemState ?? EMPTY_ITEM_STATE;
   // The view's own selection and hover feed the painters next to any app-supplied state.
   const selection = createSelectionModel();
   const offSelection = [
@@ -226,7 +228,7 @@ export function mountView(
   // The port under the pointer; its node is `hovered`.
   let hoveredPort: string | undefined;
   // What an external authority has not confirmed, when the model reports it.
-  const viewState: ViewState = {
+  const itemState: ItemState = {
     isSelected: (id) => selection.isSelected(id) || baseState.isSelected(id),
     isHovered: (id) =>
       id === hovered || id === hoveredPort || baseState.isHovered(id),
@@ -243,10 +245,10 @@ export function mountView(
     viewport: () => viewport.get(),
     theme: themeCtl.current,
     painters,
-    interaction,
+    interactionPainters,
     assets,
     zOrder,
-    viewState,
+    itemState,
     routeEditors,
     bound: () => (reader && scene ? { reader, scene } : undefined),
     minimap: () => minimap.picture(),
@@ -298,9 +300,9 @@ export function mountView(
     (error, layer) =>
       layer ? reportPaintError(layer, error) : rethrowLater(error),
   );
-  interaction.add(presence.painter);
+  interactionPainters.add(presence.painter);
   const previews = createPreviewHost({
-    interaction,
+    interactionPainters,
     hidden,
     blocked,
     invalidateScene: () => markDirty("scene"),
@@ -309,10 +311,10 @@ export function mountView(
         ? {
             reader,
             scene,
-            routes,
+            routers,
             painters,
             zOrder,
-            state: viewState,
+            state: itemState,
             assets,
             routeEditors,
             ...(decorations ? { decorations } : {}),
@@ -443,7 +445,7 @@ export function mountView(
     size: () => metrics.size(),
     setPreview: previews.set,
     preview: previews.current,
-    interaction,
+    interactionPainters,
     clock,
     nodeRect: (id) => handleNodeRect(id),
     portRect: handlePortRect,
@@ -469,8 +471,9 @@ export function mountView(
         markDirty("scene");
     },
     input: options.input ?? {},
+    interactionOptions: options.interaction,
     routeEditors,
-    routes,
+    routers,
     hidePortsBelow: () => themeCtl.current().lodHidePortsBelow,
     portRadius: () => themeCtl.current().portRadius,
     zoomLimits,
@@ -490,7 +493,7 @@ export function mountView(
   ];
 
   const dropTarget = createDropTarget({
-    interaction,
+    interactionPainters,
     assetsFor: (ctx, scale) => assets.drawer(ctx, scale),
     worldAt(clientX, clientY) {
       if (!metrics.isMeasurable()) return undefined;
@@ -504,9 +507,9 @@ export function mountView(
       const at = inside ? viewport.clientToWorld(clientX, clientY) : undefined;
       return at?.ok ? at.value : undefined;
     },
-    gridStep: () => activeGridStep(editing.toolOptions()),
+    gridStep: () => activeGridStep(editing.interactionOptions()),
     locked: () => editing.locked(),
-    creationRefusal(nodeType, position) {
+    creationRejection(nodeType, position) {
       const model = options.model;
       if (!model || !isEditable(model)) {
         return rejectionOf("capability-denied", "The model cannot be edited");
@@ -558,7 +561,7 @@ export function mountView(
   return {
     painters,
     geometry,
-    routes,
+    routers,
     routeEditors,
     assets: {
       status: assets.status,
@@ -568,7 +571,7 @@ export function mountView(
       setResolver: assets.setResolver,
       stats: assets.stats,
     },
-    interaction: { add: interaction.add, invalidate: interaction.invalidate },
+    interactionPainters: { add: interactionPainters.add },
     overlay: { attach: overlay.attach },
     setToolPreview: previews.set,
     selection: viewSelection,
@@ -587,11 +590,11 @@ export function mountView(
     on: editing.on,
     dropTarget,
     setConnectionChooser: editing.setConnectionChooser,
-    toolOptions: editing.toolOptions,
-    setToolOptions: editing.setToolOptions,
+    interactionOptions: editing.interactionOptions,
+    setInteractionOptions: editing.setInteractionOptions,
     setPresence(entries) {
       presence.set(entries);
-      interaction.invalidate();
+      interactionPainters.invalidate();
     },
     zoomLimits: () => ({ min: zoomLimits.min, max: zoomLimits.max }),
     setZoomLimits(limits) {

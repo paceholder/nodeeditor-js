@@ -70,7 +70,7 @@ gets:
   them;
 - a wire from an output to an input, drawn from either end;
 - a cross and the reason on a port that may not join;
-- one wire per input; with the view's `reconnect` tool option on, a press on a full input
+- one wire per input; with the view's `reconnect` interaction option on, a press on a full input
   pulls its wire off, as for any port at its limit (see
   [reconnecting](view.md#reconnecting-a-wires-end)).
 

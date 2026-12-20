@@ -12,7 +12,7 @@ import { fakeContext, testFrame } from "../../test-support.js";
 import { createAssetService } from "../assets/asset-service.js";
 import {
   DEFAULT_Z_ORDER,
-  EMPTY_VIEW_STATE,
+  EMPTY_ITEM_STATE,
   paintScene,
 } from "../paint/scene-layer.js";
 import {
@@ -36,7 +36,7 @@ function fixture() {
     scene,
     painters,
     zOrder: DEFAULT_Z_ORDER,
-    state: EMPTY_VIEW_STATE,
+    state: EMPTY_ITEM_STATE,
     assets: createAssetService(),
   };
   return { model, geometry, scene, painters, deps };

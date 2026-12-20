@@ -260,7 +260,7 @@ export function buildGraphModel(
       registry,
       policy,
       validators: () => adapter.validators(),
-      creationRefusal: () =>
+      creationRejection: () =>
         options.readOnly === true ? readOnlyRejection() : undefined,
       ...(defaults?.create === undefined
         ? {}

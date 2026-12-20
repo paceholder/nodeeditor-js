@@ -7,7 +7,7 @@ import {
   type Command,
   createGeometryScene,
   createGraphModel,
-  createRouteRegistry,
+  createRouterRegistry,
   type ExecuteResult,
   type GeometryScene,
   type GraphModel,
@@ -16,7 +16,7 @@ import {
   nodeId,
   type Point,
   type Rejection,
-  type RouteRegistry,
+  type RouterRegistry,
   type Vec2,
   type Viewport,
   viewportToWorld,
@@ -36,7 +36,7 @@ import {
 } from "../interact/selection/selection-model.js";
 import { defaultToolSlots } from "../interact/tools/default-tools.js";
 import { gestureChangeOf } from "../interact/tools/gesture-change.js";
-import type { ToolOptionsInput } from "../interact/tools/thresholds.js";
+import type { InteractionOptionsInput } from "../interact/tools/interaction-options.js";
 import {
   capabilityProbe,
   createToolContext,
@@ -69,11 +69,11 @@ export interface HarnessOptions {
   readonly modelOptions?: GraphModelOptions;
   readonly viewport?: Viewport;
   readonly tools?: readonly ToolSlot[];
-  /** Route registry of the scene; default Bezier for every kind. */
-  readonly routes?: RouteRegistry;
+  /** Router registry of the scene; default Bezier for every kind. */
+  readonly routers?: RouterRegistry;
   /** Route editors the tool context offers. */
   readonly routeEditors?: RouteEditorRegistry;
-  readonly options?: ToolOptionsInput;
+  readonly options?: InteractionOptionsInput;
   /** Port-hiding zoom (the theme's `lodHidePortsBelow`); omitted keeps ports pickable. */
   readonly hidePortsBelow?: number;
   /** Pretend an app connection chooser is installed. */
@@ -151,8 +151,8 @@ export function createToolHarness(opts: HarnessOptions = {}): ToolHarness {
     });
     if (r.status !== "accepted") throw new Error("harness fixture rejected");
   }
-  const routes = opts.routes ?? createRouteRegistry();
-  const scene = createGeometryScene(model, { routes });
+  const routers = opts.routers ?? createRouterRegistry();
+  const scene = createGeometryScene(model, { routers });
   const selection = createSelectionModel();
   const stopBinding = selection.bindToModel(model);
   let viewport: Viewport = opts.viewport ?? { zoom: 1, panX: 0, panY: 0 };
@@ -170,7 +170,7 @@ export function createToolHarness(opts: HarnessOptions = {}): ToolHarness {
     ...(opts.routeEditors ? { routeEditors: opts.routeEditors } : {}),
     verdictsInstalled: () => model.verdicts !== undefined,
     reroute: (entry, route) =>
-      rerouteEntry(entry, route, { reader: model.reader, scene, routes }),
+      rerouteEntry(entry, route, { reader: model.reader, scene, routers }),
     ...(opts.hidePortsBelow !== undefined
       ? { hidePortsBelow: () => opts.hidePortsBelow ?? 0 }
       : {}),

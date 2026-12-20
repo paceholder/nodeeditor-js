@@ -7,7 +7,7 @@ import {
   createStraightRouter,
 } from "../routing/basic-routers.js";
 import { createOrthogonalRouter } from "../routing/orthogonal-router.js";
-import { createRouteRegistry } from "../routing/route-registry.js";
+import { createRouterRegistry } from "../routing/router-registry.js";
 import { verticesOf } from "../routing/test-kit.js";
 import { createGeometryScene, type GeometryScene } from "./geometry-scene.js";
 import { graphOps, type NodeSpec, twoPortNode } from "./scene-fixtures.js";
@@ -65,15 +65,15 @@ function mixed() {
 }
 
 function routesFor() {
-  const routes = createRouteRegistry();
-  routes.register("ortho", createOrthogonalRouter());
-  routes.register("direct", createStraightRouter());
-  return routes;
+  const routers = createRouterRegistry();
+  routers.register("ortho", createOrthogonalRouter());
+  routers.register("direct", createStraightRouter());
+  return routers;
 }
 
 describe("scene routes per connection kind", () => {
   it("each kind uses its router; unregistered kinds use the Bezier default", () => {
-    const scene = createGeometryScene(mixed(), { routes: routesFor() });
+    const scene = createGeometryScene(mixed(), { routers: routesFor() });
     expect(scene.connection(c("c0"))?.path?.kind).toBe("cubic");
     expect(scene.connection(c("c1"))?.path?.kind).toBe("polyline");
     expect(scene.connection(c("c2"))?.path?.kind).toBe("line");
@@ -86,7 +86,7 @@ describe("scene routes per connection kind", () => {
   });
 
   it("entries carry the route outcome", () => {
-    const scene = createGeometryScene(mixed(), { routes: routesFor() });
+    const scene = createGeometryScene(mixed(), { routers: routesFor() });
     expect(scene.connection(c("c0"))?.route).toEqual({
       status: "complete",
       clearOf: "nothing",
@@ -101,8 +101,8 @@ describe("scene routes per connection kind", () => {
 describe("switching a kind's route", () => {
   it("Switch route mode: only that kind is recomputed, with no patch or history entry", () => {
     const model = mixed();
-    const routes = routesFor();
-    const scene = createGeometryScene(model, { routes });
+    const routers = routesFor();
+    const scene = createGeometryScene(model, { routers });
     const changes: unknown[] = [];
     model.on("change", (e) => changes.push(e));
     const history = model.historyState();
@@ -111,7 +111,7 @@ describe("switching a kind's route", () => {
     const c1 = scene.connection(c("c1"));
     const c2 = scene.connection(c("c2"));
 
-    routes.replace("default", createOrthogonalRouter());
+    routers.replace("default", createOrthogonalRouter());
 
     const after = scene.stats();
     expect(after.connectionRebuilds - before.connectionRebuilds).toBe(1);
@@ -127,16 +127,16 @@ describe("switching a kind's route", () => {
     expect(changes).toEqual([]);
     expect(model.historyState()).toEqual(history);
     // Back to Bezier: the same paths as before.
-    routes.replace("default", createBezierRouter());
+    routers.replace("default", createBezierRouter());
     expect(scene.connection(c("c0"))?.path).toEqual(c0?.path);
   });
 
-  it("the scene stops listening to the route registry after dispose", () => {
-    const routes = routesFor();
-    const scene = createGeometryScene(mixed(), { routes });
+  it("the scene stops listening to the router registry after dispose", () => {
+    const routers = routesFor();
+    const scene = createGeometryScene(mixed(), { routers });
     scene.dispose();
     const before = scene.stats();
-    routes.replace("ortho", createStraightRouter());
+    routers.replace("ortho", createStraightRouter());
     expect(scene.stats()).toEqual(before);
     expect(scene.connection(c("c1"))?.path?.kind).toBe("polyline");
   });
@@ -158,12 +158,12 @@ function apart() {
 }
 
 const orthogonalDefault = () =>
-  createRouteRegistry({ default: createOrthogonalRouter() });
+  createRouterRegistry({ default: createOrthogonalRouter() });
 
 describe("node changes with orthogonal routes", () => {
   it("moving a node recomputes exactly its incident routes", () => {
     const model = apart();
-    const scene = createGeometryScene(model, { routes: orthogonalDefault() });
+    const scene = createGeometryScene(model, { routers: orthogonalDefault() });
     const before = scene.stats();
     model.moveNodes([{ node: n("a"), position: { x: 0, y: 40 } }]);
     expect(scene.stats().connectionRebuilds - before.connectionRebuilds).toBe(
@@ -182,7 +182,7 @@ describe("node changes with orthogonal routes", () => {
 
   it("Rotated node: the route leaves along the rotated normal", () => {
     const model = apart();
-    const scene = createGeometryScene(model, { routes: orthogonalDefault() });
+    const scene = createGeometryScene(model, { routers: orthogonalDefault() });
     model.rotateNodes([n("a")], 1);
     const anchor = scene.node(n("a"))?.anchors.find((x) => x.portId === "aR");
     const v = verticesOf(pathOf(scene, "c1"));
@@ -199,7 +199,7 @@ describe("node changes with orthogonal routes", () => {
 
   it("resize and mirror recompute incident routes", () => {
     const model = apart();
-    const scene = createGeometryScene(model, { routes: orthogonalDefault() });
+    const scene = createGeometryScene(model, { routers: orthogonalDefault() });
     let before = scene.stats();
     expect(model.resizeNode(n("a"), { width: 80, height: 20 }).status).toBe(
       "accepted",
@@ -221,7 +221,9 @@ describe("node changes with orthogonal routes", () => {
 
 describe("picking and culling orthogonal routes", () => {
   it("a click on the vertical middle segment hits the connection", () => {
-    const scene = createGeometryScene(apart(), { routes: orthogonalDefault() });
+    const scene = createGeometryScene(apart(), {
+      routers: orthogonalDefault(),
+    });
     // c1 runs (20,0) -> (200,0) -> (200,300) -> (380,300).
     expect(scene.pick({ x: 201, y: 100 }, { zoom: 1 })).toEqual([
       { kind: "connection", connectionId: "c1" },
@@ -229,7 +231,9 @@ describe("picking and culling orthogonal routes", () => {
   });
 
   it("a short route is one piece; its box only narrows candidates and the pick stays exact", () => {
-    const scene = createGeometryScene(apart(), { routes: orthogonalDefault() });
+    const scene = createGeometryScene(apart(), {
+      routers: orthogonalDefault(),
+    });
     // c1 is 660 units long, under PIECE_LENGTH.
     expect(scene.connection(c("c1"))?.segments.length).toBe(1);
     expect(scene.queryRect(rect(325, 55, 10, 10))).toEqual([
@@ -243,7 +247,7 @@ describe("picking and culling orthogonal routes", () => {
       [twoPortNode("a", 0, 0), twoPortNode("b", 1000, 600)],
       [["c1", "a", "aR", "b", "bL"]],
     );
-    const scene = createGeometryScene(model, { routes: orthogonalDefault() });
+    const scene = createGeometryScene(model, { routers: orthogonalDefault() });
     // c1 runs (20,0) -> (500,0) -> (500,600) -> (980,600), one corner per piece.
     expect(scene.connection(c("c1"))?.segments.length).toBe(2);
     expect(scene.pick({ x: 800, y: 100 }, { zoom: 1 })).toEqual([]);
@@ -251,7 +255,9 @@ describe("picking and culling orthogonal routes", () => {
   });
 
   it("queryRect returns a connection whose middle segment alone crosses the viewport", () => {
-    const scene = createGeometryScene(apart(), { routes: orthogonalDefault() });
+    const scene = createGeometryScene(apart(), {
+      routers: orthogonalDefault(),
+    });
     expect(scene.queryRect(rect(150, 100, 100, 100))).toEqual([
       { kind: "connection", id: "c1" },
     ]);
@@ -263,11 +269,11 @@ describe("route constraints in the scene", () => {
 
   it("a route update op rebuilds only that connection", () => {
     const model = mixed();
-    const scene = createGeometryScene(model, { routes: routesFor() });
+    const scene = createGeometryScene(model, { routers: routesFor() });
     const before = scene.stats();
     const other = scene.connection(c("c0"));
     const seen: unknown[] = [];
-    const spy = createRouteRegistry();
+    const spy = createRouterRegistry();
     spy.register("ortho", {
       route: (input) => {
         seen.push(input.constraints);
@@ -284,13 +290,13 @@ describe("route constraints in the scene", () => {
     expect(scene.connection(c("c0"))).toBe(other);
     expect(scene.connection(c("c1"))?.record.route).toEqual(pin);
     // A fresh scene hands the stored constraints to the router of the kind.
-    createGeometryScene(model, { routes: spy });
+    createGeometryScene(model, { routers: spy });
     expect(seen).toEqual([pin]);
   });
 
   it("Route kind ignores constraints: Bezier draws the curve and the pin stays stored", () => {
     const model = mixed();
-    const scene = createGeometryScene(model, { routes: routesFor() });
+    const scene = createGeometryScene(model, { routers: routesFor() });
     const plain = pathOf(scene, "c0");
     model.execute({ kind: "setRoute", connection: c("c0"), route: pin });
     expect(pathOf(scene, "c0")).toEqual(plain);

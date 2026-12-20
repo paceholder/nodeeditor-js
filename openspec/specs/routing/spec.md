@@ -137,13 +137,13 @@ Users SHALL be able to add manual waypoints and move orthogonal segments. User c
 - **THEN** the manual segment constraint is kept and only free segments adapt
 
 ### Requirement: Port escape and clearance
-Routes SHALL leave and enter ports along the port's escape direction with configured clearance. When a port lies inside the body its end routes with, the escape segment SHALL run along the escape direction to the edge of that body and the clearance SHALL count from there. The clearance SHALL be configurable per route registration. When two ports face each other closer than twice the clearance, both escape segments SHALL be shortened to half their distance. Endpoint-local exceptions SHALL NOT allow a path through unrelated node interiors.
+Routes SHALL leave and enter ports along the port's escape direction with configured clearance. When a port lies inside the body its end routes with, the escape segment SHALL run along the escape direction to the edge of that body and the clearance SHALL count from there. The clearance SHALL be configurable per router registration. When two ports face each other closer than twice the clearance, both escape segments SHALL be shortened to half their distance. Endpoint-local exceptions SHALL NOT allow a path through unrelated node interiors.
 
 #### Scenario: Escape direction
 - **WHEN** an orthogonal route starts at a port whose normal faces up
 - **THEN** its first segment leaves upward for at least the clearance distance
 
-#### Scenario: Clearance per route registration
+#### Scenario: Clearance per router registration
 - **WHEN** one connection kind is registered orthogonal with a clearance of 40 world units and another with the default clearance
 - **THEN** routes of the first kind leave and enter their ports for at least 40 world units and routes of the second kind for the default clearance
 

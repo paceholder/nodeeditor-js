@@ -12,7 +12,7 @@ import {
   type PlanResult,
   type Rect,
   type Rejection,
-  type RouteRegistry,
+  type RouterRegistry,
   rejectionOf,
   type VerdictService,
   type Viewport,
@@ -84,13 +84,13 @@ import type { OverlayHost } from "./interact/overlay/overlay-host.js";
 import type { SelectionModel } from "./interact/selection/selection-model.js";
 import { defaultToolSlots } from "./interact/tools/default-tools.js";
 import { gestureChangeOf } from "./interact/tools/gesture-change.js";
+import {
+  type InteractionOptions,
+  type InteractionOptionsInput,
+  resolveInteractionOptions,
+} from "./interact/tools/interaction-options.js";
 import { createResizeHandles } from "./interact/tools/resize-handles.js";
 import { routeCursorAt } from "./interact/tools/route-edit-tool.js";
-import {
-  resolveToolOptions,
-  type ToolOptions,
-  type ToolOptionsInput,
-} from "./interact/tools/thresholds.js";
 import {
   capabilityProbe,
   createToolContext,
@@ -109,7 +109,7 @@ import type { ViewRect } from "./platform/view-rect.js";
 import { createViewportAnimator } from "./platform/viewport-animator.js";
 import type { ViewportState } from "./platform/viewport-state.js";
 import type { ResolvedZoomLimits } from "./platform/zoom-limits.js";
-import type { InteractionLayer } from "./render/paint/interaction-layer.js";
+import type { InteractionPainters } from "./render/paint/interaction-painters.js";
 import { rerouteEntry } from "./render/paint/previews/ghost-entries.js";
 import type { RouteEditorRegistry } from "./render/registries/route-editor-registry.js";
 import type { ThemeTokens } from "./render/theme/tokens.js";
@@ -134,7 +134,7 @@ export interface EditingDeps {
   readonly setPreview: (preview: ToolPreview | null) => void;
   /** The active tool preview, for the resize handle. */
   readonly preview: () => ToolPreview | null;
-  readonly interaction: Pick<InteractionLayer, "add" | "invalidate">;
+  readonly interactionPainters: Pick<InteractionPainters, "add" | "invalidate">;
   /** The view's frame clock; auto-pan requests its frames here. */
   readonly clock: FrameClock;
   /** The entity under the pointer and, on a port, the port too. */
@@ -152,9 +152,10 @@ export interface EditingDeps {
   readonly theme: () => ThemeTokens;
   /** `false` keeps selection and commands but attaches no DOM listeners. */
   readonly input: false | InputOptions;
+  readonly interactionOptions: InteractionOptionsInput | undefined;
   readonly routeEditors: Pick<RouteEditorRegistry, "get">;
   /** Routers per connection kind; route editors re-route through them. */
-  readonly routes: Pick<RouteRegistry, "get">;
+  readonly routers: Pick<RouterRegistry, "get">;
   /** Current port-hiding zoom of the theme. */
   readonly hidePortsBelow: () => number;
   readonly portRadius: () => number;
@@ -186,9 +187,9 @@ export interface Editing {
   refreshHover(): void;
   /** Replace or remove the connection chooser; cancels a pending choice. */
   readonly setConnectionChooser: ViewConnectionChoice["setChooser"];
-  toolOptions(): ToolOptions;
-  setToolOptions(
-    patch: ToolOptionsInput,
+  interactionOptions(): InteractionOptions;
+  setInteractionOptions(
+    patch: InteractionOptionsInput,
     opts?: { readonly replace?: boolean },
   ): void;
   /** Fit all content once with the given padding and cap. */
@@ -294,10 +295,10 @@ export function attachEditing(deps: EditingDeps): Editing {
     return fitCommands.commands;
   };
   // Group title editing: the built-in field, or an event for an app editor.
-  let toolOptions: ToolOptionsInput =
-    (deps.input !== false && deps.input?.toolOptions) || {};
+  let interactionOptions: InteractionOptionsInput =
+    deps.interactionOptions ?? {};
   // Resolve once now, so misused options throw at mount rather than in a gesture.
-  resolveToolOptions(toolOptions);
+  resolveInteractionOptions(interactionOptions);
   const titleEditor: GroupTitleEditor | undefined =
     editable && reader && scene && deps.input !== false
       ? createGroupTitleEditor({
@@ -314,7 +315,7 @@ export function attachEditing(deps: EditingDeps): Editing {
       : undefined;
   const editGroupTitle = (group: GroupId): boolean => {
     const entry = scene?.group(group);
-    const options = resolveToolOptions(toolOptions).groups;
+    const options = resolveInteractionOptions(interactionOptions).groups;
     if (!entry || !titleEditor || lock.get() || options === false) return false;
     if (options.titleEditor) return titleEditor.open(group);
     if (events.count("group-title-edit") === 0) return false;
@@ -369,8 +370,8 @@ export function attachEditing(deps: EditingDeps): Editing {
       })
     : undefined;
   registerBuiltinCommands(commands, clipboard);
-  // `toolOptions` is one object per change, so the tool context re-resolves only after
-  // `setToolOptions`.
+  // `interactionOptions` is one object per change, so the tool context re-resolves only after
+  // `setInteractionOptions`.
   if (deps.input !== false && model && reader && scene) {
     const options = deps.input ?? {};
     const platform =
@@ -416,7 +417,7 @@ export function attachEditing(deps: EditingDeps): Editing {
                 : editable.plan(command),
           }
         : {}),
-      options: () => toolOptions,
+      options: () => interactionOptions,
       hidePortsBelow: deps.hidePortsBelow,
       portRadius: deps.portRadius,
       zoomRange: deps.zoomLimits,
@@ -426,7 +427,7 @@ export function attachEditing(deps: EditingDeps): Editing {
         get: (kind) => (lock.get() ? undefined : deps.routeEditors.get(kind)),
       },
       reroute: (entry, route) =>
-        rerouteEntry(entry, route, { reader, scene, routes: deps.routes }),
+        rerouteEntry(entry, route, { reader, scene, routers: deps.routers }),
     });
     if (verdicts && editable) {
       verdictDriver = createVerdictDriver({
@@ -452,7 +453,7 @@ export function attachEditing(deps: EditingDeps): Editing {
           can,
           zoom: () => viewport.get().zoom,
           preview: deps.preview,
-          interaction: deps.interaction,
+          interactionPainters: deps.interactionPainters,
         })
       : undefined;
     grips = editable
@@ -460,7 +461,7 @@ export function attachEditing(deps: EditingDeps): Editing {
           model,
           context,
           preview: deps.preview,
-          interaction: deps.interaction,
+          interactionPainters: deps.interactionPainters,
         })
       : undefined;
     const live = handles;
@@ -492,7 +493,10 @@ export function attachEditing(deps: EditingDeps): Editing {
         return v.ok && w.ok ? { viewport: v.value, world: w.value } : undefined;
       },
       onKey(event) {
-        const resolved = keymap.resolve(event, toolOptions.gridStep ?? 1);
+        const resolved = keymap.resolve(
+          event,
+          interactionOptions.gridStep ?? 1,
+        );
         if (!resolved) return false;
         // A held key whose binding acts once: the repeat is consumed and runs nothing.
         if (event.repeat && !resolved.repeat) return true;
@@ -622,11 +626,13 @@ export function attachEditing(deps: EditingDeps): Editing {
       input?.viewMoved();
     },
     setConnectionChooser: (chooser) => choices?.setChooser(chooser),
-    toolOptions: () => resolveToolOptions(toolOptions),
-    setToolOptions(patch, opts) {
-      const next = opts?.replace ? { ...patch } : { ...toolOptions, ...patch };
-      resolveToolOptions(next); // throws for misuse before anything changes
-      toolOptions = next;
+    interactionOptions: () => resolveInteractionOptions(interactionOptions),
+    setInteractionOptions(patch, opts) {
+      const next = opts?.replace
+        ? { ...patch }
+        : { ...interactionOptions, ...patch };
+      resolveInteractionOptions(next); // throws for misuse before anything changes
+      interactionOptions = next;
       grips?.optionsChanged();
     },
     fitAll: (opts) => fitWith(opts).fitAll(),

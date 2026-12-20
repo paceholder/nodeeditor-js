@@ -3,11 +3,11 @@ import { describe, expect, it, vi } from "vitest";
 import {
   connectionId,
   createOrthogonalRouter,
-  createRouteRegistry,
+  createRouterRegistry,
   nodeId,
   type PathGeometry,
   portId,
-  type RouteRegistry,
+  type RouterRegistry,
 } from "../core/index.js";
 import { buildModel, twoPortNode } from "../core/space/scene/scene-fixtures.js";
 import { cleanupScope, frames, makeHost } from "./browser-support.js";
@@ -19,7 +19,7 @@ const cleanup = cleanupScope();
 type Painted = { layer: "scene" | "interaction"; id: string; kind: string };
 
 /** a -> b with a `default` connection c1, painted by a recording painter. */
-async function setup(routes?: RouteRegistry) {
+async function setup(routers?: RouterRegistry) {
   const model = buildModel(
     [twoPortNode("a", 100, 100), twoPortNode("b", 400, 250)],
     [["c1", "a", "aR", "b", "bL"]],
@@ -29,7 +29,7 @@ async function setup(routes?: RouteRegistry) {
   const view = mountView(makeHost(500, 350), {
     model,
     painters,
-    ...(routes ? { routes } : {}),
+    ...(routers ? { routers } : {}),
     initialViewport: { zoom: 1, panX: 0, panY: 0 },
   });
   cleanup(() => view.dispose());
@@ -59,7 +59,7 @@ describe("routes in a mounted view", () => {
   it("a view mounted without routes paints Bezier as before", async () => {
     const { view, painted } = await setup();
     expect(kindsOn(painted, "scene")).toEqual(["cubic"]);
-    expect(view.routes.has("default")).toBe(false);
+    expect(view.routers.has("default")).toBe(false);
   });
 
   it("replacing a kind's route repaints it orthogonally without remount, history or geometry work", async () => {
@@ -67,7 +67,10 @@ describe("routes in a mounted view", () => {
     let backgrounds = 0;
     view.painters.background.set(() => void backgrounds++);
     let interactions = 0;
-    view.interaction.add({ order: 0, paint: () => void interactions++ });
+    view.interactionPainters.add({
+      order: 0,
+      paint: () => void interactions++,
+    });
     await frames();
     const history = model.historyState();
     const stats = view.geometryStats();
@@ -75,7 +78,7 @@ describe("routes in a mounted view", () => {
     interactions = 0;
     painted.length = 0;
 
-    view.routes.replace("default", createOrthogonalRouter());
+    view.routers.replace("default", createOrthogonalRouter());
     await frames();
 
     expect(kindsOn(painted, "scene")).toEqual(["polyline"]);
@@ -93,7 +96,7 @@ describe("routes in a mounted view", () => {
 describe("routes in previews", () => {
   it("Move preview keeps the orthogonal shape on every frame", async () => {
     const { view, painted } = await setup(
-      createRouteRegistry({ default: createOrthogonalRouter() }),
+      createRouterRegistry({ default: createOrthogonalRouter() }),
     );
     // The ghost node keeps its local body box while its world box moves with it.
     const bounds: { layer: string; json: string }[] = [];
@@ -124,7 +127,7 @@ describe("routes in previews", () => {
 
   it("a resize preview routes the incident connection orthogonally", async () => {
     const { view, painted } = await setup(
-      createRouteRegistry({ default: createOrthogonalRouter() }),
+      createRouterRegistry({ default: createOrthogonalRouter() }),
     );
     painted.length = 0;
     view.setToolPreview({
@@ -139,9 +142,9 @@ describe("routes in previews", () => {
   });
 
   it("Connection drag with a Bezier default: the provisional path is a cubic, the committed orthogonal kind a polyline", async () => {
-    const routes = createRouteRegistry();
-    routes.register("ortho", createOrthogonalRouter());
-    const { model, view, painted } = await setup(routes);
+    const routers = createRouterRegistry();
+    routers.register("ortho", createOrthogonalRouter());
+    const { model, view, painted } = await setup(routers);
     const ctx = view.canvases.interaction.getContext("2d");
     if (!ctx) throw new Error("no context");
     const curve = vi.spyOn(ctx, "bezierCurveTo");
@@ -183,7 +186,7 @@ describe("routes in previews", () => {
 
   it("with an orthogonal default the connect preview is a polyline whose free end follows the pointer", async () => {
     const { view } = await setup(
-      createRouteRegistry({ default: createOrthogonalRouter() }),
+      createRouterRegistry({ default: createOrthogonalRouter() }),
     );
     const ctx = view.canvases.interaction.getContext("2d");
     if (!ctx) throw new Error("no context");

@@ -9,7 +9,7 @@
 
 import type { Point } from "../../../core/index.js";
 import { deepFreeze } from "../../platform/deep-freeze.js";
-import { distancePx } from "../tools/thresholds.js";
+import { distancePx } from "../tools/interaction-options.js";
 import type { PointerType } from "../tools/tool-types.js";
 
 export type LongPressState =

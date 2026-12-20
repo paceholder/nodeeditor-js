@@ -8,7 +8,7 @@ import {
 import type { GraphModel } from "../../graph-model.js";
 import type { Point, Rect } from "../geometry/spaces.js";
 import { createOrthogonalRouter } from "../routing/orthogonal-router.js";
-import { createRouteRegistry } from "../routing/route-registry.js";
+import { createRouterRegistry } from "../routing/router-registry.js";
 import { verticesOf } from "../routing/test-kit.js";
 import { createGeometryScene, type GeometryScene } from "./geometry-scene.js";
 import { buildModel, type NodeSpec } from "./scene-fixtures.js";
@@ -33,7 +33,7 @@ function group(model: GraphModel, ids: readonly string[]): GroupId {
   return result.changed.groups[0] as GroupId;
 }
 
-const ortho = () => createRouteRegistry({ default: createOrthogonalRouter() });
+const ortho = () => createRouterRegistry({ default: createOrthogonalRouter() });
 
 function vertices(scene: GeometryScene, id = "w"): Point<W>[] {
   const path = scene.connection(connectionId(id))?.path;
@@ -63,7 +63,7 @@ describe("a wire that leaves a group stays out of its frame", () => {
       [["w", "m", "mB", "o", "oL"]],
     );
     const id = group(model, ["m"]);
-    const scene = createGeometryScene(model, { routes: ortho() });
+    const scene = createGeometryScene(model, { routers: ortho() });
     const frame = frameOf(scene, id);
     const [port, bend, ...rest] = vertices(scene);
     expect(port).toEqual({ x: 0, y: 10 });
@@ -84,7 +84,7 @@ describe("a wire that leaves a group stays out of its frame", () => {
       [["w", "m", "mB", "o", "oL"]],
     );
     const id = group(model, ["m"]);
-    const scene = createGeometryScene(model, { routes: ortho() });
+    const scene = createGeometryScene(model, { routers: ortho() });
     const frame = frameOf(scene, id);
     const v = vertices(scene);
     expect(v).toEqual([
@@ -99,11 +99,11 @@ describe("a wire that leaves a group stays out of its frame", () => {
     const specs = [node("m", 0, 0), node("k", 200, -60)];
     const conns = [["w", "m", "mB", "k", "kL"]] as const;
     const plain = createGeometryScene(buildModel(specs, conns), {
-      routes: ortho(),
+      routers: ortho(),
     });
     const model = buildModel(specs, conns);
     group(model, ["m", "k"]);
-    const grouped = createGeometryScene(model, { routes: ortho() });
+    const grouped = createGeometryScene(model, { routers: ortho() });
     expect(vertices(grouped)).toEqual(vertices(plain));
   });
 
@@ -113,7 +113,7 @@ describe("a wire that leaves a group stays out of its frame", () => {
       [["w", "m", "mB", "o", "oL"]],
     );
     const id = group(model, ["m", "k"]);
-    const scene = createGeometryScene(model, { routes: ortho() });
+    const scene = createGeometryScene(model, { routers: ortho() });
     model.moveNodes([{ node: n("k"), position: { x: 0, y: 100 } }]);
     const frame = frameOf(scene, id);
     expect(frame.y + frame.h).toBe(126);
@@ -125,7 +125,7 @@ describe("a wire that leaves a group stays out of its frame", () => {
       [node("m", 0, 0), node("o", 200, -60)],
       [["w", "m", "mB", "o", "oL"]],
     );
-    const scene = createGeometryScene(model, { routes: ortho() });
+    const scene = createGeometryScene(model, { routers: ortho() });
     const free = vertices(scene);
     const id = group(model, ["m"]);
     const frame = frameOf(scene, id);
@@ -148,7 +148,7 @@ describe("a group's frame holds the wires between its members", () => {
       [["w", "m", "mB", "k", "kL"]],
     );
     const id = group(model, ["m", "k"]);
-    const scene = createGeometryScene(model, { routes: ortho() });
+    const scene = createGeometryScene(model, { routers: ortho() });
     const frame = frameOf(scene, id);
     const v = vertices(scene);
     expect(v.some((p) => p.x < -40)).toBe(true);
@@ -161,7 +161,7 @@ describe("a group's frame holds the wires between its members", () => {
       [["x", "m", "mB", "o", "oL"]],
     );
     const id = group(model, ["m", "k"]);
-    const scene = createGeometryScene(model, { routes: ortho() });
+    const scene = createGeometryScene(model, { routers: ortho() });
     const before = frameOf(scene, id);
     model.connect(
       { node: n("m"), port: portId("mB") },

@@ -6,7 +6,7 @@
  * dispose. Tools never see a DOM type.
  */
 import { viewportToWorld } from "../../../core/index.js";
-import { distancePx, dragThreshold } from "../tools/thresholds.js";
+import { distancePx, dragThreshold } from "../tools/interaction-options.js";
 import {
   type CancelReason,
   type CursorKind,

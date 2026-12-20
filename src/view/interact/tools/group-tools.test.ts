@@ -7,7 +7,7 @@ import {
   type ToolHarness,
 } from "../../test-support/tool-harness.js";
 import { groupKey, nodeKey } from "../selection/selection-model.js";
-import type { ToolOptionsInput } from "./thresholds.js";
+import type { InteractionOptionsInput } from "./interaction-options.js";
 
 const N = (id: string): NodeId => nodeId(id);
 
@@ -28,7 +28,7 @@ const members = (h: ToolHarness, id: GroupId) =>
  * the title strip a band from y -26 to -6 on its top edge, the lock icon around (140, -16)
  * and the pin around (120, -16).
  */
-function setup(options: ToolOptionsInput = {}, locked = false) {
+function setup(options: InteractionOptionsInput = {}, locked = false) {
   const h = createToolHarness({
     nodes: [
       cornerNode("a", 0, 0),

@@ -32,7 +32,7 @@ describe("interaction layer", () => {
   it("drag preview repaints only interaction layer", async () => {
     const { view, counts } = setup();
     let x = 10;
-    view.interaction.add({
+    view.interactionPainters.add({
       paint(ctx) {
         counts.interaction++;
         ctx.fillStyle = "#ff00ff";
@@ -44,8 +44,8 @@ describe("interaction layer", () => {
 
     for (let i = 0; i < 3; i++) {
       x += 30;
-      view.interaction.invalidate();
-      view.interaction.invalidate(); // coalesced within the frame
+      view.invalidate("interaction");
+      view.invalidate("interaction"); // coalesced within the frame
       await frames(2);
     }
     expect(counts.interaction).toBe(3);
@@ -60,7 +60,7 @@ describe("interaction layer", () => {
 
   it("idle interaction layer requests no frames", async () => {
     const { view, counts } = setup();
-    view.interaction.add({ paint: () => void counts.interaction++ });
+    view.interactionPainters.add({ paint: () => void counts.interaction++ });
     await frames();
     const seen = counts.interaction;
     await frames(5);
@@ -70,13 +70,16 @@ describe("interaction layer", () => {
   it("painters run in order, lowest first, and removal repaints", async () => {
     const { view } = setup();
     const log: string[] = [];
-    const offLate = view.interaction.add({
+    const offLate = view.interactionPainters.add({
       order: 10,
       paint: () => void log.push("late"),
     });
-    view.interaction.add({ paint: () => void log.push("first") });
-    view.interaction.add({ paint: () => void log.push("second") });
-    view.interaction.add({ order: -5, paint: () => void log.push("early") });
+    view.interactionPainters.add({ paint: () => void log.push("first") });
+    view.interactionPainters.add({ paint: () => void log.push("second") });
+    view.interactionPainters.add({
+      order: -5,
+      paint: () => void log.push("early"),
+    });
     await frames();
     expect(log).toEqual(["early", "first", "second", "late"]);
     log.length = 0;

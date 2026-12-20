@@ -13,7 +13,7 @@ import type {
   Point,
 } from "../../../core/index.js";
 import type { ViewModel } from "../../platform/model-binding.js";
-import type { InteractionLayer } from "../../render/paint/interaction-layer.js";
+import type { InteractionPainters } from "../../render/paint/interaction-painters.js";
 import {
   hitsResizeHandle,
   resizeHandleOf,
@@ -34,7 +34,7 @@ export interface ResizeHandlesDeps {
   readonly can: (action: CapabilityAction, id: NodeId) => Availability;
   readonly zoom: () => number;
   readonly preview: () => ToolPreview | null;
-  readonly interaction: Pick<InteractionLayer, "add" | "invalidate">;
+  readonly interactionPainters: Pick<InteractionPainters, "add" | "invalidate">;
 }
 
 export interface ResizeHandles {
@@ -53,13 +53,13 @@ export function createResizeHandles(deps: ResizeHandlesDeps): ResizeHandles {
     preview: deps.preview,
   };
   const offs = [
-    deps.interaction.add(createResizeHandlePainter(source)),
-    deps.selection.on(() => deps.interaction.invalidate()),
+    deps.interactionPainters.add(createResizeHandlePainter(source)),
+    deps.selection.on(() => deps.interactionPainters.invalidate()),
     // The handle's node, its size or its capability may have changed.
     deps.model.on("change", () => {
-      if (source.target()) deps.interaction.invalidate();
+      if (source.target()) deps.interactionPainters.invalidate();
     }),
-    deps.model.on("reset", () => deps.interaction.invalidate()),
+    deps.model.on("reset", () => deps.interactionPainters.invalidate()),
   ];
   return {
     visible: () => resizeHandleEntry(source) !== undefined,

@@ -108,11 +108,11 @@ export type { AutoPanOptions } from "./interact/tools/auto-pan.js";
 export { defaultToolSlots } from "./interact/tools/default-tools.js";
 export type {
   GroupOptions,
+  InteractionOptions,
+  InteractionOptionsInput,
   ReconnectOptions,
-  ToolOptions,
-  ToolOptionsInput,
-} from "./interact/tools/thresholds.js";
-export { DEFAULT_TOOL_OPTIONS } from "./interact/tools/thresholds.js";
+} from "./interact/tools/interaction-options.js";
+export { DEFAULT_INTERACTION_OPTIONS } from "./interact/tools/interaction-options.js";
 export type { ToolSlot } from "./interact/tools/tool-router.js";
 // Writing a tool (the contract, the slot factory, the built-in tools) is in view/advanced.
 export type {
@@ -167,12 +167,12 @@ export type {
   NodeDecorationInput,
 } from "./render/decorations/decoration-types.js";
 export type { GestureBitmapOptions } from "./render/paint/gesture-bitmap.js";
-export type { InteractionPainter } from "./render/paint/interaction-layer.js";
+export type { InteractionPainter } from "./render/paint/interaction-painters.js";
 export type {
   DetailLevel,
   DetailPolicy,
 } from "./render/paint/level-of-detail.js";
-export type { ViewState } from "./render/paint/scene-layer.js";
+export type { ItemState } from "./render/paint/scene-layer.js";
 export type { CardPainterOptions } from "./render/presets/card-painter.js";
 export { createCardPainter } from "./render/presets/card-painter.js";
 export type { ConnectionPainterOptions } from "./render/presets/connection-painter.js";

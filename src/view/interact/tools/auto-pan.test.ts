@@ -6,7 +6,7 @@ import {
   startArm,
   updateArm,
 } from "./auto-pan.js";
-import { DEFAULT_TOOL_OPTIONS } from "./thresholds.js";
+import { DEFAULT_INTERACTION_OPTIONS } from "./interaction-options.js";
 
 const SIZE = { width: 800, height: 600 };
 const v = (x: number, y: number) =>
@@ -14,7 +14,7 @@ const v = (x: number, y: number) =>
 
 describe("auto-pan velocity", () => {
   it("is on by default with a 32 px band and 600 px/s", () => {
-    expect(DEFAULT_TOOL_OPTIONS.autoPan).toEqual({
+    expect(DEFAULT_INTERACTION_OPTIONS.autoPan).toEqual({
       edgePx: 32,
       maxSpeedPxPerSecond: 600,
     });

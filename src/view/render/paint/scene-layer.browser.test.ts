@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   createGeometryScene,
   createGraphModel,
-  type SceneLayer,
+  type SceneItemKind,
 } from "../../../core/index.js";
 import {
   buildModel,
@@ -91,12 +91,9 @@ describe("scene layer", () => {
       twoPortNode("m", 100, 0, { w: 40, h: 30 }),
       twoPortNode("b", 200, 0),
     ];
-    const run = async (layerOrder: readonly SceneLayer[] | undefined) => {
+    const run = async (zOrder: readonly SceneItemKind[] | undefined) => {
       const model = buildModel(nodes, [["c1", "a", "aR", "b", "bL"]]);
-      const scene = createGeometryScene(
-        model,
-        layerOrder ? { layerOrder } : {},
-      );
+      const scene = createGeometryScene(model, zOrder ? { zOrder } : {});
       cleanup(() => scene.dispose());
       const log: string[] = [];
       const painters = createPainterRegistries();
@@ -107,7 +104,7 @@ describe("scene layer", () => {
       const view = mountView(makeHost(400, 200), {
         model,
         painters,
-        ...(layerOrder ? { zOrder: layerOrder } : {}),
+        ...(zOrder ? { zOrder } : {}),
         initialViewport: { zoom: 1, panX: 100, panY: 100 },
       });
       cleanup(() => view.dispose());
@@ -134,7 +131,7 @@ describe("scene layer", () => {
       painters,
     });
     cleanup(() => view.dispose());
-    view.interaction.add({ paint: () => void counts.interaction++ });
+    view.interactionPainters.add({ paint: () => void counts.interaction++ });
     await frames();
     counts.background = counts.scene = counts.interaction = 0;
     const revision = model.revision();

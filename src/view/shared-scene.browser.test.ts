@@ -95,7 +95,7 @@ describe("two views on one geometry scene", () => {
     const host = makeHost(100, 100);
     expect(() =>
       mountView(host, { model, shareSceneWith: first, zOrder: ["node"] }),
-    ).toThrow(/takes its geometry, routes and zOrder/);
+    ).toThrow(/takes its geometry, routers and zOrder/);
     expect(() =>
       mountView(host, {
         model: buildModel([]),

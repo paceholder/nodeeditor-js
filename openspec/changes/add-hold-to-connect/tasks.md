@@ -11,7 +11,7 @@
 
 ## 3. Option and evaluation (view/interact)
 
-- [ ] 3.1 Add `holdToConnect: HoldToConnectOptions | false` (default `false`) to `ToolOptions` and `resolveToolOptions` (D1); verify `thresholds.test.ts` named for the opt-in and suppressible docking rule: `false` is the default, a partial object keeps the other defaults, and with `portSnapping` off the evaluation is never called
+- [ ] 3.1 Add `holdToConnect: HoldToConnectOptions | false` (default `false`) to `InteractionOptions` and `resolveInteractionOptions` (D1); verify `thresholds.test.ts` named for the opt-in and suppressible docking rule: `false` is the default, a partial object keeps the other defaults, and with `portSnapping` off the evaluation is never called
 - [ ] 3.2 Evaluate the pairs of `snaps` through the connect planner, at most eight, cached by signature (D2); verify `pair-evaluation.test.ts` named for the connecting several pairs rule and the docking candidate preview rule: accepted, pending and refused map to the target states, a pair the policy excludes as occupied is refused, results are identical for shuffled input, and one refused pair is reported with its reason next to an accepted one
 
 ## 4. The move tool and the hold

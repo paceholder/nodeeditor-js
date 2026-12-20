@@ -1,6 +1,6 @@
 /**
  * Freeze a constant and every plain object and array inside it, so an exported default
- * (theme, tool options, keymap) cannot be changed by one app for every view. Functions
+ * (theme, interaction options, keymap) cannot be changed by one app for every view. Functions
  * and class instances are left as they are.
  */
 export function deepFreeze<T>(value: T): T {

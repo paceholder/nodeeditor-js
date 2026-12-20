@@ -318,7 +318,7 @@ describe("group title is shown and editable in the browser", () => {
 
   it("with the built-in editor off, the double-click raises an event with the title strip's rectangle and opens no field", async () => {
     const { model, view, m } = setup({
-      input: { toolOptions: { groups: { titleEditor: false } } },
+      interaction: { groups: { titleEditor: false } },
     });
     const id = group(model, ["a", "b"]);
     await frames();

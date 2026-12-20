@@ -23,7 +23,7 @@ import {
   type GraphReader,
   type NodeEntry,
   type Rect,
-  type SceneLayer,
+  type SceneItemKind,
   transformRect,
 } from "../../../core/index.js";
 import { deepFreeze } from "../../platform/deep-freeze.js";
@@ -69,7 +69,7 @@ import { drawRouteGrips } from "./route-grips.js";
 const UNCHECKED_ROUTE = { status: "complete", clearOf: "nothing" } as const;
 
 /** View-local state the tools will own; this change only reads it. */
-export interface ViewState {
+export interface ItemState {
   isSelected(id: string): boolean;
   isHovered(id: string): boolean;
   /**
@@ -101,7 +101,7 @@ export interface ViewState {
   placeholders?(): readonly CreationPlaceholder[];
 }
 
-export const EMPTY_VIEW_STATE: ViewState = deepFreeze({
+export const EMPTY_ITEM_STATE: ItemState = deepFreeze({
   isSelected: () => false,
   isHovered: () => false,
 });
@@ -110,9 +110,9 @@ export interface SceneLayerDeps {
   readonly reader: GraphReader;
   readonly scene: GeometryScene;
   readonly painters: PainterRegistries;
-  /** Must match the `layerOrder` the scene was created with. */
-  readonly zOrder: readonly SceneLayer[];
-  readonly state: ViewState;
+  /** Must match the `zOrder` the scene was created with. */
+  readonly zOrder: readonly SceneItemKind[];
+  readonly state: ItemState;
   readonly assets: AssetService;
   /** Selected connections of a kind with an editor get grips; omitted: none. */
   readonly routeEditors?: Pick<RouteEditorRegistry, "get">;
@@ -156,7 +156,7 @@ export interface ScenePaintStats {
   readonly groups: number;
 }
 
-export const DEFAULT_Z_ORDER: readonly SceneLayer[] = deepFreeze([
+export const DEFAULT_Z_ORDER: readonly SceneItemKind[] = deepFreeze([
   "connection",
   "node",
   "port",

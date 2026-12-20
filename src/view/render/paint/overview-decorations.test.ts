@@ -16,7 +16,7 @@ import { createPainterRegistries } from "../registries/painters.js";
 import { DEFAULT_THEME } from "../theme/tokens.js";
 import {
   DEFAULT_Z_ORDER,
-  EMPTY_VIEW_STATE,
+  EMPTY_ITEM_STATE,
   paintScene,
 } from "./scene-layer.js";
 
@@ -46,7 +46,7 @@ function paintOverview(nodes: number, errorNodes: readonly string[]) {
       scene,
       painters: createPainterRegistries(),
       zOrder: DEFAULT_Z_ORDER,
-      state: EMPTY_VIEW_STATE,
+      state: EMPTY_ITEM_STATE,
       assets: createAssetService(),
       decorations: createDecorationCache({
         reader: model.reader,

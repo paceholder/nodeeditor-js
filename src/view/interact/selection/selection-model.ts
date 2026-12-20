@@ -4,7 +4,7 @@
  * An ordered list of entity keys (`n:<id>` / `c:<id>` / `g:<id>`) plus a primary key. Insertion
  * order is the documented tie-break. Each view owns its own model; nothing here touches
  * the graph, and entities that disappear from the model are dropped when its events
- * arrive. The model also satisfies the scene painter's `ViewState` for selection.
+ * arrive. The model also satisfies the scene painter's `ItemState` for selection.
  */
 import type {
   ConnectionId,

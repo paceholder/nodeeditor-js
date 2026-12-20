@@ -47,7 +47,7 @@ describe("incremental index updates in F-LARGE", () => {
       const { index, writes } = countingIndex();
       const scene = createGeometryScene(model, {
         registry: createFixtureGeometry(),
-        routes: createFixtureRoutes(routes),
+        routers: createFixtureRoutes(routes),
         index,
       });
       // One entry per node and one per connection piece (`c:<id>#<i>`).

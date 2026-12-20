@@ -31,7 +31,7 @@ export function createDistancePreview(
       return [{ id: node.id, type, x, y, w, h }];
     });
 
-  const remove = view.interaction.add({
+  const remove = view.interactionPainters.add({
     paint(ctx, frame) {
       if (!shown) return;
       ctx.save();
@@ -66,11 +66,11 @@ export function createDistancePreview(
   return {
     show(which: keyof Distances) {
       shown = which;
-      view.interaction.invalidate();
+      view.invalidate("interaction");
       clearTimeout(timer);
       timer = setTimeout(() => {
         shown = undefined;
-        view.interaction.invalidate();
+        view.invalidate("interaction");
       }, HOLD_MS);
     },
     dispose() {

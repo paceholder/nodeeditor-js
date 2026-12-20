@@ -3,7 +3,7 @@ import {
   type ConnectionEntry,
   type ConnectionId,
   createOrthogonalRouter,
-  createRouteRegistry,
+  createRouterRegistry,
   type Point,
   polylineVertices,
   type RouteConstraint,
@@ -35,11 +35,11 @@ const world = (x: number, y: number): Point<"world"> => ({ x, y });
 
 /** An orthogonal wire with the given nodes (corner coordinates) and pins. */
 function wire(to: [number, number], route: readonly RouteConstraint[] = []) {
-  const routes = createRouteRegistry({ default: createOrthogonalRouter() });
+  const routers = createRouterRegistry({ default: createOrthogonalRouter() });
   const h = createToolHarness({
     nodes: [cornerNode("a", 0, 0), cornerNode("b", to[0], to[1])],
     connections: [["c1", "a", "aR", "b", "bL"]],
-    routes,
+    routers,
   });
   const id = h.model.reader.connections()[0]?.id as ConnectionId;
   const entryOf = (): ConnectionEntry =>
@@ -53,7 +53,7 @@ function wire(to: [number, number], route: readonly RouteConstraint[] = []) {
       rerouteEntry(entry, pins, {
         reader: h.model.reader,
         scene: h.scene,
-        routes,
+        routers,
       }),
   };
   return { h, id, entry: entryOf(), context };

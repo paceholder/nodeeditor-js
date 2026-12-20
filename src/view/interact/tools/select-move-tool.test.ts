@@ -138,7 +138,7 @@ describe("select/move tool: move", () => {
   it("in off mode a drag follows the pointer exactly even with a grid step (snapping mode)", () => {
     const h = createToolHarness({
       nodes: [cornerNode("a", 0, 0)],
-      options: { gridStep: 10, snapMode: "off" },
+      options: { gridStep: 10, snapMode: "free" },
     });
     h.down({ x: 20, y: 10 });
     h.move({ x: 63, y: 10 });
@@ -424,7 +424,7 @@ describe("select/move tool: alignment and port snapping", () => {
   });
 
   it("port snapping alone, with the mode off, puts a moved port on another node's port", () => {
-    const h = levelled({ snapMode: "off", portSnapping: {} });
+    const h = levelled({ snapMode: "free", portSnapping: {} });
     h.down({ x: 20, y: 10 });
     // aR is at (40, 10); dragging by (-37, 101) puts it 4 units from bL at (3, 110).
     h.move({ x: -17, y: 111 });

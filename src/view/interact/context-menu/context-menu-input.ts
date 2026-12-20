@@ -18,7 +18,7 @@ import {
 } from "../input/input-scope.js";
 import { modifiersOf, pointerTypeOf } from "../input/pointer-input.js";
 import type { SelectionModel } from "../selection/selection-model.js";
-import { distancePx, dragThreshold } from "../tools/thresholds.js";
+import { distancePx, dragThreshold } from "../tools/interaction-options.js";
 import {
   type CancelReason,
   type Modifiers,

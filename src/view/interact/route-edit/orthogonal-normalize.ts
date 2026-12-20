@@ -2,7 +2,7 @@
  * Redundant pin removal (D12). A pin is redundant when routing without it gives
  * the same vertices. Pins the router could not realize (-1) are tried first, then the
  * rest in walk order, each against the list reduced so far. The router is the caller's
- * `reroute`, so this file knows nothing of route registries.
+ * `reroute`, so this file knows nothing of router registries.
  */
 import {
   type ConnectionEntry,

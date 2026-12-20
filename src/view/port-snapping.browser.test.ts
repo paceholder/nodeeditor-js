@@ -3,13 +3,13 @@ import { describe, expect, it } from "vitest";
 import { createGraphModel, type NodeRecord } from "../core/index.js";
 import { cleanupScope, frames, makeHost, pixelAt } from "./browser-support.js";
 import { mouse } from "./interact/input/input-test-support.js";
-import type { ToolOptionsInput } from "./interact/tools/thresholds.js";
+import type { InteractionOptionsInput } from "./interact/tools/interaction-options.js";
 import { mountView } from "./mount-view.js";
 
 const cleanup = cleanupScope();
 
 /** Two 80 by 50 nodes with a port on each side: "Left" at (200, 150), "Right" at (400, 150). */
-async function setup(options: ToolOptionsInput) {
+async function setup(options: InteractionOptionsInput) {
   const model = createGraphModel();
   model.registry.register({
     type: "box",
@@ -29,7 +29,10 @@ async function setup(options: ToolOptionsInput) {
   };
   const view = mountView(makeHost(800, 400), {
     model,
-    input: { platform: "other", toolOptions: options },
+    input: {
+      platform: "other",
+    },
+    interaction: options,
   });
   cleanup(() => view.dispose());
   await frames(3);
@@ -95,7 +98,7 @@ describe("alignment guides", () => {
 describe("port snapping", () => {
   it("a moved port snaps onto another node's port with a ring, and a release moves the node and connects nothing", async () => {
     const { model, view, pos, pointer } = await setup({
-      snapMode: "off",
+      snapMode: "free",
       portSnapping: {},
     });
     // Left's right port (240, 150) dragged to 6 units from Right's left port (360, 150).

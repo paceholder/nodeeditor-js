@@ -143,16 +143,14 @@ describe("mount component", () => {
     const m = model();
     const seen = { view: null as ViewHandle | null };
     const r = await renderReact(
-      tree({ model: m, input: { toolOptions: { gridStep: 10 } } }, seen),
+      tree({ model: m, interaction: { gridStep: 10 } }, seen),
     );
     rendered.push(r);
     await frames();
     const first = seen.view;
-    await r.rerender(
-      tree({ model: m, input: { toolOptions: { gridStep: 20 } } }, seen),
-    );
+    await r.rerender(tree({ model: m, interaction: { gridStep: 20 } }, seen));
     await frames();
     expect(seen.view).toBe(first);
-    expect(first?.toolOptions().gridStep).toBe(20);
+    expect(first?.interactionOptions().gridStep).toBe(20);
   });
 });

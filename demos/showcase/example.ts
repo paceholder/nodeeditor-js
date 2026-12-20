@@ -264,7 +264,7 @@ export function mount(root: HTMLElement): () => void {
     assets: { resolve: resolvePicture },
     theme,
     initialFit: true,
-    input: { toolOptions: { reconnect: {} } },
+    interaction: { reconnect: {} },
   });
   const controls = attachNodeControls(model, view, { visible: true });
 

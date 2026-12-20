@@ -16,7 +16,7 @@ import {
   mergeTheme,
   type ThemeTokens,
 } from "../../theme/tokens.js";
-import { EMPTY_VIEW_STATE } from "../scene-layer.js";
+import { EMPTY_ITEM_STATE } from "../scene-layer.js";
 import { createWireGrabPainter, type WireGrabCue } from "./wire-grab.js";
 
 const path: PathGeometry = createBezierRouter().route({
@@ -116,7 +116,7 @@ function paint(
     cue: () => cue,
     preview: () => null,
     reader: () => reader,
-  }).paint(ctx, frame, EMPTY_VIEW_STATE);
+  }).paint(ctx, frame, EMPTY_ITEM_STATE);
   return seen;
 }
 

@@ -210,7 +210,7 @@ export function mount(root: HTMLElement): () => void {
     theme,
     initialFit: true,
     // Drag a wire near one of its ends to move that end to another port.
-    input: { toolOptions: { reconnect: {} } },
+    interaction: { reconnect: {} },
   });
   view.setConnectionChooser(choicePicker(view));
 

@@ -26,7 +26,7 @@ export interface WorkloadConfig {
   readonly zoomRange: readonly [number, number];
 }
 
-const WHEEL_SENSITIVITY = 0.0015; // the default tool option
+const WHEEL_SENSITIVITY = 0.0015; // the default interaction option
 const PAN_SPEED_PX_S = 700;
 const PAN_STROKE_PX = 800;
 const ZOOM_PERIOD_MS = 6000;

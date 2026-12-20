@@ -67,7 +67,7 @@ export interface CommandEnvironment {
    * Why no node may be created at all (read-only mode), or undefined. A delegated
    * creation has no patch for the validators to refuse, so it asks here first.
    */
-  creationRefusal?(): Rejection | undefined;
+  creationRejection?(): Rejection | undefined;
   /** The model-wide creation switch, passed to the creation planners. */
   readonly createDefault?: boolean;
 }
@@ -127,7 +127,7 @@ export function createCommandApi(
         : {}),
     });
     if (planned.kind === "delegated") {
-      const refused = env.creationRefusal?.();
+      const refused = env.creationRejection?.();
       return refused ? { kind: "rejected", rejection: refused } : planned;
     }
     if (planned.kind === "history") {

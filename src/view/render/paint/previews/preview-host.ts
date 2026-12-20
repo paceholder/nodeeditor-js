@@ -8,9 +8,9 @@
 import type {
   GeometryScene,
   GraphReader,
-  RouteRegistry,
+  RouterRegistry,
 } from "../../../../core/index.js";
-import type { InteractionLayer } from "../interaction-layer.js";
+import type { InteractionPainters } from "../interaction-painters.js";
 import type { SceneLayerDeps } from "../scene-layer.js";
 import { paintConnectPreview } from "./connect-preview-painter.js";
 import { paintGestureDecorations } from "./gesture-decorations.js";
@@ -47,7 +47,7 @@ export function createIdSet(): IdSet {
 }
 
 export interface PreviewHostEnv {
-  readonly interaction: Pick<InteractionLayer, "add" | "invalidate">;
+  readonly interactionPainters: Pick<InteractionPainters, "add" | "invalidate">;
   readonly hidden: IdSet;
   /** Selected nodes the current drag cannot move; the scene layer draws their padlock. */
   readonly blocked: IdSet;
@@ -57,7 +57,7 @@ export interface PreviewHostEnv {
     | (Omit<SceneLayerDeps, "reader" | "scene"> & {
         reader: GraphReader;
         scene: GeometryScene;
-        routes: RouteRegistry;
+        routers: RouterRegistry;
       })
     | undefined;
 }
@@ -98,7 +98,7 @@ function blockedBy(preview: ToolPreview | null): Set<string> {
 
 export function createPreviewHost(env: PreviewHostEnv): PreviewHost {
   let current: ToolPreview | null = null;
-  const remove = env.interaction.add({
+  const remove = env.interactionPainters.add({
     // Below presence (100): remote cursors stay readable over a local gesture.
     order: 10,
     paint(ctx, frame) {
@@ -117,14 +117,14 @@ export function createPreviewHost(env: PreviewHostEnv): PreviewHost {
               ? paintConnectPreview(
                   ctx,
                   bound,
-                  bound.routes.defaultRouter,
+                  bound.routers.defaultRouter,
                   frame,
                   current,
                 )
               : paintReconnectPreview(
                   ctx,
                   bound,
-                  bound.routes.defaultRouter,
+                  bound.routers.defaultRouter,
                   frame,
                   current,
                 );
@@ -154,7 +154,7 @@ export function createPreviewHost(env: PreviewHostEnv): PreviewHost {
       const hiddenChanged = env.hidden.set(ids);
       const blockedChanged = env.blocked.set(blockedBy(preview));
       if (hiddenChanged || blockedChanged) env.invalidateScene();
-      env.interaction.invalidate();
+      env.interactionPainters.invalidate();
     },
     current: () => current,
     dispose() {

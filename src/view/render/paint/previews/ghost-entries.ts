@@ -18,14 +18,14 @@ import {
   type Rect,
   type RouteConstraint,
   type RouteEnd,
-  type RouteRegistry,
+  type RouterRegistry,
   translateConstraints,
 } from "../../../../core/index.js";
 
 export interface GhostSource {
   readonly reader: GraphReader;
   readonly scene: Pick<GeometryScene, "node" | "connection" | "group">;
-  readonly routes: Pick<RouteRegistry, "get">;
+  readonly routers: Pick<RouterRegistry, "get">;
 }
 
 /** Groups as a preview shows them: who belongs where, and the frames drawn. */
@@ -108,7 +108,7 @@ function ghostConnection(
   const first = end(firstEnd.node, firstEnd.port, secondEnd.node);
   const second = end(secondEnd.node, secondEnd.port, firstEnd.node);
   if (!first || !second) return undefined;
-  const { path, outcome, realized } = source.routes
+  const { path, outcome, realized } = source.routers
     .get(e.record.kind)
     .route({ first, second, constraints: pins });
   const { realized: _stale, ...rest } = e;

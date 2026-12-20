@@ -70,7 +70,7 @@ describe("resize tool snapping mode", () => {
   });
 
   it("in off mode the size follows the pointer exactly even with a grid step", () => {
-    expect(resizeWith({ gridStep: 10, snapMode: "off" })).toEqual({
+    expect(resizeWith({ gridStep: 10, snapMode: "free" })).toEqual({
       width: 53,
       height: 27,
     });

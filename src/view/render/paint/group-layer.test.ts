@@ -26,15 +26,15 @@ import { DEFAULT_THEME, mergeTheme } from "../theme/tokens.js";
 import { paintGroupFrames } from "./group-layer.js";
 import {
   DEFAULT_Z_ORDER,
-  EMPTY_VIEW_STATE,
+  EMPTY_ITEM_STATE,
+  type ItemState,
   paintScene,
-  type ViewState,
 } from "./scene-layer.js";
 
 const a = nodeId("a");
 const b = nodeId("b");
 
-function setup(state: ViewState = EMPTY_VIEW_STATE) {
+function setup(state: ItemState = EMPTY_ITEM_STATE) {
   const model = buildModel([
     twoPortNode("a", 0, 0),
     twoPortNode("b", 100, 40),
@@ -133,7 +133,7 @@ describe("group frame painter", () => {
   });
 
   it("passes the frame, title strip, a lock box of constant screen size, and the states", () => {
-    const selected = { ...EMPTY_VIEW_STATE, isSelected: () => true };
+    const selected = { ...EMPTY_ITEM_STATE, isSelected: () => true };
     const { painters, deps, scene, group } = setup(selected);
     const id = group([a, b]);
     const { painter, inputs } = recorder();
@@ -204,14 +204,14 @@ describe("group frame painter", () => {
     expect(fake.calls.filter((c) => c === "restore").length).toBe(saves);
   });
 
-  it("skips a frame the view state hides (a drag preview draws it instead)", () => {
+  it("skips a frame the item state hides (a drag preview draws it instead)", () => {
     const { painters, deps, group } = setup();
     const id = group([a, b]);
     const { painter, inputs } = recorder();
     painters.group.set(painter);
     paintScene(
       fakeContext().ctx,
-      { ...deps, state: { ...EMPTY_VIEW_STATE, isHidden: (x) => x === id } },
+      { ...deps, state: { ...EMPTY_ITEM_STATE, isHidden: (x) => x === id } },
       testFrame(),
     );
     expect(inputs).toEqual([]);

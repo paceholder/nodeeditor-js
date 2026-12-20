@@ -1,11 +1,11 @@
-/** Which snapping applies: one mode at a time, chosen by the tool option `snapMode`. */
+/** Which snapping applies: one mode at a time, chosen by the interaction option `snapMode`. */
 
 /**
- * `off`: pointer gestures never snap. `grid`: they snap to `gridStep` when one is set.
+ * `free`: pointer gestures follow the pointer. `grid`: they snap to `gridStep` when one is set.
  * `alignment`: a moved node levels its ports with other nodes' ports and never snaps to the
  * grid. The separate `portSnapping` option works with any mode.
  */
-export type SnapMode = "off" | "grid" | "alignment";
+export type SnapMode = "free" | "grid" | "alignment";
 
 /** Port snapping: a moved port is pulled onto a port of another node that comes this close. */
 export interface PortSnappingOptions {
@@ -24,7 +24,7 @@ export const DEFAULT_PORT_SNAPPING: PortSnappingOptions = Object.freeze({
   minAngle: 45,
 });
 
-/** The slice of the tool options the snapping decision reads. */
+/** The slice of the interaction options the snapping decision reads. */
 export interface SnapOptions {
   readonly snapMode: SnapMode;
   readonly gridStep: number | undefined;

@@ -7,7 +7,7 @@ import {
   createGeometryRegistry,
   createGraphModel,
   createOrthogonalRouter,
-  createRouteRegistry,
+  createRouterRegistry,
   type Endpoint,
   type NodeId,
   type PortSpec,
@@ -175,12 +175,12 @@ export function mount(root: HTMLElement): () => void {
     painters.nodes.register(type, createCardPainter());
   }
   const glyph = createPortGlyphPainter();
-  const routes = createRouteRegistry();
+  const routers = createRouterRegistry();
   const router = createOrthogonalRouter({ cornerRadius: 8 });
   for (const kind of KINDS) {
     painters.portGlyphs.replace(kind, glyph);
     painters.connections.replace(kind, createConnectionPainter({}));
-    routes.register(kind, router);
+    routers.register(kind, router);
   }
 
   // Each kind colours its ports and its wires: one port type and one connection kind each.
@@ -210,7 +210,7 @@ export function mount(root: HTMLElement): () => void {
     decorations: { ...defaultDecorations, connection: arrowsAtHeads },
     geometry,
     painters,
-    routes,
+    routers,
     theme,
     initialFit: true,
   });

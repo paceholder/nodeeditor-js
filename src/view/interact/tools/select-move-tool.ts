@@ -27,6 +27,7 @@ import {
 } from "../selection/selection-model.js";
 import { type SnapMemory, snapMove } from "../snapping/snap-move.js";
 import { type GroupDrop, groupDrop } from "./group-drop.js";
+import { distancePx, dragThreshold } from "./interaction-options.js";
 import { type MoveOrigin, partitionMovable } from "./move-offset.js";
 import {
   keyOf,
@@ -35,7 +36,6 @@ import {
   type Target,
   targetOf,
 } from "./select-move-target.js";
-import { distancePx, dragThreshold } from "./thresholds.js";
 import type {
   PointerDownInput,
   PointerMoveInput,

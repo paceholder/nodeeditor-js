@@ -42,7 +42,10 @@ async function setup(withWire: boolean) {
   });
   const view = mountView(makeHost(600, 300), {
     model,
-    input: { platform: "other", toolOptions: { reconnect: {} } },
+    input: {
+      platform: "other",
+    },
+    interaction: { reconnect: {} },
     // A disc at the head of a directed wire, in a colour nothing else uses.
     decorations: {
       connection: ({ direction }) =>

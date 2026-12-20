@@ -9,8 +9,8 @@
 import { type Point, rectFromPoints } from "../../../core/index.js";
 import { deepFreeze } from "../../platform/deep-freeze.js";
 import type { SelectionChange } from "../selection/selection-model.js";
+import { distancePx, dragThreshold } from "./interaction-options.js";
 import { marqueeKeys } from "./marquee-select.js";
-import { distancePx, dragThreshold } from "./thresholds.js";
 import type {
   Modifiers,
   PointerType,

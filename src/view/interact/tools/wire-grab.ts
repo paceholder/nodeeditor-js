@@ -5,7 +5,7 @@
  */
 import type { Point } from "../../../core/index.js";
 import type { ViewModel } from "../../platform/model-binding.js";
-import type { InteractionLayer } from "../../render/paint/interaction-layer.js";
+import type { InteractionPainters } from "../../render/paint/interaction-painters.js";
 import {
   createWireGrabPainter,
   type WireGrabCue,
@@ -19,7 +19,7 @@ export interface WireGrabDeps {
   /** The tool context now, so options and capability answers are current. */
   readonly context: () => ToolContext;
   readonly preview: () => ToolPreview | null;
-  readonly interaction: Pick<InteractionLayer, "add" | "invalidate">;
+  readonly interactionPainters: Pick<InteractionPainters, "add" | "invalidate">;
 }
 
 export interface WireGrabWiring {
@@ -27,7 +27,7 @@ export interface WireGrabWiring {
   track(world: Point<"world">): void;
   /** The pointer left the view: the cue goes. */
   clear(): void;
-  /** The tool options changed: the cue may appear or go. */
+  /** The interaction options changed: the cue may appear or go. */
   optionsChanged(): void;
   /** Whether a cue is drawn now (it is in world space, so it follows the viewport). */
   visible(): boolean;
@@ -48,10 +48,10 @@ export function createWireGrabWiring(deps: WireGrabDeps): WireGrabWiring {
         cue.at.x === next.at.x &&
         cue.at.y === next.at.y);
     cue = next;
-    if (!same) deps.interaction.invalidate();
+    if (!same) deps.interactionPainters.invalidate();
   };
   const offs = [
-    deps.interaction.add(
+    deps.interactionPainters.add(
       createWireGrabPainter({
         cue: () => cue,
         preview: deps.preview,

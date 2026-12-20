@@ -86,7 +86,7 @@ export function mount(root: HTMLElement): () => void {
     theme,
     initialFit: true,
     // Drag a wire near one of its ends to move that end to another port.
-    input: { toolOptions: { reconnect: {} } },
+    interaction: { reconnect: {} },
   });
 
   // 4. The HTML controls (node-controls.ts). Like the painters' content, the view shows

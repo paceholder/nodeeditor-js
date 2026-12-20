@@ -39,7 +39,7 @@ describe("trackpad pan mode", () => {
   it("two-finger scrolling pans both ways and keeps the zoom", async () => {
     const view = setup({
       initialViewport: { zoom: 1, panX: 0, panY: 0 },
-      input: { toolOptions: { wheel: "pan" } },
+      interaction: { wheel: "pan" },
     });
     await frames();
     const at = clientOf(view, 50, 50);

@@ -1,5 +1,5 @@
 /**
- * Route registry keyed by connection kind.
+ * Router registry keyed by connection kind.
  *
  * Like the painter registries: a kind without a registration uses the default router,
  * Bezier unless the app passes another. Changing a registration notifies subscribers with
@@ -16,7 +16,7 @@ import {
 import { createBezierRouter } from "./basic-routers.js";
 import type { ConnectionRouter } from "./route-types.js";
 
-export interface RouteRegistry {
+export interface RouterRegistry {
   /** The router registered for `kind`, or the default router. */
   get(kind: string): ConnectionRouter;
   /** Used for unregistered kinds and for the connection-drag preview. */
@@ -30,14 +30,14 @@ export interface RouteRegistry {
   onChange(handler: (kind: string) => void): () => void;
 }
 
-export interface RouteRegistryOptions {
+export interface RouterRegistryOptions {
   /** Router for unregistered kinds. Default: Bezier. */
   readonly default?: ConnectionRouter;
 }
 
-export function createRouteRegistry(
-  options: RouteRegistryOptions = {},
-): RouteRegistry {
+export function createRouterRegistry(
+  options: RouterRegistryOptions = {},
+): RouterRegistry {
   const defaultRouter = options.default ?? createBezierRouter();
   const byKind = new Map<string, ConnectionRouter>();
   const handlers = new Set<(kind: string) => void>();

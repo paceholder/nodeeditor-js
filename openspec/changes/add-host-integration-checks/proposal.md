@@ -33,7 +33,7 @@ first, then fixes only what fails, and records known limits.
   thresholds, the way ports already are; no font-size clamping and no effect on
   picking (provisional).
 - Snapping: one library-wide `gridStep` setting, off by default and changeable at run time
-  through the tool options; the Alt "suppress snapping" override on node moves and resizes
+  through the interaction options; the Alt "suppress snapping" override on node moves and resizes
   is removed (the group movement and snapping rule and the resize handle rule are modified; Alt keeps docking suppression and the wire-end
   grip bypass).
 - Demo checks: the `marquee` option's three values (`direction` stays the default, `intersect` selects

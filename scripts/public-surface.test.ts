@@ -54,7 +54,7 @@ type Entry = keyof typeof ENTRIES;
  * default (`GroupFramePainter`, `GroupFramePaintInput`, `createGroupFramePainter`), the
  * group colors of the theme (`GroupStyleTokens`), the options that turn drag membership
  * and the title editor on or off, with the partial form the app passes (`GroupOptions`,
- * `ToolOptionsInput`), the arguments of the group commands (`GroupArgs`,
+ * `InteractionOptionsInput`), the arguments of the group commands (`GroupArgs`,
  * `RenameGroupArgs`) and the event an app's editor answers (`GroupTitleEditEvent`).
  * Advanced rose by one name and one value for the built-in tool that handles the lock
  * icon and title double-click of a group frame (`createGroupFrameTool`), exported with
@@ -62,7 +62,7 @@ type Entry = keyof typeof ENTRIES;
  * Core rose by one name for the model option `capabilityDefaults` (`CapabilityDefaults`):
  * `GraphModelSettings` refers to it, and the app builds the value it passes.
  * Endpoint reconnection added one name to view (`ReconnectOptions`, the partial form of
- * the `reconnect` tool option the app passes to turn it on) and one name and one value
+ * the `reconnect` interaction option the app passes to turn it on) and one name and one value
  * to advanced (`reconnectTool`, the built-in tool, exported with the others).
  * Group pins added one name and one value to core (`groupPinBox`, beside `groupLockBox`, so
  * a custom view can place the icon).
@@ -129,7 +129,8 @@ const MAX_VALUES: Record<Entry, number> = {
   dataflow: 11,
 };
 
-/** Removed as internal: low-level math, record checks, reserved ID kinds, tool internals.
+/** Removed or renamed. `ToolOptions` and its relatives became `InteractionOptions`.
+ * Removed as internal: low-level math, record checks, reserved ID kinds, tool internals.
  * `groupId` and `GroupId` left this list when groups became model entities. `Orientation`
  * was renamed `CardLayout`, since an orientation is a port's angle in degrees. */
 const REMOVED: Record<Entry, string[]> = {
@@ -137,6 +138,7 @@ const REMOVED: Record<Entry, string[]> = {
     "checkDpr",
     "checkConnectionEndpoints",
     "checkPortOwnership",
+    "createRouteRegistry",
     "defaultLimit",
     "deviceToViewport",
     "ID_KINDS",
@@ -157,10 +159,19 @@ const REMOVED: Record<Entry, string[]> = {
     "Orientation",
     "placeholderGeometry",
     "RecordLookup",
+    "RouteRegistry",
+    "RouteRegistryOptions",
+    "SceneLayer",
     "valueId",
     "ValueId",
   ],
-  view: ["DEFAULT_AUTO_PAN"],
+  view: [
+    "DEFAULT_AUTO_PAN",
+    "DEFAULT_TOOL_OPTIONS",
+    "ToolOptions",
+    "ToolOptionsInput",
+    "ViewState",
+  ],
   advanced: [
     "applySelectionChange",
     "armedVelocity",
@@ -172,6 +183,8 @@ const REMOVED: Record<Entry, string[]> = {
     "ClipboardEvents",
     "ClipboardEventsDeps",
     "copiedPlacement",
+    "createInteractionLayer",
+    "InteractionLayer",
     "createHiddenIds",
     "createPreviewHost",
     "DEFAULT_PASTE_STEP",
@@ -204,6 +217,7 @@ const REMOVED: Record<Entry, string[]> = {
     "ResizeStep",
     "resizeStep",
     "resizeTargetOf",
+    "resolveToolOptions",
     "sizeLimitsOf",
     "SizeLimitsLookup",
     "startArm",

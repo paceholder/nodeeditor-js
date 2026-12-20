@@ -369,7 +369,7 @@ flag, and `placeholders()` (section 7) to interaction painters. No built-in pain
 either, so the look is yours ([the view guide](view.md)). An accepted edit and a new
 placeholder change nothing in the displayed state and publish no model event, so the view
 does not repaint for them by itself: a painter that shows the flag needs
-`view.invalidate("scene")` (or `view.interaction.invalidate()` for placeholders) when your
+`view.invalidate("scene")` (or `view.invalidate("interaction")` for placeholders) when your
 app code hands over or answers an edit, for example at the start and end of `onSubmit`.
 
 ### How every answer settles

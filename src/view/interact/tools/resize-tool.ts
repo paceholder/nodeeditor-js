@@ -24,8 +24,8 @@ import {
 } from "../../render/paint/previews/resize-handle.js";
 import type { ReadonlySelection } from "../selection/selection-model.js";
 import { activeGridStep } from "../snapping/snap-mode.js";
+import { distancePx, dragThreshold } from "./interaction-options.js";
 import { fixedFor, type ResizeStart, resizeStep } from "./resize-math.js";
-import { distancePx, dragThreshold } from "./thresholds.js";
 import type {
   PointerInput,
   PointerMoveInput,

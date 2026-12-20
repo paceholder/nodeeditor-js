@@ -83,7 +83,7 @@ export async function mountFixture(
   const model = createFixtureModel(snapshot);
   const view = mountFixtureView(host, model, {
     initialViewport: centred(spec, zoom),
-    routes: createFixtureRoutes(routes),
+    routers: createFixtureRoutes(routes),
   });
   while (view.renderStats().framesPainted === 0) await settle(0);
   const mountMs = performance.now() - started;

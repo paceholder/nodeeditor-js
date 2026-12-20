@@ -22,8 +22,8 @@ import {
   type Endpoint,
   type GeometryRegistry,
   type GeometryScene,
-  type RouteRegistry,
-  type SceneLayer,
+  type RouterRegistry,
+  type SceneItemKind,
   type SceneSource,
 } from "../../core/index.js";
 import type { LayerName } from "./frame-scheduler.js";
@@ -60,8 +60,8 @@ export interface ModelBinding {
 export interface SceneShare {
   readonly model: ViewModel;
   readonly geometry: GeometryRegistry;
-  readonly routes: RouteRegistry;
-  readonly zOrder: readonly SceneLayer[];
+  readonly routers: RouterRegistry;
+  readonly zOrder: readonly SceneItemKind[];
   /** Whether some view still uses the scene; once none does it is gone. */
   readonly alive: boolean;
   /** Another use of the scene, to be released with the returned function; undefined once it is gone. */
@@ -70,12 +70,12 @@ export interface SceneShare {
 
 export interface BindOptions {
   readonly geometry: GeometryRegistry;
-  readonly routes: RouteRegistry;
-  readonly zOrder: readonly SceneLayer[];
+  readonly routers: RouterRegistry;
+  readonly zOrder: readonly SceneItemKind[];
   /** Nodes drawn and picked above the others: the selected ones. */
   readonly raised?: (id: string) => boolean;
   readonly markDirty: (...layers: readonly LayerName[]) => void;
-  /** Something the scene draws from changed: the model, or a geometry or route registration. */
+  /** Something the scene draws from changed: the model, or a geometry or router registration. */
   readonly changed?: () => void;
   /** Use the scene of another view instead of building one; the registrations must be its own. */
   readonly share?: SceneShare;
@@ -85,7 +85,7 @@ export interface BindOptions {
 function createShare(
   model: ViewModel,
   scene: GeometryScene,
-  parts: Pick<SceneShare, "geometry" | "routes" | "zOrder">,
+  parts: Pick<SceneShare, "geometry" | "routers" | "zOrder">,
 ): { readonly share: SceneShare; readonly release: () => void } {
   let users = 1; // the view that built it
   let gone = false;
@@ -146,8 +146,8 @@ export function bindModel(
     // The scene subscribes first, so it is current before any frame is painted.
     base = createGeometryScene(model, {
       registry: options.geometry,
-      routes: options.routes,
-      layerOrder: options.zOrder,
+      routers: options.routers,
+      zOrder: options.zOrder,
     });
     const built = createShare(model, base, options);
     share = built.share;
@@ -162,7 +162,7 @@ export function bindModel(
     model.on("change", dirty),
     model.on("reset", dirty),
     options.geometry.onChange(dirty),
-    options.routes.onChange(dirty),
+    options.routers.onChange(dirty),
   ];
   let disposed = false;
   return {

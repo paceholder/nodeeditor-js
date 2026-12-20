@@ -473,11 +473,11 @@ When a pending edit is marked conflicted, the adapter SHALL log it and publish o
 - **THEN** one conflict event names the operation and node A, and the edit is listed as conflicted
 
 ### Requirement: Unconfirmed flag per entity
-The view state SHALL tell painters, for each node, port and connection, whether it is unconfirmed: a pending edit or placeholder touches it and the backend has not yet confirmed it. The library SHALL NOT ship a visual treatment for it.
+The item state of a view SHALL tell painters, for each node, port and connection, whether it is unconfirmed: a pending edit or placeholder touches it and the backend has not yet confirmed it. The library SHALL NOT ship a visual treatment for it.
 
 #### Scenario: Unconfirmed node
 - **WHEN** a move of node A is pending
-- **THEN** the view state reports A as unconfirmed, other nodes as confirmed, and A as confirmed after the backend accepts the edit
+- **THEN** the item state reports A as unconfirmed, other nodes as confirmed, and A as confirmed after the backend accepts the edit
 
 ### Requirement: Settling edits
 Every pending edit SHALL be in one of the states pending, conflicted or unknown, and every answer from the backend (the promise returned by the callback, or a later `settle` call) SHALL be handled by one table. Accepted: a pending or unknown edit leaves the pending layer and its patch is applied to confirmed state; a conflicted edit leaves the pending layer and nothing is displayed or confirmed (its effect is expected in the next push). Rejected: a pending or unknown edit leaves the pending layer, the displayed state is recomputed from confirmed state plus the remaining pending edits in one external change, and a failure event carries the rejection; a conflicted edit leaves the pending layer with a failure event and no display change. Unknown: a pending edit becomes unknown and resynchronization is requested; any other state is unchanged. An answer for an operation that is unknown or already settled, a second answer for an entry that already has one, and an unknown answer for an already unknown edit SHALL be logged and have no effect, and `settle` SHALL report that nothing was settled. A backend answer SHALL be one of accepted, rejected with a rejection (code, message and entity IDs), or unknown with a plain-text reason. Replacing the document (`loadSnapshot`, `replaceDocument`) SHALL settle every pending edit and placeholder as rejected with the rejection code `document-replaced`, without rollback and without failure events. Disposing the adapter SHALL settle every deferred result as rejected with the rejection code `disposed` and publish no events. Answers and settle calls made from inside an event handler SHALL be applied after the current dispatch.

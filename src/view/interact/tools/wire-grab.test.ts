@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   type ConnectionId,
   createOrthogonalRouter,
-  createRouteRegistry,
+  createRouterRegistry,
   nodeId,
   type Point,
   pathPointAt,
@@ -29,7 +29,7 @@ const setup = (over: { orthogonal?: boolean } = {}) => {
     connections: [["w", "a", "aR", "b", "bL"]],
     ...(over.orthogonal
       ? {
-          routes: createRouteRegistry({ default: createOrthogonalRouter() }),
+          routers: createRouterRegistry({ default: createOrthogonalRouter() }),
           routeEditors,
         }
       : {}),
@@ -145,12 +145,12 @@ describe("grabbing a connection close to an end pulls that end off", () => {
   it("a route handle inside an end's grab zone shows the route cursor and no grab cue", () => {
     const routeEditors = createRouteEditorRegistry();
     routeEditors.register("default", createOrthogonalSegmentEditor());
-    const routes = createRouteRegistry({ default: createOrthogonalRouter() });
+    const routers = createRouterRegistry({ default: createOrthogonalRouter() });
     // a.R = (40, 10) feeds b.L = (400, 90): a long wire whose vertical segment is near a.
     const h = createToolHarness({
       nodes: [cornerNode("a", 0, 0), cornerNode("b", 400, 80)],
       connections: [["w", "a", "aR", "b", "bL"]],
-      routes,
+      routers,
       routeEditors,
       options: { reconnect: {} },
     });
@@ -181,7 +181,10 @@ describe("grabbing a connection close to an end pulls that end off", () => {
       model: h.model,
       context: () => ctx,
       preview: () => null,
-      interaction: { add: () => () => undefined, invalidate: () => cues++ },
+      interactionPainters: {
+        add: () => () => undefined,
+        invalidate: () => cues++,
+      },
     });
     wiring.track(handle);
     expect(cues).toBe(0);
