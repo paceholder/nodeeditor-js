@@ -16,7 +16,7 @@ import {
 import { sizeUnit } from "../../primitives/frame.js";
 import { tracePortShape } from "../../primitives/port-mark.js";
 import { resolveConnectionStyle } from "../../theme/resolve-style.js";
-import type { InteractionPainter } from "../interaction-layer.js";
+import type { InteractionPainter } from "../interaction-painters.js";
 import { paintPortPoint } from "./port-point.js";
 import { type PortReader, styleOfPort } from "./port-style.js";
 import type { ToolPreview } from "./preview-types.js";

@@ -9,7 +9,7 @@ import {
   createGeometryRegistry,
   createGraphModel,
   createOrthogonalRouter,
-  createRouteRegistry,
+  createRouterRegistry,
   type Endpoint,
   type NodeId,
   type PortSpec,
@@ -152,14 +152,14 @@ export function mount(root: HTMLElement): () => void {
     "control",
     createConnectionPainter({ dash: CONTROL_DASH }),
   );
-  const routers: Readonly<Record<Routing, ConnectionRouter>> = {
+  const routerOf: Readonly<Record<Routing, ConnectionRouter>> = {
     curved: createBezierRouter(),
     orthogonal: createOrthogonalRouter({ cornerRadius: 6 }),
   };
-  const routes = createRouteRegistry();
+  const routers = createRouterRegistry();
   const routeEditors = createRouteEditorRegistry();
   for (const kind of KINDS) {
-    routes.register(kind, routers.curved);
+    routers.register(kind, routerOf.curved);
     // A curved path has no segments, so the editor shows grips only while orthogonal.
     routeEditors.register(kind, createOrthogonalSegmentEditor());
   }
@@ -171,21 +171,21 @@ export function mount(root: HTMLElement): () => void {
     },
   };
 
-  // 4. The view. Reconnecting is a tool option, off by default; the demo starts with it on.
+  // 4. The view. Reconnecting is an interaction option, off by default; the demo starts with it on.
   let emptyDrop: EmptyDrop = "cancel";
   const view = mountView(page.editor, {
     model,
     geometry,
     painters,
-    routes,
+    routers,
     routeEditors,
     theme,
     decorations: { ...defaultDecorations, connection: arrowsAtHeads },
     initialFit: true,
     input: {
-      toolOptions: { reconnect: { onEmptyDrop: emptyDrop } },
       keymap: [...DEFAULT_KEYMAP, { chord: "F", command: COMMAND_IDS.fitAll }],
     },
+    interaction: { reconnect: { onEmptyDrop: emptyDrop } },
   });
 
   // 5. Settings. Each one is a call on the running view; none remounts it.
@@ -200,7 +200,7 @@ export function mount(root: HTMLElement): () => void {
     ],
     "curved",
     (routing) => {
-      for (const kind of KINDS) view.routes.replace(kind, routers[routing]);
+      for (const kind of KINDS) view.routers.replace(kind, routerOf[routing]);
       view.element.focus();
     },
   );
@@ -209,10 +209,10 @@ export function mount(root: HTMLElement): () => void {
   const reconnectBox = addCheckbox(
     settings,
     "Reconnect",
-    "Drag a wire near its end to move that end. A tool option.",
+    "Drag a wire near its end to move that end. An interaction option.",
     true,
     (on) => {
-      view.setToolOptions({ reconnect: reconnectOptions(on) });
+      view.setInteractionOptions({ reconnect: reconnectOptions(on) });
       for (const radio of dropRadios) radio.disabled = !on;
       view.element.focus();
     },
@@ -228,7 +228,7 @@ export function mount(root: HTMLElement): () => void {
     emptyDrop,
     (choice) => {
       emptyDrop = choice;
-      view.setToolOptions({
+      view.setInteractionOptions({
         reconnect: reconnectOptions(reconnectBox.checked),
       });
       view.element.focus();

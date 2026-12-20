@@ -9,7 +9,7 @@ import type {
   GraphReader,
   NodeEntry,
   Rect,
-  SceneLayer,
+  SceneItemKind,
   Viewport,
 } from "../../../core/index.js";
 import type { LayerName } from "../../platform/frame-scheduler.js";
@@ -19,12 +19,12 @@ import { createPaintFrame } from "../primitives/frame.js";
 import type { PainterRegistries } from "../registries/painters.js";
 import type { RouteEditorRegistry } from "../registries/route-editor-registry.js";
 import type { ThemeTokens } from "../theme/tokens.js";
-import type { InteractionLayer } from "./interaction-layer.js";
+import type { InteractionPainters } from "./interaction-painters.js";
 import { createPainterFaults, type PainterFaults } from "./painter-faults.js";
 import {
+  type ItemState,
   paintScene,
   type ScenePaintStats,
-  type ViewState,
 } from "./scene-layer.js";
 
 export interface LayerPainterEnv {
@@ -33,10 +33,10 @@ export interface LayerPainterEnv {
   readonly viewport: () => Viewport;
   readonly theme: () => ThemeTokens;
   readonly painters: PainterRegistries;
-  readonly interaction: InteractionLayer;
+  readonly interactionPainters: InteractionPainters;
   readonly assets: AssetService;
-  readonly zOrder: readonly SceneLayer[];
-  readonly viewState: ViewState;
+  readonly zOrder: readonly SceneItemKind[];
+  readonly itemState: ItemState;
   readonly routeEditors?: Pick<RouteEditorRegistry, "get">;
   /** Present when the view is bound to a model. */
   readonly bound: () =>
@@ -51,7 +51,7 @@ export interface LayerPainterEnv {
         readonly size: { width: number; height: number; dpr: number };
         readonly viewport: Viewport;
         readonly theme: ThemeTokens;
-        readonly state: ViewState;
+        readonly state: ItemState;
       }
     | undefined;
   /** The first painter error of one layer paint. */
@@ -156,7 +156,7 @@ function paintLayer(
           scene: bound.scene,
           painters: env.painters,
           zOrder: env.zOrder,
-          state: env.viewState,
+          state: env.itemState,
           assets: env.assets,
           fault,
           faults,
@@ -168,7 +168,7 @@ function paintLayer(
       );
     }
     case "interaction":
-      env.interaction.paint(ctx, frame, fault, env.viewState);
+      env.interactionPainters.paint(ctx, frame, fault, env.itemState);
       return undefined;
   }
 }

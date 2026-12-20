@@ -1,6 +1,8 @@
 /**
- * Interaction thresholds and tool options (D4). Every distance here is in CSS
- * pixels of viewport space and does not change with zoom or device pixel ratio.
+ * Interaction options: how a view behaves under the pointer, in one object with one set of
+ * defaults. What a view looks like is its theme, and what is allowed is the model's policy.
+ * Every distance here is in CSS pixels of viewport space and does not change with zoom or
+ * device pixel ratio.
  */
 import { deepFreeze } from "../../platform/deep-freeze.js";
 import {
@@ -39,7 +41,7 @@ export const DEFAULT_RECONNECT_OPTIONS: ReconnectOptions = deepFreeze({
   onEmptyDrop: "cancel",
 });
 
-export interface ToolOptions {
+export interface InteractionOptions {
   /** Movement before a press becomes a drag. */
   readonly dragThresholdPx: { readonly mouse: number; readonly touch: number };
   /** Connection pick tolerance. */
@@ -47,7 +49,7 @@ export interface ToolOptions {
   /**
    * Which snapping the pointer gestures use, one at a time. `grid` snaps node moves, resizes and
    * the placement of a dragged-in item to `gridStep`; `alignment` levels a moved node's ports
-   * with other nodes' ports; `off` snaps nothing.
+   * with other nodes' ports; `free` follows the pointer.
    */
   readonly snapMode: SnapMode;
   /**
@@ -117,7 +119,7 @@ export interface ToolOptions {
   readonly reconnect: ReconnectOptions | false;
 }
 
-export const DEFAULT_TOOL_OPTIONS: ToolOptions = deepFreeze({
+export const DEFAULT_INTERACTION_OPTIONS: InteractionOptions = deepFreeze({
   dragThresholdPx: { mouse: 3, touch: 6 },
   pickTolerancePx: 4,
   snapMode: "grid",
@@ -136,9 +138,9 @@ export const DEFAULT_TOOL_OPTIONS: ToolOptions = deepFreeze({
   reconnect: false,
 });
 
-/** `ToolOptions` as app code gives them: nested group and reconnect options may be partial. */
-export type ToolOptionsInput = Partial<
-  Omit<ToolOptions, "groups" | "reconnect" | "portSnapping">
+/** `InteractionOptions` as app code gives them: nested group and reconnect options may be partial. */
+export type InteractionOptionsInput = Partial<
+  Omit<InteractionOptions, "groups" | "reconnect" | "portSnapping">
 > & {
   readonly groups?: Partial<GroupOptions> | false;
   readonly reconnect?: Partial<ReconnectOptions> | false;
@@ -149,7 +151,9 @@ export type ToolOptionsInput = Partial<
  * Fill in the defaults. Throws a `RangeError` for a `portSnapping.minAngle` that is not a
  * finite number from 0 to 180 (programmer misuse, like unusable zoom limits).
  */
-export function resolveToolOptions(over: ToolOptionsInput = {}): ToolOptions {
+export function resolveInteractionOptions(
+  over: InteractionOptionsInput = {},
+): InteractionOptions {
   const { groups, reconnect, portSnapping, ...rest } = over;
   const minAngle = portSnapping ? portSnapping.minAngle : undefined;
   if (
@@ -161,7 +165,7 @@ export function resolveToolOptions(over: ToolOptionsInput = {}): ToolOptions {
     );
   }
   return {
-    ...DEFAULT_TOOL_OPTIONS,
+    ...DEFAULT_INTERACTION_OPTIONS,
     ...rest,
     groups: groups === false ? false : { ...DEFAULT_GROUP_OPTIONS, ...groups },
     reconnect:
@@ -176,7 +180,7 @@ export function resolveToolOptions(over: ToolOptionsInput = {}): ToolOptions {
 }
 
 export function dragThreshold(
-  options: ToolOptions,
+  options: InteractionOptions,
   pointerType: "mouse" | "touch" | "pen" | undefined,
 ): number {
   return pointerType === "touch" || pointerType === "pen"

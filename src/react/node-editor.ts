@@ -93,7 +93,7 @@ export function NodeEditor(props: NodeEditorProps): ReactNode {
   const latest = useRef(props);
   const applied = useRef({
     theme: props.theme,
-    toolOptions: undefined as unknown,
+    interaction: props.interaction,
     chooser: undefined as unknown,
   });
   // The one function the view is given. It calls the latest `chooseConnection` prop, so a
@@ -128,8 +128,8 @@ export function NodeEditor(props: NodeEditorProps): ReactNode {
       carried.current = { model: current.model };
     }
     const keep = carried.current;
-    // An app that owns the selection (`viewState`) keeps it itself.
-    const keepSelection = current.viewState ? undefined : keep.selection;
+    // An app that owns the selection (`itemState`) keeps it itself.
+    const keepSelection = current.itemState ? undefined : keep.selection;
     const view = mountView(el, {
       ...options,
       ...(keep.viewport && { initialViewport: keep.viewport }),
@@ -140,7 +140,7 @@ export function NodeEditor(props: NodeEditorProps): ReactNode {
     });
     applied.current = {
       theme: current.theme,
-      toolOptions: input?.toolOptions,
+      interaction: current.interaction,
       chooser: input?.chooseConnection !== undefined,
     };
     if (store.get().view) {
@@ -215,14 +215,14 @@ export function NodeEditor(props: NodeEditorProps): ReactNode {
     view.setTheme(theme ?? {}, { replace: true });
   }, [store, theme]);
 
-  const input = props.input === false ? undefined : props.input;
-  const toolOptions = input?.toolOptions;
+  const { interaction } = props;
   useEffect(() => {
     const view = store.get().view;
-    if (!view || sameData(applied.current.toolOptions, toolOptions)) return;
-    applied.current.toolOptions = toolOptions;
-    view.setToolOptions(toolOptions ?? {}, { replace: true });
-  }, [store, toolOptions]);
+    if (!view || sameData(applied.current.interaction, interaction)) return;
+    applied.current.interaction = interaction;
+    // Like the theme, the prop describes the whole value.
+    view.setInteractionOptions(interaction ?? {}, { replace: true });
+  }, [store, interaction]);
 
   // The minimap prop describes the whole minimap: a dropped field returns to its default,
   // and no prop or `false` is no minimap.
@@ -289,7 +289,8 @@ export function NodeEditor(props: NodeEditorProps): ReactNode {
   }, [store, zoomMin, zoomMax]);
 
   // Only whether a chooser is present matters here: the trampoline reaches the latest one.
-  const hasChooser = input?.chooseConnection !== undefined;
+  const { input } = props;
+  const hasChooser = !!input && input.chooseConnection !== undefined;
   useEffect(() => {
     const view = store.get().view;
     if (!view || applied.current.chooser === hasChooser) return;

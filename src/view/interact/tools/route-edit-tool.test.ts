@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   type ConnectionId,
   createOrthogonalRouter,
-  createRouteRegistry,
+  createRouterRegistry,
   type RouteConstraint,
 } from "../../../core/index.js";
 import { createRouteEditorRegistry } from "../../render/registries/route-editor-registry.js";
@@ -17,7 +17,7 @@ import {
 } from "../../test-support/tool-harness.js";
 import { createOrthogonalSegmentEditor } from "../route-edit/orthogonal-segment-editor.js";
 import { connectionKey } from "../selection/selection-model.js";
-import type { ToolOptionsInput } from "./thresholds.js";
+import type { InteractionOptionsInput } from "./interaction-options.js";
 
 const V = (at: number): RouteConstraint => ({
   kind: "segment",
@@ -33,7 +33,7 @@ function setup(opts: {
   editor?: boolean;
   select?: boolean;
   route?: readonly RouteConstraint[];
-  options?: ToolOptionsInput;
+  options?: InteractionOptionsInput;
 }) {
   const routeEditors = createRouteEditorRegistry();
   if (opts.editor !== false) {
@@ -42,7 +42,7 @@ function setup(opts: {
   const h = createToolHarness({
     nodes: [cornerNode("a", 0, 0), cornerNode("b", 200, 80)],
     connections: [["c1", "a", "aR", "b", "bL"]],
-    routes: createRouteRegistry({ default: createOrthogonalRouter() }),
+    routers: createRouterRegistry({ default: createOrthogonalRouter() }),
     routeEditors,
     ...(opts.options ? { options: opts.options } : {}),
   });
@@ -79,7 +79,7 @@ describe("route-edit tool: changes to involved entities from a backend-owned doc
     const h = createSnapshotToolHarness({
       nodes: [cornerNode("a", 0, 0), cornerNode("b", 200, 80)],
       connections: [["c1", "a", "aR", "b", "bL"]],
-      routes: createRouteRegistry({ default: createOrthogonalRouter() }),
+      routers: createRouterRegistry({ default: createOrthogonalRouter() }),
       routeEditors,
     });
     const id = h.model.reader.connections()[0]?.id as ConnectionId;

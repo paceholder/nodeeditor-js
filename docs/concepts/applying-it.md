@@ -99,8 +99,8 @@ const model = createGraphModel({ registry, connectionPolicy: policy });
 const theme: ThemeInput = {
   connectionKindOverrides: { inheritance: { connectionColor: "#333" }, composition: { connectionColor: "#a33" } },
 };
-const routes = createRouteRegistry();
-routes.register("inheritance", createOrthogonalRouter());
+const routers = createRouterRegistry();
+routers.register("inheritance", createOrthogonalRouter());
 ```
 
 - Ports may have no signature at all, or one that says which end of the relation a port is.

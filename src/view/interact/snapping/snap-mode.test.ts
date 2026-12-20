@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
-  DEFAULT_TOOL_OPTIONS,
-  resolveToolOptions,
-} from "../tools/thresholds.js";
+  DEFAULT_INTERACTION_OPTIONS,
+  resolveInteractionOptions,
+} from "../tools/interaction-options.js";
 import { activeGridStep } from "./snap-mode.js";
 
 describe("snapping mode", () => {
@@ -19,13 +19,15 @@ describe("snapping mode", () => {
   });
 
   it("off mode snaps to nothing whatever the grid step", () => {
-    expect(activeGridStep({ snapMode: "off", gridStep: 20 })).toBe(undefined);
+    expect(activeGridStep({ snapMode: "free", gridStep: 20 })).toBe(undefined);
   });
 
   it("the default mode is grid, so an app that sets only a grid step still snaps", () => {
-    expect(DEFAULT_TOOL_OPTIONS.snapMode).toBe("grid");
-    expect(activeGridStep(resolveToolOptions({ gridStep: 10 }))).toBe(10);
-    expect(activeGridStep(resolveToolOptions())).toBe(undefined);
+    expect(DEFAULT_INTERACTION_OPTIONS.snapMode).toBe("grid");
+    expect(activeGridStep(resolveInteractionOptions({ gridStep: 10 }))).toBe(
+      10,
+    );
+    expect(activeGridStep(resolveInteractionOptions())).toBe(undefined);
   });
 
   it("the alignment mode never gives a grid step, whatever the step set", () => {
@@ -35,10 +37,10 @@ describe("snapping mode", () => {
   });
 
   it("port snapping is off by default and works with any mode", () => {
-    expect(DEFAULT_TOOL_OPTIONS.portSnapping).toBe(false);
-    for (const snapMode of ["off", "grid", "alignment"] as const) {
+    expect(DEFAULT_INTERACTION_OPTIONS.portSnapping).toBe(false);
+    for (const snapMode of ["free", "grid", "alignment"] as const) {
       expect(
-        resolveToolOptions({ snapMode, portSnapping: {} }).portSnapping,
+        resolveInteractionOptions({ snapMode, portSnapping: {} }).portSnapping,
       ).toEqual({
         radiusPx: 12,
         minAngle: 45,
@@ -48,16 +50,20 @@ describe("snapping mode", () => {
 
   it("a partial port snapping object keeps the other defaults, and the reach defaults to one", () => {
     expect(
-      resolveToolOptions({ portSnapping: { radiusPx: 20 } }).portSnapping,
+      resolveInteractionOptions({ portSnapping: { radiusPx: 20 } })
+        .portSnapping,
     ).toEqual({
       radiusPx: 20,
       minAngle: 45,
     });
-    expect(resolveToolOptions().alignmentReach).toBe(1);
+    expect(resolveInteractionOptions().alignmentReach).toBe(1);
   });
 
   it("a patch with the off mode turns snapping off and keeps the grid step", () => {
-    const options = resolveToolOptions({ gridStep: 10, snapMode: "off" });
+    const options = resolveInteractionOptions({
+      gridStep: 10,
+      snapMode: "free",
+    });
     expect(options.gridStep).toBe(10);
     expect(activeGridStep(options)).toBe(undefined);
   });

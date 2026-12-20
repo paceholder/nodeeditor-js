@@ -27,7 +27,7 @@ const TEXT = "light-dark(#1f1f24, #e8e9ec)";
 
 // Drag a wire near one of its ends to move that end to another port. Kept outside the
 // component, so a render passes the same object and the view is not updated for nothing.
-const INPUT = { toolOptions: { reconnect: {} } } as const;
+const INTERACTION = { reconnect: {} } as const;
 
 function Settings(props: {
   readonly theme: ThemeChoice;
@@ -80,7 +80,7 @@ export function App(props: {
           decorations={decorations}
           {...(SCHEME_CLASS[choice] ? { className: SCHEME_CLASS[choice] } : {})}
           initialFit
-          input={INPUT}
+          interaction={INTERACTION}
         >
           <ValueSliders model={model} color={TEXT} />
           <ColourReadouts model={model} color={TEXT} />

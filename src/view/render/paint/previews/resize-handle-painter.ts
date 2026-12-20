@@ -10,7 +10,7 @@ import type {
   NodeEntry,
   NodeId,
 } from "../../../../core/index.js";
-import type { InteractionPainter } from "../interaction-layer.js";
+import type { InteractionPainter } from "../interaction-painters.js";
 import type { ToolPreview } from "./preview-types.js";
 import { RESIZE_HANDLE_PX, resizeHandleOf } from "./resize-handle.js";
 import { resizedEntry } from "./resize-preview-painter.js";

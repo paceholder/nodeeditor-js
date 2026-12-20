@@ -9,7 +9,7 @@ import {
   createGraphModel,
   createImageSymbolGeometry,
   createOrthogonalRouter,
-  createRouteRegistry,
+  createRouterRegistry,
   type NodeId,
 } from "@paceholder/nodeeditor-js";
 import {
@@ -145,7 +145,7 @@ export function mount(root: HTMLElement): () => void {
     model,
     geometry,
     painters,
-    routes: createRouteRegistry({
+    routers: createRouterRegistry({
       default: createOrthogonalRouter({ cornerRadius: 4 }),
     }),
     initialFit: { maxZoom: 2 },
@@ -153,12 +153,10 @@ export function mount(root: HTMLElement): () => void {
       resolve: async (ref) => ({ kind: "svg", text: pictureOf(ref) }) as const,
     },
     theme,
-    input: {
-      toolOptions: {
-        snapMode: "alignment",
-        portSnapping: {},
-        reconnect: {},
-      },
+    interaction: {
+      snapMode: "alignment",
+      portSnapping: {},
+      reconnect: {},
     },
   });
 

@@ -26,8 +26,8 @@ function setup(opts: { listen?: boolean; platform?: "mac" | "other" } = {}) {
     model,
     input: {
       platform: opts.platform ?? "other",
-      toolOptions: { longPressMs: 60 },
     },
+    interaction: { longPressMs: 60 },
   });
   cleanup(() => view.dispose());
   const events: ContextMenuEvent[] = [];

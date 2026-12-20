@@ -123,21 +123,21 @@ export function mount(root: HTMLElement): () => void {
     initialFit: true,
     input: {
       keymap: [...DEFAULT_KEYMAP, { chord: "F", command: COMMAND_IDS.fitAll }],
-      // Drag a wire near one of its ends to move that end to another port.
-      toolOptions: { reconnect: {} },
     },
+    // Drag a wire near one of its ends to move that end to another port.
+    interaction: { reconnect: {} },
   });
 
-  // 5. Settings. Joining and leaving by drag is a tool option; the lock and the pin are
+  // 5. Settings. Joining and leaving by drag is an interaction option; the lock and the pin are
   // fields of the group record, set with model commands, so they are undo steps too.
   const settings = page.section("settings");
   addCheckbox(
     settings,
     "Join and leave by drag",
-    "Off: only the commands change membership. A tool option.",
+    "Off: only the commands change membership. An interaction option.",
     true,
     (on) => {
-      view.setToolOptions({ groups: { dragMembership: on } });
+      view.setInteractionOptions({ groups: { dragMembership: on } });
       view.element.focus();
     },
   );

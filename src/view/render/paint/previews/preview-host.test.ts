@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   connectionId,
   createGeometryScene,
-  createRouteRegistry,
+  createRouterRegistry,
   nodeId,
   portId,
 } from "../../../../core/index.js";
@@ -12,7 +12,7 @@ import {
 } from "../../../../core/space/scene/scene-fixtures.js";
 import { createAssetService } from "../../assets/asset-service.js";
 import { createPainterRegistries } from "../../registries/painters.js";
-import { DEFAULT_Z_ORDER, EMPTY_VIEW_STATE } from "../scene-layer.js";
+import { DEFAULT_Z_ORDER, EMPTY_ITEM_STATE } from "../scene-layer.js";
 import { createIdSet, createPreviewHost } from "./preview-host.js";
 import type { ToolPreview } from "./preview-types.js";
 
@@ -26,7 +26,7 @@ function setup() {
   const blocked = createIdSet();
   const counts = { scene: 0, interaction: 0 };
   const host = createPreviewHost({
-    interaction: {
+    interactionPainters: {
       add: () => () => {},
       invalidate: () => void counts.interaction++,
     },
@@ -36,10 +36,10 @@ function setup() {
     bound: () => ({
       reader: model.reader,
       scene,
-      routes: createRouteRegistry(),
+      routers: createRouterRegistry(),
       painters: createPainterRegistries(),
       zOrder: DEFAULT_Z_ORDER,
-      state: EMPTY_VIEW_STATE,
+      state: EMPTY_ITEM_STATE,
       assets: createAssetService(),
     }),
   });

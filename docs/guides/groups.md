@@ -154,11 +154,9 @@ dragged out there.
 ```ts
 mountView(container, {
   model,
-  input: {
-    toolOptions: {
-      groups: { dragMembership: true, titleEditor: true }, // the defaults
-      // groups: false  leaves frames painted but not interactive
-    },
+  interaction: {
+    groups: { dragMembership: true, titleEditor: true }, // the defaults
+    // groups: false  leaves frames painted but not interactive
   },
 });
 ```

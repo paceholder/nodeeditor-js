@@ -11,7 +11,7 @@ import { createPainterRegistries } from "../registries/painters.js";
 import { DEFAULT_THEME } from "../theme/tokens.js";
 import {
   DEFAULT_Z_ORDER,
-  EMPTY_VIEW_STATE,
+  EMPTY_ITEM_STATE,
   paintScene,
 } from "./scene-layer.js";
 
@@ -82,7 +82,7 @@ describe("direct port lookup while painting", () => {
         scene,
         painters,
         zOrder: DEFAULT_Z_ORDER,
-        state: EMPTY_VIEW_STATE,
+        state: EMPTY_ITEM_STATE,
         assets: createAssetService(),
       },
       frame,
@@ -104,7 +104,7 @@ describe("direct port lookup while painting", () => {
       scene,
       painters,
       zOrder: DEFAULT_Z_ORDER,
-      state: EMPTY_VIEW_STATE,
+      state: EMPTY_ITEM_STATE,
       assets: createAssetService(),
       localBounds: new WeakMap(),
     };
@@ -137,7 +137,7 @@ describe("a node covers the ports of the nodes beneath it", () => {
         scene: createGeometryScene(model),
         painters,
         zOrder: DEFAULT_Z_ORDER,
-        state: EMPTY_VIEW_STATE,
+        state: EMPTY_ITEM_STATE,
         assets: createAssetService(),
       },
       setup(0).frame,

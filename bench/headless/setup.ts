@@ -44,7 +44,7 @@ export function buildScene(
 ): GeometryScene {
   return createGeometryScene(model, {
     registry: createFixtureGeometry(),
-    routes: createFixtureRoutes(routes),
+    routers: createFixtureRoutes(routes),
   });
 }
 

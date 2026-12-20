@@ -20,8 +20,8 @@ const reporting = (placeholders: readonly CreationPlaceholder[]) => ({
   placeholders: () => placeholders,
 });
 
-describe("unconfirmed flag: what the view state tells painters", () => {
-  it("a plain local model and an app view state without them leave the unconfirmed flag and the placeholders unset", () => {
+describe("unconfirmed flag: what the item state tells painters", () => {
+  it("a plain local model and an app item state without them leave the unconfirmed flag and the placeholders unset", () => {
     const merged = mergePendingState(pendingStateOf(createGraphModel()), {});
     expect(merged.isUnconfirmed).toBeUndefined();
     expect(merged.placeholders).toBeUndefined();

@@ -65,7 +65,7 @@ describe("render stats", () => {
     await frames(8);
     expect(view.renderStats().framesPainted).toBe(f0 + 1);
     // A separate frame later counts again.
-    view.interaction.invalidate();
+    view.invalidate("interaction");
     await frames(3);
     expect(view.renderStats().framesPainted).toBe(f0 + 2);
   });
@@ -80,7 +80,7 @@ describe("render stats", () => {
     // Tagged but nothing is dirty yet: no frame, so nothing reported.
     await frames(3);
     expect(view.renderStats().lastPaintedInputSeq).toBe(0);
-    view.interaction.invalidate();
+    view.invalidate("interaction");
     await frames(3);
     expect(view.renderStats().lastPaintedInputSeq).toBe(7);
   });

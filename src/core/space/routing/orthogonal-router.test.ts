@@ -96,7 +96,7 @@ describe("orthogonal route shape", () => {
     expect((v[0]?.y ?? 0) - (v[1]?.y ?? 0)).toBeGreaterThanOrEqual(20);
   });
 
-  it("Clearance per route registration: 40 against the default 20", () => {
+  it("Clearance per router registration: 40 against the default 20", () => {
     const ends = [
       end(w(0, 0), RIGHT, box(-100, -30, 100, 60)),
       end(w(0, 200), RIGHT, box(-100, 170, 100, 60)),

@@ -50,7 +50,7 @@ export function pendingStateOf(model: unknown): PendingState | undefined {
 }
 
 /**
- * The model's pending state merged with the app's view state for the painters. A part
+ * The model's pending state merged with the app's item state for the painters. A part
  * neither offers stays unset (a plain local model leaves both unset); a part only one
  * offers is read from it directly, so a paint allocates no list for it.
  */

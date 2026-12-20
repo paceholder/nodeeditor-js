@@ -1,5 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { resolveToolOptions, type ToolOptionsInput } from "./thresholds.js";
+import {
+  type InteractionOptionsInput,
+  resolveInteractionOptions,
+} from "./interaction-options.js";
 import {
   NO_MODIFIERS,
   type ToolContext,
@@ -11,13 +14,13 @@ type Wheel = Extract<ToolInput, { type: "wheel" }>;
 
 function ctxOf(
   zoom: number,
-  over: ToolOptionsInput = {},
+  over: InteractionOptionsInput = {},
   range = { min: 0.1, max: 4 },
 ): ToolContext {
   return {
     zoom,
     zoomRange: range,
-    options: resolveToolOptions(over),
+    options: resolveInteractionOptions(over),
   } as unknown as ToolContext;
 }
 

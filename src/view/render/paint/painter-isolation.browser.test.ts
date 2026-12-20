@@ -96,7 +96,7 @@ describe("painter failures stay contained", () => {
     const errors: unknown[] = [];
     const view = setup(GREEN);
     view.on("paint-error", (e) => void errors.push(e));
-    view.interaction.add({
+    view.interactionPainters.add({
       paint(ctx) {
         ctx.beginPath();
         ctx.rect(0, 0, 1, 1);
@@ -104,7 +104,7 @@ describe("painter failures stay contained", () => {
         throw new Error("overlay bug");
       },
     });
-    view.interaction.add({
+    view.interactionPainters.add({
       paint(ctx) {
         ctx.fillStyle = "#0000ff";
         ctx.fillRect(100, 100, 20, 20);

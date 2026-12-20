@@ -24,8 +24,8 @@ function setup(opts: { listen?: boolean; platform?: "mac" | "other" } = {}) {
     model,
     input: {
       platform: opts.platform ?? "other",
-      toolOptions: { longPressMs: 60 },
     },
+    interaction: { longPressMs: 60 },
   });
   cleanup(() => view.dispose());
   const events: ContextMenuEvent[] = [];
@@ -111,7 +111,7 @@ describe("touch long-press", () => {
 
   it("Long-press turned off: no event, releasing selects as before", async () => {
     const { view, events } = setup();
-    view.setToolOptions({ longPressMs: false });
+    view.setInteractionOptions({ longPressMs: false });
     const t = touch(view);
     t.down(300, 100);
     await sleep(120);

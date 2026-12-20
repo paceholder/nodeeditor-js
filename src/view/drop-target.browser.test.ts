@@ -68,7 +68,7 @@ describe("drop target for content dragged in from outside", () => {
 
   it("with a grid step the ghost's corner snaps and the event reports the centre and the corner", async () => {
     const { view, drops, at } = mounted({
-      input: { toolOptions: { gridStep: 20 } },
+      interaction: { gridStep: 20 },
     });
     const result = view.dropTarget.update(...at(203, 157), item());
     expect(result.topLeft).toEqual({ x: 180, y: 140 });
@@ -85,7 +85,7 @@ describe("drop target for content dragged in from outside", () => {
 
   it("with the off snapping mode the ghost follows the pointer even with a grid step", async () => {
     const { view, at } = mounted({
-      input: { toolOptions: { gridStep: 20, snapMode: "off" } },
+      interaction: { gridStep: 20, snapMode: "free" },
     });
     const result = view.dropTarget.update(...at(203, 157), item());
     expect(result.position).toEqual({ x: 203, y: 157 });

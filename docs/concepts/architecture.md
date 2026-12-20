@@ -245,7 +245,7 @@ flowchart BT
     scene["<b>GeometryScene</b>"]
     index["<b>SpatialIndex</b><br/>AabbTree by default"]
     georeg["<b>GeometryRegistry</b>"]
-    routes["<b>RouteRegistry</b><br/>straight, Bezier, orthogonal routers"]
+    routes["<b>RouterRegistry</b><br/>straight, Bezier, orthogonal routers"]
   end
   subgraph view["view (@paceholder/nodeeditor-js/view)"]
     handle["<b>ViewHandle</b><br/>mountView()"]
@@ -554,7 +554,7 @@ on its outline) and a **card node** (title bar, rows of ports).
 ### Routing is its own registration
 
 This answers where a wire's path comes from. The path is computed once, in core, by a
-**router** chosen per connection kind from a route registry (straight, Bezier, or
+**router** chosen per connection kind from a router registry (straight, Bezier, or
 orthogonal with optional rounded corners), and kept in the geometry scene. Painting,
 picking and culling (skipping what is off screen) all read that one path, so a rounded orthogonal corner is hit exactly
 where it is drawn. Changing a kind's router recomputes only that kind's paths and is not
@@ -774,7 +774,7 @@ src/core/                                                    (@paceholder/nodeed
                                  delegated creation intents
   space/      geometry/          transforms, shapes, node geometry,
                                  paths (line, cubic, polyline), group frames
-              routing/           routers, route registry,
+              routing/           routers, router registry,
                                  orthogonal candidates and pinned segments
               spatial-index/     AABB tree
               scene/             geometry scene and picking

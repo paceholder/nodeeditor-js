@@ -30,10 +30,10 @@ import type {
 import type { ReadonlySelection } from "../selection/selection-model.js";
 import { evaluationOf, NO_MODEL_EVALUATION } from "./connect-evaluation.js";
 import {
-  resolveToolOptions,
-  type ToolOptions,
-  type ToolOptionsInput,
-} from "./thresholds.js";
+  type InteractionOptions,
+  type InteractionOptionsInput,
+  resolveInteractionOptions,
+} from "./interaction-options.js";
 import type { ConnectionEvaluation, ToolContext } from "./tool-types.js";
 
 export interface ToolContextDeps {
@@ -53,7 +53,7 @@ export interface ToolContextDeps {
   readonly viewport: () => Viewport;
   readonly can: (action: CapabilityAction, id: NodeId) => Availability;
   /** Read on every gesture step, so a getter lets options change at runtime. */
-  readonly options?: ToolOptionsInput | (() => ToolOptionsInput);
+  readonly options?: InteractionOptionsInput | (() => InteractionOptionsInput);
   /** Resolved size limits (`GraphModel.sizeLimits`); omitted: the library default. */
   readonly sizeLimits?: SizeLimitsLookup;
   /** Dry-run planner of the model (`GraphModel.plan`); without it nothing can connect. */
@@ -98,14 +98,14 @@ export type ToolContextProvider = (() => ToolContext) & {
 
 export function createToolContext(deps: ToolContextDeps): ToolContextProvider {
   const source = deps.options;
-  let resolvedFrom: ToolOptionsInput | undefined;
-  let options = resolveToolOptions();
+  let resolvedFrom: InteractionOptionsInput | undefined;
+  let options = resolveInteractionOptions();
   // Re-resolve only when the getter hands back a different object.
-  const currentOptions = (): ToolOptions => {
+  const currentOptions = (): InteractionOptions => {
     const over = typeof source === "function" ? source() : source;
     if (over !== resolvedFrom) {
       resolvedFrom = over;
-      options = resolveToolOptions(over);
+      options = resolveInteractionOptions(over);
     }
     return options;
   };

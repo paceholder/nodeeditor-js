@@ -38,14 +38,14 @@ function setup(options: Parameters<typeof seededModel>[0] = {}) {
   });
   const view = mountView(makeHost(400, 200), { model, painters, input: false });
   cleanup(() => view.dispose());
-  view.interaction.add({
+  view.interactionPainters.add({
     paint: (_ctx, _frame, state) =>
       void placeholders.push([...(state.placeholders?.() ?? [])]),
   });
   return { model, backend, view, flags, placeholders };
 }
 
-describe("unconfirmed flag per entity: painters receive it from the view state", () => {
+describe("unconfirmed flag per entity: painters receive it from the item state", () => {
   it("a pending move marks its node unconfirmed for the node painter until the backend accepts it", async () => {
     const { model, backend, view, flags } = setup();
     await frames();
@@ -100,7 +100,7 @@ describe("unconfirmed flag per entity: painters receive it from the view state",
 });
 
 describe("placeholder for a pending creation: interaction painters receive it", () => {
-  it("a delegated creation lists its placeholder in the view state, and the scene paints nothing for it", async () => {
+  it("a delegated creation lists its placeholder in the item state, and the scene paints nothing for it", async () => {
     const creator = fakeCreator();
     const { model, view, flags, placeholders } = setup({
       nodeCreation: "delegated",
@@ -110,7 +110,7 @@ describe("placeholder for a pending creation: interaction painters receive it", 
     expect(placeholders.at(-1)).toEqual([]);
     const result = model.createNode("box", { x: 300, y: 50 });
     expect(result.status).toBe("pending");
-    view.interaction.invalidate();
+    view.invalidate("interaction");
     await frames();
     expect(placeholders.at(-1)).toEqual([
       expect.objectContaining({

@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   connectionId,
   createOrthogonalRouter,
-  createRouteRegistry,
+  createRouterRegistry,
 } from "../core/index.js";
 import { buildModel, twoPortNode } from "../core/space/scene/scene-fixtures.js";
 import {
@@ -15,7 +15,7 @@ import {
 } from "./browser-support.js";
 import { key, mouse } from "./interact/input/input-test-support.js";
 import { createOrthogonalSegmentEditor } from "./interact/route-edit/orthogonal-segment-editor.js";
-import type { ToolOptionsInput } from "./interact/tools/thresholds.js";
+import type { InteractionOptionsInput } from "./interact/tools/interaction-options.js";
 import { mountView } from "./mount-view.js";
 import { createRouteEditorRegistry } from "./render/registries/route-editor-registry.js";
 
@@ -27,7 +27,7 @@ const W = connectionId("w");
  * the node's left and right edges: a.R = (120,100), b.L = (380,250), e.L = (380,400),
  * a.L = (80,100).
  */
-async function setup(reconnect: ToolOptionsInput["reconnect"] = {}) {
+async function setup(reconnect: InteractionOptionsInput["reconnect"] = {}) {
   const model = buildModel(
     [
       twoPortNode("a", 100, 100),
@@ -40,9 +40,9 @@ async function setup(reconnect: ToolOptionsInput["reconnect"] = {}) {
   routeEditors.register("default", createOrthogonalSegmentEditor());
   const view = mountView(makeHost(600, 600), {
     model,
-    routes: createRouteRegistry({ default: createOrthogonalRouter() }),
+    routers: createRouterRegistry({ default: createOrthogonalRouter() }),
     routeEditors,
-    input: { toolOptions: { reconnect } },
+    interaction: { reconnect },
     initialViewport: { zoom: 1, panX: 0, panY: 0 },
   });
   cleanup(() => view.dispose());

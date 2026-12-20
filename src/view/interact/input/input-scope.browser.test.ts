@@ -141,7 +141,7 @@ describe("input scope", () => {
     const model = buildModel([twoPortNode("a", 100, 100)]);
     const view = mountView(makeHost(400, 300), {
       model,
-      input: { toolOptions: { wheel: "scroll-page-unless-modifier" } },
+      interaction: { wheel: "scroll-page-unless-modifier" },
     });
     cleanup(() => view.dispose());
     const plain = wheel(view, 100, 100, -200);

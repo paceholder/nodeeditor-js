@@ -24,9 +24,9 @@ import {
 import { unionRects } from "../geometry/rect.js";
 import type { Point, Rect } from "../geometry/spaces.js";
 import {
-  createRouteRegistry,
-  type RouteRegistry,
-} from "../routing/route-registry.js";
+  createRouterRegistry,
+  type RouterRegistry,
+} from "../routing/router-registry.js";
 import { createAabbTree } from "../spatial-index/aabb-tree.js";
 import type { SpatialIndex } from "../spatial-index/spatial-index.js";
 import { createGroupFrames, type GroupEntry } from "./group-frames.js";
@@ -58,7 +58,7 @@ import {
   type SceneOps,
 } from "./scene-update.js";
 
-export type SceneLayer = "connection" | "node" | "port";
+export type SceneItemKind = "connection" | "node" | "port";
 
 export type { SceneItem } from "./scene-query.js";
 
@@ -142,14 +142,14 @@ export interface GeometrySceneOptions {
   /** Swappable spatial index. Defaults to an AABB tree. */
   readonly index?: SpatialIndex<string>;
   /** Router per connection kind. Default: a registry with Bezier for all. */
-  readonly routes?: RouteRegistry;
+  readonly routers?: RouterRegistry;
   /**
    * Stroke margin added to path bounds, world units. Default 8. Decorations need none: the
    * view grows its culling rectangle by their reach.
    */
   readonly connectionMargin?: number;
   /** Paint layers bottom to top. Default `connection, node, port`. */
-  readonly layerOrder?: readonly SceneLayer[];
+  readonly zOrder?: readonly SceneItemKind[];
   /**
    * Nodes drawn above all others, such as selected ones, keeping their order among
    * themselves. Asked on every query and pick, so it may change at any time; nothing is
@@ -165,7 +165,7 @@ export interface SceneSource {
   readonly on: EventHub["on"];
 }
 
-const DEFAULT_LAYERS: readonly SceneLayer[] = ["connection", "node", "port"];
+const DEFAULT_LAYERS: readonly SceneItemKind[] = ["connection", "node", "port"];
 
 export function createGeometryScene(
   source: SceneSource,
@@ -174,10 +174,10 @@ export function createGeometryScene(
   const { reader } = source;
   const registry = options.registry ?? createGeometryRegistry();
   const index = createSceneIndex(options.index ?? createAabbTree<string>());
-  const layers = options.layerOrder ?? DEFAULT_LAYERS;
+  const layers = options.zOrder ?? DEFAULT_LAYERS;
   const defaultRaised: Raised | undefined = options.raised;
   const margin = options.connectionMargin ?? 8;
-  const routes = options.routes ?? createRouteRegistry();
+  const routers = options.routers ?? createRouterRegistry();
   const nodes = new Map<NodeId, NodeEntry>();
   const connections = new Map<ConnectionId, ConnectionEntry>();
   let maxCapture = 0;
@@ -233,7 +233,7 @@ export function createGeometryScene(
         record,
         reader.seqOf(id) ?? 0,
         (n) => nodes.get(n),
-        routes.get(record.kind),
+        routers.get(record.kind),
         margin,
         (g) => groups.get(g)?.frame,
       );
@@ -290,7 +290,7 @@ export function createGeometryScene(
       const affected = ops.nodesOfType(type);
       applyChange(ops, undefined, affected);
     }),
-    routes.onChange((kind) => applyRouteChange(ops, kind)),
+    routers.onChange((kind) => applyRouteChange(ops, kind)),
   ];
 
   const layerRank = (kind: "node" | "connection"): number => {

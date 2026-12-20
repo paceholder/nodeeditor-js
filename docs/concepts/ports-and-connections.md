@@ -41,7 +41,7 @@ output.
 - `ends` holds the two ends in the order they were drawn. The order means nothing to the library.
   A rule that needs "from" and "to" reads the signatures of the two ports; arrows read the
   model's direction policy, which does the same.
-- `kind` is a label for the look: colour, width, dash and, through the route registry, shape.
+- `kind` is a label for the look: colour, width, dash and, through the router registry, shape.
 
 ## Which setting does which job
 

@@ -61,6 +61,7 @@ export type { ViewSize } from "./interact/tools/auto-pan.js";
 export { connectTool } from "./interact/tools/connect-tool.js";
 export { emptyPanTool } from "./interact/tools/empty-pan-tool.js";
 export { createGroupFrameTool } from "./interact/tools/group-frame-tool.js";
+export { resolveInteractionOptions } from "./interact/tools/interaction-options.js";
 export { marqueeTool } from "./interact/tools/marquee-tool.js";
 export { panTool } from "./interact/tools/pan-tool.js";
 export { reconnectTool } from "./interact/tools/reconnect-tool.js";
@@ -72,7 +73,6 @@ export { createResizeHandles } from "./interact/tools/resize-handles.js";
 export { resizeTool } from "./interact/tools/resize-tool.js";
 export { createRouteEditTool } from "./interact/tools/route-edit-tool.js";
 export { selectMoveTool } from "./interact/tools/select-move-tool.js";
-export { resolveToolOptions } from "./interact/tools/thresholds.js";
 export type { ToolContextDeps } from "./interact/tools/tool-context.js";
 export {
   capabilityProbe,
@@ -106,8 +106,8 @@ export type { LayerStack } from "./platform/dom/layer-stack.js";
 export type { FrameScheduler } from "./platform/frame-scheduler.js";
 export { createFrameScheduler } from "./platform/frame-scheduler.js";
 export { createAssetService } from "./render/assets/asset-service.js";
-export type { InteractionLayer } from "./render/paint/interaction-layer.js";
-export { createInteractionLayer } from "./render/paint/interaction-layer.js";
+export type { InteractionPainters } from "./render/paint/interaction-painters.js";
+export { createInteractionPainters } from "./render/paint/interaction-painters.js";
 export { detailLevel, detailPolicy } from "./render/paint/level-of-detail.js";
 export type {
   LocalCorner,

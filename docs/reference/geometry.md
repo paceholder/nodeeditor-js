@@ -228,12 +228,12 @@ Three built-in routers, each made by a factory so an unused one is not bundled:
 `createStraightRouter()`, `createBezierRouter()` and
 `createOrthogonalRouter({ clearance = 20, cornerRadius = 0 })`.
 
-A **route registry** maps a connection kind to a router, like the painter registries:
-`createRouteRegistry({ default? })` with `get(kind)`, `defaultRouter`, `has`,
+A **router registry** maps a connection kind to a router, like the painter registries:
+`createRouterRegistry({ default? })` with `get(kind)`, `defaultRouter`, `has`,
 `register` (rejects `duplicate-type`), `replace` and `onChange(kind)`. A kind without a
 registration uses the default router, which is Bezier unless the app passes another, so
 an app that registers nothing gets Bezier wires. The geometry scene takes the registry as
-`routes` and routes each connection with `routes.get(record.kind)` and both endpoint
+`routers` and routes each connection with `routers.get(record.kind)` and both endpoint
 nodes' body boxes. A registration change recomputes only the connections of that kind:
 no patch, no model event, no history entry. A node move, rotation, mirror or
 resize already rebuilds its incident connections, which is all an endpoint-only router
@@ -458,7 +458,7 @@ This section answers how the entity under the pointer is found.
    capture radius defaults to 12 CSS pixels, a target 24 across.
 4. Candidates are ordered by interactive layer (default: reverse of the paint layer order,
    so `port`, `node`, `connection`), then paint order descending, then nearest port, then
-   ID. The app can change the order per scene (`layerOrder`) or per call (`order`).
+   ID. The app can change the order per scene (`zOrder`) or per call (`order`).
 5. Group frames come last, after every other candidate, whatever the order says, topmost
    frame first.
 

@@ -9,8 +9,8 @@ import type {
   PortId,
   Rejection,
   Result,
-  RouteRegistry,
-  SceneLayer,
+  RouterRegistry,
+  SceneItemKind,
   SceneStats,
   VerdictService,
   Viewport,
@@ -31,9 +31,9 @@ import type {
 import type { PresenceEntry } from "./interact/overlay/presence.js";
 import type { ViewSelection } from "./interact/selection/view-selection.js";
 import type {
-  ToolOptions,
-  ToolOptionsInput,
-} from "./interact/tools/thresholds.js";
+  InteractionOptions,
+  InteractionOptionsInput,
+} from "./interact/tools/interaction-options.js";
 import type { ToolSlot } from "./interact/tools/tool-router.js";
 import type { ToolPreview } from "./interact/tools/tool-types.js";
 import type { FrameClock, LayerName } from "./platform/frame-scheduler.js";
@@ -46,8 +46,8 @@ import type { AssetService } from "./render/assets/asset-service.js";
 import type { AssetOptions } from "./render/assets/asset-types.js";
 import type { DecorationPolicy } from "./render/decorations/decoration-types.js";
 import type { GestureBitmapOptions } from "./render/paint/gesture-bitmap.js";
-import type { InteractionLayer } from "./render/paint/interaction-layer.js";
-import type { ViewState } from "./render/paint/scene-layer.js";
+import type { InteractionPainters } from "./render/paint/interaction-painters.js";
+import type { ItemState } from "./render/paint/scene-layer.js";
 import type { PainterRegistries } from "./render/registries/painters.js";
 import type { RouteEditorRegistry } from "./render/registries/route-editor-registry.js";
 import type { ThemeInput, ThemeTokens } from "./render/theme/tokens.js";
@@ -56,7 +56,6 @@ import type { ThemeInput, ThemeTokens } from "./render/theme/tokens.js";
 export interface InputOptions {
   /** Tools in router precedence order; the built-in tools when omitted. */
   readonly tools?: readonly ToolSlot[];
-  readonly toolOptions?: ToolOptionsInput;
   /** Replaces the default keymap. */
   readonly keymap?: readonly KeyBinding[];
   /** `Mod` is Cmd on macOS and Ctrl elsewhere; detected from `navigator` when omitted. */
@@ -128,7 +127,7 @@ export interface ViewOptions {
    * Show the model on the geometry scene of another view of the same model, instead of
    * building a second one: one set of node bounds, port positions, wire paths and one
    * spatial index for both. Each view keeps its own viewport, theme, selection and hover.
-   * This view takes its `geometry`, `routes` and `zOrder` from that view, so passing any of
+   * This view takes its `geometry`, `routers` and `zOrder` from that view, so passing any of
    * them as well throws, and `model` must be the same model. The scene is disposed when the
    * last view that uses it is.
    */
@@ -139,7 +138,7 @@ export interface ViewOptions {
    * Router per connection kind; a fresh registry (Bezier for every kind) is
    * created when omitted. Its default router also draws the connection-drag preview.
    */
-  readonly routes?: RouteRegistry;
+  readonly routers?: RouterRegistry;
   /**
    * Route editor per connection kind; an empty registry is created when
    * omitted, so connections can be selected but their routes cannot be dragged.
@@ -147,7 +146,7 @@ export interface ViewOptions {
    */
   readonly routeEditors?: RouteEditorRegistry;
   /** Paint layers bottom to top (also the scene's order). Default connections, nodes, ports. */
-  readonly zOrder?: readonly SceneLayer[];
+  readonly zOrder?: readonly SceneItemKind[];
   /** Painter registries; a fresh set with fallbacks is created when omitted. */
   readonly painters?: PainterRegistries;
   /**
@@ -161,7 +160,7 @@ export interface ViewOptions {
   /** App asset resolver and cache budget; without a resolver nothing is fetched. */
   readonly assets?: AssetOptions;
   /** Selection/hover/hidden state; the selection model is the intended source. */
-  readonly viewState?: ViewState;
+  readonly itemState?: ItemState;
   readonly initialViewport?: Viewport;
   /**
    * An opt-in minimap in a corner of the view. Absent or `false`: none, until
@@ -206,6 +205,11 @@ export interface ViewOptions {
    * the default padding and cap. Ignored when `initialViewport` is given.
    */
   readonly initialFit?: FitOptions | true;
+  /**
+   * How the view behaves under the pointer: snapping, connecting, panning, zooming, marquee,
+   * groups. Everything left out has its default; `view.setInteractionOptions` changes it later.
+   */
+  readonly interaction?: InteractionOptionsInput;
   /**
    * Input handling: default tools and keymap when omitted, none with `false`. Editing
    * needs a model with the command API (a `GraphModel` fits); a read-only model still
@@ -269,12 +273,15 @@ export interface ViewHandle {
   readonly painters: PainterRegistries;
   /** Geometry registrations, shared with the options when given. Changes repaint. */
   readonly geometry: GeometryRegistry;
-  /** Route registrations, shared with the options when given. Changes repaint. */
-  readonly routes: RouteRegistry;
+  /** Router registrations, shared with the options when given. Changes repaint. */
+  readonly routers: RouterRegistry;
   /** Route editors, shared with the options when given. Changes repaint. */
   readonly routeEditors: RouteEditorRegistry;
-  /** Ordered painters for previews and tool drawing, with explicit invalidation. */
-  readonly interaction: Pick<InteractionLayer, "add" | "invalidate">;
+  /**
+   * The app's own painters on the interaction layer, beside the previews the view draws there.
+   * `invalidate("interaction")` repaints them after the state they read has changed.
+   */
+  readonly interactionPainters: Pick<InteractionPainters, "add">;
   /** App DOM aligned to the viewport. */
   readonly overlay: {
     attach(element: HTMLElement, anchor: OverlayAnchor): OverlayHandle;
@@ -330,15 +337,15 @@ export interface ViewHandle {
   invalidateDecorations(ids: readonly string[]): void;
   /** Install, replace or remove (`undefined`) the connection chooser; cancels a pending choice. */
   setConnectionChooser(chooser: ConnectionChooser | undefined): void;
-  /** The tool options in effect (defaults merged with the mount and runtime overrides). */
-  toolOptions(): ToolOptions;
+  /** The interaction options in effect (defaults merged with the mount and runtime overrides). */
+  interactionOptions(): InteractionOptions;
   /**
-   * Change tool options from the next input event on, for example `{ gridStep: undefined }`
+   * Change interaction options from the next input event on, for example `{ gridStep: undefined }`
    * to turn snapping off or `{ emptyDrag: "marquee" }`. Keys merge with earlier patches;
    * with `replace` the patch becomes the whole set of overrides, as at mount.
    */
-  setToolOptions(
-    patch: ToolOptionsInput,
+  setInteractionOptions(
+    patch: InteractionOptionsInput,
     opts?: { readonly replace?: boolean },
   ): void;
   /** Replace remote cursors/selections; repaints the interaction layer only. */

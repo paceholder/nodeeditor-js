@@ -160,20 +160,20 @@ export function mount(root: HTMLElement): () => void {
     initialFit: true,
     input: {
       keymap: [...DEFAULT_KEYMAP, { chord: "F", command: COMMAND_IDS.fitAll }],
-      // Drag a wire near one of its ends to move that end to another port.
-      toolOptions: { reconnect: {} },
     },
+    // Drag a wire near one of its ends to move that end to another port.
+    interaction: { reconnect: {} },
   });
   const removeMenu = installContextMenu(view);
 
-  // 5. Settings: grid snapping is a tool option that can change at run time.
+  // 5. Settings: grid snapping is an interaction option that can change at run time.
   addCheckbox(
     page.section("settings"),
     "Snap to grid",
     `Nodes land on a ${GRID_STEP}-unit grid. \`Alt\` skips it for one drag.`,
     false,
     (on) => {
-      view.setToolOptions({ gridStep: on ? GRID_STEP : undefined });
+      view.setInteractionOptions({ gridStep: on ? GRID_STEP : undefined });
       view.element.focus();
     },
   );

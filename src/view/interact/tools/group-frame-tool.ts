@@ -17,7 +17,7 @@ import type {
   HitCandidate,
   Point,
 } from "../../../core/index.js";
-import { distancePx, dragThreshold } from "./thresholds.js";
+import { distancePx, dragThreshold } from "./interaction-options.js";
 import type {
   PointerType,
   PressInfo,

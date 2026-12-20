@@ -50,7 +50,7 @@ Each plug-in point is a separate registration, so changing one never touches ano
 | --- | --- | --- |
 | which ports may join | `compatible(a, b)` | the connection policy |
 | how a new wire looks | `kindOf(a, b)` and a theme entry per kind | the policy and the theme |
-| the shape of a wire | a router per kind | the route registry |
+| the shape of a wire | a router per kind | the router registry |
 | the outline of a node | a geometry per node type | the geometry registry |
 | where ports sit | a `placement` per port, or `sideOf` / `typePlacement` | the node type, the card or the image-symbol preset |
 | how a node is drawn | a painter per node type | the node painter registry (`painters.nodes`) |

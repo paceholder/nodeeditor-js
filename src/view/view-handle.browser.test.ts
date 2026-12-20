@@ -89,15 +89,15 @@ describe("view handle", () => {
     view.viewport.panBy(10, 0);
     expect(view.viewport.get().zoom).toBe(2);
     const painter = { paint: vi.fn() };
-    const remove = view.interaction.add(painter);
+    const remove = view.interactionPainters.add(painter);
     await frames();
     const first = painter.paint.mock.calls.length;
     expect(first).toBeGreaterThan(0);
-    view.interaction.invalidate();
+    view.invalidate("interaction");
     await frames();
     expect(painter.paint.mock.calls.length).toBe(first + 1);
     remove();
-    view.interaction.invalidate();
+    view.invalidate("interaction");
     await frames();
     expect(painter.paint.mock.calls.length).toBe(first + 1);
   });

@@ -1,12 +1,12 @@
 /**
- * Interaction layer: previews, marquee, candidate highlights, presence. Tools
- * add ordered painters and call `invalidate()` while a gesture changes; nothing here
+ * The ordered painters of the interaction layer: previews, marquee, candidate highlights,
+ * presence and the app's own. Tools add painters and call `invalidate()` while a gesture changes; nothing here
  * touches the model, and invalidating repaints this layer only.
  */
 import { rethrowLater } from "../../platform/rethrow-later.js";
 import type { PaintFrame } from "../primitives/frame.js";
 import { setMatrix } from "../primitives/frame.js";
-import { EMPTY_VIEW_STATE, type ViewState } from "./scene-layer.js";
+import { EMPTY_ITEM_STATE, type ItemState } from "./scene-layer.js";
 
 export interface InteractionPainter {
   /** Lower paints first. Equal orders keep insertion order. Default 0. */
@@ -14,17 +14,17 @@ export interface InteractionPainter {
   /**
    * Context starts in world space (`frame.worldToDevice`); call
    * `ctx.setTransform` with `frame.viewportToDevice` to draw in CSS pixels. `state` is
-   * the view state the scene painters read, including the placeholders of pending
+   * the item state the scene painters read, including the placeholders of pending
    * creations, which the library itself does not draw.
    */
   paint(
     ctx: CanvasRenderingContext2D,
     frame: PaintFrame,
-    state: ViewState,
+    state: ItemState,
   ): void;
 }
 
-export interface InteractionLayer {
+export interface InteractionPainters {
   /** Add a painter and request a repaint; returns the remover. */
   add(painter: InteractionPainter): () => void;
   /** Request an interaction-layer repaint (explicit invalidation). */
@@ -34,14 +34,14 @@ export interface InteractionLayer {
     ctx: CanvasRenderingContext2D,
     frame: PaintFrame,
     fault?: (error: unknown) => void,
-    state?: ViewState,
+    state?: ItemState,
   ): void;
   readonly size: number;
 }
 
-export function createInteractionLayer(
+export function createInteractionPainters(
   requestRepaint: () => void,
-): InteractionLayer {
+): InteractionPainters {
   // Kept sorted by (order, insertion): inserting after equal orders is stable.
   const painters: InteractionPainter[] = [];
   return {
@@ -59,7 +59,7 @@ export function createInteractionLayer(
       };
     },
     invalidate: requestRepaint,
-    paint(ctx, frame, fault = rethrowLater, state = EMPTY_VIEW_STATE) {
+    paint(ctx, frame, fault = rethrowLater, state = EMPTY_ITEM_STATE) {
       for (const painter of [...painters]) {
         ctx.save();
         try {

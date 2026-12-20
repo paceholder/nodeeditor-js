@@ -7,7 +7,7 @@
  */
 import type { Point, Rejection } from "../../../core/index.js";
 import type { AssetDrawer } from "../../render/assets/asset-types.js";
-import type { InteractionLayer } from "../../render/paint/interaction-layer.js";
+import type { InteractionPainters } from "../../render/paint/interaction-painters.js";
 import {
   type DropGhost,
   paintDropGhost,
@@ -22,7 +22,7 @@ import type {
 import { placeGhost } from "./place-ghost.js";
 
 export interface DropTargetDeps {
-  readonly interaction: Pick<InteractionLayer, "add" | "invalidate">;
+  readonly interactionPainters: Pick<InteractionPainters, "add" | "invalidate">;
   /** The asset drawer for the frame being painted. */
   readonly assetsFor: (
     ctx: CanvasRenderingContext2D,
@@ -40,7 +40,7 @@ export interface DropTargetDeps {
    * Why the model would refuse creating a node here (of `nodeType` when the item names
    * one); `undefined` when it would not.
    */
-  readonly creationRefusal: (
+  readonly creationRejection: (
     nodeType: string | undefined,
     position: Point<"world">,
   ) => Rejection | undefined;
@@ -66,7 +66,7 @@ export function createDropTarget(deps: DropTargetDeps): DropTargetHandle {
   let active: Active | undefined;
   let disposed = false;
 
-  const removePainter = deps.interaction.add({
+  const removePainter = deps.interactionPainters.add({
     // Above the move previews, below remote presence (100).
     order: 20,
     paint(ctx, frame) {
@@ -95,7 +95,7 @@ export function createDropTarget(deps: DropTargetDeps): DropTargetHandle {
   const clear = (): void => {
     if (!active) return;
     active = undefined;
-    deps.interaction.invalidate();
+    deps.interactionPainters.invalidate();
   };
 
   return {
@@ -113,9 +113,9 @@ export function createDropTarget(deps: DropTargetDeps): DropTargetHandle {
       );
       const rejection = deps.locked()
         ? VIEW_LOCKED
-        : deps.creationRefusal(item.nodeType, centre);
+        : deps.creationRejection(item.nodeType, centre);
       active = { item, position: centre, topLeft, rejection };
-      deps.interaction.invalidate();
+      deps.interactionPainters.invalidate();
       return {
         inside: true,
         position: centre,

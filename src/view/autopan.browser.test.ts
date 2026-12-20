@@ -104,7 +104,7 @@ describe("auto-pan in the browser", () => {
 
   it("autoPan: false keeps the viewport still", async () => {
     const { view, pointer, at } = await setup();
-    view.setToolOptions({ autoPan: false });
+    view.setInteractionOptions({ autoPan: false });
     pointer.down(100, 100);
     pointer.move(...at(300, 100));
     pointer.move(...at(595, 100));

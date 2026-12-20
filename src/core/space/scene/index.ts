@@ -4,7 +4,7 @@ export type {
   GeometrySceneOptions,
   NodePlacementChange,
   SceneItem,
-  SceneLayer,
+  SceneItemKind,
   SceneSource,
   SceneStats,
 } from "./geometry-scene.js";

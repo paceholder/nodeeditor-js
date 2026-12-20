@@ -196,14 +196,14 @@ describe("basic editing", () => {
   it("grid snapping turns on and off at runtime", async () => {
     const { model, view, byTitle, pointer } = await setup();
     const pos = () => model.reader.getNode(byTitle("Pump").id)?.position;
-    expect(view.toolOptions().gridStep).toBeUndefined();
+    expect(view.interactionOptions().gridStep).toBeUndefined();
 
-    view.setToolOptions({ gridStep: 20 });
+    view.setInteractionOptions({ gridStep: 20 });
     pointer.drag([200, 150], [213, 157], {}, 6);
     expect(pos()).toEqual({ x: 220, y: 160 });
 
-    view.setToolOptions({ gridStep: undefined });
-    expect(view.toolOptions().gridStep).toBeUndefined();
+    view.setInteractionOptions({ gridStep: undefined });
+    expect(view.interactionOptions().gridStep).toBeUndefined();
     pointer.drag([225, 165], [231, 170], {}, 6);
     expect(pos()).toEqual({ x: 226, y: 165 });
   });
@@ -211,16 +211,19 @@ describe("basic editing", () => {
   it("a smallest snapping angle outside 0 to 180 throws at once and changes nothing", async () => {
     const { view } = await setup();
     expect(() =>
-      view.setToolOptions({ portSnapping: { minAngle: 200 } }),
+      view.setInteractionOptions({ portSnapping: { minAngle: 200 } }),
     ).toThrow(RangeError);
-    expect(view.toolOptions().portSnapping).toBe(false);
+    expect(view.interactionOptions().portSnapping).toBe(false);
   });
 
   it("the off snapping mode stops pointer snapping and keeps the grid step (snapping mode)", async () => {
     const { model, view, byTitle, pointer } = await setup();
     const pos = () => model.reader.getNode(byTitle("Pump").id)?.position;
-    view.setToolOptions({ gridStep: 20, snapMode: "off" });
-    expect(view.toolOptions()).toMatchObject({ gridStep: 20, snapMode: "off" });
+    view.setInteractionOptions({ gridStep: 20, snapMode: "free" });
+    expect(view.interactionOptions()).toMatchObject({
+      gridStep: 20,
+      snapMode: "free",
+    });
     pointer.drag([200, 150], [213, 157], {}, 6);
     expect(pos()).toEqual({ x: 213, y: 157 });
   });
@@ -228,10 +231,10 @@ describe("basic editing", () => {
   it("changing the snapping mode during a drag applies from the next move and does not cancel it (snapping mode changes)", async () => {
     const { model, view, byTitle, pointer } = await setup();
     const pos = () => model.reader.getNode(byTitle("Pump").id)?.position;
-    view.setToolOptions({ gridStep: 20 });
+    view.setInteractionOptions({ gridStep: 20 });
     pointer.down(200, 150);
     pointer.move(213, 157, {});
-    view.setToolOptions({ snapMode: "off" });
+    view.setInteractionOptions({ snapMode: "free" });
     pointer.move(217, 158, {});
     pointer.up(217, 158);
     expect(pos()).toEqual({ x: 217, y: 158 });
@@ -241,7 +244,7 @@ describe("basic editing", () => {
   it("an arrow key nudges by the grid step whatever the snapping mode (snapping mode changes)", async () => {
     const { model, view, byTitle, pointer } = await setup();
     const pos = () => model.reader.getNode(byTitle("Pump").id)?.position;
-    view.setToolOptions({ gridStep: 20, snapMode: "off" });
+    view.setInteractionOptions({ gridStep: 20, snapMode: "free" });
     pointer.down(200, 150);
     pointer.up(200, 150);
     const before = pos();
@@ -253,23 +256,23 @@ describe("basic editing", () => {
   it("a move snaps the top-left of a node that is not a whole number of cells wide", async () => {
     const { model, view, byTitle, pointer } = await setup();
     const pos = () => model.reader.getNode(byTitle("Controller").id)?.position;
-    view.setToolOptions({ gridStep: 20 });
+    view.setInteractionOptions({ gridStep: 20 });
     // 150 by 110: the top-left starts at (565, 95) and lands on (580, 100).
     pointer.drag([640, 150], [653, 159], {}, 6);
     expect(pos()).toEqual({ x: 655, y: 155 });
   });
 
-  it("setToolOptions with replace makes the patch the whole set of overrides", async () => {
+  it("setInteractionOptions with replace makes the patch the whole set of overrides", async () => {
     const { view } = await setup();
-    const base = view.toolOptions().emptyDrag;
-    view.setToolOptions({ gridStep: 20, emptyDrag: "marquee" });
-    view.setToolOptions({ gridStep: 10 });
-    expect(view.toolOptions()).toMatchObject({
+    const base = view.interactionOptions().emptyDrag;
+    view.setInteractionOptions({ gridStep: 20, emptyDrag: "marquee" });
+    view.setInteractionOptions({ gridStep: 10 });
+    expect(view.interactionOptions()).toMatchObject({
       gridStep: 10,
       emptyDrag: "marquee",
     });
-    view.setToolOptions({ gridStep: 5 }, { replace: true });
-    expect(view.toolOptions().gridStep).toBe(5);
-    expect(view.toolOptions().emptyDrag).toBe(base);
+    view.setInteractionOptions({ gridStep: 5 }, { replace: true });
+    expect(view.interactionOptions().gridStep).toBe(5);
+    expect(view.interactionOptions().emptyDrag).toBe(base);
   });
 });

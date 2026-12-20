@@ -19,7 +19,7 @@ import {
 } from "./level-of-detail.js";
 import {
   DEFAULT_Z_ORDER,
-  EMPTY_VIEW_STATE,
+  EMPTY_ITEM_STATE,
   paintScene,
 } from "./scene-layer.js";
 
@@ -77,7 +77,7 @@ describe("level of detail", () => {
         scene,
         painters,
         zOrder: DEFAULT_Z_ORDER,
-        state: EMPTY_VIEW_STATE,
+        state: EMPTY_ITEM_STATE,
         assets: createAssetService(),
       },
       testFrame({ zoom: 0.1, panX: 400, panY: 300 }),
@@ -98,7 +98,7 @@ describe("level of detail", () => {
         scene,
         painters,
         zOrder: DEFAULT_Z_ORDER,
-        state: EMPTY_VIEW_STATE,
+        state: EMPTY_ITEM_STATE,
         assets: createAssetService(),
       },
       testFrame(

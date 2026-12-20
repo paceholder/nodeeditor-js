@@ -105,7 +105,7 @@ mode never depends on color alone:
 - While `emptyDrag` is `"pan"` (the default) a rectangle needs Shift or Ctrl/Cmd, since a
   plain drag pans.
 
-The `marquee` tool option fixes one mode for every drag: `"direction"` (default),
+The `marquee` interaction option fixes one mode for every drag: `"direction"` (default),
 `"contain"` or `"intersect"`.
 
 ## 4. Connecting ports
@@ -323,7 +323,7 @@ again.
 
 This section answers how a connection's end is pulled off and dropped on another port.
 
-With the `reconnect` tool option on (it is off by default), dragging a connection near
+With the `reconnect` interaction option on (it is off by default), dragging a connection near
 one of its ends (within a quarter of its length, and at least 24 CSS pixels) pulls that end
 off; the middle of the wire is left alone. Coming near such a place shows a
 port-like point on the wire by the pointer and fades the wire from there to that end's port. Past the drag threshold the
@@ -387,7 +387,7 @@ pan. Pan gestures (middle button, Space, plain drags on empty canvas) never auto
   viewport keeps the position it reached.
 - **History.** Auto-pan changes only the viewport and never commits: the gesture still
   commits once on release.
-- **Options.** `toolOptions.autoPan: { edgePx, maxSpeedPxPerSecond }`, on by default;
+- **Options.** `interaction.autoPan: { edgePx, maxSpeedPxPerSecond }`, on by default;
   `autoPan: false` turns it off.
 
 ## 6. Commands and the default keymap
@@ -645,7 +645,7 @@ barrel button through `contextmenu`). Moving beyond the touch drag threshold (6 
 disarms it, so the two outcomes exclude each other: before the threshold nothing has
 moved, after it the view pans or the node moves and the long-press is gone. A second
 finger disarms it too. The root turns off the iOS touch callout and text selection, so a
-hold shows nothing of the browser's own. `toolOptions: { longPressMs: false }` turns
+hold shows nothing of the browser's own. `interaction: { longPressMs: false }` turns
 long-press off.
 
 **Keyboard placement.** The menu key and Shift+F10 target the primary selected node or
@@ -699,13 +699,17 @@ refused, so an app command that edits stays blocked by default.
 
 ## 8. Options
 
-This section answers which input options `mountView` takes.
+This section answers which interaction and input options `mountView` takes.
+
+`interaction` says how the view behaves under the pointer; `input` holds the keymap, the clipboard
+options and the list of tools. How the graph looks is the `theme`, and which edits are allowed is
+the model's connection policy and capabilities.
 
 ```ts
 mountView(container, {
   model,
+  interaction: { gridStep: 20, emptyDrag: "pan", marquee: "direction", wheel: "zoom" },
   input: {
-    toolOptions: { gridStep: 20, emptyDrag: "pan", marquee: "direction", wheel: "zoom" },
     keymap: [...DEFAULT_KEYMAP],
     platform: "other",
     clipboard: { step: { x: 20, y: 20 }, external: "exclude" }, // system: false = in-app only
@@ -713,7 +717,7 @@ mountView(container, {
 });
 ```
 
-`toolOptions` also holds `dragThresholdPx`, `pickTolerancePx`, `wheelSensitivity`,
+`interaction` also holds `dragThresholdPx`, `pickTolerancePx`, `wheelSensitivity`,
 `pinchSensitivity` (section 5),
 `autoPan` (section 5a; `false` turns it off), `doubleClickMs` (the gap that makes two
 presses on a route handle a double-click, default 500) and `longPressMs` (section 7a; `false` turns
@@ -724,9 +728,10 @@ built-in title editor, otherwise the view raises `group-title-edit` for the app'
 `false` to leave frames painted but not interactive.
 
 `snapMode` chooses which snapping the pointer uses, one at a time: `"grid"` (the default),
-`"alignment"` or `"off"`. In `"grid"` mode snapping is on only when `gridStep` is set. `"off"` stops
-every pointer snap (move, resize and the ghost of a dragged-in item) but keeps `gridStep`, which still
-sets the step of the arrow keys. `"alignment"` never snaps to the grid: while a node or group is
+`"alignment"` or `"free"`. In `"grid"` mode snapping is on only when `gridStep` is set. `gridStep`
+is not the grid you see: that one is drawn by the theme (`gridSpacing`) and nothing snaps to it, so set
+both to the same value when nodes should land on the drawn lines. In `"free"` mode a move, a resize and
+the ghost of a dragged-in item follow the pointer; `gridStep` still sets the step of the arrow keys. `"alignment"` never snaps to the grid: while a node or group is
 dragged, a port of the moved nodes levels with a port of another node when the two are about a port
 circle apart across the axis. Two ports level only on an axis both use: a port with a horizontal normal
 uses y, a vertical one x, and a port without an orientation uses both. A thin line in the theme's
@@ -734,7 +739,7 @@ uses y, a vertical one x, and a port without an orientation uses both. A thin li
 (default 1, meant to be 1 to 2) are looked at, found through the node spatial index, so the cost does not
 grow with the graph. Levelling is geometric: it does not ask the connection policy, so any two ports level.
 
-`portSnapping` is a separate option, `false` by default, and works with every mode including `"off"`:
+`portSnapping` is a separate option, `false` by default, and works with every mode including `"free"`:
 `{ radiusPx: 12, minAngle: 45 }` (a partial object keeps the defaults of the fields it omits) pulls a moved port onto a
 port of another node that comes within the radius, on both axes, and outlines the pair in the ports' shape while it is held.
 `minAngle` is the smallest angle, in degrees, between the [orientations](../glossary.md#orientation)
@@ -742,7 +747,7 @@ of two ports that may snap, measured the smaller way round (0 to 180, so -45 and
 apart). With the default 45, ports that face the same way do not snap, while opposite (180),
 perpendicular (90) and diagonal pairs (45 or 135 apart) do; `minAngle: 0` lets every pair snap.
 Any other value than a finite number from 0 to 180 throws a `RangeError` at mount or in
-`setToolOptions`.
+`setInteractionOptions`.
 The decision uses the anchors' orientations in degrees after rotation and mirroring. A port without
 an orientation snaps with any, and levelling ignores `minAngle`. Otherwise every port of another
 node is a target, unless a node above its own covers it (that goes for
@@ -756,8 +761,8 @@ ghost of a dragged-in item ignore them. A move snaps the node's top-left corner,
 node whose size is not a multiple of the step has its right and bottom edges off the grid;
 size nodes in grid steps to align them. Nudging by the arrow keys moves by whole steps and
 keeps the alignment the node had. Options can change while the view runs:
-`view.setToolOptions({ snapMode: "off" })` (or `{ gridStep: undefined }`) turns snapping off
-from the next input event, also in the middle of a drag, patches merge key by key, and `view.toolOptions()` returns what is in effect (the
+`view.setInteractionOptions({ snapMode: "free" })` (or `{ gridStep: undefined }`) turns snapping off
+from the next input event, also in the middle of a drag, patches merge key by key, and `view.interactionOptions()` returns what is in effect (the
 plain demo's "Snap to grid" checkbox and G key do exactly this).
 
 `input.tools` replaces the tool list (router precedence order); `defaultToolSlots()` gives

@@ -213,7 +213,7 @@ export function mount(root: HTMLElement): () => void {
     theme,
     initialFit: true,
     // Drag a wire near one of its ends to move that end to another port.
-    input: { toolOptions: { reconnect: {} } },
+    interaction: { reconnect: {} },
   });
   // The tint the theme has when no code value is set: from the page's CSS.
   const defaultTint = () => view.theme().iconTint ?? view.theme().textColor;

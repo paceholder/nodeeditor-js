@@ -45,7 +45,7 @@ export interface RouteEditContext extends RouteView {
   /**
    * `entry` re-routed through `constraints` with its own router, or undefined when it
    * cannot be routed. The editor uses it to drop constraints that change nothing, and so
-   * stays independent of the route registry.
+   * stays independent of the router registry.
    */
   reroute(
     entry: ConnectionEntry,

@@ -12,7 +12,7 @@ import {
   transformRect,
   worldToViewport,
 } from "../../../core/index.js";
-import type { InteractionPainter } from "../../render/paint/interaction-layer.js";
+import type { InteractionPainter } from "../../render/paint/interaction-painters.js";
 import { setMatrix } from "../../render/primitives/frame.js";
 import { readableOn } from "../../render/theme/colour.js";
 import { fontFamilyOf } from "../../render/theme/derive.js";

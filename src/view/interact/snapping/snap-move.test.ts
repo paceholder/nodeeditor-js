@@ -56,7 +56,7 @@ describe("snapping the node's corner", () => {
   it("returns the raw drag offset in off mode even with a grid step", () => {
     expect(
       offsetOf(world(133, 78), {
-        options: { snapMode: "off", gridStep: 20 },
+        options: { snapMode: "free", gridStep: 20 },
       }),
     ).toEqual({ x: 100, y: 51 });
   });
@@ -100,7 +100,7 @@ describe("snapping priority", () => {
       ...over,
     });
   const magnet = {
-    snapMode: "off",
+    snapMode: "free",
     gridStep: 20,
     portSnapping: DEFAULT_PORT_SNAPPING,
   } as const;

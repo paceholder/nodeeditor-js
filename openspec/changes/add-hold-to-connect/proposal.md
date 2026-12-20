@@ -12,7 +12,7 @@ connect.
 
 ## What Changes
 
-- **An opt-in option.** `ToolOptions.holdToConnect: HoldToConnectOptions | false`, default `false`;
+- **An opt-in option.** `InteractionOptions.holdToConnect: HoldToConnectOptions | false`, default `false`;
   an object turns it on (`{ confirmMs: 500 }`). It needs port snapping: it acts on the pairs of
   ports that coincide, so with `portSnapping` off it does nothing.
 - **A hold confirms.** While a coinciding pair that the connection policy accepts is held in place for
@@ -79,7 +79,7 @@ facing with hysteresis, target states, the zero-length ring, undocking and the i
 ## Impact
 
 - `src/core/edit/commands/` (the `moveAndConnect` command), `src/view/interact/` (the hold in the move
-  tool, a time event, a driver), `thresholds.ts` (the option), a preview state and its painter,
+  tool, a time event, a driver), `interaction-options.ts` (the option), a preview state and its painter,
   `scene-layer.ts` and the overview painter (skip coincident wires), the selected ring, docs and the
   demo.
 - Public surface: `HoldToConnectOptions` is a type of the `view` entry, which is at its ceiling of

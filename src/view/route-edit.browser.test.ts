@@ -4,7 +4,7 @@ import {
   type ConnectionId,
   connectionId,
   createOrthogonalRouter,
-  createRouteRegistry,
+  createRouterRegistry,
   type PathGeometry,
   type RouteConstraint,
 } from "../core/index.js";
@@ -71,7 +71,7 @@ async function setup(
   const view = mountView(makeHost(600, 800), {
     model,
     painters,
-    routes: createRouteRegistry({ default: createOrthogonalRouter() }),
+    routers: createRouterRegistry({ default: createOrthogonalRouter() }),
     routeEditors,
     initialViewport: { zoom: 1, panX: 0, panY: 0 },
   });

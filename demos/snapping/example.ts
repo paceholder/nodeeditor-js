@@ -8,7 +8,7 @@ import {
   createGraphModel,
   createImageSymbolGeometry,
   createOrthogonalRouter,
-  createRouteRegistry,
+  createRouterRegistry,
   type NodeId,
 } from "@paceholder/nodeeditor-js";
 import {
@@ -95,7 +95,7 @@ export function mount(root: HTMLElement): () => void {
     painters.nodes.register(s.type, createImageSymbolPainter());
   }
   painters.portGlyphs.replace("pipe", createPortGlyphPainter());
-  const routes = createRouteRegistry({
+  const routers = createRouterRegistry({
     default: createOrthogonalRouter({ cornerRadius: 4 }),
   });
 
@@ -103,19 +103,17 @@ export function mount(root: HTMLElement): () => void {
     model,
     geometry,
     painters,
-    routes,
+    routers,
     initialFit: { maxZoom: 2 },
     assets: {
       resolve: async (ref) => ({ kind: "svg", text: pictureOf(ref) }) as const,
     },
     theme: { gridSpacing: GRID },
-    input: {
-      toolOptions: {
-        snapMode: "alignment",
-        alignmentReach: REACH,
-        portSnapping: { radiusPx: RADIUS_PX },
-        gridStep: GRID,
-      },
+    interaction: {
+      snapMode: "alignment",
+      alignmentReach: REACH,
+      portSnapping: { radiusPx: RADIUS_PX },
+      gridStep: GRID,
     },
   });
 
@@ -135,7 +133,7 @@ export function mount(root: HTMLElement): () => void {
     true,
     (on) => {
       grid.checked = false;
-      view.setToolOptions({ snapMode: on ? "alignment" : "off" });
+      view.setInteractionOptions({ snapMode: on ? "alignment" : "free" });
       view.element.focus();
     },
   );
@@ -146,7 +144,7 @@ export function mount(root: HTMLElement): () => void {
     false,
     (on) => {
       align.checked = false;
-      view.setToolOptions({ snapMode: on ? "grid" : "off" });
+      view.setInteractionOptions({ snapMode: on ? "grid" : "free" });
       view.element.focus();
     },
   );
@@ -159,12 +157,14 @@ export function mount(root: HTMLElement): () => void {
     (value) => `${value}×`,
     (alignmentReach) => {
       reach = alignmentReach;
-      view.setToolOptions({ alignmentReach });
+      view.setInteractionOptions({ alignmentReach });
       preview.show("reach");
     },
   );
   const applyPortSnapping = () =>
-    view.setToolOptions({ portSnapping: together ? { radiusPx } : false });
+    view.setInteractionOptions({
+      portSnapping: together ? { radiusPx } : false,
+    });
   addCheckbox(
     settings,
     "Snap ports together",

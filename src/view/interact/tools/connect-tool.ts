@@ -19,7 +19,7 @@ import {
   startPortAt,
 } from "./connect-candidates.js";
 import { nearbyPorts } from "./connect-nearby.js";
-import { distancePx, dragThreshold } from "./thresholds.js";
+import { distancePx, dragThreshold } from "./interaction-options.js";
 import type {
   CancelReason,
   ConnectionEvaluation,

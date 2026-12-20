@@ -2,7 +2,7 @@
 
 Each item is a claim the specs make or imply but no test pins down for an embedding host.
 Existing mechanisms: per-type and per-entity style overrides, `captureRadiusPx` in
-port layout, the `marquee` tool option (`direction`, `contain`, `intersect`; `direction` is the default and
+port layout, the `marquee` interaction option (`direction`, `contain`, `intersect`; `direction` is the default and
 contains left-to-right, intersects right-to-left), `SelectionModel.on`, `Keymap` bindings with a replaceable keymap
 option, `cornerRadius` in the orthogonal router, `view.clientToWorld`, and the bench suites.
 Since the view hardening: a node painter that draws `state.hovered` must declare
@@ -11,7 +11,7 @@ has `repeat` (default true; the default nudge, rotate, mirror and duplicate bind
 false so a held key acts once); shortcuts fall back to the physical key on non-Latin
 layouts; a lost button release, a context menu before the drag threshold and a second touch
 cancel a gesture; the root has the role `application` and a `label` mount option. The
-names needed to write a tool are on `view/advanced`; `KeyBinding`, `Keymap`, `ToolOptions`
+names needed to write a tool are on `view/advanced`; `KeyBinding`, `Keymap`, `InteractionOptions`
 and the painter types are on `view`.
 
 ## Goals / Non-Goals
@@ -71,8 +71,8 @@ rule in words; known limits written down.
   the thing is not painted, evaluated by a small pure function beside `portsVisible`. Text is
   never scaled or clamped, because a clamped font breaks the match between what is drawn and
   what picking uses. Labels are paint only, so hit-testing is untouched.
-- D13 Snapping: `gridStep` already exists as a tool option and is unset by default, so the
-  work is to prove that, to prove run-time change through `setToolOptions`, and to remove the
+- D13 Snapping: `gridStep` already exists as an interaction option and is unset by default, so the
+  work is to prove that, to prove run-time change through `setInteractionOptions`, and to remove the
   Alt override from moves and resizes. A per-gesture override made grid behavior depend on
   which key happened to be held and collided with Alt meaning docking suppression and the
   wire-end grip bypass. A host that wants free placement turns the grid step off. The docking

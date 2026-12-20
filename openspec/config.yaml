@@ -70,6 +70,9 @@ context: |
     view tests, driving the installed Google Chrome (no bundled browser download); system
     Safari via safaridriver as a later opt-in. Playwright Test possibly later for example flows.
   - Demos run under a Vite dev server (dev dependency only) with live reload.
+  - A setting has one place: `theme` for how a view looks, `interaction` for how it behaves under
+    the pointer, the model (policy, capabilities) for what is allowed. `input` holds the keymap,
+    clipboard options and tool list.
   - Interaction tools are explicit hand-rolled state machines (discriminated-union states and a
     pure transition function), no XState.
 

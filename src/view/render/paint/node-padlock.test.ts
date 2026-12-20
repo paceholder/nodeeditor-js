@@ -15,7 +15,7 @@ import { DEFAULT_THEME } from "../theme/tokens.js";
 import { PADLOCK_LINE_PX } from "./node-padlock.js";
 import {
   DEFAULT_Z_ORDER,
-  EMPTY_VIEW_STATE,
+  EMPTY_ITEM_STATE,
   paintScene,
 } from "./scene-layer.js";
 
@@ -56,7 +56,7 @@ function paint(viewport: Viewport, throwing = false) {
       scene,
       painters,
       zOrder: DEFAULT_Z_ORDER,
-      state: { ...EMPTY_VIEW_STATE, isBlocked: (id) => id === "n" },
+      state: { ...EMPTY_ITEM_STATE, isBlocked: (id) => id === "n" },
       assets: createAssetService(),
       fault: () => {},
     },
@@ -114,7 +114,7 @@ describe("Same padlock as a group", () => {
           scene,
           painters: createPainterRegistries(),
           zOrder: DEFAULT_Z_ORDER,
-          state: { ...EMPTY_VIEW_STATE, isBlocked: (id) => id === "n" },
+          state: { ...EMPTY_ITEM_STATE, isBlocked: (id) => id === "n" },
           assets: createAssetService(),
           fault: () => {},
         },

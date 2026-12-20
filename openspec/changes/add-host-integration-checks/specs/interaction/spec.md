@@ -75,7 +75,7 @@ The view SHALL support single, additive, and toggle selection, clear selection, 
 - **THEN** the selection becomes empty
 
 ### Requirement: Group movement with snapping
-Moving selected nodes SHALL be one gesture preserving their relative positions. Grid snapping SHALL be controlled by one library-wide grid step setting that applies to node moves and to resizes: it SHALL be off by default (no grid step), and the host SHALL be able to turn it on, change it and turn it off at run time through the tool options, taking effect from the next input event. No modifier key SHALL turn snapping off for a gesture; a host that wants free placement turns the grid step off. Locked nodes SHALL follow their capability policy, and mixed selections SHALL show which nodes will not move.
+Moving selected nodes SHALL be one gesture preserving their relative positions. Grid snapping SHALL be controlled by one library-wide grid step setting that applies to node moves and to resizes: it SHALL be off by default (no grid step), and the host SHALL be able to turn it on, change it and turn it off at run time through the interaction options, taking effect from the next input event. No modifier key SHALL turn snapping off for a gesture; a host that wants free placement turns the grid step off. Locked nodes SHALL follow their capability policy, and mixed selections SHALL show which nodes will not move.
 
 #### Scenario: Multi-node drag keeps layout
 - **WHEN** three selected nodes are dragged by 40 world units
@@ -86,7 +86,7 @@ Moving selected nodes SHALL be one gesture preserving their relative positions. 
 - **THEN** the node lands exactly at the dragged position
 
 #### Scenario: Grid step set at run time
-- **WHEN** the host sets a grid step of 20 through the tool options while the view is mounted and then drags a node
+- **WHEN** the host sets a grid step of 20 through the interaction options while the view is mounted and then drags a node
 - **THEN** the node position snaps to multiples of 20, and setting the step to nothing makes later drags exact again
 
 #### Scenario: Snap suppression

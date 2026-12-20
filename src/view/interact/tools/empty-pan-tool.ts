@@ -7,7 +7,7 @@
 
 import type { Point } from "../../../core/index.js";
 import { deepFreeze } from "../../platform/deep-freeze.js";
-import { distancePx, dragThreshold } from "./thresholds.js";
+import { distancePx, dragThreshold } from "./interaction-options.js";
 import type { PointerType, Tool, ToolEffect } from "./tool-types.js";
 
 export type EmptyPanState =

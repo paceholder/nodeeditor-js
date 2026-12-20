@@ -6,7 +6,7 @@ import { type Rect, rect } from "../geometry/spaces.js";
 import { between, seededRandom } from "../geometry/test-utils.js";
 import { createBruteForceIndex } from "../spatial-index/brute-force-index.js";
 import type { SpatialIndex } from "../spatial-index/spatial-index.js";
-import { createGeometryScene, type SceneLayer } from "./geometry-scene.js";
+import { createGeometryScene, type SceneItemKind } from "./geometry-scene.js";
 import { buildModel, graphOps, twoPortNode } from "./scene-fixtures.js";
 import { sceneReference } from "./scene-reference.js";
 
@@ -89,14 +89,14 @@ function randomEdit(model: GraphModel, rnd: () => number, step: number): void {
 
 describe("queryRect order", () => {
   it("per-layer numeric sorting matches the previous comparator with equal z", () => {
-    const layerOrders: (readonly SceneLayer[])[] = [
+    const layerOrders: (readonly SceneItemKind[])[] = [
       ["connection", "node", "port"],
       ["node", "connection", "port"],
       ["port"],
     ];
     for (const layers of layerOrders) {
       const model = seededModel();
-      const scene = createGeometryScene(model, { layerOrder: layers });
+      const scene = createGeometryScene(model, { zOrder: layers });
       const rnd = seededRandom(99);
       for (let step = 0; step < 200; step++) {
         randomEdit(model, rnd, step);

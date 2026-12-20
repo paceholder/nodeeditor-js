@@ -169,7 +169,7 @@ export function leavesGroup(
 }
 
 /**
- * A route registration changed for `kind`: recompute only that kind's paths (the built-in route modes rule,
+ * A router registration changed for `kind`: recompute only that kind's paths (the built-in route modes rule,
  * The rule that route-only edits keep topology). Nodes are untouched; nothing is written to the model.
  */
 export function applyRouteChange(ops: SceneOps, kind: string): void {

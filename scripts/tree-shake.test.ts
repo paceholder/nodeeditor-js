@@ -30,11 +30,11 @@ describe("unused routers are not bundled", () => {
   it("Unused router not bundled: a scene with a registry is at least 1 KiB smaller without the orthogonal router", async () => {
     const base = await bundledBytes([
       "createGeometryScene",
-      "createRouteRegistry",
+      "createRouterRegistry",
     ]);
     const withOrthogonal = await bundledBytes([
       "createGeometryScene",
-      "createRouteRegistry",
+      "createRouterRegistry",
       "createOrthogonalRouter",
     ]);
     expect(withOrthogonal - base).toBeGreaterThanOrEqual(1024);

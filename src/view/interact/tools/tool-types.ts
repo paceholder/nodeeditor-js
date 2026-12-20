@@ -36,7 +36,7 @@ import type {
   ReadonlySelection,
   SelectionChange,
 } from "../selection/selection-model.js";
-import type { ToolOptions } from "./thresholds.js";
+import type { InteractionOptions } from "./interaction-options.js";
 
 export type {
   CandidateState,
@@ -270,7 +270,7 @@ export interface ToolContext {
    * a locked view may forbid; a refusal carries its reason. An endpoint grip needs it.
    */
   canDetach(connection: ConnectionId): Availability;
-  readonly options: ToolOptions;
+  readonly options: InteractionOptions;
   /** An app connection chooser is installed. */
   readonly chooserInstalled: boolean;
   /**

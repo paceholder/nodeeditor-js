@@ -50,7 +50,7 @@ function setup() {
   view = mountView(makeHost(800, 600), {
     model,
     painters,
-    viewState: { isSelected: selection.isSelected, isHovered: () => false },
+    itemState: { isSelected: selection.isSelected, isHovered: () => false },
   });
   const mounted = view;
   cleanup(() => mounted.dispose());

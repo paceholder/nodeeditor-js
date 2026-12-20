@@ -27,8 +27,8 @@ compatibility; one history entry; a tool that stays a pure state machine; one ne
 ## Decisions
 
 ### D1. The option and its dependence
-`ToolOptions.holdToConnect: HoldToConnectOptions | false`, default `false`; `HoldToConnectOptions`
-is `{ confirmMs: 500 }`, nested defaults filled by `resolveToolOptions`. It acts on the `snaps` pairs
+`InteractionOptions.holdToConnect: HoldToConnectOptions | false`, default `false`; `HoldToConnectOptions`
+is `{ confirmMs: 500 }`, nested defaults filled by `resolveInteractionOptions`. It acts on the `snaps` pairs
 of port snapping, so with `portSnapping` off the tool takes no new code path. There is no
 radius here: the zone belongs to port snapping.
 

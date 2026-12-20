@@ -116,9 +116,9 @@ describe("tool contract on the advanced entry", () => {
     for (const name of [
       "ToolSlot",
       "defaultToolSlots",
-      "ToolOptions",
+      "InteractionOptions",
       "ReconnectOptions",
-      "DEFAULT_TOOL_OPTIONS",
+      "DEFAULT_INTERACTION_OPTIONS",
       "CancelReason",
       "Modifiers",
       "ToolPreview",

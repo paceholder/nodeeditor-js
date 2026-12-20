@@ -8,10 +8,10 @@ import {
   createImageSymbolGeometry,
   createNodeTypeRegistry,
   createOrthogonalRouter,
-  createRouteRegistry,
+  createRouterRegistry,
   type GeometryRegistry,
   type NodeTypeRegistry,
-  type RouteRegistry,
+  type RouterRegistry,
 } from "@paceholder/nodeeditor-js";
 
 import { CARD_TYPE_KEY, SYMBOL_TYPE_KEY } from "./generate-fixture.js";
@@ -45,10 +45,10 @@ export function createFixtureGeometry(): GeometryRegistry {
 export type FixtureRoutes = "bezier" | "orthogonal";
 
 /** Bezier for every kind, or orthogonal for every kind with rounded corners (D9). */
-export function createFixtureRoutes(mode: FixtureRoutes): RouteRegistry {
+export function createFixtureRoutes(mode: FixtureRoutes): RouterRegistry {
   return mode === "orthogonal"
-    ? createRouteRegistry({
+    ? createRouterRegistry({
         default: createOrthogonalRouter({ cornerRadius: 6 }),
       })
-    : createRouteRegistry();
+    : createRouterRegistry();
 }

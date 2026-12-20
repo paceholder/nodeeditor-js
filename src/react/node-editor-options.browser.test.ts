@@ -245,7 +245,7 @@ describe("initial and live options", () => {
   });
 });
 
-describe("theme and tool option props replace", () => {
+describe("theme and interaction option props replace", () => {
   it("a theme prop without a key, or without the prop, restores the default", async () => {
     const m = model();
     const seen: Seen = { view: null };
@@ -274,25 +274,22 @@ describe("theme and tool option props replace", () => {
     expect(seen.view).toBe(view);
   });
 
-  it("tool options replace: dropping a key or the prop restores the default", async () => {
+  it("interaction options replace: dropping a key or the prop restores the default", async () => {
     const m = model();
     const seen: Seen = { view: null };
     const r = await renderReact(
-      tree({ model: m, input: { toolOptions: { gridStep: 10 } } }, seen),
+      tree({ model: m, interaction: { gridStep: 10 } }, seen),
     );
     rendered.push(r);
     await frames();
     const view = seen.view;
     await r.rerender(
-      tree(
-        { model: m, input: { toolOptions: { emptyDrag: "marquee" } } },
-        seen,
-      ),
+      tree({ model: m, interaction: { emptyDrag: "marquee" } }, seen),
     );
-    expect(view?.toolOptions().emptyDrag).toBe("marquee");
-    expect(view?.toolOptions().gridStep).toBeUndefined();
+    expect(view?.interactionOptions().emptyDrag).toBe("marquee");
+    expect(view?.interactionOptions().gridStep).toBeUndefined();
     await r.rerender(tree({ model: m, input: {} }, seen));
-    expect(view?.toolOptions().emptyDrag).not.toBe("marquee");
+    expect(view?.interactionOptions().emptyDrag).not.toBe("marquee");
     expect(seen.view).toBe(view);
   });
 });
