@@ -9,6 +9,7 @@ import {
   createGeometryRegistry,
   createGraphModel,
   createImageSymbolGeometry,
+  kindFromSharedType,
   type NodeId,
   type NodeRecord,
   type Payload,
@@ -138,7 +139,8 @@ export function mount(root: HTMLElement): () => void {
   });
 
   const model = createGraphModel({
-    connectionPolicy: dataflow.policy(),
+    // A wire takes the type its ports share as its kind, so the theme can colour it.
+    connectionPolicy: dataflow.policy({ kindOf: kindFromSharedType }),
   });
   for (const [type, label, width, height, ports] of TYPES)
     model.registry.register({
@@ -261,6 +263,7 @@ export function mount(root: HTMLElement): () => void {
     portTypeOverrides: {
       level: { portShape: "square", portFill: LEVEL_COLOUR },
     },
+    connectionKindOverrides: { level: { connectionColor: LEVEL_COLOUR } },
   };
   const view = mountView(page.editor, {
     model,

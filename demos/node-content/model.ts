@@ -5,6 +5,7 @@ import {
   type Command,
   createGraphModel,
   type GraphModel,
+  kindFromSharedType,
   type NodeId,
   type NodeRecord,
   type Payload,
@@ -87,7 +88,8 @@ export function tankLevel(
 
 export function createDemoModel(): GraphModel {
   const model = createGraphModel({
-    connectionPolicy: dataflow.policy(),
+    // A wire takes the type its ports share as its kind, so the theme can colour it.
+    connectionPolicy: dataflow.policy({ kindOf: kindFromSharedType }),
   });
   const port = (flow: Flow, type: string, label: string): PortSpec =>
     (flow === "input" ? dataflow.inputPort : dataflow.outputPort)(type, {
