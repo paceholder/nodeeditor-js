@@ -21,6 +21,7 @@ import {
   nearestPoint,
   type PathGeometry,
   type Point,
+  type PortId,
 } from "../../../core/index.js";
 import { deepFreeze } from "../../platform/deep-freeze.js";
 import {
@@ -102,8 +103,10 @@ const reconnectCommand = (g: Grabbed, target: Endpoint): Command => ({
 
 /** A connection under the pointer and the end that would come loose, for a press or a hover. */
 export interface WireGrab extends Grabbed {
-  /** The connection's kind, for the cue's colour. */
+  /** The connection's kind, for the cue's width. */
   readonly kind: string;
+  /** The port at the end that would come loose. */
+  readonly port: PortId;
   /** The nearest point of the path to the pointer: where the grab point sits. */
   readonly at: Point<"world">;
   /** Its parameter along the path, 0 at the first end and 1 at the second end. */
@@ -141,6 +144,7 @@ export function wireGrabAt(
   return {
     connection: entry.id,
     kind: entry.record.kind,
+    port: endOf(entry.record, end).port,
     end,
     fixed: endOf(entry.record, otherEnd(end)),
     at: near.point,

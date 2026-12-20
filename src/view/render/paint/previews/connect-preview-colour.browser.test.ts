@@ -43,7 +43,8 @@ function redPixels(canvas: HTMLCanvasElement): number {
 }
 
 function previewCanvas(connectionKind: string | undefined): HTMLCanvasElement {
-  const scene = createGeometryScene(buildModel(nodes));
+  const model = buildModel(nodes);
+  const scene = createGeometryScene(model);
   cleanup(() => scene.dispose());
   const canvas = document.createElement("canvas");
   canvas.width = 220;
@@ -56,7 +57,8 @@ function previewCanvas(connectionKind: string | undefined): HTMLCanvasElement {
     theme,
   );
   setMatrix(ctx, frame.worldToDevice);
-  paintConnectPreview(ctx, scene, createBezierRouter(), frame, {
+  const env = { reader: model.reader, scene };
+  paintConnectPreview(ctx, env, createBezierRouter(), frame, {
     kind: "connect",
     source: { node: nodeId("a"), port: portId("aR") },
     pointer: { x: 140, y: 50 },

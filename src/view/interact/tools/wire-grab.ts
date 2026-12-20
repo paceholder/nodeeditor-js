@@ -52,7 +52,11 @@ export function createWireGrabWiring(deps: WireGrabDeps): WireGrabWiring {
   };
   const offs = [
     deps.interaction.add(
-      createWireGrabPainter({ cue: () => cue, preview: deps.preview }),
+      createWireGrabPainter({
+        cue: () => cue,
+        preview: deps.preview,
+        reader: () => deps.context().reader,
+      }),
     ),
     // The wire the cue was drawn for may have moved or gone.
     deps.model.on("change", () => set(undefined)),
@@ -74,6 +78,7 @@ export function createWireGrabWiring(deps: WireGrabDeps): WireGrabWiring {
           connection: grab.connection,
           kind: grab.kind,
           end: grab.end,
+          port: grab.port,
           at: grab.at,
           t: grab.t,
         },

@@ -429,7 +429,9 @@ describe("select/move tool: alignment and port snapping", () => {
     // aR is at (40, 10); dragging by (-37, 101) puts it 4 units from bL at (3, 110).
     h.move({ x: -17, y: 111 });
     const preview = h.log.previews.at(-1);
-    expect(preview && "snaps" in preview ? preview.snaps : []).toHaveLength(1);
+    expect(preview && "snaps" in preview ? preview.snaps : []).toEqual([
+      { x: 3, y: 110, moving: "aR", target: "bL" },
+    ]);
     h.up({ x: -17, y: 111 });
     // aR lands on bL (3, 110): the node's corner is at (-37, 100).
     expect(pos(h, "a")).toEqual({ x: -37, y: 100 });

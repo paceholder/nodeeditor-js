@@ -10,12 +10,15 @@
 import {
   type PathGeometry,
   type Point,
+  type PortId,
   pathPointAt,
 } from "../../../../core/index.js";
 import { sizeUnit } from "../../primitives/frame.js";
+import { tracePortShape } from "../../primitives/port-mark.js";
 import { resolveConnectionStyle } from "../../theme/resolve-style.js";
 import type { InteractionPainter } from "../interaction-layer.js";
 import { paintPortPoint } from "./port-point.js";
+import { type PortReader, styleOfPort } from "./port-style.js";
 import type { ToolPreview } from "./preview-types.js";
 
 /** What the cue shows: the path, where on it the pointer is, and the end that would move. */
@@ -25,6 +28,8 @@ export interface WireGrabCue {
   readonly connection: string;
   readonly kind: string;
   readonly end: "first" | "second";
+  /** The port at that end: the point looks like it, and the fade stops at its edge. */
+  readonly port: PortId;
   /** The point of the path nearest the pointer, where the grab point sits. */
   readonly at: Point<"world">;
   /** Its path parameter, 0 at the first end and 1 at the second end. */
@@ -81,6 +86,7 @@ export interface WireGrabSource {
   /** The cue to draw now; undefined: none (tool off, pointer not over a pullable wire). */
   readonly cue: () => WireGrabCue | undefined;
   readonly preview: () => ToolPreview | null;
+  readonly reader: () => PortReader;
 }
 
 export function createWireGrabPainter(
@@ -96,17 +102,18 @@ export function createWireGrabPainter(
       const pixel = 1 / frame.viewport.zoom;
       // The unit ports and wires are sized in, as the scene paints them.
       const unit = sizeUnit(frame.theme, frame.viewport.zoom);
-      const style = resolveConnectionStyle(frame.theme, {
+      const { connectionWidth } = resolveConnectionStyle(frame.theme, {
         kind: cue.kind,
         id: cue.connection,
       });
+      const portStyle = styleOfPort(frame.theme, source.reader(), cue.port);
+      if (!portStyle) return;
       ctx.save();
-      // The fade reaches the port's edge but not into it: everything but the port's disc.
+      // The fade reaches the port's edge but not into it: everything but the port's shape.
       const port = pathPointAt(cue.path, cue.end === "first" ? 0 : 1);
-      const portR = style.portRadius * unit;
-      ctx.beginPath();
+      const portR = portStyle.portRadius * unit;
+      tracePortShape(ctx, port, portR, portStyle.portShape === "square");
       ctx.rect(port.x - 1e6, port.y - 1e6, 2e6, 2e6);
-      ctx.arc(port.x, port.y, portR, 0, Math.PI * 2);
       ctx.clip("evenodd");
       ctx.lineCap = "butt";
       ctx.lineJoin = "round";
@@ -116,13 +123,12 @@ export function createWireGrabPainter(
       // Wide enough for a selected wire's outline on both sides.
       ctx.lineWidth = Math.max(
         FADE_WIDTH_PX * pixel,
-        (style.connectionWidth + 2 * frame.theme.selectionWidth + FADE_MARGIN) *
-          unit,
+        (connectionWidth + 2 * frame.theme.selectionWidth + FADE_MARGIN) * unit,
       );
       ctx.strokeStyle = frame.theme.backgroundColor;
       ctx.stroke();
       ctx.globalAlpha = 1;
-      paintPortPoint(ctx, cue.at, style, unit);
+      paintPortPoint(ctx, cue.at, { ...portStyle, connectionWidth }, unit);
       ctx.restore();
     },
   };

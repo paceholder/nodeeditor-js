@@ -15,7 +15,10 @@
 
 import type { NodeId, Point, Vec2 } from "../../../core/index.js";
 import { deepFreeze } from "../../platform/deep-freeze.js";
-import type { SnapGuide } from "../../render/paint/previews/preview-types.js";
+import type {
+  SnapGuide,
+  SnapPoint,
+} from "../../render/paint/previews/preview-types.js";
 import { nodesToMove } from "../selection/moved-nodes.js";
 import {
   applySelectionChange,
@@ -75,7 +78,7 @@ export type SelectMoveState =
       readonly memory: SnapMemory;
       /** Guides and coinciding ports of the last step, for the preview. */
       readonly guides: readonly SnapGuide[];
-      readonly snaps: readonly Vec2[];
+      readonly snaps: readonly SnapPoint[];
       /** Last pointer position and whether the primary modifier is down. */
       readonly pointer: Point<"world">;
       readonly mod: boolean;
@@ -178,7 +181,11 @@ function drag(
       offset: snapped.offset,
       memory: snapped.memory,
       guides: snapped.guides,
-      snaps: snapped.snaps.map((s) => s.position),
+      snaps: snapped.snaps.map((s) => ({
+        ...s.position,
+        moving: s.moving,
+        target: s.target,
+      })),
       pointer: input.world,
       mod: input.modifiers.mod,
     },

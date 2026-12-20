@@ -4,9 +4,18 @@ import {
   type PathGeometry,
   type Point,
   pathPointAt,
+  portId,
 } from "../../../../core/index.js";
+import {
+  buildModel,
+  twoPortNode,
+} from "../../../../core/space/scene/scene-fixtures.js";
 import { createPaintFrame } from "../../primitives/frame.js";
-import { DEFAULT_THEME, type ThemeTokens } from "../../theme/tokens.js";
+import {
+  DEFAULT_THEME,
+  mergeTheme,
+  type ThemeTokens,
+} from "../../theme/tokens.js";
 import { EMPTY_VIEW_STATE } from "../scene-layer.js";
 import { createWireGrabPainter, type WireGrabCue } from "./wire-grab.js";
 
@@ -20,6 +29,8 @@ const path: PathGeometry = createBezierRouter().route({
   constraints: [],
 }).path;
 
+const { reader } = buildModel([twoPortNode("a", 0, 0)]);
+
 const theme: ThemeTokens = {
   ...DEFAULT_THEME,
   connectionColor: "#334455",
@@ -32,6 +43,7 @@ function cueAt(t: number): WireGrabCue {
     connection: "c1",
     kind: "default",
     end: "first",
+    port: portId("aR"),
     at: pathPointAt(path, t) as Point<"world">,
     t,
   };
@@ -48,16 +60,30 @@ interface Seen {
   /** The points the faded part is traced through. */
   readonly traced: { x: number; y: number }[];
   readonly fills: unknown[];
+  readonly squares: { x: number; y: number; side: number }[];
 }
 
-function paint(cue: WireGrabCue | undefined, themed: ThemeTokens = theme) {
-  const seen: Seen = { arcs: [], strokes: [], traced: [], fills: [] };
+function paint(
+  cue: WireGrabCue | undefined,
+  themed: ThemeTokens = theme,
+  zoom = 1,
+) {
+  const seen: Seen = {
+    arcs: [],
+    strokes: [],
+    traced: [],
+    fills: [],
+    squares: [],
+  };
   let dash: unknown = [];
   const state: Record<string, unknown> = {};
   const ctx = new Proxy(state, {
     get: (t, k) => {
       if (k === "arc")
         return (x: number, y: number, r: number) => seen.arcs.push({ x, y, r });
+      if (k === "roundRect")
+        return (x: number, y: number, side: number) =>
+          seen.squares.push({ x, y, side });
       if (k === "moveTo" || k === "lineTo")
         return (x: number, y: number) => seen.traced.push({ x, y });
       if (k === "fill") return () => seen.fills.push(t.fillStyle);
@@ -83,14 +109,14 @@ function paint(cue: WireGrabCue | undefined, themed: ThemeTokens = theme) {
   }) as unknown as CanvasRenderingContext2D;
   const frame = createPaintFrame(
     { width: 500, height: 100, dpr: 1 },
-    { zoom: 1, panX: 0, panY: 0 },
+    { zoom, panX: 0, panY: 0 },
     themed,
   );
-  createWireGrabPainter({ cue: () => cue, preview: () => null }).paint(
-    ctx,
-    frame,
-    EMPTY_VIEW_STATE,
-  );
+  createWireGrabPainter({
+    cue: () => cue,
+    preview: () => null,
+    reader: () => reader,
+  }).paint(ctx, frame, EMPTY_VIEW_STATE);
   return seen;
 }
 
@@ -138,6 +164,38 @@ describe("the grab point of a wire that can be pulled off", () => {
   it("the point is as wide as the wire at least", () => {
     const wide = paint(cueAt(0.2), { ...theme, connectionWidth: 6 });
     expect(wide.arcs.at(-1)?.r).toBe(6);
+  });
+
+  it("takes the shape, size and colour of the port the end would leave", () => {
+    const square = { portShape: "square", portRadius: 6, portFill: "#00aa00" };
+    const seen = paint(
+      cueAt(0.2),
+      mergeTheme(theme, { portOverrides: { aR: square as object } }),
+    );
+    const port = pathPointAt(path, 0);
+    expect(seen.arcs).toEqual([]);
+    // The cut-out around the port, then the point.
+    expect(seen.squares).toHaveLength(2);
+    expect(seen.squares[0]).toEqual({ x: port.x - 6, y: port.y - 6, side: 12 });
+    expect(seen.fills).toEqual(["#00aa00"]);
+  });
+
+  it("the cut-out and the point follow the zoom as the port does", () => {
+    for (const zoom of [2, 4])
+      expect(paint(cueAt(0.2), theme, zoom).arcs.map((a) => a.r)).toEqual([
+        theme.portRadius,
+        theme.portRadius,
+      ]);
+  });
+
+  it("takes what the port inherits from its node", () => {
+    const own = { portRadius: 7, portFill: "#00aa00" };
+    const seen = paint(
+      cueAt(0.2),
+      mergeTheme(theme, { nodeOverrides: { a: own } }),
+    );
+    expect(seen.arcs.map((a) => a.r)).toEqual([7, 7]);
+    expect(seen.fills).toEqual(["#00aa00"]);
   });
 
   it("nothing is drawn when the cue is gone", () => {
