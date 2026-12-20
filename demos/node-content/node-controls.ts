@@ -1,4 +1,4 @@
-// Plain HTML controls inside nodes: a toggle button on every Switch and a number field on
+// Plain HTML controls inside nodes: a toggle button on every Switch and a slider on
 // every Level. Each is one element attached to the view's overlay with a node anchor, so
 // the view moves it with the node while it is dragged, panned and zoomed. An edit is one
 // `model.updateNode` call: one undo step.
@@ -11,6 +11,12 @@ export interface ControlOptions {
   readonly visible: boolean;
 }
 
+/**
+ * A Level's value while its slider is dragged, before the edit is made (`undefined` when it
+ * ends), so the page can show it at once and still make one undo step per drag.
+ */
+export type OnDraft = (id: NodeId, value: number | undefined) => void;
+
 interface Control {
   readonly handle: OverlayHandle;
   /** Show the node's current payload. */
@@ -21,6 +27,7 @@ function switchControl(
   model: GraphModel,
   view: ViewHandle,
   id: NodeId,
+  _onDraft: OnDraft,
 ): { element: HTMLElement; refresh: (node: NodeRecord) => void } {
   const button = document.createElement("button");
   button.type = "button";
@@ -44,33 +51,41 @@ function levelControl(
   model: GraphModel,
   view: ViewHandle,
   id: NodeId,
+  onDraft: OnDraft,
 ): { element: HTMLElement; refresh: (node: NodeRecord) => void } {
   const label = document.createElement("label");
-  const field = document.createElement("input");
-  field.type = "number";
-  field.min = "0";
-  field.max = "100";
-  field.step = "5";
-  field.setAttribute("aria-label", "Level in percent");
-  // `change` comes on Enter, on leaving the field and on each arrow step: one edit each.
-  field.addEventListener("change", () => {
+  const slider = document.createElement("input");
+  slider.type = "range";
+  slider.className = "g-range";
+  slider.min = "0";
+  slider.max = "100";
+  slider.step = "5";
+  slider.setAttribute("aria-label", "Level in percent");
+  const readout = document.createElement("output");
+  const show = (value: string) => {
+    readout.textContent = `${value} %`;
+    slider.style.setProperty("--g-slider-at", `${value}%`);
+  };
+  // `input` follows the drag; `change` comes once, on release or a key press: one edit.
+  slider.addEventListener("input", () => {
+    show(slider.value);
+    onDraft(id, Number(slider.value));
+  });
+  slider.addEventListener("change", () => {
     const node = model.reader.getNode(id);
-    const typed = Math.round(Number(field.value));
-    if (!node || !Number.isFinite(typed)) return;
-    const value = Math.min(100, Math.max(0, typed));
-    field.value = String(value);
-    if (value !== levelValue(node))
+    const value = Number(slider.value);
+    onDraft(id, undefined);
+    if (node && value !== levelValue(node))
       model.updateNode(id, { payload: withField(node, "value", value) });
+    view.element.focus(); // give the keyboard back to the editor, for undo
   });
-  field.addEventListener("keydown", (e) => {
-    if (e.key === "Enter" || e.key === "Escape") view.element.focus();
-  });
-  label.append(field, " %");
+  label.append(slider, readout);
   return {
     element: label,
     refresh(node) {
       const value = String(levelValue(node));
-      if (field.value !== value) field.value = value;
+      if (slider.value !== value) slider.value = value;
+      show(value);
     },
   };
 }
@@ -83,6 +98,7 @@ export function attachNodeControls(
   model: GraphModel,
   view: ViewHandle,
   initial: ControlOptions,
+  onDraft: OnDraft = () => {},
 ): { update(options: ControlOptions): void; dispose(): void } {
   const controls = new Map<NodeId, Control>();
   let options = initial;
@@ -100,7 +116,7 @@ export function attachNodeControls(
       seen.add(node.id);
       let control = controls.get(node.id);
       if (!control) {
-        const { element, refresh } = make(model, view, node.id);
+        const { element, refresh } = make(model, view, node.id, onDraft);
         // The wrapper reaches over the title bar into the body; it is made transparent to
         // the pointer in content.css, so only the button or field itself takes input.
         const wrapper = document.createElement("div");

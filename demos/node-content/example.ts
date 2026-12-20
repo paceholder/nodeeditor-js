@@ -1,8 +1,12 @@
 // Two ways to put content in a node. A custom painter draws on the canvas inside
 // the body (the Lamp's bulb, the Tank's water); a plain HTML control in the view's overlay
-// sits on a node and follows it (the Switch's button, the Level's number field). The
+// sits on a node and follows it (the Switch's button, the Level's slider). The
 // controls edit the node's payload; the page reads the wires and the painters show it.
-import { createGeometryRegistry } from "@paceholder/nodeeditor-js";
+import {
+  createGeometryRegistry,
+  type NodeId,
+  type NodeRecord,
+} from "@paceholder/nodeeditor-js";
 import * as dataflow from "@paceholder/nodeeditor-js/dataflow";
 import {
   createCardPainter,
@@ -19,6 +23,7 @@ import {
   LAMP,
   LEVEL,
   lampLit,
+  levelValue,
   SWITCH,
   TANK,
   tankLevel,
@@ -36,11 +41,11 @@ export function mount(root: HTMLElement): () => void {
     description:
       "Two ways to put content in a node. A painter draws on the canvas: fast, but it " +
       "takes no input (the bulb, the water). An HTML element sits on the node and is a " +
-      "real control (the button, the number field). The page, not the library, reads " +
+      "real control (the button, the slider). The page, not the library, reads " +
       "the wires to light the lamp.",
     tryThis: [
       "Click Off on Switch 2: Lamp 2 lights up.",
-      "Type 85 in the Level's field and press `Enter`.",
+      "Drag the Level's slider: the Tank follows, and the drag is one undo step.",
       "Drag a Switch: its button moves with it.",
       "Wire Switch 2 into Lamp 1 too: either switch lights it.",
       `Press \`${mod}+Z\`: the last edit steps back, the control and the painting with it.`,
@@ -54,6 +59,12 @@ export function mount(root: HTMLElement): () => void {
 
   // 2. Looks. Switch and Level use the card painter; Lamp and Tank get custom painters,
   // registered for their type like any other. The painters ask the page what to show.
+  // A Level's value while its slider is dragged: the Tank follows the drag, and the edit is
+  // made once, on release, so a drag is one undo step.
+  const drafts = new Map<NodeId, number>();
+  const levelShown = (level: NodeRecord) =>
+    drafts.get(level.id) ?? levelValue(level);
+
   const geometry = createGeometryRegistry();
   const painters = createPainterRegistries();
   for (const type of [SWITCH, LAMP, LEVEL, TANK])
@@ -66,7 +77,7 @@ export function mount(root: HTMLElement): () => void {
   );
   painters.nodes.register(
     TANK,
-    createTankPainter((node) => tankLevel(model, node.id)),
+    createTankPainter((node) => tankLevel(model, node.id, levelShown)),
   );
   const glyph = createPortGlyphPainter();
   painters.portGlyphs.replace("signal", glyph);
@@ -93,7 +104,11 @@ export function mount(root: HTMLElement): () => void {
   // content on a node at full detail only, so painted and HTML content go together.
   let show = true;
   const options = () => ({ visible: show });
-  const controls = attachNodeControls(model, view, options());
+  const controls = attachNodeControls(model, view, options(), (id, value) => {
+    if (value === undefined) drafts.delete(id);
+    else drafts.set(id, value);
+    view.invalidate("scene");
+  });
 
   // 5. Settings.
   const settings = page.section("settings");
@@ -123,7 +138,7 @@ export function mount(root: HTMLElement): () => void {
   ]);
   addLegend(legend, "HTML overlay", [
     ["Switch", "button"],
-    ["Level", "number field"],
+    ["Level", "slider"],
   ]);
   addLegend(legend, "Ports", [
     [swatch("round", "#d8dde6", "signal"), ""],

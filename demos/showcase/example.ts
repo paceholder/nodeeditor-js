@@ -1,7 +1,7 @@
 // The showcase: the README picture. Not a demo of one idea, so it is not in the gallery
 // list; it puts the pieces of the icons and node content demos in one connected graph. A small pump line is
 // drawn as SVG and PNG symbols. Cards with HTML controls drive it: a switch runs the pump
-// and lights a lamp, number fields set the pump speed and the valve opening. A painted
+// and lights a lamp, sliders set the pump speed and the valve opening. A painted
 // tank shows the product level, which the page computes from the two numbers: a toy
 // simulation, as an app would run one.
 import {
@@ -10,6 +10,7 @@ import {
   createGraphModel,
   createImageSymbolGeometry,
   type NodeId,
+  type NodeRecord,
   type Payload,
   type PortSpec,
 } from "@paceholder/nodeeditor-js";
@@ -222,10 +223,14 @@ export function mount(root: HTMLElement): () => void {
           .map((c) => (c.ends[0].port === p.id ? c.ends[1] : c.ends[0])),
       )
       .map((end) => model.reader.getNode(end.node))[0];
+  // A Level's value while its slider is dragged, so the tank follows the drag.
+  const drafts = new Map<NodeId, number>();
+  const levelShown = (level: NodeRecord | undefined) =>
+    (level && drafts.get(level.id)) ?? levelValue(level);
   const productLevel = () => {
     if (!isOn(inputOf(pump, "signal"))) return 0;
-    const s = levelValue(inputOf(pump, "level"));
-    const o = levelValue(inputOf(valve, "level"));
+    const s = levelShown(inputOf(pump, "level"));
+    const o = levelShown(inputOf(valve, "level"));
     return Math.round((s * o) / 100);
   };
 
@@ -266,7 +271,16 @@ export function mount(root: HTMLElement): () => void {
     initialFit: true,
     interaction: { reconnect: {} },
   });
-  const controls = attachNodeControls(model, view, { visible: true });
+  const controls = attachNodeControls(
+    model,
+    view,
+    { visible: true },
+    (id, value) => {
+      if (value === undefined) drafts.delete(id);
+      else drafts.set(id, value);
+      view.invalidate("scene");
+    },
+  );
 
   return () => {
     controls.dispose();

@@ -75,9 +75,14 @@ export function lampLit(model: GraphModel, lamp: NodeId): boolean {
 }
 
 /** The value a tank shows: the Level wired into it, or undefined when nothing is. */
-export function tankLevel(model: GraphModel, tank: NodeId): number | undefined {
+/** The level a Tank shows; `shown` may add a value still being dragged. */
+export function tankLevel(
+  model: GraphModel,
+  tank: NodeId,
+  shown: (level: NodeRecord) => number = levelValue,
+): number | undefined {
   const source = sourcesOf(model, tank).find((s) => s.type === LEVEL);
-  return source === undefined ? undefined : levelValue(source);
+  return source === undefined ? undefined : shown(source);
 }
 
 export function createDemoModel(): GraphModel {
