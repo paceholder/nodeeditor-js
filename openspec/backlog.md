@@ -8,7 +8,6 @@ change is proposed, reprioritized, finished or archived.
 
 | Change | Open tasks | Next step |
 | ------ | ---------- | --------- |
-| [`remove-gesture-bitmap`](changes/remove-gesture-bitmap/proposal.md) | 0 of 10 | Implemented on branch `remove-gesture-bitmap`; next: pull request, then archive; breaking, so for 0.10.0 |
 | [`add-host-integration-checks`](changes/add-host-integration-checks/proposal.md) | 25 of 25 | Ready to start; rename it first |
 | [`cache-picking-polylines`](changes/cache-picking-polylines/proposal.md) | 9 of 9 | Owner decides the thresholds |
 | [`fix-safari-clipboard`](changes/fix-safari-clipboard/proposal.md) | 16 of 16 | Owner decides the scope; needs a real Safari (see the Safari item under Drawing and theming) |

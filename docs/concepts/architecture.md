@@ -616,9 +616,7 @@ frame.
 Level of detail is a theme decision by zoom: painters are told to drop titles and labels
 when zoomed out, ports disappear below `lodHidePortsBelow`, and below `lodOverviewBelow`
 the scene layer draws nodes and wires itself in a few style batches, calling no painters.
-An opt-in `gestureBitmap` mount option reuses the last frame as a picture during pans and
-zooms of large visible sets. The [view guide](../guides/view.md#7-level-of-detail) explains
-the trade-offs.
+The [view guide](../guides/view.md#7-level-of-detail) explains the levels.
 
 ### Images
 
@@ -803,8 +801,7 @@ src/view/                                             (@paceholder/nodeeditor-js
               decorations/       decoration policy contract, per-entity cache,
                                  anchors and stacking, status border and arrow
               paint/             background, scene and interaction layers, level
-                                 of detail, overview, gesture bitmap, previews,
-                                 painter faults
+                                 of detail, overview, previews, painter faults
   interact/   selection/         selection model
               tools/             tool contract, router, tools
               input/             DOM input adapter, key input, touch pinch,

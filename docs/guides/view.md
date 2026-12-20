@@ -62,7 +62,6 @@ All options are optional:
 | `initialFit`      | `true` or `{ paddingPx, maxZoom }`: fit the content once when the container first has a size, or when the first nodes arrive if the model is still empty then and the user has not moved the view; skipped when `initialViewport` is given ([section 8](#8-viewport-picking-and-coordinate-conversion)). |
 | `locked`          | Start with editing refused ([the view lock](#the-view-lock)). Default: unlocked. |
 | `label`           | The accessible name of the editor. Default: "Node editor". |
-| `gestureBitmap`   | `{ minVisible?, settleMs?, maxZoomRatio?, maxUncovered? }`: reuse the last scene frame as a picture while panning or zooming a large visible set ([section 7](#reusing-the-last-frame-during-a-gesture)). Off when absent. |
 | `frameClock`      | Test seam replacing `requestAnimationFrame`. |
 
 Nothing touches the browser at import time, so you can import this module while
@@ -1031,53 +1030,6 @@ Zooming back in brings the ports back.
 Setting `lodHidePortsBelow` to 0 keeps ports painted and pickable at every zoom, for apps
 whose users connect while zoomed far out. Connections stay visible at every level.
 
-### Reusing the last frame during a gesture
-
-Even batched, an exact frame with 30,000 visible entities takes longer than one display
-period. The opt-in `gestureBitmap` option hides that cost: while the user pans or zooms,
-the view moves a picture of the last frame instead of redrawing, and redraws properly when
-the gesture rests.
-
-```ts
-const view = mountView(container, { model, gestureBitmap: {} }); // defaults
-```
-
-How it works:
-
-1. After each exact scene paint with at least `minVisible` (default 3000) visible nodes
-   plus connections, the scene canvas is copied into an offscreen canvas together with the
-   viewport it was painted with.
-2. A frame whose only reason to repaint the scene is a viewport change draws that copy,
-   shifted and scaled to the new viewport (one `drawImage`), instead of painting every
-   entity.
-3. A timer, restarted on every viewport change, asks for an exact repaint once the
-   viewport has rested for `settleMs` (default 120 ms). After that the view is idle again
-   and requests no frames.
-4. Anything other than the viewport (a model edit, selection, hover, theme, an asset, a
-   resize) forces an exact frame at once. Picking never looks at the copy; it always uses
-   the geometry.
-
-The trade-off is fidelity during the gesture:
-
-- **Blur.** Zooming in scales the copy up, so lines and text get soft. `maxZoomRatio`
-  (default 1.25) bounds that: once the zoom differs from the copy's zoom by more than this
-  factor either way (0.8 to 1.25 by default), the frame is exact and becomes the new copy.
-- **Uncovered areas.** Panning moves the copy, and the strip that scrolls into view was
-  never painted; it shows only the background grid. `maxUncovered` (default 0.25) bounds
-  that: once more than this fraction of the view would be uncovered, the frame is exact.
-  Zooming out leaves an uncovered border in the same way.
-
-A gesture that never rests (a long continuous pan or zoom) therefore alternates: cheap
-reused frames between bound crossings, an exact frame at each crossing. Raising the limits
-gives more reused frames and a staler picture; lowering them gives sharper frames and more
-exact paints. With fewer than `minVisible` entities on screen the exact paint is fast anyway
-and the copy is not used.
-
-It is off by default, because what the user sees mid-gesture is then not an exact
-rendering of the model. Turn it on when large visible sets are common and a brief blur is
-acceptable. `renderStats().scenePaints` counts `{ exact, reused }` scene frames, so you can
-see how often it engages ([render statistics](#render-statistics)).
-
 ## 8. Viewport, picking and coordinate conversion
 
 This section answers how to read and move the viewport, limit the zoom, and find what is
@@ -1919,7 +1871,7 @@ const s = view.renderStats();
 s.layers.scene.lastPaintMs;      // duration of the last paint of each layer
 s.nodes;                         // { painted, culled } at the last scene paint
 s.paths;                         // { painted, culled } for connections
-s.scenePaints;                   // { exact, reused } scene frames (reused: gestureBitmap)
+s.scenePaints;                   // scene frames painted
 s.framesPainted;                 // frames in which at least one layer painted
 s.lastPaintedInputSeq;           // see noteInput
 ```

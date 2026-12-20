@@ -103,7 +103,7 @@ This answers which props can change on a live view and which replace it.
 | --- | --- | --- |
 | Live | `theme`, `themeKey`, `locked`, `label`, `zoomLimits`, `interaction`, `input.chooseConnection` | Applied to the live view. Selection, viewport and any gesture stay; `chooseConnection` can be an inline function (the view always calls the latest one, and a pending choice is kept). |
 | Initial | `initialViewport`, `initialFit`, `cssTheme` | Read once at mount and ignored afterwards, like a `defaultValue`. An inline object costs nothing. To move the view later, use `view.viewport.set` or the fit command. |
-| Remount | `model`, `geometry`, `routers`, `routeEditors`, `zOrder`, `painters`, `assets`, `itemState`, `verdicts`, `gestureBitmap`, `frameClock`, `input` (on or off), `input.tools`, `input.keymap`, `input.platform`, `input.clipboard` | A fresh view replaces the old one, which is disposed first. |
+| Remount | `model`, `geometry`, `routers`, `routeEditors`, `zOrder`, `painters`, `assets`, `itemState`, `verdicts`, `frameClock`, `input` (on or off), `input.tools`, `input.keymap`, `input.platform`, `input.clipboard` | A fresh view replaces the old one, which is disposed first. |
 
 Every view option is sorted into one of these kinds in the source, so a new option cannot
 be added without deciding which kind it is.
