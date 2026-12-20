@@ -165,25 +165,43 @@ export function paintOverviewConnections(
 }
 
 /**
+ * How strongly an icon node's block is filled with its icon colour at the overview level.
+ * An icon is mostly thin lines on empty space, so a light fill under a full-colour outline
+ * keeps it about as heavy as a card, while it keeps its colour.
+ */
+export const OVERVIEW_ICON_FILL_ALPHA = 0.2;
+
+interface OverviewNodeStyles {
+  styleOf(node: NodeEntry["record"]): ResolvedStyle;
+  /** True for a style derived for an icon node: its fill is drawn light. */
+  isIcon(style: ResolvedStyle): boolean;
+}
+
+/**
  * The style lookup of overview nodes: a type drawn as an icon takes its icon colour for
  * fill and outline. One derived style per resolved style, so nodes that share a theme
  * object share it.
  */
 function overviewNodeStyles(
   frame: PaintFrame,
-  isIcon: (type: string) => boolean,
-): (node: NodeEntry["record"]) => ResolvedStyle {
+  isIconType: (type: string) => boolean,
+): OverviewNodeStyles {
   const icons = new Map<ResolvedStyle, ResolvedStyle>();
-  return (node) => {
-    const style = resolveNodeStyle(frame.theme, node);
-    if (!isIcon(node.type)) return style;
-    let icon = icons.get(style);
-    if (!icon) {
-      const color = style.iconTint;
-      icon = { ...style, nodeFill: color, nodeStroke: color };
-      icons.set(style, icon);
-    }
-    return icon;
+  const derived = new Set<ResolvedStyle>();
+  return {
+    styleOf(node) {
+      const style = resolveNodeStyle(frame.theme, node);
+      if (!isIconType(node.type)) return style;
+      let icon = icons.get(style);
+      if (!icon) {
+        const color = style.iconTint;
+        icon = { ...style, nodeFill: color, nodeStroke: color };
+        icons.set(style, icon);
+        derived.add(icon);
+      }
+      return icon;
+    },
+    isIcon: (style) => derived.has(style),
   };
 }
 
@@ -204,11 +222,12 @@ export function paintOverviewNodes(
 ): void {
   ctx.save();
   setMatrix(ctx, frame.worldToDevice);
-  const styleOf = overviewNodeStyles(frame, isIcon);
+  const styles = overviewNodeStyles(frame, isIcon);
   const groups = batches(
     list,
-    (e) => styleOf(e.record),
-    (s) => `${s.nodeFill}|${s.nodeStroke}|${s.nodeLineWidth}`,
+    (e) => styles.styleOf(e.record),
+    (s) =>
+      `${styles.isIcon(s) ? "icon" : "node"}|${s.nodeFill}|${s.nodeStroke}|${s.nodeLineWidth}`,
   );
   for (const { style, items } of groups) {
     ctx.beginPath();
@@ -216,8 +235,11 @@ export function paintOverviewNodes(
       const r = e.hitBounds;
       ctx.rect(r.x, r.y, r.w, r.h);
     }
+    const icon = styles.isIcon(style);
     ctx.fillStyle = style.nodeFill;
+    if (icon) ctx.globalAlpha = OVERVIEW_ICON_FILL_ALPHA;
     ctx.fill();
+    if (icon) ctx.globalAlpha = 1;
     ctx.lineWidth = style.nodeLineWidth * unit;
     ctx.strokeStyle = style.nodeStroke;
     ctx.stroke();
