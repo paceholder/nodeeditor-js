@@ -254,7 +254,9 @@ describe("group title is shown and editable in the browser", () => {
     // "Group" with the 4 px gap on both sides: far narrower than the frame's top edge.
     expect(before).toBeGreaterThan(40);
     expect(before).toBeLessThan(80);
-    await userEvent.keyboard("{End} and more");
+    // The title opens selected. End does not move the caret in Firefox on a Mac; the arrow does everywhere.
+    await userEvent.keyboard("{ArrowRight} and more");
+    expect(field.value).toBe("Group and more");
     expect(field.getBoundingClientRect().width).toBeGreaterThan(before + 30);
   });
 
