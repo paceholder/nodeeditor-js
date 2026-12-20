@@ -59,7 +59,7 @@ Once dirty work and intentional animations finish, the view SHALL run no self-su
 - **THEN** no disposed view instance remains reachable
 
 ### Requirement: Overview navigation target
-With the whole of F-LARGE on screen (fit-all at a 1440×900 CSS-pixel viewport, every node and connection visible), zoom and pan, measured at device pixel ratios 1 and 2 with gesture bitmap reuse off, SHALL have a frame interval of at most 33.3 ms at p95, and picking SHALL stay within the budget from the query and update budgets rule. This is a labeled target: the baseline reports whether it is met, and a miss does not fail the build.
+With the whole of F-LARGE on screen (fit-all at a 1440×900 CSS-pixel viewport, every node and connection visible), zoom and pan, measured at device pixel ratios 1 and 2, SHALL have a frame interval of at most 33.3 ms at p95, and picking SHALL stay within the budget from the query and update budgets rule. This is a labeled target: the baseline reports whether it is met, and a miss does not fail the build.
 
 #### Scenario: Zoom sweep at fit-all
 - **WHEN** the view zooms in and out around fit-all in F-LARGE for 10 seconds
@@ -67,7 +67,7 @@ With the whole of F-LARGE on screen (fit-all at a 1440×900 CSS-pixel viewport, 
 
 #### Scenario: Exact frames are measured
 - **WHEN** the overview workload runs
-- **THEN** gesture bitmap reuse is off, so every measured frame is a full repaint
+- **THEN** every measured frame is a full repaint of the scene
 
 ### Requirement: Bounded dirty-driven work
 Presentation work SHALL be dirty-driven and bounded. Ordinary pointer motion SHALL NOT copy the full graph, scan every connection per visible connection, or re-evaluate application values.

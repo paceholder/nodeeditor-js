@@ -38,7 +38,7 @@ export const METHOD_NOTES: readonly string[] = [
   "F-LARGE workloads keep the zoom at or above 0.4 so at most about 1k nodes are visible; F-TYPICAL pan and drag run at zoom 1, its zoom sweep covers 0.25 to 2.",
   "mainThreadMsPerFrame is the main-thread task time of the page divided by the frames drawn, over a whole workload run (warm-up included), read from the browser's own counters. The frame interval cannot go below the display period, so this is the number that shows how much headroom a frame has; it includes the harness's own event dispatch.",
   "The scale sweep (scale-close-*, scale-mid-*, overview-* for the fit view, scale-memory) runs F-TYPICAL, F-LARGE and F-HUGE (20k nodes) at zoom 1 (close), zoom 0.4 (mid) and fit-all zoom (fit): pan and zoom in every view, drag in close and mid, and pan with an HTML input field over every node in view in close and mid (fixture name plus html). The zoom sweep covers 0.8 to 1.25 times the view's zoom. scale-memory is one reading per fixture after a garbage collection: JS heap in MB, DOM node count and the time from loading the snapshot to the first painted frame in ms.",
-  "overview-pan and overview-zoom run every scale-sweep fixture at fit-all zoom with every node visible, the sweep from 0.8 to 1.25 times the fit zoom; their frame-interval target is p95 <= 33.3 ms. Every frame is an exact repaint.",
+  "overview-pan and overview-zoom run every scale-sweep fixture at fit-all zoom with every node visible, the sweep from 0.8 to 1.25 times the fit zoom; their frame-interval target is p95 <= 33.3 ms.",
 ];
 
 export function assemble(dir: string, date: string): Baseline {

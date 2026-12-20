@@ -106,25 +106,6 @@ The view SHALL support detail levels selected by zoom. Low detail MAY suppress n
 - **WHEN** the zoom drops below the overview threshold in F-LARGE with one selected node, one selected connection, and one node in error
 - **THEN** port glyphs are not drawn, while the selected node and connection are distinguishable and the error indicator is visible
 
-### Requirement: Gesture bitmap reuse (SHOULD)
-The view SHOULD offer an option, off by default, that during a pan or zoom gesture with a large visible set redraws the last painted scene frame translated and scaled to the current viewport instead of repainting every entity, and repaints exactly once the viewport has not changed for a short settle time. While the option is on, picking, selection and committed model changes SHALL behave exactly as without it, and any model change or selection change SHALL trigger an exact repaint. Reuse SHALL stay within a bounded zoom ratio and uncovered area; beyond either, the frame is exact.
-
-#### Scenario: Option off by default
-- **WHEN** a view is mounted without the option
-- **THEN** every scene frame during pan and zoom is an exact repaint
-
-#### Scenario: Settle repaint
-- **WHEN** the option is on and a zoom gesture over F-LARGE at fit-all stops
-- **THEN** the scene is repainted exactly within the settle time, and no further frames are requested afterwards
-
-#### Scenario: Long continuous gesture
-- **WHEN** the option is on and a zoom or pan continues without pause
-- **THEN** exact frames are painted whenever the bounds are exceeded, so the view is never more than the bounded zoom ratio away from an exact frame
-
-#### Scenario: Change during a gesture
-- **WHEN** the option is on and a model change arrives during a pan
-- **THEN** the next frame is an exact repaint that shows the change
-
 ### Requirement: Theme tokens and overrides
 Each view instance SHALL accept theme tokens with overrides for colors, line widths, connection dash patterns, fonts, port shapes, selection, and diagnostics. A connection's dash pattern SHALL be settable as a default for all connections, per connection kind and per connection, like its colour and width. It SHALL be measured in world units, so it scales with the zoom; an empty or absent pattern draws a solid line, and a pattern that is not a list of finite, non-negative numbers SHALL be ignored. No CSS framework SHALL be required of the app.
 

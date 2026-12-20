@@ -111,8 +111,8 @@ case, the whole graph on screen (run by the scale sweep for each of its fixtures
   level (below `lodOverviewBelow`, 0.15) and ports are hidden (below `lodHidePortsBelow`,
   0.25), so these rows measure the batched overview painting and picking with
   `ports: false`.
-- `gestureBitmap` stays off, so every measured frame is an exact repaint. The target is
-  p95 <= 33.3 ms (one dropped frame at 60 Hz), labeled and non-failing; pick stays at 2 ms.
+- The target is p95 <= 33.3 ms (one dropped frame at 60 Hz), labeled and non-failing;
+  pick stays at 2 ms.
 - `bench/browser/overview-batching.browser.test.ts` counts `fill` and `stroke`
   calls of one overview frame of F-TYPICAL through an instrumented 2D context: they are
   bounded by the number of distinct styles plus the selected and diagnostic entities, not
@@ -121,13 +121,10 @@ case, the whole graph on screen (run by the scale sweep for each of its fixtures
   fit-all culling queries: the bare world box, which misses the full-view cache, and the
   fit-all viewport, which is what the view asks for and hits it.
 
-The perf demo has a "Gesture bitmap" checkbox (or `?bitmap=1`) to compare stress runs with
-reuse on and off.
-
 ### Stress runs before and after improve-large-graph-performance
 
 Perf demo stresses (`npm run demo:perf`, headless installed Chrome 156 through
-Playwright, 1440x900, gesture bitmap off, one 12 s run each). Before is commit 86a7aa6
+Playwright, 1440x900, one 12 s run each). Before is commit 86a7aa6
 (on AC power); after is a6aa818 (on battery; a partial rerun on AC power matched it).
 Frames per second, then p95 / worst frame interval in ms:
 
