@@ -249,7 +249,7 @@ geometry.register("controller", createCardGeometry());
 const painters = createPainterRegistries();
 painters.nodes.register("pump", createImageSymbolPainter());
 painters.nodes.register("controller", createCardPainter());
-painters.portGlyphs.replace("pipe", createPortGlyphPainter());
+painters.portGlyphs.register("pipe", createPortGlyphPainter());
 painters.connections.replace("default", createConnectionPainter());
 
 const view = mountView(container, { model, geometry, painters });
@@ -439,6 +439,24 @@ painter need not.
 
 ### Port glyph and connection painters
 
+A port's shape, size and colour are theme values, so a square port needs no painter of its own:
+
+```ts
+theme: {
+  portTypeOverrides: {
+    mechanical: { portShape: "square", portRadius: 5, portFill: "#3fa34d" },
+  },
+}
+```
+
+The marks the view draws at a port (the outline where ports snap together, the fade and the point
+of a wire being pulled off) follow the same values. They do not know what a glyph of your own
+draws, so give its port type the `portShape` and `portRadius` that fit it best.
+
+For any other shape, register a glyph with `painters.portGlyphs.register(portType, painter)`. The key
+is the port's type, not the node's: the glyph is drawn on every node alike, whether that node is a
+card, a symbol or your own painter. The custom ports demo (`demos/custom-ports`) shows both.
+
 Port glyph painters run in *world* space and receive `port`, `position`, an outward unit
 `normal`, `style`, `detail`, `unit`, `unconfirmed`, `connected` (the port has a wire),
 `hovered` and `textDirection` (the way the node's own text runs on screen, never right to
@@ -469,8 +487,9 @@ painter, so no painter or detail level can hide them.
 ### Library marks
 
 Some marks are the library's own and look the same on every node and wire: the selection
-outline, the padlock, the error state of a painter that threw, the grab cue on a wire and the
-point at the loose end of a dragged wire. They are not decorations and no policy changes them.
+outline, the padlock and the error state of a painter that threw. The grab cue on a wire, the point
+at the loose end of a dragged wire and the outline of snapped ports are the library's too, in the
+shape of the port they belong to. None of them are decorations and no policy changes them.
 
 A selected node that the current drag cannot move (the view is locked, or a capability
 denies the move) shows a padlock for the duration of the drag, inside the body's top-right

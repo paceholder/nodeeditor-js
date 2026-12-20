@@ -963,7 +963,7 @@ The option `minAngle` SHALL be the smallest angle, in degrees, between the orien
 - **THEN** neither is a target for the other
 
 ### Requirement: Several coinciding pairs
-When the node snaps and more than one of its ports coincides with a port of another node, because the geometry of the two nodes matches, each such pair SHALL be shown as coinciding. The nearest pair SHALL decide the position, and the other pairs coincide only when their geometry allows it.
+When the node snaps and more than one of its ports coincides with a port of another node, because the geometry of the two nodes matches, each such pair SHALL be shown as coinciding, by an outline around the two ports. The outline SHALL have the shape of the larger port and SHALL stay a few CSS pixels outside both at every zoom. The nearest pair SHALL decide the position, and the other pairs coincide only when their geometry allows it.
 
 #### Scenario: Two ports match two ports
 - **WHEN** a node has two ports with the same spacing as two ports of another node and is dragged so one pair is within the snapping distance
@@ -972,6 +972,14 @@ When the node snaps and more than one of its ports coincides with a port of anot
 #### Scenario: Only one pair fits
 - **WHEN** only one of two ports can coincide at the snapped position
 - **THEN** that pair is shown as coinciding and the other is not
+
+#### Scenario: Outline of a port with its own shape
+- **WHEN** a port is snapped to a port whose type is square and larger than the theme's ports, at any zoom
+- **THEN** the outline is a square a few CSS pixels outside that port
+
+#### Scenario: The moved port is the larger one
+- **WHEN** a port with a large square shape is snapped onto a small round one
+- **THEN** the outline is a square around the large port
 
 ### Requirement: Snapping priority
 Where port snapping captures a node it SHALL decide the node's position; elsewhere in the same gesture the snapping mode SHALL decide it, alignment before the grid. Leaving the port snapping zone SHALL return the node to the position the mode gives. No behaviour SHALL require another to be on.
@@ -1000,7 +1008,7 @@ In a move of several nodes the ports of every moved node SHALL be candidates for
 - **THEN** the locked node does not move and does not take part
 
 ### Requirement: A grab point like a port on a wire that can be pulled off
-While the grab cue of a connection is shown, the view SHALL draw one solid point in a port's shape and colours on the wire nearest the pointer, never smaller than the wire is wide, and SHALL fade the wire from there up to the edge of the port of the end that would come loose. The point SHALL be drawn solid whatever the wire's line style is, and it SHALL go away with the cue when the gesture ends or the pointer leaves.
+While the grab cue of a connection is shown, the view SHALL draw one solid point in the shape, size and colour of the port of the end that would come loose, on the wire nearest the pointer, never smaller than the wire is wide, and SHALL fade the wire from there up to the edge of that port. The point SHALL be drawn solid whatever the wire's line style is, and it SHALL go away with the cue when the gesture ends or the pointer leaves.
 
 #### Scenario: Point follows the pointer
 - **WHEN** the pointer moves along a connection inside a grab zone
@@ -1038,7 +1046,7 @@ The zoom in, zoom out and fit commands SHALL accept a smooth option. With it, th
 - **THEN** the viewport changes by one step at once
 
 ### Requirement: A dragged wire end shows a point
-While a connect gesture draws a new connection or a reconnect gesture moves one end of a connection, the view SHALL draw one solid point in a port's shape and colours at the loose end, the same point the grab cue draws on a wire. The point SHALL go away when the gesture ends.
+While a connect gesture draws a new connection or a reconnect gesture moves one end of a connection, the view SHALL draw one solid point at the loose end, the same point the grab cue draws on a wire. It SHALL have the shape, size and colour of the port the end was pulled off, or of the port a new connection starts from. The point SHALL go away when the gesture ends.
 
 #### Scenario: Drawing a connection
 - **WHEN** the user drags a new connection from a port over empty canvas
@@ -1047,6 +1055,10 @@ While a connect gesture draws a new connection or a reconnect gesture moves one 
 #### Scenario: Gesture ends
 - **WHEN** the gesture is committed or cancelled
 - **THEN** the point is gone
+
+#### Scenario: A square port
+- **WHEN** a connection is drawn from a port whose type is square and green
+- **THEN** the point at the loose end is a green square of that port's size
 
 ### Requirement: The connection being drawn takes its direction on an accepting port
 While a connect gesture runs, the provisional connection SHALL have no direction and no decorations over empty canvas. Once the pointer is on a port for which the connection policy gives a plan, the provisional connection SHALL take the direction and decorations a finished connection between the two ports would have. A reconnect gesture SHALL keep the connection's direction from its first frame.

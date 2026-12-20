@@ -48,6 +48,7 @@ Ranked in groups; within a group roughly in order, as plain bullets so a move ne
 ### Drawing and theming
 
 - Export the view or a selection as a PNG or an SVG image, for documentation and reports
+- A port glyph that tells the view its outline (a triangle, a rectangle): an optional function on the glyph painter, followed by the marks around a port; today they follow the circle or square set for the port's type
 - Connection labels (needs discussion): text along a connection as decorations at a point along the path and near the ends, several per wire, with measuring, a halo and a declared reach, kept out of the model's graph data; an optional HTML label for app content
 - Selection look with decorations: how a node's status border sits next to the selection border
 - Theming extras (nobody has asked yet):
