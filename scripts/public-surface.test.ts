@@ -117,18 +117,20 @@ type Entry = keyof typeof ENTRIES;
  * (`endsCoincide`): the view draws no wire for them and a view of the app's own has to agree.
  * View rose by one name for hold to connect (`HoldToConnectOptions`, the value of the
  * `holdToConnect` tool option an app passes to turn it on), like `ReconnectOptions`.
+ * Advanced rose by one value and two names for the controls panel's themed look
+ * (`applyControlsLook`, `ControlsLookTarget`), which the React panel shares with the DOM one.
  */
 const MAX_NAMES: Record<Entry, number> = {
   core: 333,
   view: 175,
-  advanced: 110,
+  advanced: 112,
   react: 26,
   dataflow: 15,
 };
 const MAX_VALUES: Record<Entry, number> = {
   core: 120,
   view: 23,
-  advanced: 58,
+  advanced: 59,
   react: 16,
   dataflow: 11,
 };

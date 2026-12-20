@@ -1859,7 +1859,9 @@ the system the viewport jumps. Without `smooth` the commands jump as before.
 lock in a corner of the view. Its options are `corner` (a corner or `"none"`, default
 `"bottom-left"`), `buttons` (set one to `false` to leave it out), `zoomStep` (default 1.4) and
 `labels`; the handle it returns has `setOptions` and `dispose`. The buttons are plain, with
-stable class names (`nodeeditor-controls__zoom-in` and so on), inline icons and no stylesheet.
+stable class names (`nodeeditor-controls__zoom-in` and so on) and inline icons, drawn in the
+view's theme (node fill, border, text colour, selection colour for focus and the pressed lock);
+any CSS of yours on those class names wins over that look.
 Zoom and fit run the commands above, so a button is disabled with the command's reason exactly
 when the command is unavailable, and they work while the view is locked; the lock button follows
 the view's `"lock"` event. An app that draws its own panel uses `createControlsController`

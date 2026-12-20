@@ -358,7 +358,8 @@ This section answers how to add the ready-made control panel, and how to build y
 
 `<ViewControls />` is a small optional panel of plain buttons: zoom in, zoom out, fit to
 content and a lock toggle. It sits in the bottom-left corner of the view by default and
-carries no stylesheet. Buttons have stable class names (`nodeeditor-controls`,
+is drawn in the view's theme, with nothing for you to import; your CSS on its class names wins
+over that look. Buttons have stable class names (`nodeeditor-controls`,
 `nodeeditor-controls__zoom-in`, and so on) for styling, and inline SVG icons that follow
 `currentColor`; the lock icon is open or closed to match the state. The zoom and fit
 buttons run the view's commands (`view.zoomIn`, `view.zoomOut`, `view.fitAll`) eased, so zoom in

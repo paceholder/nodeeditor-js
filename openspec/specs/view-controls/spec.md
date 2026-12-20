@@ -21,6 +21,17 @@ The view SHALL offer a controls panel with four buttons: zoom in, zoom out, fit 
 - **WHEN** the corner is changed at run time
 - **THEN** the panel moves there and keeps its state
 
+### Requirement: The panel looks like the view
+Every rendering of the panel SHALL by default draw its buttons in the view's theme: the node fill as background, the node border colour as outline, the text colour for the icons, and the selection colour for keyboard focus and a pressed lock. The look SHALL follow theme changes (the app's `setTheme` and the page's custom properties) and SHALL need no stylesheet from the app. Any CSS rule of the app on the panel's class names SHALL win over that look.
+
+#### Scenario: Theme change
+- **WHEN** the app changes the theme's node fill while the panel is shown
+- **THEN** the buttons take the new fill
+
+#### Scenario: App CSS wins
+- **WHEN** the page sets a background on the buttons' class name
+- **THEN** the buttons show that background, not the theme's
+
 ### Requirement: Controls run the view's commands
 Zoom in, zoom out and fit SHALL run the registered view commands with the smooth option, so a button is unavailable exactly when its command is: zoom in at the maximum zoom, zoom out at the minimum, with the command's reason as the tooltip; they SHALL keep working while the view is locked. The fit button SHALL show all nodes with the configured padding.
 

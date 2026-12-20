@@ -39,6 +39,30 @@ describe("the plain controls panel", () => {
     expect(panel.element.querySelector("svg")).not.toBeNull();
   });
 
+  it("takes the view's theme by default and follows a theme change, while the app's CSS on the class names wins", async () => {
+    const view = setup();
+    mountViewControls(view);
+    view.setTheme({
+      nodeFill: "rgb(10, 20, 30)",
+      textColor: "rgb(200, 210, 220)",
+    });
+    const zoomIn = button(view, "zoom-in") as HTMLButtonElement;
+    await until(
+      () => getComputedStyle(zoomIn).backgroundColor === "rgb(10, 20, 30)",
+    );
+    expect(getComputedStyle(zoomIn).color).toBe("rgb(200, 210, 220)");
+    view.setTheme({ nodeFill: "rgb(40, 50, 60)" });
+    await until(
+      () => getComputedStyle(zoomIn).backgroundColor === "rgb(40, 50, 60)",
+    );
+    const css = document.createElement("style");
+    css.textContent =
+      ".nodeeditor-controls__button { background: rgb(1, 2, 3); }";
+    document.head.append(css);
+    cleanup(() => css.remove());
+    expect(getComputedStyle(zoomIn).backgroundColor).toBe("rgb(1, 2, 3)");
+  });
+
   it("leaves out a button and moves to another corner, or away, at run time", () => {
     const view = setup();
     const panel = mountViewControls(view, { buttons: { lock: false } });
