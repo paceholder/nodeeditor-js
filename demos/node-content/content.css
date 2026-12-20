@@ -1,4 +1,4 @@
-/* HTML controls inside nodes (node-controls.ts). Only the button and the field take a
+/* HTML controls inside nodes (node-controls.ts). Only the button and the slider take a
    press; a press on the rest of the wrapper, which reaches over the title bar, selects and
    drags the node, as the view does for content anchored to a node. */
 .g-node-control {
@@ -12,8 +12,7 @@
   align-items: center;
   gap: 4px;
 }
-.g-node-control button,
-.g-node-control input {
+.g-node-control button {
   box-sizing: border-box;
   height: 24px;
   font: inherit;
@@ -21,8 +20,6 @@
   background: var(--g-panel);
   border: 1px solid var(--g-rule);
   border-radius: 4px;
-}
-.g-node-control button {
   width: 56px;
 }
 .g-node-control button[aria-pressed="true"] {
@@ -30,12 +27,18 @@
   background: #ffc24a;
   border-color: #ffc24a;
 }
-.g-node-control input {
-  width: 60px;
-  padding: 0 4px;
+.g-node-control .g-range {
+  width: 56px;
+  height: 24px;
+  border: none;
+}
+.g-node-control output {
+  /* Room for "100 %" on one line, clear of the port label. */
+  width: 3.6em;
+  white-space: nowrap;
+  text-align: right;
   font-variant-numeric: tabular-nums;
 }
-.g-node-control input:focus,
 .g-node-control button:focus-visible {
   outline: none;
   border-color: var(--g-accent);
