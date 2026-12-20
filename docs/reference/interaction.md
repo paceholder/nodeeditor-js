@@ -61,7 +61,7 @@ This section answers what each pointer gesture does by default.
 | Shift+click | Add to the selection. |
 | Ctrl/Cmd+click | Toggle in the selection. |
 | Click empty canvas | Clear the selection (Shift or Ctrl/Cmd keeps it). |
-| Drag a node | Move it, or the whole selection if it was selected. In `grid` mode with `gridStep` set, the top-left corner of the dragged node's displayed box (after rotation) snaps to the grid and the other selected nodes follow by the same offset; in `alignment` mode and with `portSnapping`, ports level with or land on other nodes' ports (see `snapMode`); hold Alt to suppress snapping. Selected nodes the drag cannot move stay put and show a padlock inside their top-right corner until the drag ends. |
+| Drag a node | Move it, or the whole selection if it was selected. In `grid` mode with `gridStep` set, the top-left corner of the dragged node's displayed box (after rotation) snaps to the grid and the other selected nodes follow by the same offset; in `alignment` mode and with `portSnapping`, ports level with or land on other nodes' ports (see `snapMode`); hold Alt to suppress snapping. With `holdToConnect`, ports held together are connected on release (section 4e). Selected nodes the drag cannot move stay put and show a padlock inside their top-right corner until the drag ends. |
 | Click or drag a group's title strip, border or blank interior | Select the group, or move all its members. See [groups](../guides/groups.md). |
 | Drop a node on a group frame | The node joins the group on release, in the same undo step as the move. |
 | Drag a member out holding Ctrl/Cmd | The member leaves its group on release. Without the key it stays and the frame follows. |
@@ -88,7 +88,7 @@ Escape during a gesture cancels it; nothing is committed and previews clear. Pre
 Escape with no gesture clears the selection.
 
 One completed gesture is one history entry: dragging three nodes over 200 pointer moves
-submits one `moveNodes` command; a connection drag submits one `connect`; a resize drag
+submits one `moveNodes` command (one `moveAndConnect` when ports held together are connected); a connection drag submits one `connect`; a resize drag
 submits one `resizeNode`.
 
 ## 3. Marquee convention
@@ -336,6 +336,44 @@ pointer and any change to the wire or its fixed end cancel. A press on a port wi
 new connection; a full port never does: with one wire it pulls that wire off, with several it
 starts nothing. Details and options are in
 [the view guide](../guides/view.md#reconnecting-a-wires-end).
+
+## 4e. Hold to connect
+
+This section answers how dragging a node against another connects their ports.
+
+With the interaction option `holdToConnect` (off by default) and [port snapping](#8-options) on, a node
+can be connected without drawing a wire: drag it until its ports lie on ports of another node,
+hold it there for a moment, and release, there or after pulling it on to where it belongs.
+
+| The ports | What is shown | A release |
+| ---------------------------- | ------------- | --------- |
+| accepted, still being held | an outline in the ports' shape that fills clockwise (whole and still with reduced motion) | only moves the node |
+| held for `holdMs` (400 ms by default) | both ports filled in the selection colour and one step larger | moves the node and connects the ports |
+| confirmed, then pulled away in the same drag | the wire | moves the node and connects the ports |
+| already connected to each other | the joint mark instead of the wire | only moves the node |
+| a validator has not answered | a dashed outline and "Checking…" | only moves the node |
+| rejected | an outline in the error colour, "Can't connect" and the reason | only moves the node |
+
+- **Several pairs** are all or nothing. When one pair is rejected or unanswered, none connects:
+  its ports would touch with no wire and look joined.
+- **The hold** starts over when other ports come together, goes on through small movements, and is
+  lost when the node leaves the snapping radius too early. `holdMs: 0` confirms at once, so a drag
+  then joins every accepted port it snaps to on its way.
+- **A confirmed pair stays** until the drag ends, so a node can be touched to one port after another
+  and then put in place. Each new pair is judged together with those already confirmed.
+- **The commit** is one `moveAndConnect` command: one history entry, "Move and connect". If the
+  policy rejects the edit as a whole at the release, only the move is committed.
+- **Answers** come from the connection policy and the connection validator, as in sections 4 and 4c,
+  but a release never waits for one. An answer that arrives after the hold has elapsed confirms at
+  once; a rejected one raises `connection-rejected`. A policy that offers a choice connects nothing here.
+- **Alt** suppresses it together with snapping, as soon as the key goes down: a release with Alt held
+  only moves the node, also after a confirmation. Letting Alt go brings confirmed pairs back.
+- **Cancelling.** Escape and a lock cancel the drag, and so does a change to a confirmed port or its
+  node. A change to a node whose ports are still waiting only updates or drops the pair.
+
+Two connected ports on the same point show a joint mark instead of a wire: both ports filled in the
+wire's colour ([the view guide](../guides/view.md#connected-ports-at-the-same-point)). Moving the
+nodes apart keeps the connection and shows its wire.
 
 ## 5. Navigation
 
@@ -721,7 +759,7 @@ mountView(container, {
 `pinchSensitivity` (section 5),
 `autoPan` (section 5a; `false` turns it off), `doubleClickMs` (the gap that makes two
 presses on a route handle a double-click, default 500) and `longPressMs` (section 7a; `false` turns
-the touch long-press off). `reconnect` (section 4d) is off unless set to an object.
+the touch long-press off). `reconnect` (section 4d) and `holdToConnect` (section 4e) are off unless set to an object.
 `groups` sets how group frames respond: `{ dragMembership, titleEditor }`, both on by
 default (dropping a node on a frame changes its group; double-click and F2 open the
 built-in title editor, otherwise the view raises `group-title-edit` for the app's own), or
@@ -751,8 +789,8 @@ Any other value than a finite number from 0 to 180 throws a `RangeError` at moun
 The decision uses the anchors' orientations in degrees after rotation and mirroring. A port without
 an orientation snaps with any, and levelling ignores `minAngle`. Otherwise every port of another
 node is a target, unless a node above its own covers it (that goes for
-levelling too), whatever the connection policy would say, and nothing is
-connected: the release only moves the node. When the geometry of the two nodes makes more than one pair
+levelling too), whatever the connection policy would say, and snapping by itself connects
+nothing: the release only moves the node, unless `holdToConnect` is on. When the geometry of the two nodes makes more than one pair
 coincide, each pair is outlined. The three behaviours have a fixed priority: port snapping where it
 captures, then alignment (each axis on its own), then the grid, then the raw position. Alt suppresses all
 of them, and below the zoom where ports are hidden (the theme's `lodHidePortsBelow`) alignment and port
@@ -764,6 +802,10 @@ keeps the alignment the node had. Options can change while the view runs:
 `view.setInteractionOptions({ snapMode: "free" })` (or `{ gridStep: undefined }`) turns snapping off
 from the next input event, also in the middle of a drag, patches merge key by key, and `view.interactionOptions()` returns what is in effect (the
 plain demo's "Snap to grid" checkbox and G key do exactly this).
+
+`holdToConnect` is `{ holdMs: 400 }` (a partial object keeps the default), `false` by default, and
+does nothing while `portSnapping` is off. `holdMs` is how long ports must be held together, in ms;
+anything but a finite number of 0 or more throws a `RangeError`.
 
 `input.tools` replaces the tool list (router precedence order); `defaultToolSlots()` gives
 the built-in order: pan, resize, connect, route-edit, reconnect, group-frame, select-move,
@@ -787,10 +829,11 @@ This section answers what a custom tool implements and what it may read.
 A tool is `Tool<S>`: an `id`, an `idle` state, `accepts(press, ctx)`,
 `transition(state, input, ctx)` returning `{ state, effects }`, `isIdle(state)`, and
 optionally `autoPans(state)` (true in the states that drag something the view should
-auto-pan for) and `involved(state)`: the IDs of the nodes, ports and connections a gesture
+auto-pan for), `needsTicks(state)` (true while the gesture waits for time to pass; it then gets one
+`tick` input with the frame's `time` per frame) and `involved(state)`: the IDs of the nodes, ports and connections a gesture
 in that state reads or will write, so the router can cancel it when one of them is removed
 or changed. The tool context is read-only: `pick`, `reader`, `scene`, `selection`,
-`viewport`, `zoom`, `zoomRange`, `can(action, id)`, `sizeLimits(id)`,
+`viewport`, `zoom`, `zoomRange`, `can(action, id)`, `plan(command)`, `sizeLimits(id)`,
 `evaluateConnection(first, second)`, `evaluateReconnect(connection, end, target)`,
 `canDetach(connection)`, `options`, and a few fields the built-in tools need
 (`chooserInstalled`, `verdictsInstalled`, `routeEditors`, `reroute`). Commit at most one

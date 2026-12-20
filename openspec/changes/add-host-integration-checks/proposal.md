@@ -34,8 +34,8 @@ first, then fixes only what fails, and records known limits.
   picking (provisional).
 - Snapping: one library-wide `gridStep` setting, off by default and changeable at run time
   through the interaction options; the Alt "suppress snapping" override on node moves and resizes
-  is removed (the group movement and snapping rule and the resize handle rule are modified; Alt keeps docking suppression and the wire-end
-  grip bypass).
+  is removed (the group movement and snapping rule and the resize handle rule are modified; Alt keeps
+  suppressing hold to connect and bypassing a wire-end grip).
 - Demo checks: the `marquee` option's three values (`direction` stays the default, `intersect` selects
   partly covered nodes in both drag directions); programmatic selection by ID, the selection `origin` (`"user"`, `"api"` or `"model"`; calls
   default to `"api"`, built-in tools pass `"user"`, removals from the model report `"model"`),
@@ -111,7 +111,7 @@ Requirements implemented or refined, each named by its rule:
 
 ## Out of Scope
 
-- React integration, hover events, anchored overlay, docking, host-owned authority, async
+- React integration, hover events, anchored overlay, hold to connect, host-owned authority, async
   policy, reconnect tool, gesture-intent decoding, fit/zoom controls (separate changes).
 - Components inside nodes, backend protocols, domain connection rules, host theme tokens.
 - Full accessibility (screen-reader parity, keyboard connection); only the existing reduced

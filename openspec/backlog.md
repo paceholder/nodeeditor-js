@@ -9,7 +9,6 @@ change is proposed, reprioritized, finished or archived.
 | Change | Open tasks | Next step |
 | ------ | ---------- | --------- |
 | [`remove-gesture-bitmap`](changes/remove-gesture-bitmap/proposal.md) | 10 of 10 | Ready to start: remove the gesture bitmap option, its React prop, its requirement and its demo checkboxes; breaking, so for 0.10.0 |
-| [`add-hold-to-connect`](changes/add-hold-to-connect/proposal.md) | 14 of 14 | Next: draw no wire where connected ports meet, then hold a snapped pair for about 500 ms and release to connect it (all compatible pairs), in one history entry; the wire of coincident ends is not drawn; replaces the old docking change. The first app that uses the editor declined it for now |
 | [`add-host-integration-checks`](changes/add-host-integration-checks/proposal.md) | 25 of 25 | Ready to start; rename it first |
 | [`cache-picking-polylines`](changes/cache-picking-polylines/proposal.md) | 9 of 9 | Owner decides the thresholds |
 | [`fix-safari-clipboard`](changes/fix-safari-clipboard/proposal.md) | 16 of 16 | Owner decides the scope; needs a real Safari (see the Safari item under Drawing and theming) |
@@ -30,14 +29,15 @@ Ranked in groups; within a group roughly in order, as plain bullets so a move ne
 
 ### Schematic editing
 
+- Port snapping onto a port that cannot connect (owner decides the wording): with hold to connect on, a dragged node still snaps to a port the policy rejects and shows the reason, while the hold to connect spec says such a port does not capture the drag. Either the spec follows the behaviour (recommended: the pull is the same for every port, and the reason is readable while the node rests there) or the snap lets go
 - Collapse and expand a group: the members hide, the frame becomes one node-like box, and connections from outside move to its edge
 - A cut tool for trimming connections: drag a line across one or several connections, the cut parts show in red with a cut mark, and on release the cut connections are removed in one history entry
 - Add a node where a connection is released on empty space (needs discussion): the app's chooser offers the creatable node types and the new node is connected in one history entry (today an empty drop keeps or deletes the connection); the flow: pull a wire from a port and release it in empty canvas, the app opens its context menu there to pick the next node, which is created at that point and joined to the loose end. The library part is a release outcome event (port, world and screen position) the app answers, and a policy query "first compatible port of this node type for this loose end" so the app never picks the port; Escape or a press elsewhere cancels with nothing committed. It reuses the context menu hook and the connection choice flow (check what the release event carries today)
 - Insert a node into a wire by dropping it on the wire: one command and one patch (remove the connection, add two, policy checked), a highlight on the wire as the preview; palette drops work the same way (junctions split wires today, nodes do not)
 - Click then click as a second way to connect, and a per-port choice of gesture
-- Collapsed connections: two ports of chained components that touch directly are joined without a drawn wire, so a chain of physical components reads as one run (needs the ports with a role first). `add-hold-to-connect` covers the undrawn wire without the roles
+- Collapsed connections: two ports of chained components that touch directly are joined without a drawn wire, so a chain of physical components reads as one run (needs the ports with a role first). The undrawn wire itself is there already, without the roles
 - Snap step that follows the drawn grid (tried in a demo and rejected: only about two grid levels fit on screen, and nodes are too small to place on a coarse level). Instead the default `gridStep` could be the theme's `gridSpacing`, so the drawn grid and the snap step are one number
-- Magnetic target: while connecting, the nearest compatible port within a radius that grows at low zoom is the target (check the current target search first, and share the candidate finder with `add-hold-to-connect`)
+- Magnetic target: while connecting, the nearest compatible port within a radius that grows at low zoom is the target (check the current target search first, and share the candidate finder with port snapping)
 - Connection routes: easier editing of orthogonal wires (needs discussion), waypoints, wire jumps at crossings, obstacle avoidance; waypoint details: the insertion index is the nearest segment, waypoints in a mixed selection move in the same patch, add and remove are deliberate gestures (a plain click on a wire stays a selection)
 - Several wires between the same two ports drawn with parallel offsets (not built; check what happens today)
 - Replace a node, keeping compatible connections

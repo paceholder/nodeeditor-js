@@ -74,9 +74,8 @@ rule in words; known limits written down.
 - D13 Snapping: `gridStep` already exists as an interaction option and is unset by default, so the
   work is to prove that, to prove run-time change through `setInteractionOptions`, and to remove the
   Alt override from moves and resizes. A per-gesture override made grid behavior depend on
-  which key happened to be held and collided with Alt meaning docking suppression and the
-  wire-end grip bypass. A host that wants free placement turns the grid step off. The docking
-  modifier stays configurable (`DockingOptions.suppress`).
+  which key happened to be held and collided with Alt suppressing hold to connect and
+  bypassing a wire-end grip. A host that wants free placement turns the grid step off.
 - D7 WebView, pen and touch: browser tests cover synthetic pointer events with
   `pointerType` pen and touch in Chrome, including the existing cancellations (`pinch` for a
   second touch, `button-released`, `context-menu`); real WebView runs are manual and

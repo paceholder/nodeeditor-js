@@ -1,7 +1,7 @@
 // Snapping. A dragged symbol lines its ports up with the ports around it, so the
 // pipes between them run straight, or puts a port exactly on another one. Both are tool
 // options; `snapMode` chooses between lining up and the grid, and `portSnapping` works
-// with either. Neither creates a connection.
+// with either. `holdToConnect` joins ports that are held together for a moment.
 import {
   type Command,
   createGeometryRegistry,
@@ -32,10 +32,11 @@ export function mount(root: HTMLElement): () => void {
     dir: "snapping",
     description:
       "Drag a symbol and its ports line up with the ports around it, so pipes run " +
-      "straight. Side ports line up with side ports, top and bottom ports with each other.",
+      "straight. Hold two ports together for a moment and they are connected.",
     tryThis: [
       "Drag the pump under the tank until the pipe is straight.",
-      "Drag the loose valve until one of its ports meets another port.",
+      "Drag the loose valve until one of its ports meets another, and wait for the outline to fill: they are connected.",
+      "Pull the valve away, before or after releasing: the pipe follows.",
       "Hold `Alt` to drag freely.",
     ],
   });
@@ -113,6 +114,7 @@ export function mount(root: HTMLElement): () => void {
       snapMode: "alignment",
       alignmentReach: REACH,
       portSnapping: { radiusPx: RADIUS_PX },
+      holdToConnect: {},
       gridStep: GRID,
     },
   });
@@ -168,7 +170,7 @@ export function mount(root: HTMLElement): () => void {
   addCheckbox(
     settings,
     "Snap ports together",
-    "Puts a port on a port that faces another way. It connects nothing.",
+    "Puts a port on a port that faces another way.",
     together,
     (on) => {
       together = on;
@@ -187,6 +189,16 @@ export function mount(root: HTMLElement): () => void {
       radiusPx = value;
       applyPortSnapping();
       preview.show("radiusPx");
+    },
+  );
+  addCheckbox(
+    settings,
+    "Hold to connect",
+    "Keep two ports together for a moment to connect them.",
+    true,
+    (on) => {
+      view.setInteractionOptions({ holdToConnect: on ? {} : false });
+      view.element.focus();
     },
   );
 

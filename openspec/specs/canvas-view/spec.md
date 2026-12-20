@@ -631,7 +631,7 @@ While a monochrome SVG icon with a new tint is being prepared, the view SHALL ke
 - **THEN** the icon is reported as failed, not drawn in the old tint
 
 ### Requirement: A selected connection is a plain outline
-A selected connection SHALL be drawn as the connection's own line, unchanged, over a wider line in the theme's selection colour whose width is the connection width plus the selection width on each side. It SHALL have no blur, glow or shadow. The guides SHALL describe it this way.
+A selected connection SHALL be drawn as the connection's own line, unchanged, over a wider line in the theme's selection colour whose width is the connection width plus the selection width on each side. A connection whose ends lie on one point, for which no wire is drawn, SHALL show a selection outline around its ports instead. Neither SHALL have no blur, glow or shadow. The guides SHALL describe it this way.
 
 #### Scenario: Selected connection
 - **WHEN** a connection is selected
