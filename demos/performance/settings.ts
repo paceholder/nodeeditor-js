@@ -1,6 +1,6 @@
-// The Settings section of the performance page: graph size, the gesture bitmap and the
-// stress runs. Plain DOM that calls back into the page; the page makes the library calls.
-import { addButton, addButtonRow, addCheckbox } from "../shared/controls.js";
+// The Settings section of the performance page: graph size and the stress runs. Plain
+// DOM that calls back into the page; the page makes the library calls.
+import { addButton, addButtonRow } from "../shared/controls.js";
 
 /** A ready-made graph size and its node count. */
 export interface GraphSize {
@@ -14,7 +14,6 @@ export interface SettingsOptions {
   /** Labels of the stress runs, in order. */
   readonly actions: readonly string[];
   onLoad(size: string, customNodes: number): void;
-  onBitmap(on: boolean): void;
   onAction(index: number): void;
   onStop(): void;
 }
@@ -70,14 +69,6 @@ export function addSettings(
     ),
   );
 
-  const bitmap = addCheckbox(
-    parent,
-    "Gesture bitmap",
-    "While you pan or zoom, scale the last frame; paint when it rests.",
-    false,
-    options.onBitmap,
-  );
-
   const heading = document.createElement("h3");
   heading.textContent = "Stress runs";
   parent.append(heading);
@@ -94,7 +85,7 @@ export function addSettings(
 
   return {
     setRunning(running) {
-      for (const control of [load, bitmap, size, ...actions])
+      for (const control of [load, size, ...actions])
         control.disabled = running;
       count.disabled = running || preset() !== undefined;
       stop.disabled = !running;

@@ -167,7 +167,6 @@ export type {
   NodeDecoration,
   NodeDecorationInput,
 } from "./render/decorations/decoration-types.js";
-export type { GestureBitmapOptions } from "./render/paint/gesture-bitmap.js";
 export type { InteractionPainter } from "./render/paint/interaction-painters.js";
 export type {
   DetailLevel,

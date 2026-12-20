@@ -45,7 +45,6 @@ import type { ZoomLimits } from "./platform/zoom-limits.js";
 import type { AssetService } from "./render/assets/asset-service.js";
 import type { AssetOptions } from "./render/assets/asset-types.js";
 import type { DecorationPolicy } from "./render/decorations/decoration-types.js";
-import type { GestureBitmapOptions } from "./render/paint/gesture-bitmap.js";
 import type { InteractionPainters } from "./render/paint/interaction-painters.js";
 import type { ItemState } from "./render/paint/scene-layer.js";
 import type { PainterRegistries } from "./render/registries/painters.js";
@@ -216,15 +215,6 @@ export interface ViewOptions {
    * allows selection, pan and zoom.
    */
   readonly input?: false | InputOptions;
-  /**
-   * Opt-in gesture bitmap reuse (off when absent): while only the viewport
-   * changes and at least `minVisible` entities were visible, the scene layer redraws its
-   * last exact frame transformed instead of repainting, and repaints exactly once the
-   * viewport has rested for `settleMs`. Uncovered areas show the background until then.
-   * Reuse stops (the frame is exact) once the zoom ratio to the stored frame exceeds
-   * `maxZoomRatio` either way or more than `maxUncovered` of the view is uncovered.
-   */
-  readonly gestureBitmap?: GestureBitmapOptions;
   /** Test seam: replaces `requestAnimationFrame`. */
   readonly frameClock?: FrameClock;
 }

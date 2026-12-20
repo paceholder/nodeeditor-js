@@ -29,7 +29,6 @@ export const OPTION_KIND: { readonly [K in keyof ViewOptions]-?: OptionKind } =
     assets: "remount",
     itemState: "remount",
     verdicts: "remount",
-    gestureBitmap: "remount",
     frameClock: "remount",
     initialViewport: "initial",
     initialFit: "initial",

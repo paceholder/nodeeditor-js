@@ -35,7 +35,6 @@ const byId = <T extends HTMLElement>(id: string): T => {
 const host = byId("editor");
 const fixtureSelect = byId<HTMLSelectElement>("fixture");
 const countInput = byId<HTMLInputElement>("count");
-const bitmapInput = byId<HTMLInputElement>("bitmap");
 const loadButton = byId<HTMLButtonElement>("load");
 const stopButton = byId<HTMLButtonElement>("stop");
 const status = byId("status");
@@ -77,7 +76,6 @@ function setBusy(busy: boolean): void {
   for (const b of actionButtons)
     b.disabled = busy || running !== undefined || !loaded;
   stopButton.disabled = running === undefined;
-  bitmapInput.disabled = busy || running !== undefined;
 }
 
 function unload(): void {
@@ -94,10 +92,7 @@ async function attach(
   model: GraphModel,
   place: Pick<ViewOptions, "initialFit" | "initialViewport">,
 ): Promise<ViewHandle> {
-  const view = mountFixtureView(host, model, {
-    ...place,
-    ...(bitmapInput.checked ? { gestureBitmap: {} } : {}),
-  });
+  const view = mountFixtureView(host, model, place);
   await nextFrame();
   view.element.focus();
   const sampler = createFrameSampler(view);
@@ -108,20 +103,6 @@ async function attach(
   );
   loaded = { view, model, sampler, panel };
   return view;
-}
-
-/** Remount the loaded model with the current options, keeping the viewport. */
-async function remount(): Promise<void> {
-  if (!loaded || running) return;
-  const { model, view, sampler, panel } = loaded;
-  const viewport = view.viewport.get();
-  panel.dispose();
-  sampler.dispose();
-  view.dispose();
-  loaded = undefined;
-  setBusy(true);
-  await attach(model, { initialViewport: viewport });
-  setBusy(false);
 }
 
 async function load(spec: FixtureSpec): Promise<void> {
@@ -165,10 +146,7 @@ for (const action of STRESS_ACTIONS) {
         sampler: current.sampler,
         signal: running.signal,
       });
-      const bitmap = bitmapInput.checked ? ", bitmap" : "";
-      addLogLine(
-        `${status.textContent?.split(":")[0] ?? ""}${bitmap} - ${line}`,
-      );
+      addLogLine(`${status.textContent?.split(":")[0] ?? ""} - ${line}`);
     } finally {
       running = undefined;
       setBusy(false);
@@ -179,7 +157,6 @@ for (const action of STRESS_ACTIONS) {
 }
 
 stopButton.addEventListener("click", () => running?.abort());
-bitmapInput.addEventListener("change", () => void remount());
 loadButton.addEventListener("click", () => void load(specFromControls()));
 // The field shows the node count that loads: a preset's own, read-only, or the custom count,
 // which is kept while a preset is chosen.
@@ -195,10 +172,8 @@ countInput.addEventListener("input", () => {
 });
 fixtureSelect.addEventListener("change", showCount);
 
-// ?fixture=F-LARGE or ?nodes=20000 pre-selects what loads at start; ?bitmap=1 turns
-// the gesture bitmap on.
+// ?fixture=F-LARGE or ?nodes=20000 pre-selects what loads at start.
 const params = new URLSearchParams(location.search);
-bitmapInput.checked = params.get("bitmap") === "1";
 const nodes = Number(params.get("nodes"));
 if (nodes > 0) {
   fixtureSelect.value = "custom";
