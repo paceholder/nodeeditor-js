@@ -52,6 +52,8 @@ export interface PreviewHostEnv {
   /** Selected nodes the current drag cannot move; the scene layer draws their padlock. */
   readonly blocked: IdSet;
   readonly invalidateScene: () => void;
+  /** The user asks for reduced motion: a hold shows a still outline instead of one that fills. */
+  readonly reducedMotion?: () => boolean;
   /** Present once the view is bound to a model; absent otherwise (previews then no-op). */
   readonly bound: () =>
     | (Omit<SceneLayerDeps, "reader" | "scene"> & {
@@ -94,6 +96,13 @@ function hiddenBy(
 /** Nodes a move preview leaves in place, which the scene layer marks as blocked. */
 function blockedBy(preview: ToolPreview | null): Set<string> {
   return new Set(preview?.kind === "move" ? preview.locked : []);
+}
+
+/** The preview without what only moves. */
+function still(preview: ToolPreview | null): ToolPreview | null {
+  if (preview?.kind !== "move") return preview;
+  const { heldProgress: _moving, ...rest } = preview;
+  return rest;
 }
 
 export function createPreviewHost(env: PreviewHostEnv): PreviewHost {
@@ -146,7 +155,7 @@ export function createPreviewHost(env: PreviewHostEnv): PreviewHost {
   });
   return {
     set(preview) {
-      current = preview;
+      current = env.reducedMotion?.() ? still(preview) : preview;
       const bound = env.bound();
       const ids = bound ? hiddenBy(bound.reader, preview) : new Set<string>();
       // Both sets change at gesture start and end only, so a pointer move repaints the

@@ -34,6 +34,7 @@ export function createKeyInput(deps: KeyInputDeps): KeyInput {
         type: "key-down",
         key: e.key,
         modifiers: deps.modifiers(e),
+        time: e.timeStamp,
       });
       if (result.handled) {
         e.preventDefault();
@@ -49,7 +50,12 @@ export function createKeyInput(deps: KeyInputDeps): KeyInput {
       if (deps.onKey(e) === true) e.preventDefault();
     },
     onKeyUp(e) {
-      route({ type: "key-up", key: e.key, modifiers: deps.modifiers(e) });
+      route({
+        type: "key-up",
+        key: e.key,
+        modifiers: deps.modifiers(e),
+        time: e.timeStamp,
+      });
       if (e.key === " " && router.activePointer === undefined) {
         deps.setCursor("default");
       }

@@ -58,7 +58,10 @@ import {
   type ToolPreview,
   type ViewportOp,
 } from "../interact/tools/tool-types.js";
-import { createVerdictDriver } from "../interact/verdicts/verdict-driver.js";
+import {
+  createVerdictDriver,
+  VERDICT_TOOLS,
+} from "../interact/verdicts/verdict-driver.js";
 import { rerouteEntry } from "../render/paint/previews/ghost-entries.js";
 import type { RouteEditorRegistry } from "../render/registries/route-editor-registry.js";
 
@@ -116,7 +119,12 @@ export interface ToolHarness {
   down(world: Point<"world">, extra?: PointerExtra): RouteResult;
   move(world: Point<"world">, extra?: PointerExtra): RouteResult;
   up(world: Point<"world">, extra?: PointerExtra): RouteResult;
-  key(key: string, type?: "key-down" | "key-up", mods?: Modifiers): RouteResult;
+  key(
+    key: string,
+    type?: "key-down" | "key-up",
+    mods?: Modifiers,
+    at?: number,
+  ): RouteResult;
   dispose(): void;
 }
 
@@ -127,6 +135,8 @@ export interface PointerExtra {
   readonly pointerType?: "mouse" | "touch" | "pen";
   readonly modifiers?: Partial<Modifiers>;
   readonly pointerId?: number;
+  /** The event's time in ms; omitted: one more than the last event without one. */
+  readonly time?: number;
 }
 
 /**
@@ -211,8 +221,7 @@ export function createToolHarness(opts: HarnessOptions = {}): ToolHarness {
     ? createVerdictDriver({
         verdicts: model.verdicts,
         plan: model.plan,
-        gestureActive: () =>
-          router.activeTool === "connect" || router.activeTool === "reconnect",
+        gestureActive: () => VERDICT_TOOLS.has(router.activeTool),
         settled() {
           context.invalidate();
           send({ type: "verdict" });
@@ -222,6 +231,7 @@ export function createToolHarness(opts: HarnessOptions = {}): ToolHarness {
   const run = createEffectRunner({
     requestVerdict: (source, target, command) =>
       verdictDriver?.request(source, target, command),
+    requestVerdicts: (pairs) => verdictDriver?.requestPairs(pairs),
     rejected: (rejection) => void log.rejections.push(rejection),
     capture: (id) => void log.captures.push(id),
     release: (id) => void log.releases.push(id),
@@ -282,7 +292,7 @@ export function createToolHarness(opts: HarnessOptions = {}): ToolHarness {
         world,
         viewport: worldToViewport(viewport, world),
         modifiers: { ...NO_MODIFIERS, ...extra.modifiers },
-        time: time++,
+        time: extra.time ?? time++,
         ...(extra.buttons === undefined ? {} : { buttons: extra.buttons }),
         ...(extra.pointerType ? { pointerType: extra.pointerType } : {}),
       });
@@ -301,8 +311,8 @@ export function createToolHarness(opts: HarnessOptions = {}): ToolHarness {
     down: pointer("pointer-down"),
     move: pointer("pointer-move"),
     up: pointer("pointer-up"),
-    key: (key, type = "key-down", mods = NO_MODIFIERS) =>
-      send({ type, key, modifiers: mods }),
+    key: (key, type = "key-down", mods = NO_MODIFIERS, at = time++) =>
+      send({ type, key, modifiers: mods, time: at }),
     dispose() {
       verdictDriver?.dispose();
       stopChanges();

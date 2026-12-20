@@ -4,6 +4,7 @@ import { moveOp, planNode } from "../../data/model/model-fixtures.js";
 import { mkConn } from "../../data/model/test-helpers.js";
 import type { GraphModel } from "../../graph-model.js";
 import { createGraphModel } from "../../graph-model.js";
+import { end, make, makeModel } from "../commands/test-kit.js";
 
 function addNode(model: GraphModel, label = "Add node") {
   const planned = planNode(model);
@@ -200,5 +201,34 @@ describe("history availability", () => {
     addNode(model);
     model.undo();
     expect(seen).toEqual([true, false]);
+  });
+});
+
+describe("a move with its connections is one history entry", () => {
+  it("is labelled Move and connect, one undo reverts all and redo applies all again", () => {
+    const model = makeModel();
+    const a = make(model, "pipe");
+    const b = make(model, "pipe", 100, 0);
+    const result = model.execute({
+      kind: "moveAndConnect",
+      moves: [{ node: a.node, position: { x: 60, y: 0 } }],
+      connects: [
+        { ends: [end(a, 0), end(b, 0)] },
+        { ends: [end(a, 1), end(b, 1)] },
+      ],
+    });
+    expect(result.status).toBe("accepted");
+    expect(model.historyState().undoLabel).toBe("Move and connect");
+    const ids = model.reader.connections().map((c) => c.id);
+    expect(ids).toHaveLength(2);
+
+    model.undo();
+    expect(model.reader.getNode(a.node)?.position).toEqual({ x: 0, y: 0 });
+    expect(model.reader.connections()).toEqual([]);
+    expect(model.historyState().redoLabel).toBe("Move and connect");
+
+    model.redo();
+    expect(model.reader.getNode(a.node)?.position).toEqual({ x: 60, y: 0 });
+    expect(model.reader.connections().map((c) => c.id)).toEqual(ids);
   });
 });

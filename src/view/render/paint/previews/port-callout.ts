@@ -43,10 +43,11 @@ export function placeCallout(
   width: number,
   height: number,
   h: number = HEIGHT_TWO,
+  gap: number = GAP,
 ): CalloutBox {
   // The wire arrives from above: open below, and the other way round.
   let below = from === undefined || from.y <= port.y;
-  const top = (b: boolean) => (b ? port.y + GAP : port.y - GAP - h);
+  const top = (b: boolean) => (b ? port.y + gap : port.y - gap - h);
   const fits = (b: boolean) =>
     top(b) >= MARGIN && top(b) + h <= height - MARGIN;
   if (!fits(below) && fits(!below)) below = !below;
@@ -54,7 +55,10 @@ export function placeCallout(
   return { x, y: top(below), w, h, below };
 }
 
-/** Draws `title`, and `detail` under it when given, in a callout pointing at `port`. */
+/**
+ * Draws `title`, and `detail` under it when given, in a callout pointing at `port`, and returns
+ * where it is. `clear` moves it at least that far from the port, past another callout.
+ */
 export function drawPortCallout(
   ctx: CanvasRenderingContext2D,
   title: string,
@@ -62,7 +66,8 @@ export function drawPortCallout(
   frame: PaintFrame,
   port: Point<"viewport">,
   from: Point<"viewport"> | undefined,
-): void {
+  clear = 0,
+): CalloutBox {
   const { theme } = frame;
   const family = fontFamilyOf(theme.font);
   const titleFont = `600 12px ${family}`;
@@ -73,7 +78,15 @@ export function drawPortCallout(
   const detailW = detail ? ctx.measureText(detail).width : 0;
   const w = Math.max(titleW, detailW) + 2 * PAD;
   const h = detail ? HEIGHT_TWO : HEIGHT_ONE;
-  const box = placeCallout(port, from, w, frame.width, frame.height, h);
+  const box = placeCallout(
+    port,
+    from,
+    w,
+    frame.width,
+    frame.height,
+    h,
+    Math.max(GAP, clear),
+  );
   // The triangle stays on the box, under or over the port.
   const tipX = Math.max(
     box.x + RADIUS + POINTER,
@@ -107,4 +120,5 @@ export function drawPortCallout(
     ctx.fillText(detail, box.x + PAD, box.y + 31);
   }
   ctx.restore();
+  return box;
 }

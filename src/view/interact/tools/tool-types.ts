@@ -18,6 +18,7 @@ import type {
   GroupId,
   HitCandidate,
   NodeId,
+  PlanResult,
   Point,
   Rejection,
   ResolvedSizeLimits,
@@ -150,13 +151,17 @@ export type ToolInput =
       readonly type: "key-down" | "key-up";
       readonly key: string;
       readonly modifiers: Modifiers;
+      /** The event's time in ms, on the clock of the pointer inputs. */
+      readonly time: number;
     }
   | { readonly type: "cancel"; readonly reason: CancelReason }
   /**
    * A validator verdict settled, or one a tool may have read went away: evaluations
    * are dropped and a gesture that shows or waits on a pending target re-reads it.
    */
-  | { readonly type: "verdict" };
+  | { readonly type: "verdict" }
+  /** A frame passed while the gesture waits for time (`needsTicks`); `time` as on pointers. */
+  | { readonly type: "tick"; readonly time: number };
 
 export type ViewportOp =
   | { readonly kind: "panBy"; readonly dx: number; readonly dy: number }
@@ -199,6 +204,16 @@ export type ToolEffect =
       readonly target: Endpoint;
       /** The command whose plan awaits the verdict; omitted: connecting `source` to `target`. */
       readonly command?: Command;
+    }
+  /**
+   * The same for every pair a gesture shows at once; it replaces the pairs asked about before.
+   */
+  | {
+      readonly type: "request-verdicts";
+      readonly pairs: readonly {
+        readonly source: Endpoint;
+        readonly target: Endpoint;
+      }[];
     }
   /** The gesture now waits for this pair's verdict, and asks for it if none is on its way. */
   | {
@@ -248,6 +263,8 @@ export interface ToolContext {
   /** The theme's `portRadius` in CSS pixels. */
   readonly portRadiusPx: number;
   can(action: CapabilityAction, id: NodeId): Availability;
+  /** What a command would do now; nothing is committed. */
+  plan(command: Command): PlanResult;
   /** Size limits a resize of the node must respect; defaults when unknown. */
   sizeLimits(id: NodeId): ResolvedSizeLimits;
   /**
@@ -308,6 +325,11 @@ export interface Tool<S> {
    * Omitted: never. Pan tools never do.
    */
   autoPans?(state: S): boolean;
+  /**
+   * True while the gesture waits for time to pass: it then gets one `tick` per frame. Omitted:
+   * never.
+   */
+  needsTicks?(state: S): boolean;
   /**
    * The IDs of the nodes, ports and connections a gesture in this state reads or will
    * write. The router cancels the gesture when one of them is removed, or changed

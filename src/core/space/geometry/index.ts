@@ -41,6 +41,7 @@ export type {
   PathGeometry,
 } from "./path-geometry.js";
 export {
+  endsCoincide,
   endTangents,
   nearestPoint,
   pathBounds,

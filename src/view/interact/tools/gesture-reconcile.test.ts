@@ -126,6 +126,48 @@ describe("gestures yield to any change of their entities", () => {
   });
 });
 
+describe("a drag that holds ports together yields to changes of what it will connect", () => {
+  const holding = (confirmed: boolean) => {
+    const h = createToolHarness({
+      nodes: [cornerNode("a", 0, 0), cornerNode("b", 200, 0)],
+      options: { snapMode: "free", portSnapping: {}, holdToConnect: {} },
+    });
+    h.down({ x: 20, y: 10 }, { time: 0 });
+    h.move({ x: 176, y: 10 }, { time: 10 });
+    if (confirmed) h.send({ type: "tick", time: 600 });
+    expect(h.router.needsTicks()).toBe(!confirmed);
+    return h;
+  };
+
+  it("a local edit of the target node during the hold does not cancel the drag", () => {
+    const h = holding(false);
+    h.model.moveNodes([{ node: nodeId("b"), position: { x: 222, y: 12 } }]);
+    expect(h.cancellations).toEqual([]);
+    expect(h.router.activeTool).toBe("select-move");
+  });
+
+  it("removing the target node once confirmed cancels with entity-removed", () => {
+    const h = holding(true);
+    h.model.deleteEntities({ nodes: [nodeId("b")] });
+    expect(h.cancellations.map((c) => c.reason)).toEqual(["entity-removed"]);
+    h.up({ x: 176, y: 10 });
+    expect(h.log.commits).toEqual([]);
+  });
+
+  it("moving the target node once confirmed cancels with entity-changed", () => {
+    const h = holding(true);
+    h.model.moveNodes([{ node: nodeId("b"), position: { x: 300, y: 10 } }]);
+    expect(h.cancellations).toEqual([{ reason: "entity-changed", ids: ["b"] }]);
+  });
+
+  it("the gesture's own commit does not report a cancellation", () => {
+    const h = holding(true);
+    h.up({ x: 176, y: 10 });
+    expect(h.log.commits.map((c) => c.kind)).toEqual(["moveAndConnect"]);
+    expect(h.cancellations).toEqual([]);
+  });
+});
+
 describe("a reconnect yields to changes of its entities (gestures yield to any change of their entities)", () => {
   const W = connectionId("w");
   const reconnecting = () => {

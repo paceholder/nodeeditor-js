@@ -127,6 +127,7 @@ describe("auto-pan driver", () => {
       type: "key-down",
       key: "Escape",
       modifiers: NO_MODIFIERS,
+      time: 0,
     } as const;
     s.h.send(escapeKey);
     s.driver.update(escapeKey);

@@ -106,6 +106,7 @@ export type {
 } from "./interact/selection/view-selection.js";
 export type { AutoPanOptions } from "./interact/tools/auto-pan.js";
 export { defaultToolSlots } from "./interact/tools/default-tools.js";
+export type { HoldToConnectOptions } from "./interact/tools/hold-to-connect.js";
 export type {
   GroupOptions,
   InteractionOptions,

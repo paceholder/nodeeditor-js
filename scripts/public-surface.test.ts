@@ -113,16 +113,20 @@ type Entry = keyof typeof ENTRIES;
  * `resolveStyle` became `resolveNodeStyle`, `resolvePortStyle` and `resolveConnectionStyle`,
  * one per kind of entity, so a port can be styled with its node; view kept its count as
  * `Styled` replaced `StyleKey`.
+ * Core rose by one name and one value for connections whose ends lie on one point
+ * (`endsCoincide`): the view draws no wire for them and a view of the app's own has to agree.
+ * View rose by one name for hold to connect (`HoldToConnectOptions`, the value of the
+ * `holdToConnect` tool option an app passes to turn it on), like `ReconnectOptions`.
  */
 const MAX_NAMES: Record<Entry, number> = {
-  core: 332,
-  view: 174,
+  core: 333,
+  view: 175,
   advanced: 110,
   react: 26,
   dataflow: 15,
 };
 const MAX_VALUES: Record<Entry, number> = {
-  core: 119,
+  core: 120,
   view: 23,
   advanced: 58,
   react: 16,

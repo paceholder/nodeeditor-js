@@ -37,6 +37,7 @@ import {
   resolveConnectionStyle,
   resolveNodeStyle,
 } from "../theme/resolve-style.js";
+import { createJointPainter, splitCollapsed } from "./collapsed-wire.js";
 import {
   type DecorationPass,
   type DecorationPassDeps,
@@ -300,7 +301,18 @@ export function paintEntries(
   const ports = portsVisible(zoom, frame.theme);
   // Overview nodes are drawn in batches, so their ports stay a layer of their own.
   const perNode = !overview && ports && deps.scene.nodesCoverPorts;
-  const paintPortsOf = createPortPainter(ctx, deps, frame, detail, unit);
+  const portPainter = createPortPainter(ctx, deps, frame, detail, unit);
+  // A connection whose ends coincide is a mark on its ports, never a wire.
+  const { wires, joined } = splitCollapsed(connections);
+  const joints = createJointPainter(ctx, frame, joined, {
+    nodes,
+    nodeOf: (id) => deps.scene.node(id),
+    perNode,
+    isSelected: deps.state.isSelected,
+    reader: deps.reader,
+    ports: ports ? portPainter : undefined,
+    unit,
+  });
   const decorate = decorationPass(decorationDeps(deps), frame, (like) =>
     decorationShown(like, detail, ports),
   );
@@ -311,7 +323,7 @@ export function paintEntries(
           paintOverviewConnections(
             ctx,
             frame,
-            connections,
+            wires,
             deps.state,
             unit,
             decorate && {
@@ -319,16 +331,7 @@ export function paintEntries(
               draw: (e, style) => decorate.connection(ctx, e, style),
             },
           );
-        else
-          paintConnections(
-            ctx,
-            deps,
-            frame,
-            connections,
-            detail,
-            unit,
-            decorate,
-          );
+        else paintConnections(ctx, deps, frame, wires, detail, unit, decorate);
         overConnections?.();
         break;
       case "node":
@@ -356,14 +359,20 @@ export function paintEntries(
             unit,
             padlock,
             decorate,
-            perNode ? paintPortsOf : undefined,
+            perNode
+              ? (e) => {
+                  portPainter.ofNode(e);
+                  joints?.afterNode(e);
+                }
+              : undefined,
           );
         break;
       case "port":
-        if (ports && !perNode) for (const e of nodes) paintPortsOf(e);
+        if (ports && !perNode) for (const e of nodes) portPainter.ofNode(e);
         break;
     }
   }
+  joints?.rest();
 }
 
 export function paintScene(

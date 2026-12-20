@@ -256,6 +256,20 @@ export function pathDistance(path: PathGeometry, p: Point<W>): number {
 }
 
 /**
+ * Ends this close, in world units, count as one point. Snapping puts them on it exactly; the
+ * rest only absorbs arithmetic.
+ */
+const SAME_POINT = 0.5;
+
+/**
+ * Whether a path's two ends are one point. A view draws no wire then, whatever the path does
+ * in between: a curve between two coinciding ends has a length, and a stored route a detour.
+ */
+export function endsCoincide({ p0, p1 }: PathGeometry): boolean {
+  return Math.hypot(p1.x - p0.x, p1.y - p0.y) <= SAME_POINT;
+}
+
+/**
  * Unit tangents (direction of travel) at both ends. Coincident control points fall back
  * to the next distinct point, and a fully degenerate path reports +x.
  */

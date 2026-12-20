@@ -15,6 +15,7 @@ import {
   planSetGroupPinned,
   planUngroup,
 } from "./group-commands.js";
+import { planMoveAndConnect } from "./move-and-connect.js";
 import { rejected } from "./ops.js";
 import { planResizeNode } from "./resize-node.js";
 import { planResetRoutes, planSetRoute } from "./route-commands.js";
@@ -42,6 +43,8 @@ export function planCommand(command: Command, ctx: PlanContext): PlanResult {
       return planDisconnect(command, ctx);
     case "moveNodes":
       return planMoveNodes(command, ctx);
+    case "moveAndConnect":
+      return planMoveAndConnect(command, ctx);
     case "rotateNodes":
       return planRotateNodes(command, ctx);
     case "resizeNode":

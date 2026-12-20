@@ -16,7 +16,7 @@ import { DEFAULT_Z_ORDER, EMPTY_ITEM_STATE } from "../scene-layer.js";
 import { createIdSet, createPreviewHost } from "./preview-host.js";
 import type { ToolPreview } from "./preview-types.js";
 
-function setup() {
+function setup(reducedMotion = false) {
   const model = buildModel(
     [twoPortNode("a", 0, 0), twoPortNode("b", 200, 0)],
     [["c1", "a", "aR", "b", "bL"]],
@@ -32,6 +32,7 @@ function setup() {
     },
     hidden,
     blocked,
+    reducedMotion: () => reducedMotion,
     invalidateScene: () => void counts.scene++,
     bound: () => ({
       reader: model.reader,
@@ -52,6 +53,25 @@ const resize = (width: number): ToolPreview => ({
   size: { width, height: 20 },
   position: { x: width / 2 - 20, y: 0 },
   fixed: { x: -1, y: -1 },
+});
+
+describe("a hold under reduced motion", () => {
+  it("keeps the held pairs and drops their progress, so the outline is whole and still", () => {
+    const move: ToolPreview = {
+      kind: "move",
+      offset: { x: 0, y: 0 },
+      moving: [nodeId("a")],
+      locked: [],
+      held: [],
+      heldProgress: 0.5,
+    };
+    for (const reduced of [false, true]) {
+      const { host } = setup(reduced);
+      host.set(move);
+      const { heldProgress: _, ...still } = move;
+      expect(host.current()).toEqual(reduced ? still : move);
+    }
+  });
 });
 
 describe("resize preview hides the node from the scene layer", () => {

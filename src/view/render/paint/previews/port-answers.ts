@@ -13,20 +13,15 @@ import {
   type WorldAnchor,
   worldToViewport,
 } from "../../../../core/index.js";
-import { rethrowLater } from "../../../platform/rethrow-later.js";
 import {
   type PaintFrame,
   setMatrix,
   sizeUnit,
 } from "../../primitives/frame.js";
 import { tracePortShape } from "../../primitives/port-mark.js";
-import { textDirectionOf } from "../../primitives/text-direction.js";
 import type { PainterRegistries } from "../../registries/painters.js";
-import {
-  type ResolvedStyle,
-  resolvePortStyle,
-} from "../../theme/resolve-style.js";
-import { growAbout } from "../port-layer.js";
+import { resolvePortStyle } from "../../theme/resolve-style.js";
+import { paintGrownPort } from "./grown-port.js";
 import { drawPortCallout } from "./port-callout.js";
 import type { ConnectCandidate, NearbyPort } from "./preview-types.js";
 
@@ -108,53 +103,10 @@ export function paintPortAnswers(
       ctx.fill();
     }
     ctx.globalAlpha = 1;
-    if (k > 1) paintGrown(ctx, env, a, port.type, style, lineUnit, k);
+    if (k > 1) paintGrownPort(ctx, env, a, style, lineUnit, k);
   }
   ctx.restore();
   paintAnswer(ctx, env, frame, answers, nearest);
-}
-
-/** The port's own glyph again, grown by `k` about its anchor. */
-function paintGrown(
-  ctx: CanvasRenderingContext2D,
-  env: PortAnswersEnv,
-  a: WorldAnchor,
-  type: string,
-  style: ResolvedStyle,
-  unit: number,
-  k: number,
-): void {
-  const port = env.reader.getPort(a.portId);
-  if (!port) return;
-  ctx.save();
-  growAbout(ctx, a.position, k);
-  ctx.fillStyle = style.portFill;
-  ctx.strokeStyle = style.nodeStroke;
-  ctx.lineWidth = unit;
-  try {
-    env.painters.portGlyphs.get(type).paint(ctx, {
-      port,
-      position: a.position,
-      normal: a.normal,
-      style,
-      detail: {
-        level: "full",
-        title: true,
-        secondaryLabels: false,
-        selection: true,
-      },
-      unit,
-      unconfirmed: false,
-      connected: env.reader.connectionsOfPort(port.id).length > 0,
-      hovered: true,
-      textDirection: textDirectionOf(
-        env.scene.node(port.node)?.toWorld ?? { a: 1, b: 0 },
-      ),
-    });
-  } catch (error) {
-    (env.fault ?? rethrowLater)(error);
-  }
-  ctx.restore();
 }
 
 /** How far the rejection outline sits outside the port, and its width, CSS pixels. */
@@ -162,7 +114,7 @@ const OUTLINE_GAP_PX = 2;
 const OUTLINE_WIDTH_PX = 2;
 
 /** The words for an answer that needs them; an accepted port needs none. */
-function wordsFor(
+export function wordsFor(
   state: ConnectCandidate["evaluation"]["state"],
   reason: string | undefined,
 ): { readonly title: string; readonly detail?: string } | undefined {

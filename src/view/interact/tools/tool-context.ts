@@ -160,19 +160,22 @@ export function createToolContext(deps: ToolContextDeps): ToolContextProvider {
     }
     return hit;
   };
+  const planOf = (command: Command): PlanResult =>
+    deps.plan?.(command) ?? {
+      kind: "rejected",
+      rejection: rejectionOf("capability-denied", "No editable model is bound"),
+    };
   const canDetach = (connection: ConnectionId): Availability => {
-    const planned = deps.plan?.({ kind: "disconnect", connection });
-    if (planned?.kind === "ready") return { available: true };
+    const planned = planOf({ kind: "disconnect", connection });
+    if (planned.kind === "ready") return { available: true };
     return {
       available: false,
       rejection:
-        planned?.kind === "rejected"
+        planned.kind === "rejected"
           ? planned.rejection
           : rejectionOf(
               "capability-denied",
-              planned
-                ? "The connection cannot be detached"
-                : "No editable model is bound",
+              "The connection cannot be detached",
               [connection],
             ),
     };
@@ -199,6 +202,7 @@ export function createToolContext(deps: ToolContextDeps): ToolContextProvider {
       portsVisible: ports,
       portRadiusPx: deps.portRadius?.() ?? 4,
       can: deps.can,
+      plan: planOf,
       sizeLimits,
       evaluateConnection,
       evaluateReconnect,

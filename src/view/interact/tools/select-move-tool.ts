@@ -11,24 +11,31 @@
  * primary modifier is held during the drag, and pressing or releasing it updates the preview
  * at once. A pinned group is not moved: a drag on its title strip or border pans, and its
  * interior is plain canvas.
+ *
+ * With `holdToConnect` on, ports that port snapping has put together are joined once they have
+ * been held (`hold-to-connect.ts`), and the same release connects them, wherever the node has
+ * been pulled since; `move-drag.ts` has the drag itself.
  */
 
-import type { NodeId, Point, Vec2 } from "../../../core/index.js";
+import type { Point } from "../../../core/index.js";
 import { deepFreeze } from "../../platform/deep-freeze.js";
-import type {
-  SnapGuide,
-  SnapPoint,
-} from "../../render/paint/previews/preview-types.js";
-import { nodesToMove } from "../selection/moved-nodes.js";
 import {
   applySelectionChange,
   type SelectionChange,
   type SelectionKey,
 } from "../selection/selection-model.js";
-import { type SnapMemory, snapMove } from "../snapping/snap-move.js";
-import { type GroupDrop, groupDrop } from "./group-drop.js";
 import { distancePx, dragThreshold } from "./interaction-options.js";
-import { type MoveOrigin, partitionMovable } from "./move-offset.js";
+import {
+  CLEAR_PREVIEW,
+  type Dragging,
+  drag,
+  involvedIn,
+  modifiers,
+  startDrag,
+  tick,
+  verdict,
+} from "./move-drag.js";
+import { releaseCommand } from "./move-release.js";
 import {
   keyOf,
   pan,
@@ -38,11 +45,9 @@ import {
 } from "./select-move-target.js";
 import type {
   PointerDownInput,
-  PointerMoveInput,
   PointerType,
   Tool,
   ToolContext,
-  ToolEffect,
   Transition,
 } from "./tool-types.js";
 
@@ -66,28 +71,9 @@ export type SelectMoveState =
       readonly pointerId: number;
       readonly last: Point<"viewport">;
     }
-  | {
-      readonly kind: "dragging";
-      readonly pointerId: number;
-      readonly startWorld: Point<"world">;
-      readonly movable: readonly MoveOrigin[];
-      readonly locked: readonly NodeId[];
-      readonly anchor: MoveOrigin | undefined;
-      readonly offset: Vec2;
-      /** The levels and the port pair the last step chose, for hysteresis. */
-      readonly memory: SnapMemory;
-      /** Guides and coinciding ports of the last step, for the preview. */
-      readonly guides: readonly SnapGuide[];
-      readonly snaps: readonly SnapPoint[];
-      /** Last pointer position and whether the primary modifier is down. */
-      readonly pointer: Point<"world">;
-      readonly mod: boolean;
-      /** Membership changes and frames the drop would make at `offset`. */
-      readonly drop: GroupDrop;
-    };
+  | Dragging;
 
 const IDLE: SelectMoveState = { kind: "idle" };
-const CLEAR_PREVIEW: ToolEffect = { type: "preview", preview: null };
 
 function press(
   input: PointerDownInput,
@@ -127,126 +113,17 @@ function press(
   };
 }
 
-type Dragging = Extract<SelectMoveState, { kind: "dragging" }>;
-
-function startDrag(
-  state: Extract<SelectMoveState, { kind: "pressed" }>,
-  ctx: ToolContext,
-): Dragging {
-  const { movable, locked } = partitionMovable(
-    nodesToMove(state.selected, ctx.reader),
-    ctx,
-  );
-  const pressedId = state.target.kind === "node" ? state.target.id : undefined;
-  return {
-    kind: "dragging",
-    pointerId: state.pointerId,
-    startWorld: state.startWorld,
-    movable,
-    locked,
-    anchor: movable.find((m) => m.id === pressedId) ?? movable[0],
-    offset: { x: 0, y: 0 },
-    memory: {},
-    guides: [],
-    snaps: [],
-    pointer: state.startWorld,
-    mod: false,
-    drop: { membership: [], frames: [] },
-  };
-}
-
-function drag(
-  state: Dragging,
-  input: PointerMoveInput,
-  ctx: ToolContext,
-): Transition<SelectMoveState> {
-  const snapped = snapMove({
-    start: state.startWorld,
-    current: input.world,
-    anchor: state.anchor,
-    options: ctx.options,
-    suppress: input.modifiers.alt,
-    ports: {
-      scene: ctx.scene,
-      moved: state.movable.map((m) => m.id),
-      zoom: ctx.zoom,
-      portsVisible: ctx.portsVisible,
-      portRadiusPx: ctx.portRadiusPx,
-      memory: state.memory,
-    },
-  });
-  return preview(
-    {
-      ...state,
-      offset: snapped.offset,
-      memory: snapped.memory,
-      guides: snapped.guides,
-      snaps: snapped.snaps.map((s) => ({
-        ...s.position,
-        moving: s.moving,
-        target: s.target,
-      })),
-      pointer: input.world,
-      mod: input.modifiers.mod,
-    },
-    ctx,
-  );
-}
-
-/** The preview of a drag: a drop joins a group, and the modifier lets a member leave. */
-function preview(
+function release(
   state: Dragging,
   ctx: ToolContext,
 ): Transition<SelectMoveState> {
-  const { offset } = state;
-  const moving = state.movable.map((m) => m.id);
-  const drop = groupDrop(
-    ctx,
-    moving,
-    offset,
-    state.pointer,
-    ctx.options.groups !== false && ctx.options.groups.dragMembership,
-    state.mod,
-  );
+  const command = releaseCommand(state, ctx);
   return {
-    state: { ...state, drop },
-    effects: [
-      {
-        type: "preview",
-        preview: {
-          kind: "move",
-          offset,
-          moving,
-          locked: state.locked,
-          ...(drop.frames.length > 0 ? { groups: drop.frames } : {}),
-          ...(state.guides.length > 0 ? { guides: state.guides } : {}),
-          ...(state.snaps.length > 0 ? { snaps: state.snaps } : {}),
-        },
-      },
-    ],
+    state: IDLE,
+    effects: command
+      ? [CLEAR_PREVIEW, { type: "commit", command }]
+      : [CLEAR_PREVIEW],
   };
-}
-
-function release(state: Dragging): Transition<SelectMoveState> {
-  const { offset } = state;
-  const effects: ToolEffect[] = [CLEAR_PREVIEW];
-  // A zero offset (after snapping) or nothing movable commits nothing.
-  if (state.movable.length > 0 && (offset.x !== 0 || offset.y !== 0)) {
-    effects.push({
-      type: "commit",
-      command: {
-        kind: "moveNodes",
-        moves: state.movable.map((m) => ({
-          node: m.id,
-          position: { x: m.position.x + offset.x, y: m.position.y + offset.y },
-        })),
-        ...(state.drop.membership.length > 0
-          ? { membership: state.drop.membership }
-          : {}),
-      },
-    });
-  }
-  return { state: IDLE, effects };
 }
 
 export const selectMoveTool: Tool<SelectMoveState> = deepFreeze({
@@ -258,6 +135,8 @@ export const selectMoveTool: Tool<SelectMoveState> = deepFreeze({
     targetOf(input, hits, ctx) !== undefined,
   isIdle: (state) => state.kind === "idle",
   autoPans: (state) => state.kind === "dragging",
+  needsTicks: (state) =>
+    state.kind === "dragging" && state.hold.kind === "holding",
   involved(state) {
     switch (state.kind) {
       case "idle":
@@ -266,7 +145,7 @@ export const selectMoveTool: Tool<SelectMoveState> = deepFreeze({
       case "pressed":
         return [state.target.id];
       case "dragging":
-        return [...state.movable.map((m) => m.id), ...state.locked];
+        return involvedIn(state);
     }
   },
   transition(state, input, ctx) {
@@ -336,16 +215,13 @@ export const selectMoveTool: Tool<SelectMoveState> = deepFreeze({
           input.type === "pointer-up" &&
           input.pointerId === state.pointerId
         ) {
-          // The key may have changed without a move or a key event reaching the view.
-          if (input.modifiers.mod === state.mod) return release(state);
-          const last = preview({ ...state, mod: input.modifiers.mod }, ctx);
-          return release(last.state as Dragging);
+          // A key may have changed without a move or a key event reaching the view.
+          return release(modifiers(state, input, ctx).state, ctx);
         }
-        if (input.type === "key-down" || input.type === "key-up") {
-          return input.modifiers.mod === state.mod
-            ? { state, effects: [] }
-            : preview({ ...state, mod: input.modifiers.mod }, ctx);
-        }
+        if (input.type === "key-down" || input.type === "key-up")
+          return modifiers(state, input, ctx);
+        if (input.type === "tick") return tick(state, input.time, ctx);
+        if (input.type === "verdict") return verdict(state, ctx);
         if (input.type === "cancel") {
           return { state: IDLE, effects: [CLEAR_PREVIEW] };
         }
