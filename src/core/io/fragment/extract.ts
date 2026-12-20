@@ -4,7 +4,8 @@
  * The copied nodes come out in paint order with their ports in presentation order,
  * dynamic ports included. Every connection whose two ends are copied nodes is internal
  * and copied, whether or not it was selected. Connections reaching outside the set are
- * listed in `external` and reported as excluded, never copied. A selected group is copied
+ * reported as excluded, never copied; those with one end inside are listed in `external`,
+ * and a selected one with neither end inside is only reported. A selected group is copied
  * with all its members; a node whose group is not selected is copied as a free node.
  * Original IDs are kept;
  * paste remaps them, so one fragment can be pasted any number of times. Payloads go
@@ -166,9 +167,12 @@ export function extractFragment(
   const internal = connections.filter((c) =>
     c.ends.every((e) => inSet.has(e.node)),
   );
-  const external = connections.filter(
+  // Reaching outside: one end copied is an external entry; none copied (a selected wire
+  // between two nodes left behind) has nothing to attach to and is only reported.
+  const outside = connections.filter(
     (c) => !c.ends.every((e) => inSet.has(e.node)),
   );
+  const external = outside.filter((c) => c.ends.some((e) => inSet.has(e.node)));
 
   groups.sort((a, b) => (reader.seqOf(a.id) ?? 0) - (reader.seqOf(b.id) ?? 0));
   const copied = new Set<string>(groups.map((g) => g.id));
@@ -192,6 +196,6 @@ export function extractFragment(
       },
       external: external.map(connectionToSnapshot),
     },
-    excluded: external.map((c) => ({ connection: c.id, reason: "external" })),
+    excluded: outside.map((c) => ({ connection: c.id, reason: "external" })),
   });
 }
