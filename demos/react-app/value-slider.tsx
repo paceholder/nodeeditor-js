@@ -2,7 +2,7 @@
 // NodeOverlay, so it stays attached while the node is dragged and the view pans or zooms.
 import type { GraphModel, NodeId } from "@paceholder/nodeeditor-js";
 import { NodeOverlay, useNode } from "@paceholder/nodeeditor-js/react";
-import { useEffect, useRef } from "react";
+import { type CSSProperties, useEffect, useRef } from "react";
 import { useDragValues } from "./drag-values.js";
 import { useNodesOfType } from "./graph-hooks.js";
 import { CHANNEL_MAX } from "./mix.js";
@@ -64,9 +64,10 @@ function ValueSlider(props: {
       <input
         ref={input}
         type="range"
+        className="g-range"
         min={0}
         max={CHANNEL_MAX}
-        style={{ accentColor: nodeAccent(node) }}
+        style={sliderStyle(nodeAccent(node), shown)}
         value={shown}
         aria-label={`${node?.title ?? "Value"} value`}
         onChange={(e) => setDraft(id, Number(e.currentTarget.value))}
@@ -74,4 +75,12 @@ function ValueSlider(props: {
       <output>{shown}</output>
     </>
   );
+}
+
+/** The page draws the track: the filled part in the node's colour, up to the value. */
+function sliderStyle(accent: string | undefined, value: number): CSSProperties {
+  return {
+    ...(accent === undefined ? {} : { "--g-slider-fill": accent }),
+    "--g-slider-at": `${(value / CHANNEL_MAX) * 100}%`,
+  } as CSSProperties;
 }

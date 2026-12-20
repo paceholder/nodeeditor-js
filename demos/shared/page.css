@@ -213,8 +213,57 @@ kbd {
 .g-node-slider input {
   flex: 1;
   min-width: 0;
+}
+/* A range input with a drawn track and thumb (class g-range), in the colour of
+   --g-slider-fill, filled up to --g-slider-at. */
+.g-range {
+  height: 16px;
   margin: 0;
-  accent-color: var(--g-accent);
+  background: transparent;
+  /* A drawn track and thumb: with accent-color alone, Chrome gives a light accent a dark
+     track, so sliders of different colours looked different. */
+  appearance: none;
+  --g-slider-fill: var(--g-accent);
+}
+.g-range::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: 3px;
+  background: linear-gradient(
+    to right,
+    var(--g-slider-fill) var(--g-slider-at, 0%),
+    var(--g-rule) var(--g-slider-at, 0%)
+  );
+}
+.g-range::-moz-range-track {
+  height: 6px;
+  border-radius: 3px;
+  background: var(--g-rule);
+}
+.g-range::-moz-range-progress {
+  height: 6px;
+  border-radius: 3px;
+  background: var(--g-slider-fill);
+}
+.g-range::-webkit-slider-thumb {
+  width: 14px;
+  height: 14px;
+  margin-top: -4px;
+  border: none;
+  border-radius: 50%;
+  background: var(--g-slider-fill);
+  appearance: none;
+}
+.g-range::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border: none;
+  border-radius: 50%;
+  background: var(--g-slider-fill);
+}
+.g-range:focus-visible {
+  outline: 2px solid var(--g-accent);
+  outline-offset: 2px;
+  border-radius: 4px;
 }
 .g-node-slider output {
   width: 2em;
