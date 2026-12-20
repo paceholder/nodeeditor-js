@@ -86,6 +86,7 @@ export function mount(root: HTMLElement): () => void {
     portTypeOverrides: {
       level: { portShape: "square", portFill: LEVEL_COLOUR },
     },
+    connectionKindOverrides: { level: { connectionColor: LEVEL_COLOUR } },
   };
 
   // 3. The view. Every committed change repaints the scene, so a painter that reads the
