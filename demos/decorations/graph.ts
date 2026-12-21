@@ -7,6 +7,7 @@ import {
   createGraphModel,
   type Endpoint,
   type GraphModel,
+  type NodeGeometry,
   type NodeId,
   type PortSpec,
 } from "@paceholder/nodeeditor-js";
@@ -33,23 +34,33 @@ const note = (label: string): PortSpec => ({
 });
 
 /** The side of each port without a flow, by its label. */
-export const LINK_SIDES: Readonly<Record<string, "left" | "right" | "bottom">> =
-  {
-    link: "bottom",
-    peer: "right",
-    note: "bottom",
-    about: "left",
-  };
+const LINK_SIDES: Readonly<Record<string, "left" | "right" | "bottom">> = {
+  link: "bottom",
+  peer: "right",
+  note: "bottom",
+  about: "left",
+};
 
+// Each type with its rows: the most ports on its left or right side, plus one for the label
+// of a port on the bottom, which is drawn above it, inside the card.
 const TYPES = [
-  ["source", "Source", [output("out")]],
-  ["filter", "Filter", [input("in", true), output("out"), link("link")]],
-  ["sink", "Sink", [input("in", true), input("aux", true), note("note")]],
-  ["peer", "Peer", [link("peer")]],
-  ["comment", "Comment", [note("about")]],
+  ["source", "Source", 1, [output("out")]],
+  ["filter", "Filter", 2, [input("in", true), output("out"), link("link")]],
+  ["sink", "Sink", 3, [input("in", true), input("aux", true), note("note")]],
+  ["peer", "Peer", 1, [link("peer")]],
+  ["comment", "Comment", 1, [note("about")]],
 ] as const;
 
+/** The card's 28 title bar, 18 down to the first row's centre, 24 per row, 18 below the last. */
+const heightFor = (rows: number) => 28 + 18 + 24 * (rows - 1) + 18;
+
 export const NODE_TYPES = TYPES.map(([type]) => type);
+
+/** The card every type uses: inputs left, outputs right, the rest by LINK_SIDES. */
+export const createDecorationsCard = (): NodeGeometry =>
+  dataflow.card({
+    sideOf: (port) => LINK_SIDES[port.label ?? ""] ?? "bottom",
+  });
 
 /** Output to input one way (the dataflow rule); link to link both ways; a note has none. */
 const direction: ConnectionDirectionPolicy = (n) =>
@@ -67,11 +78,11 @@ export function createDecorationsGraph(): DecorationsGraph {
     connectionPolicy: dataflow.policy(),
     connectionDirection: direction,
   });
-  for (const [type, label, ports] of TYPES)
+  for (const [type, label, rows, ports] of TYPES)
     model.registry.register({
       type,
       label,
-      defaultSize: { width: 130, height: 28 + 24 * ports.length },
+      defaultSize: { width: 130, height: heightFor(rows) },
       ports: () => ports,
     });
 
