@@ -74,8 +74,11 @@ The consumer's position:
 
 ## Open
 
-- **Consumer:** run a fresh wire drag in a browser, and report the snapping feel at `minAngle` 45
-  and the arrow on a wire that ends under a node label.
+- **Consumer, done (2026-12-21):** a fresh wire drag works in a browser. The preview is dashed and
+  routed at right angles, it snaps to a port on hover, and the host's refusals show their messages.
+  One cosmetic point: the arrowhead on a wire that enters a bottom-side port is hidden by the port
+  dot and the node label, so it is barely visible. The arrow on a side port reads well. Snapping
+  feel at `minAngle` 45 and hold-to-connect are not judged yet.
 - **Consumer:** decide what the backend does with stored wires that exceed a port's `limit`.
 - **Consumer:** say if causality needs more than `signature.flow`, which covers signals only.
 - **Library:** whether a look follows data (a style key in the document, a view function, or both)
