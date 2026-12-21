@@ -1715,7 +1715,85 @@ into each other with no server-side buffer. A paste reaches the app code as one
 `create-fragment` intent, and a duplicate as one `duplicate` intent that carries only IDs
 and an offset, for the backend to copy in one operation.
 
-## 13. Advanced: drawing on the interaction layer, and measuring
+## 13. Exporting an image
+
+This section answers how to put a graph into a document, a report or a ticket.
+
+`view.exportImage(options)` draws the graph into a PNG and returns it as a `Blob`. It uses the
+view's painters, theme and pictures, but draws a picture of the document, not of the
+session: there is no selection, hover, gesture preview or presence, and the
+[level of detail](#7-level-of-detail) is full whatever the view's zoom, so titles and
+ports are there even when the view is zoomed far out. The view, its viewport, the model
+and the history are left as they are.
+
+| Option       | Default     | Meaning                                                                                                    |
+| ------------ | ----------- | ---------------------------------------------------------------------------------------------------------- |
+| `area`       | `"content"` | `"content"`: the whole graph. `"view"`: what the view shows now. `"selection"`: the selection, see below    |
+| `scale`      | `2`         | Image pixels per world unit                                                                                 |
+| `padding`    | `16`        | World units of margin around the content or the selection; not used for `"view"`                          |
+| `background` | `"theme"`   | `"theme"`: the theme's background colour, without the grid. `"transparent"`: nothing behind the entities    |
+| `timeoutMs`  | `10000`     | How long to wait for pictures that are still loading                                                       |
+
+For `"selection"`, the image shows the selected nodes, groups and connections, and the
+connections whose two ends are both on selected nodes. Entities your item state hides stay
+hidden. For the content and the selection, the image covers everything the painters draw,
+also past the entities' bounds (a title wider than its symbol, a glow your painter adds):
+the export measures that in a quick low-resolution pass before it draws the image.
+
+Pictures are loaded for the export with your resolver into a cache of the export's own,
+which is released at the end, so a large image never pushes the pictures on screen out of
+the view's cache. The export paints, waits while a picture is still loading, and paints
+again, until every picture has loaded or failed or the time is up. If the model changes
+meanwhile, the image shows it as it was at the last paint.
+
+The library starts no download and touches no clipboard; what to do with the `Blob` is
+yours. Saving it as a file:
+
+```ts
+const result = await view.exportImage({ scale: 2 });
+if (result.ok) {
+  const url = URL.createObjectURL(result.value.blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = "graph.png";
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+} else {
+  showMessage(result.rejection.message);
+}
+```
+
+Copying it to the system clipboard, from a click or a key press (browsers allow the
+clipboard only then). Passing the promise rather than the `Blob` keeps Safari's permission
+while the image is drawn:
+
+```ts
+const png = view.exportImage({ area: "selection" }).then((result) => {
+  if (!result.ok) throw new Error(result.rejection.message);
+  return result.value.blob;
+});
+await navigator.clipboard.write([new ClipboardItem({ "image/png": png })]);
+```
+
+**What is missing.** `result.value.missing` lists what the image could not show:
+`overlays`, the nodes in the area that carry [HTML content](#6-overlays-html-content-on-the-view)
+(HTML is not drawn into the image); `assets`, the references of pictures that failed or
+had not loaded in time; and `painters`, the entities whose painter threw, drawn with the
+view's error mark instead. All three empty means the image is complete.
+
+**Rejections.** An export that cannot give an image is rejected, never thrown and never
+answered with a blank image:
+
+| `rejection.code`    | When                                                                                                                         |
+| ------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| `nothing-to-export` | The area is empty: an empty graph, or nothing selected                                                                       |
+| `image-too-large`   | The image is over the browser's canvas limit (16,384 pixels on a side, less on iPhone and iPad); `largestScale` is the scale that fits |
+| `disposed`          | The view was disposed before or during the export                                                                            |
+| `out-of-range`      | An option is not a valid number, such as a scale of 0                                                                        |
+
+The demo `demos/icons-and-symbols` has a Save as PNG button.
+
+## 14. Advanced: drawing on the interaction layer, and measuring
 
 This section answers how to draw transient things of your own, show other users, and
 measure what the view does.
@@ -1888,7 +1966,7 @@ that began after the call has painted. `view.geometryStats()` reports the geomet
 work counters (useful to check that a theme change recomputed no geometry), and
 `view.invalidate(...)` plus `view.assets.stats()` complete the debugging surface.
 
-## 14. Complete examples
+## 15. Complete examples
 
 This section answers where to find working code.
 
