@@ -48,11 +48,17 @@ export interface NodeGeometry {
   /** Superset of the body: includes declared label and shadow margins. */
   paintedBounds(view: NodeView): Rect<"local">;
   /**
-   * Height in world units of a label drawn upright under the body's world box, as wide as
-   * that box; 0 or absent for none. The scene adds it to the node's painted bounds and a
-   * group frame covers it, so a member's label never touches the frame.
+   * Height in world units of a label drawn upright under the body's world box; 0 or absent
+   * for none. The scene adds it to the node's painted bounds and a group frame covers it, so
+   * a member's label never touches the frame.
    */
   labelBelow?(view: NodeView): number;
+  /**
+   * Width in world units of that label, centred under the body's world box. Absent, or
+   * narrower than the box: as wide as the box. A width read from the title needs `"title"`
+   * in `dependsOn`, so a rename rebuilds the node and its group's frame.
+   */
+  labelWidth?(view: NodeView): number;
   /** One anchor per port, in model port order. */
   anchors(view: NodeView): readonly PortAnchor[];
 }

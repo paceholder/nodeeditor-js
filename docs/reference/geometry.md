@@ -121,7 +121,10 @@ non-finite box, so one bad entry can never hide the others from queries.
 This section answers how a node's shape, bounds and port anchors are defined.
 
 A `NodeGeometry` answers, in local space and independent of any painter: `bodyBounds`,
-`hitShape`, `paintedBounds` (a superset of the body with label and shadow margins), and `anchors` (position, outward unit normal and, optionally, `orientation` in degrees, in model port order). The
+`hitShape`, `paintedBounds` (a superset of the body with label and shadow margins), and `anchors` (position, outward unit normal and, optionally, `orientation` in degrees, in model port order). It may
+also declare a label drawn upright under the body's world box: `labelBelow` gives its height
+and `labelWidth` its width, centred under the box and never narrower than it. The scene adds
+the band to the painted bounds and a group's frame covers it. The
 `GeometryRegistry` maps a node type key to a geometry and falls back to the placeholder
 (a rectangle of the stored size with evenly spaced ports) for unknown types.
 
