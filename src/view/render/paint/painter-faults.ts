@@ -1,4 +1,10 @@
 /**
+ * Reports what a painter threw. `entity` is the ID of the node, port, connection or group it
+ * was painting, when the call site knows one.
+ */
+export type PaintFault = (error: unknown, entity?: string) => void;
+
+/**
  * Remembers which painters failed for which entity, so a painter that throws is not called
  * again on every frame. A failure stands for one scene entry (entries are replaced when their
  * node or connection changes), one painter object and one theme: a changed entity, a

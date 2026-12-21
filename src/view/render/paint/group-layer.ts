@@ -7,6 +7,7 @@
  * The painter is app code: every call is isolated, its saved state is always restored
  * and an error goes to `fault` while the other frames still paint.
  */
+
 import {
   type GroupFrameMetrics,
   type GroupRecord,
@@ -20,6 +21,7 @@ import { type PaintFrame, setMatrix, sizeUnit } from "../primitives/frame.js";
 import type { GroupFramePainter } from "../registries/painter-types.js";
 import { resolveGroupStyle } from "../theme/resolve-style.js";
 import { detailPolicy } from "./level-of-detail.js";
+import type { PaintFault } from "./painter-faults.js";
 
 export interface GroupFrameItem {
   readonly record: GroupRecord;
@@ -37,7 +39,7 @@ export interface GroupLayerDeps {
     isUnconfirmed?(id: string): boolean;
     isEditing?(id: string): boolean;
   };
-  readonly fault?: (error: unknown) => void;
+  readonly fault?: PaintFault;
 }
 
 /** Which pass of the frame painter to run: the frame itself, or its title and icons. */
@@ -82,7 +84,7 @@ export function paintGroupFrames(
         },
       });
     } catch (error) {
-      fault(error);
+      fault(error, record.id);
     } finally {
       ctx.restore();
     }

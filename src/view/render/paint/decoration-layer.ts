@@ -5,6 +5,7 @@
  * and so is the app's policy: an entity whose policy or painter span throws is reported and
  * drawn without decorations.
  */
+
 import type { ConnectionEntry, NodeEntry, Rect } from "../../../core/index.js";
 import { rethrowLater } from "../../platform/rethrow-later.js";
 import type { DecorationCache } from "../decorations/decoration-cache.js";
@@ -24,22 +25,25 @@ import {
 } from "../decorations/decoration-wire-layout.js";
 import type { DecorationRegistry } from "../registries/painters.js";
 import type { ResolvedStyle } from "../theme/resolve-style.js";
+import type { PaintFault } from "./painter-faults.js";
 
 export interface DecorationLayerDeps {
   readonly cache: DecorationCache;
   readonly painters: DecorationRegistry;
-  readonly fault?: (error: unknown) => void;
+  readonly fault?: PaintFault;
 }
 
 /** Run `f`, reporting what it throws through the layer's fault instead of ending the frame. */
 export function contained(
-  deps: { readonly fault?: (error: unknown) => void },
+  deps: { readonly fault?: PaintFault },
   f: () => void,
+  /** The entity whose decorations are drawn, reported with an error. */
+  entity?: string,
 ): void {
   try {
     f();
   } catch (error) {
-    (deps.fault ?? rethrowLater)(error);
+    (deps.fault ?? rethrowLater)(error, entity);
   }
 }
 
@@ -59,6 +63,7 @@ function draw<A>(
   placed: readonly Placed<Decoration<A>>[],
   style: ResolvedStyle,
   scale: DecorationScale,
+  entity: string | undefined,
 ): void {
   const fault = deps.fault ?? rethrowLater;
   for (const { decoration, place } of placed) {
@@ -67,7 +72,7 @@ function draw<A>(
     try {
       painter.paint(ctx, { place, data: decoration.data, style, scale });
     } catch (error) {
-      fault(error);
+      fault(error, entity);
     } finally {
       ctx.restore();
     }
@@ -110,20 +115,24 @@ export function paintNodeDecorations(
   scale: DecorationScale,
   shown: (like: DecorationDetail) => boolean,
 ): void {
-  contained(deps, () => {
-    const list = deps.cache
-      .node(entry.record)
-      .filter((d) => shown(deps.painters.get(d.key).behavesLike));
-    if (list.length === 0) return;
-    const placed = placeNodeDecorations(
-      entry,
-      bounds,
-      list,
-      scale.px,
-      spanOf(deps, style, scale),
-    );
-    draw(ctx, deps, placed, style, scale);
-  });
+  contained(
+    deps,
+    () => {
+      const list = deps.cache
+        .node(entry.record)
+        .filter((d) => shown(deps.painters.get(d.key).behavesLike));
+      if (list.length === 0) return;
+      const placed = placeNodeDecorations(
+        entry,
+        bounds,
+        list,
+        scale.px,
+        spanOf(deps, style, scale),
+      );
+      draw(ctx, deps, placed, style, scale, entry.id);
+    },
+    entry.id,
+  );
 }
 
 /** Context transform: world space. */
@@ -144,6 +153,7 @@ export function paintConnectionDecorations(
       style,
       scale,
       shown,
+      entry.id,
     ),
   );
 }
@@ -157,18 +167,24 @@ export function paintWireDecorations(
   style: ResolvedStyle,
   scale: DecorationScale,
   shown: (like: DecorationDetail) => boolean,
+  /** The connection drawn, reported with an error; none for a gesture's wire. */
+  entity?: string,
 ): void {
-  contained(deps, () => {
-    const list = decorations.filter((d) =>
-      shown(deps.painters.get(d.key).behavesLike),
-    );
-    if (list.length === 0) return;
-    const placed = placeConnectionDecorations(
-      entry,
-      list,
-      scale.px,
-      spanOf(deps, style, scale),
-    );
-    draw(ctx, deps, placed, style, scale);
-  });
+  contained(
+    deps,
+    () => {
+      const list = decorations.filter((d) =>
+        shown(deps.painters.get(d.key).behavesLike),
+      );
+      if (list.length === 0) return;
+      const placed = placeConnectionDecorations(
+        entry,
+        list,
+        scale.px,
+        spanOf(deps, style, scale),
+      );
+      draw(ctx, deps, placed, style, scale, entity);
+    },
+    entity,
+  );
 }

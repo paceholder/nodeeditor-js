@@ -167,6 +167,11 @@ export type {
   NodeDecoration,
   NodeDecorationInput,
 } from "./render/decorations/decoration-types.js";
+export type {
+  ImageExport,
+  ImageExportMissing,
+} from "./render/export/export-run.js";
+export type { ImageExportRejection } from "./render/export/export-size.js";
 export type { InteractionPainter } from "./render/paint/interaction-painters.js";
 export type {
   DetailLevel,
@@ -225,6 +230,7 @@ export type {
 export { DEFAULT_THEME, mergeTheme } from "./render/theme/tokens.js";
 export type { ViewControlsHandle } from "./view-controls.js";
 export { mountViewControls } from "./view-controls.js";
+export type { ImageExportOptions } from "./view-export.js";
 export type {
   MinimapHandle,
   MinimapOptions,

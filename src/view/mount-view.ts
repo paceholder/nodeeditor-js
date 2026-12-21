@@ -14,7 +14,9 @@ import {
   type Endpoint,
   nodeId,
   portId,
+  rect,
   rejectionOf,
+  viewportToWorld,
   worldToViewport,
 } from "../core/index.js";
 import { isEditable } from "./interact/commands/editable-model.js";
@@ -65,6 +67,7 @@ import { createPainterRegistries } from "./render/registries/painters.js";
 import { createRouteEditorRegistry } from "./render/registries/route-editor-registry.js";
 import { createThemeController } from "./render/theme/theme-controller.js";
 import { attachEditing, type Editing } from "./view-editing.js";
+import { exportImage } from "./view-export.js";
 import { createMinimap } from "./view-minimap.js";
 import type { ViewHandle, ViewOptions } from "./view-types.js";
 
@@ -113,6 +116,10 @@ export function mountView(
   const zOrder = sharing?.zOrder ?? options.zOrder ?? DEFAULT_Z_ORDER;
   const routeEditors = options.routeEditors ?? createRouteEditorRegistry();
   const assets = createAssetService(options.assets);
+  // An image export loads pictures with the same resolver into a service of its own (D4).
+  let resolver = options.assets?.resolve;
+  // Aborted on dispose: an export in progress ends and frees what it holds.
+  const exports = new AbortController();
   const stats = createStatsRecorder();
   // The theme is three layers: the built-in default, the page's CSS custom properties, and
   // the app's code, which wins (theme-controller.ts). `markDirty` and `editing` are defined
@@ -541,7 +548,10 @@ export function mountView(
       diagnostics: assets.diagnostics,
       retry: assets.retry,
       invalidate: assets.invalidate,
-      setResolver: assets.setResolver,
+      setResolver(next) {
+        resolver = next;
+        assets.setResolver(next);
+      },
       stats: assets.stats,
     },
     interactionPainters: { add: interactionPainters.add },
@@ -569,6 +579,36 @@ export function mountView(
       presence.set(entries);
       interactionPainters.invalidate();
     },
+    exportImage: (opts) =>
+      exportImage(
+        {
+          document: container.ownerDocument,
+          signal: exports.signal,
+          bound: () => (reader && scene ? { reader, scene } : undefined),
+          painters,
+          zOrder,
+          theme: themeCtl.current,
+          decorations,
+          selection,
+          appHidden: (id) => baseState.isHidden?.(id) === true,
+          visibleWorld: () => {
+            if (!metrics.isMeasurable()) return undefined;
+            const { width, height } = metrics.size();
+            const v = viewport.get();
+            const at = viewportToWorld(v, { x: 0, y: 0 });
+            return rect<"world">(at.x, at.y, width / v.zoom, height / v.zoom);
+          },
+          nodesWithContent: overlay.nodesWithContent,
+          createAssets: () => {
+            // The resolver now, which `setResolver` may have replaced or removed.
+            const { resolve: _mounted, ...limits } = options.assets ?? {};
+            return createAssetService(
+              resolver ? { ...limits, resolve: resolver } : limits,
+            );
+          },
+        },
+        opts,
+      ),
     zoomLimits: () => ({ min: zoomLimits.min, max: zoomLimits.max }),
     setZoomLimits(limits) {
       zoomLimits.set(limits);
@@ -628,6 +668,7 @@ export function mountView(
     dispose() {
       if (disposed) return;
       disposed = true;
+      exports.abort();
       for (const off of offPainters) off();
       for (const off of offContentFit) off();
       offDropLock();

@@ -37,6 +37,7 @@ const LAYERS: readonly { layer: string; rank: number; path: string }[] = [
   { layer: "view/mount", rank: 8, path: "src/view/view-connection-choice.ts" },
   { layer: "view/mount", rank: 8, path: "src/view/view-minimap.ts" },
   { layer: "view/mount", rank: 8, path: "src/view/view-controls.ts" },
+  { layer: "view/mount", rank: 8, path: "src/view/view-export.ts" },
   { layer: "view/mount", rank: 8, path: "src/view/mount-view.ts" },
   { layer: "view/mount", rank: 8, path: "src/view/index.ts" },
   { layer: "view/mount", rank: 8, path: "src/view/advanced.ts" },
