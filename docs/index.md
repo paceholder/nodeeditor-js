@@ -29,7 +29,7 @@ Read the pages in this order. Each one assumes the pages above it.
 10. [Using the model](guides/using-the-model.md): create a graph, edit it, listen to
     changes, undo, save and load.
 11. [The view](guides/view.md): show a model in the browser, give node types a look, load
-    pictures.
+    pictures, export an image.
 12. [Dataflow](guides/dataflow.md): inputs and outputs, a left-to-right editor in a few lines,
     and reading the graph by flow.
 13. [Theming](guides/theming.md): colours, fonts and light and dark modes, from CSS or code, with

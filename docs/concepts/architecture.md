@@ -802,6 +802,8 @@ src/view/                                             (@paceholder/nodeeditor-js
                                  anchors and stacking, status border and arrow
               paint/             background, scene and interaction layers, level
                                  of detail, overview, previews, painter faults
+              export/            image export: size limits, what it shows, the
+                                 paint pass and waiting for pictures
   interact/   selection/         selection model
               tools/             tool contract, router, tools
               input/             DOM input adapter, key input, touch pinch,
@@ -819,7 +821,7 @@ src/view/                                             (@paceholder/nodeeditor-js
               verdicts/          driver for connection verdicts the app supplies
               overlay/           DOM overlay, group title editor, presence
   view-types.ts, view-editing.ts, view-context-menu.ts,
-  view-connection-choice.ts, mount-view.ts
+  view-connection-choice.ts, view-export.ts, mount-view.ts
   index.ts                       what an app needs (@paceholder/nodeeditor-js/view)
   advanced.ts                    building blocks (@paceholder/nodeeditor-js/view/advanced)
 src/react/                       provider, mount component, hooks,
