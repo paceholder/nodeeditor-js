@@ -16,6 +16,24 @@ const a = nodeId("a");
 const b = nodeId("b");
 const c = nodeId("c");
 
+/** Give node `a` a new title. */
+function retitle(model: GraphModel, title: string): void {
+  const old = model.reader.getNode(a)?.title;
+  const result = model.submit({
+    ops: [
+      {
+        op: "update",
+        entity: "node",
+        id: a,
+        fields: {
+          title: old === undefined ? { new: title } : { old, new: title },
+        },
+      },
+    ],
+  });
+  if (result.status !== "accepted") throw new Error("rename rejected");
+}
+
 function group(model: GraphModel, nodes: readonly (typeof a)[]): GroupId {
   const result = model.groupNodes(nodes);
   if (result.status !== "accepted") throw new Error("group failed");
@@ -53,6 +71,54 @@ describe("group frame derived from members", () => {
     // Body y -10..10, label band 10..30, padding 16 below the label.
     expect(scene.group(id)?.frame).toEqual(rect(-36, -26, 72, 72));
     expect(scene.node(a)?.paintedBounds).toEqual(rect(-20, -10, 40, 40));
+  });
+
+  it("covers a title wider than its symbol, centred under the body", () => {
+    const model = buildModel([twoPortNode("a", 0, 0)]);
+    const registry = createGeometryRegistry();
+    registry.register("t", createImageSymbolGeometry({ labelHeight: 20 }));
+    const scene = createGeometryScene(model, { registry });
+    const id = group(model, [a]);
+    retitle(model, "A title of 20 chars");
+    // 19 characters at 13 units, 0.6 of the size each, plus the 4-unit halo: 152.2 wide.
+    const width = 19 * 13 * 0.6 + 4;
+    expect(scene.node(a)?.paintedBounds).toEqual(
+      rect(-width / 2, -10, width, 40),
+    );
+    expect(scene.group(id)?.frame).toEqual(
+      rect(-width / 2 - 16, -26, width + 32, 72),
+    );
+  });
+
+  it("follows a rename: a longer title widens the frame, a short one gives the body's width back", () => {
+    const model = buildModel([twoPortNode("a", 0, 0)]);
+    const registry = createGeometryRegistry();
+    registry.register("t", createImageSymbolGeometry({ labelHeight: 20 }));
+    const scene = createGeometryScene(model, { registry });
+    const id = group(model, [a]);
+    retitle(model, "A much longer title than before");
+    expect(scene.group(id)?.frame.w).toBeGreaterThan(200);
+    retitle(model, "ok");
+    expect(scene.group(id)?.frame).toEqual(rect(-36, -26, 72, 72));
+  });
+
+  it("takes the app's measured title width over the estimate", () => {
+    const model = buildModel([twoPortNode("a", 0, 0)]);
+    const registry = createGeometryRegistry();
+    registry.register(
+      "t",
+      createImageSymbolGeometry({ labelHeight: 20, labelWidth: () => 100 }),
+    );
+    const scene = createGeometryScene(model, { registry });
+    const id = group(model, [a]);
+    expect(scene.group(id)?.frame).toEqual(rect(-66, -26, 132, 72));
+  });
+
+  it("a symbol without a title band does not rebuild on a rename", () => {
+    const geometry = createImageSymbolGeometry({ labelHeight: 0 });
+    expect(geometry.dependsOn).toBeUndefined();
+    expect(geometry.labelWidth).toBeUndefined();
+    expect(createImageSymbolGeometry().dependsOn).toEqual(["title"]);
   });
 
   it("takes padding and title height from the scene options", () => {

@@ -121,16 +121,22 @@ export function buildNodeEntry(
   const hitShape = geometry.hitShape(view);
   const hitBounds = transformRect(toWorld, shapeBounds(hitShape));
   const bodyBounds = transformRect(toWorld, geometry.bodyBounds(view));
-  // The label stands upright under the body's world box, whatever the rotation.
+  // The label stands upright under the body's world box, whatever the rotation, centred on
+  // it and at least as wide as it.
   const labelHeight = geometry.labelBelow?.(view) ?? 0;
+  const declared = geometry.labelWidth?.(view) ?? 0;
+  const labelWidth = Math.max(
+    bodyBounds.w,
+    Number.isFinite(declared) ? declared : 0,
+  );
   const extentBounds =
     labelHeight > 0
       ? unionRects(
           bodyBounds,
           rect<W>(
-            bodyBounds.x,
+            bodyBounds.x + (bodyBounds.w - labelWidth) / 2,
             rectBottom(bodyBounds),
-            bodyBounds.w,
+            labelWidth,
             labelHeight,
           ),
         )

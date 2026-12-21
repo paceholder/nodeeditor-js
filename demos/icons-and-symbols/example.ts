@@ -184,9 +184,11 @@ export function mount(root: HTMLElement): () => void {
   link(pump, teal);
   link(valve, product);
   link(product, gauge);
+  // The group's frame fits around the titles, also those wider than their valve.
+  seed({ kind: "groupNodes", nodes: [valve, amber, teal], title: "Valves" });
 
   // 3. Looks. One geometry and one painter preset serve every symbol type. The title is
-  // drawn upright below the picture; `paintedMargin` keeps room for it.
+  // drawn upright below the picture, in a band as wide as the title.
   const geometry = createGeometryRegistry();
   const painters = createPainterRegistries();
   for (const [type] of SYMBOLS) {

@@ -9,6 +9,7 @@ change is proposed, reprioritized, finished or archived.
 | Change | Open tasks | Next step |
 | ------ | ---------- | --------- |
 | [`add-image-export`](changes/add-image-export/proposal.md) | 0 of 8 | PNG export implemented and checked; owner reviews, then a pull request and the archive |
+| [`widen-symbol-title-band`](changes/widen-symbol-title-band/proposal.md) | 0 of 3 | Implemented; owner reviews, then the pull request and the archive |
 | [`add-host-integration-checks`](changes/add-host-integration-checks/proposal.md) | 25 of 25 | Ready to start; rename it first |
 | [`cache-picking-polylines`](changes/cache-picking-polylines/proposal.md) | 9 of 9 | Owner decides the thresholds |
 | [`fix-safari-clipboard`](changes/fix-safari-clipboard/proposal.md) | 16 of 16 | Owner decides the scope; needs a real Safari (see the Safari item under Drawing and theming) |

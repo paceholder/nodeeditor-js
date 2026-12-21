@@ -336,6 +336,12 @@ never disagree. The title is the exception by design: it is drawn upright below 
 on-screen extent whatever the rotation. The geometry reserves a band for it under the body
 (`labelHeight`, 20 world units by default, 0 if your painter draws no title): the band is part
 of the painted bounds (used for culling) and of a group's frame, but not of the hit shape.
+The band is centred under the picture and as wide as the title, never narrower than the
+picture, so a long title under a small symbol stays inside its group's frame. Core cannot
+measure text, so the width is estimated from the title's length, generously for ordinary
+letters (`labelFontSize`, 13 by default, should match your theme's font size). If your app
+can measure titles, pass `labelWidth: (node) => width` and the estimate is not used. A
+rename resizes the band and the group's frame.
 `paintedMargin` adds room on every side for a shadow or a glow.
 
 If the picture is still loading, the painter draws nothing for it. If it failed, a
