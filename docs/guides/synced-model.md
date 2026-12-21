@@ -190,6 +190,11 @@ A sync is **not** a reset, as `loadSnapshot` is:
    `{ ok: false, status: "refused", rejection: [...] }` with JSON paths, and nothing
    changes, pending edits included. A payload codec that fails while comparing is reported
    the same way.
+   The check covers shape, references and size limits, not the connection policy: a synced
+   graph is trusted, because the backend is the last judge of its wires. A wire that the
+   policy would reject (its `compatible`, say), or more wires on a port than its `limit`, is
+   applied as sent.
+   Keep such data out of the backend, or check it there before you build the snapshot.
 2. The graph becomes the confirmed state. The pending edits are applied again on top of it,
    in order. One that no longer applies (its node is gone, say) leaves the display and is
    marked conflicted (section 5). One the graph already contains is not applied twice.
