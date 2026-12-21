@@ -9,14 +9,11 @@
  * repaints this layer only. Context starts in world space.
  */
 import {
-  affine,
-  compose,
   type GeometryScene,
   type GraphReader,
   type NodeEntry,
-  type Rect,
   type RouterRegistry,
-  type WorldAnchor,
+  translateNodeEntry,
 } from "../../../../core/index.js";
 import type { PaintFrame } from "../../primitives/frame.js";
 import { paintGroupFrames } from "../group-layer.js";
@@ -37,33 +34,6 @@ export interface MovePreviewDeps extends SceneLayerDeps {
   readonly routers: RouterRegistry;
 }
 
-function shiftNode(e: NodeEntry, dx: number, dy: number): NodeEntry {
-  const move = affine<"world", "world">(1, 0, 0, 1, dx, dy);
-  const back = affine<"world", "world">(1, 0, 0, 1, -dx, -dy);
-  const shift = (r: Rect<"world">): Rect<"world"> => ({
-    ...r,
-    x: r.x + dx,
-    y: r.y + dy,
-  });
-  // Every world box moves with the transform: routers read the body box, and the
-  // overview level draws nodes as their hit boxes.
-  return {
-    ...e,
-    toWorld: compose(move, e.toWorld),
-    toLocal: compose(e.toLocal, back),
-    bodyBounds: shift(e.bodyBounds),
-    hitBounds: shift(e.hitBounds),
-    paintedBounds: shift(e.paintedBounds),
-    indexBounds: shift(e.indexBounds),
-    anchors: e.anchors.map(
-      (a): WorldAnchor => ({
-        ...a,
-        position: { x: a.position.x + dx, y: a.position.y + dy },
-      }),
-    ),
-  };
-}
-
 export function paintMovePreview(
   ctx: CanvasRenderingContext2D,
   deps: MovePreviewDeps,
@@ -74,7 +44,7 @@ export function paintMovePreview(
   const moved = new Map<string, NodeEntry>();
   for (const id of preview.moving) {
     const e = deps.scene.node(id);
-    if (e) moved.set(id, shiftNode(e, dx, dy));
+    if (e) moved.set(id, translateNodeEntry(e, dx, dy));
   }
   const joined = preview.joined ?? [];
   const wires = joinedWires(joined);

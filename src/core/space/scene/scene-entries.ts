@@ -18,8 +18,10 @@ import type {
 import type { ConnectionRecord, NodeRecord } from "../../data/model/records.js";
 import {
   type Affine2,
+  affine,
   applyPoint,
   applyVector,
+  compose,
   invert,
   isFiniteAffine,
 } from "../geometry/affine.js";
@@ -183,6 +185,37 @@ export function buildNodeEntry(
     paintedBounds,
     indexBounds: unionRects(hitBounds, paintedBounds),
     anchors,
+  };
+}
+
+/**
+ * `e` moved by (`dx`, `dy`) in world space, as a preview shows a node being dragged: the
+ * transforms, every world box and every anchor move together, so a preview built from it
+ * reads the same boxes the scene would build at the new place.
+ */
+export function translateNodeEntry(
+  e: NodeEntry,
+  dx: number,
+  dy: number,
+): NodeEntry {
+  const move = affine<W, W>(1, 0, 0, 1, dx, dy);
+  const back = affine<W, W>(1, 0, 0, 1, -dx, -dy);
+  const shift = (r: Rect<W>): Rect<W> => rect<W>(r.x + dx, r.y + dy, r.w, r.h);
+  return {
+    ...e,
+    toWorld: compose(move, e.toWorld),
+    toLocal: compose(e.toLocal, back),
+    bodyBounds: shift(e.bodyBounds),
+    extentBounds: shift(e.extentBounds),
+    hitBounds: shift(e.hitBounds),
+    paintedBounds: shift(e.paintedBounds),
+    indexBounds: shift(e.indexBounds),
+    anchors: e.anchors.map(
+      (a): WorldAnchor => ({
+        ...a,
+        position: { x: a.position.x + dx, y: a.position.y + dy },
+      }),
+    ),
   };
 }
 
