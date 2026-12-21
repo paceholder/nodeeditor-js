@@ -84,6 +84,11 @@ export interface OverlayHost {
   /** Reposition every attached element for the current viewport and scene. */
   layout(): void;
   readonly count: number;
+  /**
+   * The nodes that carry a visible element anchored to them: HTML content that an image
+   * export cannot draw. Each node once, in no particular order.
+   */
+  nodesWithContent(): readonly NodeId[];
   dispose(): void;
 }
 
@@ -190,6 +195,13 @@ export function createOverlayHost(deps: OverlayDeps): OverlayHost {
     },
     get count() {
       return slots.size;
+    },
+    nodesWithContent() {
+      const nodes = new Set<NodeId>();
+      for (const { anchor, visible } of slots) {
+        if (visible && anchor.kind === "node") nodes.add(anchor.node);
+      }
+      return [...nodes];
     },
     dispose() {
       for (const slot of slots) slot.element.remove();

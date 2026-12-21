@@ -119,10 +119,13 @@ type Entry = keyof typeof ENTRIES;
  * `holdToConnect` tool option an app passes to turn it on), like `ReconnectOptions`.
  * Advanced rose by one value and two names for the controls panel's themed look
  * (`applyControlsLook`, `ControlsLookTarget`), which the React panel shares with the DOM one.
+ * View rose by four names for the image export: the options, the result, what it lists as
+ * missing and the rejection of `view.exportImage` (`ImageExportOptions`, `ImageExport`,
+ * `ImageExportMissing`, `ImageExportRejection`).
  */
 const MAX_NAMES: Record<Entry, number> = {
   core: 333,
-  view: 175,
+  view: 179,
   advanced: 112,
   react: 26,
   dataflow: 15,

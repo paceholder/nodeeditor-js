@@ -62,7 +62,7 @@ import {
   paintOverviewConnections,
   paintOverviewNodes,
 } from "./overview-painter.js";
-import type { PainterFaults } from "./painter-faults.js";
+import type { PainterFaults, PaintFault } from "./painter-faults.js";
 import { createPortPainter } from "./port-layer.js";
 import { drawRouteGrips } from "./route-grips.js";
 
@@ -118,7 +118,7 @@ export interface SceneLayerDeps {
   /** Selected connections of a kind with an editor get grips; omitted: none. */
   readonly routeEditors?: Pick<RouteEditorRegistry, "get">;
   /** A painter threw; omitted: the error is rethrown outside the frame. */
-  readonly fault?: (error: unknown) => void;
+  readonly fault?: PaintFault;
   /**
    * Painters that already threw for an entity; the scene layer does not call them again for
    * it and draws an error state instead. Omitted: a painter that throws is called on every
@@ -196,7 +196,7 @@ function paintConnections(
         });
       }
     } catch (error) {
-      fault(error);
+      fault(error, e.id);
       deps.faults?.add(e, painter, frame.theme);
       broken = true;
     } finally {
@@ -258,7 +258,7 @@ function paintNodes(
         });
       }
     } catch (error) {
-      fault(error);
+      fault(error, e.id);
       deps.faults?.add(e, painter, frame.theme);
       broken = true;
     } finally {

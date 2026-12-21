@@ -3,6 +3,7 @@
  * call per node and per connection, and the area to query so that an entity just outside the
  * view whose decorations reach into it is drawn too.
  */
+
 import {
   type ConnectionEntry,
   type NodeEntry,
@@ -23,12 +24,13 @@ import {
   paintConnectionDecorations,
   paintNodeDecorations,
 } from "./decoration-layer.js";
+import type { PaintFault } from "./painter-faults.js";
 
 export interface DecorationPassDeps {
   /** The view's decorations; omitted: none are drawn. */
   readonly decorations?: DecorationCache;
   readonly painters: DecorationRegistry;
-  readonly fault?: (error: unknown) => void;
+  readonly fault?: PaintFault;
 }
 
 /** Draws the decorations of one entity after its painter. */

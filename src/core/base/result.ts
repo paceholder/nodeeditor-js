@@ -75,7 +75,12 @@ export type RejectionCode =
   | "limit-exceeded"
   // Geometry
   | "non-invertible"
-  | "out-of-range";
+  | "out-of-range"
+  // Image export
+  /** The image would be larger than a canvas may be. */
+  | "image-too-large"
+  /** The area to export holds nothing: an empty graph, or no selection. */
+  | "nothing-to-export";
 
 /** Structured description of why a change or record was refused. */
 export interface Rejection {

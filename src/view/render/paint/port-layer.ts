@@ -93,7 +93,7 @@ export function createPortPainter(
       });
       if (grow) ctx.restore();
     } catch (error) {
-      fault(error);
+      fault(error, anchor.portId);
       deps.faults?.add(anchor, glyph, frame.theme);
       if (hovered && glyph.drawsHover !== true) ctx.restore();
       ctx.restore();

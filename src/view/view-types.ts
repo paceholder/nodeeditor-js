@@ -45,11 +45,14 @@ import type { ZoomLimits } from "./platform/zoom-limits.js";
 import type { AssetService } from "./render/assets/asset-service.js";
 import type { AssetOptions } from "./render/assets/asset-types.js";
 import type { DecorationPolicy } from "./render/decorations/decoration-types.js";
+import type { ImageExport } from "./render/export/export-run.js";
+import type { ImageExportRejection } from "./render/export/export-size.js";
 import type { InteractionPainters } from "./render/paint/interaction-painters.js";
 import type { ItemState } from "./render/paint/scene-layer.js";
 import type { PainterRegistries } from "./render/registries/painters.js";
 import type { RouteEditorRegistry } from "./render/registries/route-editor-registry.js";
 import type { ThemeInput, ThemeTokens } from "./render/theme/tokens.js";
+import type { ImageExportOptions } from "./view-export.js";
 
 /** Pointer, wheel and keyboard input of a mounted view. */
 export interface InputOptions {
@@ -348,6 +351,17 @@ export interface ViewHandle {
     AssetService,
     "status" | "diagnostics" | "retry" | "invalidate" | "setResolver" | "stats"
   >;
+  /**
+   * Draw the graph into a PNG: the whole content (default), the visible area or the
+   * selection, with the view's painters and theme at full detail whatever the zoom, and
+   * without selection, hover, previews or presence. Waits for pictures still loading, up to
+   * `timeoutMs`. Changes nothing in the view, the model or the history. The result lists what
+   * could not be drawn; an empty area, an image over the browser's canvas limit (with the
+   * largest scale that fits) and a disposed view are rejected.
+   */
+  exportImage(
+    options?: ImageExportOptions,
+  ): Promise<Result<ImageExport, ImageExportRejection>>;
   /** The zoom range in effect, inside the absolute bounds of the core viewport. */
   zoomLimits(): { readonly min: number; readonly max: number };
   /**
