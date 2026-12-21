@@ -6,6 +6,8 @@ contain breaking changes.
 
 ## Unreleased
 
+## 0.10.0
+
 - Fixed: a status border, and any decoration on a node's outline, has the node's rounded corners instead of square ones. The outline is the body with the corner radius of the node's style when its hit shape is the body's rectangle, and the hit shape as declared otherwise, such as a picture's polygon.
 - Fixed: a group's frame no longer shrinks while its members are dragged and grows back on release when a member's title is wider than its symbol. A preview now builds a frame with the scene's own rule, `membersFrame` (the members' bodies with their titles and the wires between them), and moves the dragged nodes with `translateNodeEntry`, which moves every world box of a node entry, both new in core.
 - Fixed: a group's frame covers the title under an image symbol also when the title is wider than the picture. The band under the symbol is centred and as wide as the title, estimated from its length (`labelFontSize`, 13 by default) unless you pass a measured `labelWidth(node)` to `createImageSymbolGeometry`; a rename resizes it. A node geometry of your own can declare the width with `labelWidth`.
