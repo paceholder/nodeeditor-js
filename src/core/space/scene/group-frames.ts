@@ -9,7 +9,10 @@
  */
 import type { ConnectionId, GroupId, NodeId } from "../../base/ids/ids.js";
 import type { GraphReader } from "../../data/model/reader.js";
-import type { GroupRecord } from "../../data/model/records.js";
+import type {
+  ConnectionRecord,
+  GroupRecord,
+} from "../../data/model/records.js";
 import {
   type GroupFrameMetrics,
   type GroupFramePart,
@@ -18,7 +21,7 @@ import {
   groupPaintedBounds,
   groupTitleStrip,
 } from "../geometry/group-frame.js";
-import { pathBounds } from "../geometry/path-geometry.js";
+import { type PathGeometry, pathBounds } from "../geometry/path-geometry.js";
 import { rectsIntersect } from "../geometry/rect.js";
 import type { Point, Rect } from "../geometry/spaces.js";
 import type { ConnectionEntry, NodeEntry } from "./scene-entries.js";
@@ -56,6 +59,48 @@ export interface GroupFrames {
   rebuilds(): number;
 }
 
+/** Where `membersFrame` reads the members and the wires between them. */
+export interface GroupMembersSource {
+  node(id: NodeId): NodeEntry | undefined;
+  connectionsOfNode(id: NodeId): readonly ConnectionRecord[];
+  path(id: ConnectionId): PathGeometry | undefined;
+}
+
+/**
+ * The frame around `members`: each member's extent (its body and the label under it) and
+ * the path of every wire between two of them, so a title or a wire inside the group stays
+ * inside its frame. The scene and every preview of a group build their frames with this one
+ * function, so a frame looks the same while dragged and after the drop. `pending` are wires
+ * the model does not hold yet, such as those a drag is about to make; like the model's own,
+ * only those between two members count.
+ */
+export function membersFrame(
+  members: readonly NodeId[],
+  source: GroupMembersSource,
+  metrics: GroupFrameMetrics,
+  pending: readonly ConnectionRecord[] = [],
+): Rect<W> | undefined {
+  const inside = new Set<NodeId>(members);
+  const bounds: Rect<W>[] = [];
+  const addWire = (c: ConnectionRecord): void => {
+    const path = source.path(c.id);
+    if (path) bounds.push(pathBounds(path));
+  };
+  for (const id of members) {
+    const entry = source.node(id);
+    if (!entry) continue;
+    bounds.push(entry.extentBounds);
+    // Each wire between two members once: from its first end.
+    for (const c of source.connectionsOfNode(id)) {
+      const [a, b] = c.ends;
+      if (a.node === id && inside.has(b.node)) addWire(c);
+    }
+  }
+  for (const c of pending)
+    if (c.ends.every((end) => inside.has(end.node))) addWire(c);
+  return groupFrame(bounds, metrics);
+}
+
 export function createGroupFrames(
   reader: GraphReader,
   node: (id: NodeId) => NodeEntry | undefined,
@@ -83,23 +128,17 @@ export function createGroupFrames(
         return;
       }
       rebuilds++;
-      const members: NodeId[] = [];
-      const bounds: Rect<W>[] = [];
-      for (const member of reader.groupMembers(id)) {
-        const entry = node(member.id);
-        if (!entry) continue;
-        members.push(member.id);
-        bounds.push(entry.extentBounds);
-        // Each wire between two members once: from its first end.
-        for (const c of reader.connectionsOfNode(member.id)) {
-          const [a, b] = c.ends;
-          if (a.node !== member.id || reader.getNode(b.node)?.group !== id)
-            continue;
-          const path = connection(c.id)?.path;
-          if (path) bounds.push(pathBounds(path));
-        }
-      }
-      const frame = groupFrame(bounds, metrics);
+      const all = reader.groupMembers(id).map((m) => m.id);
+      const members = all.filter((m) => node(m) !== undefined);
+      const frame = membersFrame(
+        all,
+        {
+          node,
+          connectionsOfNode: (n) => reader.connectionsOfNode(n),
+          path: (c) => connection(c)?.path,
+        },
+        metrics,
+      );
       if (!frame) {
         entries.delete(id);
         return;

@@ -1,16 +1,17 @@
 /**
  * Groups and wires as a move preview shows them. The scene's order holds here too: the
- * wires are routed first without frames, the frames are built from the members' bodies and
- * the wires between them, and the wires that leave a group are routed again with the
- * frame they leave.
+ * wires are routed first without frames, the frames are built with the scene's own rule
+ * (`membersFrame`: the members with their titles and the wires between them), and the
+ * wires that leave a group are routed again with the frame they leave.
  */
 import {
   type ConnectionEntry,
+  type GroupFrameMetrics,
   type GroupId,
-  groupFrame,
+  type GroupMembersSource,
+  membersFrame,
   type NodeEntry,
   type NodeId,
-  pathBounds,
   type Rect,
 } from "../../../../core/index.js";
 import type { GroupFrameItem } from "../group-layer.js";
@@ -34,7 +35,7 @@ export function previewGroups(
   moved: ReadonlyMap<string, NodeEntry>,
   source: GhostSource & {
     readonly scene: GhostSource["scene"] & {
-      readonly groupMetrics: Parameters<typeof groupFrame>[1];
+      readonly groupMetrics: GroupFrameMetrics;
     };
   },
   /** Wires between moved nodes and others that the model does not hold yet. */
@@ -68,26 +69,20 @@ export function previewGroups(
   // 2. Frames around the members and the wires between them.
   const frames: GroupFrameItem[] = [];
   const frameOf = new Map<GroupId, Rect<W>>();
+  // The members and wires as this gesture shows them: moved entries and ghost paths first.
+  const members: GroupMembersSource = {
+    node: (id) => moved.get(id) ?? source.scene.node(id),
+    connectionsOfNode: (id) => source.reader.connectionsOfNode(id),
+    path: (id) => (ghostOf.get(id) ?? source.scene.connection(id))?.path,
+  };
+  const pending = added.map((c) => c.record);
   for (const g of shown) {
-    const members = new Set<string>(g.members);
-    const bounds: Rect<W>[] = [];
-    for (const id of g.members) {
-      const e = moved.get(id) ?? source.scene.node(id);
-      if (!e) continue;
-      bounds.push(e.bodyBounds);
-      for (const c of source.reader.connectionsOfNode(id)) {
-        const [a, b] = c.ends;
-        if (a.node !== id || !members.has(b.node)) continue;
-        const path = (ghostOf.get(c.id) ?? source.scene.connection(c.id))?.path;
-        if (path) bounds.push(pathBounds(path));
-      }
-    }
-    for (const { id, record } of added) {
-      const path = ghostOf.get(id)?.path;
-      if (path && record.ends.every((e) => members.has(e.node)))
-        bounds.push(pathBounds(path));
-    }
-    const rect = groupFrame(bounds, source.scene.groupMetrics);
+    const rect = membersFrame(
+      g.members,
+      members,
+      source.scene.groupMetrics,
+      pending,
+    );
     const record = source.reader.getGroup(g.group);
     if (!rect) continue;
     frameOf.set(g.group, rect);

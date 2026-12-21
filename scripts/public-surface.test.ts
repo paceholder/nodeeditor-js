@@ -122,16 +122,20 @@ type Entry = keyof typeof ENTRIES;
  * View rose by four names for the image export: the options, the result, what it lists as
  * missing and the rejection of `view.exportImage` (`ImageExportOptions`, `ImageExport`,
  * `ImageExportMissing`, `ImageExportRejection`).
+ * Core rose by three names and two values so a preview builds group frames with the scene's
+ * own rules, like `exitFrame`: the frame around a group's members (`membersFrame`, with
+ * `GroupMembersSource`, where it reads them) and a node entry moved by an offset
+ * (`translateNodeEntry`).
  */
 const MAX_NAMES: Record<Entry, number> = {
-  core: 333,
+  core: 336,
   view: 179,
   advanced: 112,
   react: 26,
   dataflow: 15,
 };
 const MAX_VALUES: Record<Entry, number> = {
-  core: 120,
+  core: 122,
   view: 23,
   advanced: 59,
   react: 16,
