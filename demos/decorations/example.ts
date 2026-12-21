@@ -8,7 +8,6 @@ import {
   type NodeStatus,
   type PortRecord,
 } from "@paceholder/nodeeditor-js";
-import * as dataflow from "@paceholder/nodeeditor-js/dataflow";
 import {
   arrowsAtHeads,
   COMMAND_IDS,
@@ -22,7 +21,11 @@ import {
 } from "@paceholder/nodeeditor-js/view";
 import { addButton, addButtonRow, addCheckbox } from "../shared/controls.js";
 import { createDemoPage } from "../shared/page.js";
-import { createDecorationsGraph, LINK_SIDES, NODE_TYPES } from "./graph.js";
+import {
+  createDecorationsCard,
+  createDecorationsGraph,
+  NODE_TYPES,
+} from "./graph.js";
 
 const REQUIRED = "required-input";
 
@@ -50,9 +53,7 @@ export function mount(root: HTMLElement): () => void {
   const { model, filter } = createDecorationsGraph();
   const geometry = createGeometryRegistry();
   const painters = createPainterRegistries();
-  const card = dataflow.card({
-    sideOf: (port) => LINK_SIDES[port.label ?? ""] ?? "bottom",
-  });
+  const card = createDecorationsCard();
   for (const type of NODE_TYPES) {
     geometry.register(type, card);
     painters.nodes.register(type, createCardPainter());
