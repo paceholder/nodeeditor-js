@@ -8,7 +8,6 @@ change is proposed, reprioritized, finished or archived.
 
 | Change | Open tasks | Next step |
 | ------ | ---------- | --------- |
-| [`add-image-export`](changes/add-image-export/proposal.md) | 0 of 8 | PNG export implemented and checked; owner reviews, then a pull request and the archive |
 | [`widen-symbol-title-band`](changes/widen-symbol-title-band/proposal.md) | 0 of 3 | Implemented; owner reviews, then the pull request and the archive |
 | [`add-host-integration-checks`](changes/add-host-integration-checks/proposal.md) | 25 of 25 | Ready to start; rename it first |
 | [`cache-picking-polylines`](changes/cache-picking-polylines/proposal.md) | 9 of 9 | Owner decides the thresholds |
@@ -50,7 +49,7 @@ Ranked in groups; within a group roughly in order, as plain bullets so a move ne
 
 - A port glyph that tells the view its outline (a triangle, a rectangle): an optional function on the glyph painter, followed by the marks around a port; today they follow the circle or square set for the port's type
 - Connection labels (needs discussion): text along a connection as decorations at a point along the path and near the ends, several per wire, with measuring, a halo and a declared reach, kept out of the model's graph data; an optional HTML label for app content
-- SVG export (postponed): a context that records Canvas2D calls and writes SVG, reusing the PNG export's area, picture waiting and missing report. Built-in shapes come out exactly; pictures need a way to their SVG text (else embedded PNG); text depends on the opening program's font; an app's `Path2D` and pixel work are lost and reported. Details in the image export design
+- SVG export (postponed): a context that records Canvas2D calls and writes SVG, reusing the PNG export's area, picture waiting and missing report. Built-in shapes come out exactly; pictures need a way to their SVG text (else embedded PNG); text depends on the opening program's font; an app's `Path2D` and pixel work are lost and reported. Details in the [image export design](changes/archive/2026-12-21-add-image-export/design.md)
 - Selection look with decorations: how a node's status border sits next to the selection border
 - Theming extras (nobody has asked yet):
     - a style key in the document, per connection and per node type, that a theme maps to tokens (groups already work this way); it also gives an icon tint per node type and per connection kind without one theme entry per node
