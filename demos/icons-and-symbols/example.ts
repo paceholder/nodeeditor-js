@@ -19,6 +19,7 @@ import {
   createPortGlyphPainter,
   mountView,
   type ThemeInput,
+  type ViewHandle,
 } from "@paceholder/nodeeditor-js/view";
 import {
   resolveNodeStyle,
@@ -299,6 +300,7 @@ export function mount(root: HTMLElement): () => void {
     "The same as the keys; each press is one undo step.";
   transform.append(transformHelp, status);
   settings.append(transform);
+  addSaveButton(settings, view);
 
   // 6. Legend, in the strip under the editor.
   const legend = page.legend();
@@ -385,4 +387,34 @@ export function mount(root: HTMLElement): () => void {
     model.dispose();
     root.replaceChildren();
   };
+}
+
+/**
+ * Saves the whole graph as a PNG: at full detail whatever the zoom, without the selection,
+ * once every picture has loaded.
+ */
+function addSaveButton(settings: HTMLElement, view: ViewHandle): void {
+  const setting = document.createElement("div");
+  setting.className = "g-setting";
+  const label = document.createElement("span");
+  label.textContent = "Image";
+  const help = document.createElement("p");
+  help.className = "g-help";
+  help.textContent = "The whole graph, sharp at any zoom.";
+  setting.append(label);
+  addButton(addButtonRow(setting), "Save as PNG", async () => {
+    const result = await view.exportImage();
+    if (!result.ok) {
+      help.textContent = result.rejection.message;
+      return;
+    }
+    const url = URL.createObjectURL(result.value.blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "symbols.png";
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  });
+  setting.append(help);
+  settings.append(setting);
 }
