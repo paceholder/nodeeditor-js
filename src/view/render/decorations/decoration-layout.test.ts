@@ -3,8 +3,10 @@ import {
   connectionId,
   createGeometryScene,
   nodeId,
+  polygonShape,
   portId,
   type Rect,
+  roundRectShape,
   transformRect,
 } from "../../../core/index.js";
 import {
@@ -56,6 +58,7 @@ describe("Stacked decorations", () => {
       [d("a", "top-right"), d("b", "top-right"), d("c", "top-right")],
       1,
       () => 10,
+      6,
     );
     const xs = placed.map((p) =>
       p.place.kind === "point" ? p.place.center.x : NaN,
@@ -79,6 +82,7 @@ describe("Stacked decorations", () => {
       [d("a", "top-left"), d("b", "top-left"), d("c", "top-left")],
       1,
       () => 40,
+      6,
     );
     expect(placed.map((p) => p.decoration.key)).toEqual(["a"]);
   });
@@ -131,16 +135,26 @@ describe("Connection anchors", () => {
 });
 
 describe("Node anchors", () => {
-  it("the outline anchor hands the painter the node's own outline", () => {
+  it("the outline anchor hands the painter the body with the node's rounded corners, or a declared shape such as a picture's polygon as it is", () => {
     const { node, bounds } = scene();
-    const [p] = placeNodeDecorations(
-      node,
-      bounds,
-      [d("s", "outline")],
-      1,
-      () => 0,
-    );
-    expect(p?.place).toEqual({ kind: "outline", shape: node.hitShape });
+    const outline = (entry: typeof node) =>
+      placeNodeDecorations(entry, bounds, [d("s", "outline")], 1, () => 0, 6)[0]
+        ?.place;
+    if (node.hitShape.kind !== "rect") throw new Error("rect");
+    expect(outline(node)).toEqual({
+      kind: "outline",
+      shape: roundRectShape(node.hitShape.bounds, 6),
+    });
+    const triangle = polygonShape([
+      { x: 0, y: 0 },
+      { x: 10, y: 0 },
+      { x: 5, y: 8 },
+    ]);
+    if (!triangle.ok) throw new Error("polygon");
+    expect(outline({ ...node, hitShape: triangle.value })).toEqual({
+      kind: "outline",
+      shape: triangle.value,
+    });
   });
 
   it("a port anchor sits at the port, in the node's own space, also on a rotated node", () => {
@@ -152,6 +166,7 @@ describe("Node anchors", () => {
         [d("m", { port: portId("aR") })],
         1,
         () => 0,
+        6,
       );
       if (p?.place.kind !== "point") throw new Error("point");
       // The right-edge port is at the middle of the body's right edge in local space.

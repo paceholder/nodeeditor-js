@@ -585,7 +585,8 @@ view.painters.decorations.register("required", {
 ```
 
 A painter gets its `place` (a point with its start, centre and inward or forward direction, a
-node's outline, or a wire's path), the decoration's `data`, the entity's resolved `style` and
+node's outline, or a wire's path; the outline is the body with the node's rounded corners when
+its hit shape is the body's rectangle, and the declared hit shape otherwise), the decoration's `data`, the entity's resolved `style` and
 the `scale` (`px`: units per CSS pixel; `unit`: the line-width unit; `theme`: the theme's
 tokens). Like other painters, one
 that throws is reported and does not stop the frame.

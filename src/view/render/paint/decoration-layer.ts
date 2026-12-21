@@ -128,6 +128,7 @@ export function paintNodeDecorations(
         list,
         scale.px,
         spanOf(deps, style, scale),
+        style.nodeRadius,
       );
       draw(ctx, deps, placed, style, scale, entry.id);
     },

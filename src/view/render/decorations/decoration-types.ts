@@ -112,7 +112,10 @@ export type DecorationPlace =
       readonly center: Point<"local"> | Point<"world">;
       readonly direction: Point<"local"> | Point<"world">;
     }
-  /** The node's outline, in node-local space. */
+  /**
+   * The node's outline, in node-local space: the body with the node's rounded corners when
+   * its hit shape is the body's rectangle, else the hit shape as declared.
+   */
   | { readonly kind: "outline"; readonly shape: Shape }
   /** The connection's whole path, in world space. */
   | { readonly kind: "path"; readonly path: PathGeometry };
