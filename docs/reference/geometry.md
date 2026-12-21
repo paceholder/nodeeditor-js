@@ -437,12 +437,18 @@ z change invalidates it.
 
 [Groups](../guides/groups.md) are few compared with nodes, so they are not in the spatial
 index. The scene keeps one entry per group (`scene.group(id)`, `scene.groups(rect?)`) with
-its frame (the members' body bounds and the paths of the wires between members, plus the
-padding on every side) and its title strip
+its frame (the members' bodies with the label under each, the paths of the wires between
+members, and the padding on every side) and its title strip
 (a band centred on the frame's top edge), in document order. Frames are built before
 routes: a connection with one end in a group and the other outside it carries the frame in
 that route end's `frame` field (`exitFrame`), and a changed frame reroutes those connections.
 Only the orthogonal router reads the field. A group stores no rectangle of its own, so a frame follows its members.
+
+A preview that draws a group as it will be after a gesture builds the frame with the scene's
+own rule, `membersFrame(members, source, metrics)`, where `source` gives the members'
+entries and the wires' paths as the gesture shows them, and moves a dragged node's entry
+with `translateNodeEntry(entry, dx, dy)`, which moves every world box of it. A frame
+therefore looks the same while its members are dragged and after the drop.
 
 ## Picking
 
