@@ -11,6 +11,7 @@ import {
   type NodeEntry,
   type Rect,
 } from "../../../core/index.js";
+import { nodeOutline } from "../primitives/node-outline.js";
 import type {
   Decoration,
   DecorationPlace,
@@ -175,7 +176,8 @@ const nodeAnchorKey = (a: NodeAnchor): string =>
 
 /**
  * Places of a node's decorations in node-local space. `bounds` is the body in local space;
- * `px` local units per CSS pixel; `spanOf` the room each decoration takes.
+ * `px` local units per CSS pixel; `spanOf` the room each decoration takes; `radius` the
+ * node's corner radius, which rounds an outline that is the body's rectangle.
  */
 export function placeNodeDecorations<D extends Decoration<NodeAnchor>>(
   entry: NodeEntry,
@@ -183,6 +185,7 @@ export function placeNodeDecorations<D extends Decoration<NodeAnchor>>(
   list: readonly D[],
   px: number,
   spanOf: (d: D) => number,
+  radius: number,
 ): Placed<D>[] {
   const out: Placed<D>[] = [];
   const gap = GAP_PX * px;
@@ -190,11 +193,9 @@ export function placeNodeDecorations<D extends Decoration<NodeAnchor>>(
     const anchor = group[0]?.anchor;
     if (anchor === undefined) continue;
     if (anchor === "outline") {
+      const shape = nodeOutline(entry.hitShape, radius);
       for (const d of group)
-        out.push({
-          decoration: d,
-          place: { kind: "outline", shape: entry.hitShape },
-        });
+        out.push({ decoration: d, place: { kind: "outline", shape } });
       continue;
     }
     if (typeof anchor !== "string") {
