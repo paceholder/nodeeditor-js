@@ -26,6 +26,11 @@ A very trivial change gets no OpenSpec change and no backlog row: a rename, a ty
 tooling tweak, or a small fix or adjustment in one place that adds no requirement and
 contradicts none. Its test, docs and changelog entry are enough. When in doubt, ask.
 
+A changelog entry goes under its group in `Unreleased` (Breaking, Added, Changed, Fixed) and
+says in one or two sentences what changed for the user; a breaking entry also names the old
+and new names or the one thing to change. Options, defaults, edge cases and how it works go in
+the docs, and the entry links the section.
+
 `openspec/backlog.md` is the ranked list of open changes and queued ideas. Update it whenever a
 change is proposed, reprioritized, finished or archived.
 Nothing in the backlog is numbered, neither the queued ideas (plain bullets) nor the rows of the
