@@ -3,7 +3,7 @@
 All notable changes to `@paceholder/nodeeditor-js` are listed here. The project follows
 [semantic versioning](https://semver.org/); while the version is 0.x, a minor version may
 contain breaking changes. Each version groups its entries under Breaking (changes that can break
-your code), Added, Changed and Fixed.
+your code), Added, Changed and Fixed. Entries are short; the linked docs have the details.
 
 ## Unreleased
 
@@ -11,34 +11,34 @@ your code), Added, Changed and Fixed.
 
 ### Breaking
 
-- The settings for how the pointer behaves moved from `input.toolOptions` to a mount option of their own, `interaction`, next to `theme`; the React prop has the same name. `view.toolOptions()` and `view.setToolOptions()` are now `view.interactionOptions()` and `view.setInteractionOptions()`, the types `ToolOptions` and `ToolOptionsInput` are `InteractionOptions` and `InteractionOptionsInput`, `DEFAULT_TOOL_OPTIONS` is `DEFAULT_INTERACTION_OPTIONS`, and `resolveToolOptions` in `view/advanced` is `resolveInteractionOptions`. The options themselves and their defaults are unchanged, and the old names are gone.
-- Your own painters on the interaction layer are now added with `view.interactionPainters.add` (was `view.interaction.add`), so `interaction` means only the options above. Repaint them with `view.invalidate("interaction")`, as for the other layers; `view.interaction.invalidate()` is gone. In `view/advanced`, `InteractionLayer` is `InteractionPainters` and `createInteractionLayer` is `createInteractionPainters`.
-- More names say what a thing is. The mount option and `view.routes` are `routers`, with `RouterRegistry`, `RouterRegistryOptions` and `createRouterRegistry`, since they hold a router per connection kind. The mount option `viewState` and its type `ViewState` are `itemState` and `ItemState`. The snapping mode `"off"` is `"free"`, since port snapping works with it. The type `SceneLayer` is `SceneItemKind`, the geometry scene's option `layerOrder` is `zOrder`, like the view's, and `creationRefusal` of `CommandEnvironment` is `creationRejection`. Nothing behaves differently.
-- Removed the `gestureBitmap` mount option, its type `GestureBitmapOptions` and the React prop of the same name. A view no longer draws the last frame stretched while you pan or zoom; every scene frame is an exact repaint. `renderStats().scenePaints` is now the number of scene frames painted instead of `{ exact, reused }`.
+- The pointer settings moved from `input.toolOptions` to a mount option and React prop of their own, `interaction`. Renamed: `view.toolOptions()` and `view.setToolOptions()` to `view.interactionOptions()` and `view.setInteractionOptions()`, `ToolOptions` and `ToolOptionsInput` to `InteractionOptions` and `InteractionOptionsInput`, `DEFAULT_TOOL_OPTIONS` to `DEFAULT_INTERACTION_OPTIONS`, and `resolveToolOptions` in `view/advanced` to `resolveInteractionOptions`. See [Options](docs/reference/interaction.md#8-options).
+- Painters on the interaction layer are added with `view.interactionPainters.add` (was `view.interaction.add`) and repainted with `view.invalidate("interaction")`. In `view/advanced`, `InteractionLayer` is `InteractionPainters` and `createInteractionLayer` is `createInteractionPainters`. See [Interaction painters](docs/guides/view.md#interaction-painters).
+- Renamed, with no change in behaviour: the mount option and `view.routes` to `routers` (with `RouterRegistry`, `RouterRegistryOptions` and `createRouterRegistry`), the mount option `viewState` and `ViewState` to `itemState` and `ItemState`, the snapping mode `"off"` to `"free"`, `SceneLayer` to `SceneItemKind`, the geometry scene's option `layerOrder` to `zOrder`, and `creationRefusal` of `CommandEnvironment` to `creationRejection`.
+- Removed the `gestureBitmap` mount option, its type `GestureBitmapOptions` and its React prop: every scene frame is an exact repaint. `renderStats().scenePaints` is now a count instead of `{ exact, reused }`.
 
 ### Added
 
-- `view.exportImage(options)` draws the graph into a PNG `Blob`: the whole content, the visible area or the selection, with the view's painters and theme at full detail whatever the zoom, and without selection, hover, previews or presence. `scale` sets image pixels per world unit (2 by default), `background` the theme's colour or transparent. The content and the selection cover everything the painters draw, so a title wider than its symbol is not cut. It waits for pictures still loading (up to `timeoutMs`, 10 seconds by default) using a cache of its own, so the view's pictures stay cached. The result lists what the image leaves out: nodes with HTML content, pictures that failed or came late, and entities whose painter threw. An empty area is rejected as `nothing-to-export`, an image over the browser's canvas limit as `image-too-large` with the largest scale that fits. The library starts no download; the guide shows how to save or copy the image. The icons and symbols demo has a Save as PNG button.
-- The error callback of the scene layer's painters (`fault` in `view/advanced`) also gets the ID of the node, port, connection or group being painted.
-- Hold to connect. With the interaction option `holdToConnect` (an object; off by default) next to `portSnapping`, dragging a node until its ports lie on another node's ports and holding it there for `holdMs` (400 ms by default, 0 for at once; an outline around the ports fills meanwhile) joins them; the release connects them, together with the move in one history entry, also when the node has been pulled away again in the same drag. Ports that are already connected to each other are left alone. The connection policy and the connection validator decide: while one pair is rejected or unanswered, none connects, and its reason is shown. Releasing earlier only moves the node.
-- The command `moveAndConnect` moves nodes and joins ports in one edit, all or nothing.
-- The tool contract has a `tick` input and an optional `needsTicks(state)` for a gesture that waits for time to pass, the effect `request-verdicts` for several pairs, and `plan(command)` on the tool context.
-- `endsCoincide(path)` tells whether the two ends of a wire are one point, where no wire is drawn. Picking finds such a connection at that point only.
+- `view.exportImage(options)` draws the whole graph, the visible area or the selection into a PNG and reports what the image leaves out. The icons and symbols demo has a Save as PNG button. See [Exporting an image](docs/guides/view.md#13-exporting-an-image).
+- Hold to connect (the interaction option `holdToConnect`, off by default): hold a dragged node with its ports on another node's ports, and the release connects them in one history entry with the move. See [Hold to connect](docs/reference/interaction.md#4e-hold-to-connect).
+- The command `moveAndConnect` moves nodes and joins ports in one edit, all or nothing. See [Moving, updating, deleting](docs/guides/using-the-model.md#4-moving-updating-deleting).
+- The tool contract has a `tick` input with `needsTicks(state)`, the effect `request-verdicts` and `plan(command)` on the tool context. See [Writing a tool](docs/reference/interaction.md#9-writing-a-tool).
+- `endsCoincide(path)` tells whether a wire's two ends are one point.
+- The error callback of the scene layer's painters (`fault` in `view/advanced`) also gets the ID of the entity being painted.
 - A custom ports demo, with a port shape and colour each for water, power, heat and signals.
 
 ### Changed
 
-- The zoom, fit and lock buttons (`mountViewControls` and `<ViewControls />`) are drawn in the view's theme instead of as bare browser buttons, in light and dark, and follow theme changes. Your CSS on the `nodeeditor-controls` class names still wins. `applyControlsLook` in `view/advanced` gives the same look to a panel of your own.
-- A connection whose two ends lie on the same point is no longer drawn as a wire. A joint mark takes its place: the glyphs of its two ports, your own included, filled in the colour of its kind, with an outline in the ports' shape around it while the connection is selected, and its decorations are not drawn. The wire is back when the ends part.
+- The zoom, fit and lock buttons are drawn in the view's theme, light and dark; your CSS on the `nodeeditor-controls` classes still wins, and `applyControlsLook` in `view/advanced` gives a panel of your own the same look. See [the controls panel](docs/guides/view.md#smooth-zoom-and-fit-and-the-controls-panel).
+- A connection whose two ends lie on one point is drawn as a joint mark instead of a wire. See [Connected ports at the same point](docs/guides/view.md#connected-ports-at-the-same-point).
 
 ### Fixed
 
-- A status border, and any decoration on a node's outline, has the node's rounded corners instead of square ones. The outline is the body with the corner radius of the node's style when its hit shape is the body's rectangle, and the hit shape as declared otherwise, such as a picture's polygon.
-- A group's frame no longer shrinks while its members are dragged and grows back on release when a member's title is wider than its symbol. A preview now builds a frame with the scene's own rule, `membersFrame` (the members' bodies with their titles and the wires between them), and moves the dragged nodes with `translateNodeEntry`, which moves every world box of a node entry, both new in core.
-- A group's frame covers the title under an image symbol also when the title is wider than the picture. The band under the symbol is centred and as wide as the title, estimated from its length (`labelFontSize`, 13 by default) unless you pass a measured `labelWidth(node)` to `createImageSymbolGeometry`; a rename resizes it. A node geometry of your own can declare the width with `labelWidth`.
-- A group's frame no longer touches the title drawn under an image-symbol member. A node geometry may declare a label band under its body (`labelBelow`); the image-symbol preset declares one for its title (`labelHeight`, 20 world units by default, 0 for none), and a group frame and the node's painted bounds include it, so `paintedMargin` is no longer needed to keep the title from being culled.
-- The outline where ports snap together, the fade where a wire can be grabbed and the point at a wire's loose end follow the port's own shape, size and colour (`portShape`, `portRadius`, `portFill` of its type or the port itself) instead of the theme's. The snap outline also stays outside the port when zoomed in. Each entry of a move preview's `snaps` now names its two ports, `moving` and `target`.
-- Alt pressed or let go while the pointer rests during a node drag switches snapping at once, also when only the release reports it. Key inputs of the tool contract carry a `time`, as pointer inputs do.
+- A status border, and any decoration on a node's outline, follows the node's rounded corners.
+- A group's frame no longer shrinks while its members are dragged when a member's title is wider than its symbol. Core gains `membersFrame` and `translateNodeEntry`. See [Group frames](docs/reference/geometry.md#group-frames).
+- A group's frame covers the title under an image symbol also when the title is wider than the picture; pass `labelWidth(node)` to `createImageSymbolGeometry` to use measured titles. See [The image-symbol preset](docs/guides/view.md#the-image-symbol-preset).
+- A group's frame no longer touches the title under an image-symbol member, so `paintedMargin` is no longer needed for it. A node geometry may declare a label band under its body (`labelBelow`). See [Node geometry](docs/reference/geometry.md#node-geometry).
+- The snap outline, the grab fade and a wire's loose end take the port's own shape, size and colour. Each entry of a move preview's `snaps` names its two ports, `moving` and `target`.
+- Alt pressed or let go during a node drag switches snapping at once. Key inputs of the tool contract carry a `time`.
 
 ## 0.9.1
 
