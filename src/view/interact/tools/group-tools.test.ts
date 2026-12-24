@@ -28,8 +28,13 @@ const members = (h: ToolHarness, id: GroupId) =>
  * the title strip a band from y -26 to -6 on its top edge, the lock icon around (140, -16)
  * and the pin around (120, -16).
  */
-function setup(options: InteractionOptionsInput = {}, locked = false) {
+function setup(
+  options: InteractionOptionsInput = {},
+  locked = false,
+  hidePortsBelow?: number,
+) {
   const h = createToolHarness({
+    ...(hidePortsBelow === undefined ? {} : { hidePortsBelow }),
     nodes: [
       cornerNode("a", 0, 0),
       cornerNode("b", 100, 0),
@@ -216,6 +221,16 @@ describe("group lock", () => {
     h.up({ x: LOCK.x + 30, y: LOCK.y });
     expect(h.log.commits).toEqual([]);
     expect(h.model.reader.getGroup(id)?.locked).toBe(false);
+  });
+
+  it("with the ports hidden, the padlock is hidden too and a click there selects the group instead of locking it", () => {
+    // The harness runs at zoom 1, so a threshold above it hides ports and group icons.
+    const { h, id } = setup({}, false, 1.5);
+    h.down(LOCK);
+    h.up(LOCK);
+    expect(h.log.commits).toEqual([]);
+    expect(h.model.reader.getGroup(id)?.locked).toBe(false);
+    expect(h.selection.keys()).toEqual([groupKey(id)]);
   });
 
   it("a double-click on the frame does not toggle the lock", () => {

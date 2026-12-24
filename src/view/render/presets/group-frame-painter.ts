@@ -37,9 +37,13 @@ export function groupTitleStart(
   return frame.x + Math.max(0, theme.groupRadius) + TITLE_INSET_PX * unit;
 }
 
-/** What sits on the top edge: the fitted title (empty for none) and where it starts. */
+/**
+ * What sits on the top edge: the fitted title (empty for none), where it starts, and
+ * whether the pin and padlock are drawn.
+ */
 interface Legend {
   readonly shown: boolean;
+  readonly icons: boolean;
   readonly title: string;
   readonly titleX: number;
 }
@@ -51,14 +55,17 @@ function legendOf(
 ): Legend {
   const { group, frame, pinBox, theme, unit, detail, state } = input;
   const shown = detail.level !== "overview";
+  const icons = shown && input.icons;
   const titleX = groupTitleStart(frame, theme, unit);
   // While the title is edited, its field is the title: no text and no gap under it.
   if (!shown || !detail.title || group.title === "" || state.editing)
-    return { shown, title: "", titleX };
+    return { shown, icons, title: "", titleX };
   ctx.font = theme.font;
   const gap = GROUP_EDGE_GAP_PX * unit;
-  const room = Math.max(0, pinBox.x - gap - titleX - gap);
-  return { shown, title: measurer.fit(ctx, group.title, room), titleX };
+  // Without the icons the title may run to the frame's straight edge.
+  const end = icons ? pinBox.x - gap : frame.x + frame.w - theme.groupRadius;
+  const room = Math.max(0, end - titleX - gap);
+  return { shown, icons, title: measurer.fit(ctx, group.title, room), titleX };
 }
 
 export function createGroupFramePainter(): GroupFramePainter {
@@ -86,10 +93,11 @@ export function createGroupFramePainter(): GroupFramePainter {
       const legend = legendOf(ctx, input, measurer);
       const gap = GROUP_EDGE_GAP_PX * unit;
       const gaps: Rect<"world">[] = [];
-      if (legend.shown) {
+      if (legend.icons)
         gaps.push(
           span(pinBox.x - gap, lockBox.x + lockBox.w + gap, titleStrip),
         );
+      if (legend.shown) {
         if (legend.title !== "")
           gaps.push(
             span(
@@ -135,14 +143,16 @@ export function createGroupFramePainter(): GroupFramePainter {
       ctx.lineJoin = "round";
       ctx.lineCap = "round";
       // Halo first, in the canvas colour, then the icons and the title.
-      ctx.strokeStyle = theme.backgroundColor;
-      ctx.fillStyle = theme.backgroundColor;
-      drawPadlock(ctx, lockBox, group.locked, line + halo);
-      drawPin(ctx, pinBox, group.pinned, line + halo);
-      ctx.strokeStyle = style.groupTitleColor;
-      ctx.fillStyle = style.groupTitleColor;
-      drawPadlock(ctx, lockBox, group.locked, line);
-      drawPin(ctx, pinBox, group.pinned, line);
+      if (legend.icons) {
+        ctx.strokeStyle = theme.backgroundColor;
+        ctx.fillStyle = theme.backgroundColor;
+        drawPadlock(ctx, lockBox, group.locked, line + halo);
+        drawPin(ctx, pinBox, group.pinned, line + halo);
+        ctx.strokeStyle = style.groupTitleColor;
+        ctx.fillStyle = style.groupTitleColor;
+        drawPadlock(ctx, lockBox, group.locked, line);
+        drawPin(ctx, pinBox, group.pinned, line);
+      }
       if (legend.title === "") return;
       ctx.font = theme.font;
       ctx.textBaseline = "middle";

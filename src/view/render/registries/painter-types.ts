@@ -135,8 +135,13 @@ export interface GroupFramePaintInput {
   /** The group's colors: theme defaults, then the named style its `style` key selects. */
   readonly style: ResolvedGroupStyle;
   readonly theme: ResolvedTheme;
-  /** At the `overview` level a frame is drawn without title and lock icon. */
+  /** At the `overview` level a frame is drawn without its title. */
   readonly detail: DetailPolicy;
+  /**
+   * Whether the pin and the padlock are shown at this zoom. They hide with the ports, and
+   * while they are hidden the view does not pick them, so a painter draws neither.
+   */
+  readonly icons: boolean;
   /** World units per theme unit: the frame's border width follows the zoom with it. */
   readonly unit: number;
   /** World units per CSS pixel: icons and the title keep their size on screen with it. */

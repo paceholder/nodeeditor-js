@@ -85,6 +85,28 @@ export function portsVisible(
   return zoom >= theme.lodHidePortsBelow;
 }
 
+/** Which small press targets are shown, and therefore picked, at a zoom. */
+export interface VisibleTargets {
+  readonly ports: boolean;
+  /** The pin and the padlock on a group frame. */
+  readonly groupIcons: boolean;
+}
+
+/**
+ * The small press targets shown at this zoom: ports, and the pin and the padlock on a group
+ * frame. The icons keep their size on screen while the scene around them shrinks, so they
+ * hide early: with the port labels, or with the ports when those go first. What is not drawn
+ * is not picked; painting and picking both ask here, so they always agree.
+ */
+export function visibleTargets(
+  zoom: number,
+  theme: LevelTokens & Pick<ThemeTokens, "lodHidePortsBelow">,
+): VisibleTargets {
+  const ports = portsVisible(zoom, theme);
+  const labels = detailPolicy(zoom, theme).secondaryLabels;
+  return { ports, groupIcons: ports && labels };
+}
+
 /**
  * Whether a decoration that behaves like `like` is shown: icons until the overview level,
  * port-like marks while ports are, titles and secondary text while those are, and `always`

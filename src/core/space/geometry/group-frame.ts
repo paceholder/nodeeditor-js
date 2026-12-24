@@ -104,9 +104,9 @@ export function groupPinBox(
 }
 
 /**
- * The part of `frame` under `point`: the lock box or the pin box, else the title strip, else the border
- * (a band of `tolerance` world units on both sides of the outline). A point in the
- * interior hits nothing, so a press there behaves as on empty canvas.
+ * The part of `frame` under `point`: the lock box or the pin box (only when `icons`), else
+ * the title strip, else the border (a band of `tolerance` world units on both sides of the
+ * outline). A point in the interior hits nothing, so a press there behaves as on empty canvas.
  */
 export function groupFramePartAt(
   frame: Rect<W>,
@@ -114,10 +114,14 @@ export function groupFramePartAt(
   point: Point<W>,
   zoom: number,
   tolerance: number,
+  icons: boolean,
 ): GroupFramePart | undefined {
-  if (rectContainsPoint(groupLockBox(frame, metrics, zoom), point))
-    return "lock";
-  if (rectContainsPoint(groupPinBox(frame, metrics, zoom), point)) return "pin";
+  if (icons) {
+    if (rectContainsPoint(groupLockBox(frame, metrics, zoom), point))
+      return "lock";
+    if (rectContainsPoint(groupPinBox(frame, metrics, zoom), point))
+      return "pin";
+  }
   if (rectContainsPoint(groupTitleStrip(frame, metrics), point)) return "title";
   const outer = rect<W>(
     frame.x - tolerance,

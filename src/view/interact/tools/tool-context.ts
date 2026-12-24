@@ -23,6 +23,7 @@ import {
   MIN_ZOOM,
   rejectionOf,
 } from "../../../core/index.js";
+import type { VisibleTargets } from "../../render/paint/level-of-detail.js";
 import type {
   RouteEditContext,
   RouteEditorRegistry,
@@ -36,6 +37,7 @@ import {
 } from "./interaction-options.js";
 import type { ConnectionEvaluation, ToolContext } from "./tool-types.js";
 
+const ALL_TARGETS: VisibleTargets = { ports: true, groupIcons: true };
 export interface ToolContextDeps {
   readonly reader: GraphReader;
   readonly scene: Pick<
@@ -59,10 +61,10 @@ export interface ToolContextDeps {
   /** Dry-run planner of the model (`GraphModel.plan`); without it nothing can connect. */
   readonly plan?: (command: Command) => PlanResult;
   /**
-   * Zoom below which ports are hidden (the theme's `lodHidePortsBelow`). Picks
-   * then skip ports, so a press there selects, moves or pans. Omitted: ports always count.
+   * Which small press targets the view shows at a zoom (ports, group icons). Picks skip the
+   * hidden ones, so a press there selects, moves or pans. Omitted: they always count.
    */
-  readonly hidePortsBelow?: () => number;
+  readonly visibleTargets?: (zoom: number) => VisibleTargets;
   /** The theme's `portRadius` in CSS pixels; omitted: 4. */
   readonly portRadius?: () => number;
   /** The view's zoom range; omitted: the absolute bounds. */
@@ -185,13 +187,14 @@ export function createToolContext(deps: ToolContextDeps): ToolContextProvider {
   const provide = (): ToolContext => {
     const viewport = deps.viewport();
     const options = currentOptions();
-    const ports = viewport.zoom >= (deps.hidePortsBelow?.() ?? 0);
+    const shown = deps.visibleTargets?.(viewport.zoom) ?? ALL_TARGETS;
+    const ports = shown.ports;
     return {
       pick: (world, tolerancePx) =>
         deps.scene.pick(world, {
           zoom: viewport.zoom,
           tolerancePx: tolerancePx ?? options.pickTolerancePx,
-          ports,
+          ...shown,
         }),
       reader: deps.reader,
       scene: deps.scene,

@@ -3,6 +3,7 @@
  * registry, tool routing and the DOM input adapter, built over the view's scene and
  * viewport. `mountView` owns the lifetime; this module owns nothing global.
  */
+
 import {
   type Command,
   err,
@@ -111,6 +112,7 @@ import { createViewportAnimator } from "./platform/viewport-animator.js";
 import type { ViewportState } from "./platform/viewport-state.js";
 import type { ResolvedZoomLimits } from "./platform/zoom-limits.js";
 import type { InteractionPainters } from "./render/paint/interaction-painters.js";
+import type { VisibleTargets } from "./render/paint/level-of-detail.js";
 import { rerouteEntry } from "./render/paint/previews/ghost-entries.js";
 import type { RouteEditorRegistry } from "./render/registries/route-editor-registry.js";
 import type { ThemeTokens } from "./render/theme/tokens.js";
@@ -157,8 +159,8 @@ export interface EditingDeps {
   readonly routeEditors: Pick<RouteEditorRegistry, "get">;
   /** Routers per connection kind; route editors re-route through them. */
   readonly routers: Pick<RouterRegistry, "get">;
-  /** Current port-hiding zoom of the theme. */
-  readonly hidePortsBelow: () => number;
+  /** Which small press targets the view shows at a zoom, from the current theme. */
+  readonly visibleTargets: (zoom: number) => VisibleTargets;
   readonly portRadius: () => number;
   /** The view's zoom range, read on every use because it can change at runtime. */
   readonly zoomLimits: ResolvedZoomLimits;
@@ -419,7 +421,7 @@ export function attachEditing(deps: EditingDeps): Editing {
           }
         : {}),
       options: () => interactionOptions,
-      hidePortsBelow: deps.hidePortsBelow,
+      visibleTargets: deps.visibleTargets,
       portRadius: deps.portRadius,
       zoomRange: deps.zoomLimits,
       chooserInstalled: () => choices?.installed() === true,
