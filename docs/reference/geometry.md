@@ -486,7 +486,9 @@ phase and no port candidate is returned, so a point on a port anchor yields the 
 it. The view passes `ports: false` while ports are hidden below the theme's
 `lodHidePortsBelow` (see the view guide), so picking matches what is painted.
 
-`groups: false` (default `true`) leaves group frames out.
+`groups: false` (default `true`) leaves group frames out. `groupIcons: false` (default
+`true`) leaves out only the pin and padlock boxes, so a point on them yields the title strip;
+the view passes it while it hides those icons (with the port labels or the ports).
 
 Hits are `{ kind: "port", nodeId, portId }`, `{ kind: "node", nodeId }`,
 `{ kind: "connection", connectionId }`, or `{ kind: "group", groupId, part }`, where `part`

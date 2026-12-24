@@ -1036,6 +1036,10 @@ moves it) or, outside the node's body, the empty canvas (the press pans). `view.
 the same unless you pass `ports: true` ([section 8](#8-viewport-picking-and-coordinate-conversion)).
 Zooming back in brings the ports back.
 
+The pin and the padlock on a group frame are small press targets of a fixed screen size.
+They hide, and stop being picked, with the port labels or with the ports, whichever goes
+first ([groups guide](groups.md#5-painting-and-styles)).
+
 Setting `lodHidePortsBelow` to 0 keeps ports painted and pickable at every zoom, for apps
 whose users connect while zoomed far out. Connections stay visible at every level.
 
@@ -1096,8 +1100,10 @@ model is bound. **Tolerances are CSS pixels** and are divided by the current zoo
 internally, so a thin wire is as easy to hit at 10% zoom as at 400%. `tolerancePx` (default
 4) is the connection hit distance; the port capture radius comes from the geometry (default
 8). Pass `order` to change the priority per call. You do not pass `zoom`; the view supplies
-it. Below the theme's `lodHidePortsBelow` the view also passes `ports: false`, so hidden
-ports are never returned; pass `{ ports: true }` to score them anyway (for example, for a
+it. Below the theme's `lodHidePortsBelow` the view also passes `ports: false`, and
+below the zoom where the group icons hide `groupIcons: false`, so hidden ports and group
+icons are never returned; pass `{ ports: true }`
+to score ports anyway (for example, for a
 tooltip that names the port under the pointer at any zoom).
 
 ## 9. Wires: routes, route editors and moving an end
