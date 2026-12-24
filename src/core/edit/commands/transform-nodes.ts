@@ -43,8 +43,23 @@ export const planMoveNodes: PlannerFor<"moveNodes"> = (command, ctx) => {
   const frozen =
     lockedMembership(ctx.reader, targets) ?? splitsLocked(ctx, last);
   if (frozen) return frozen;
+  // An array literal, not push(...ops): a spread into a call's arguments overflows the
+  // stack once the pin or membership updates outnumber what one call takes as arguments.
+  const ops: PatchOp[] = [
+    ...positionOps(ctx, last),
+    ...shiftPins(ctx, last),
+    ...membershipOps(ctx.reader, { targets }),
+  ];
+  return ready("Move", ops, ctx.ids);
+};
+
+/** A position update for every node whose target differs from where it is. */
+function positionOps(
+  ctx: PlanContext,
+  targets: ReadonlyMap<NodeId, Vec2>,
+): PatchOp[] {
   const ops: PatchOp[] = [];
-  for (const [id, position] of last) {
+  for (const [id, position] of targets) {
     const node = ctx.reader.getNode(id);
     if (
       !node ||
@@ -58,10 +73,8 @@ export const planMoveNodes: PlannerFor<"moveNodes"> = (command, ctx) => {
       fields: { position: { old: node.position, new: position } },
     });
   }
-  ops.push(...shiftPins(ctx, last));
-  ops.push(...membershipOps(ctx.reader, { targets }));
-  return ready("Move", ops, ctx.ids);
-};
+  return ops;
+}
 
 /** A locked group moves as one unit: a move must list all of its members or none. */
 function splitsLocked(
