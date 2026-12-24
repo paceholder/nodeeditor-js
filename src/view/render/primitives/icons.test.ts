@@ -45,6 +45,7 @@ describe("one shared padlock icon", () => {
       style: resolveTheme(DEFAULT_THEME),
       theme: resolveTheme(DEFAULT_THEME),
       detail: detailPolicy(1, DEFAULT_THEME),
+      icons: true,
       unit: 1,
       px: 1,
       state: {

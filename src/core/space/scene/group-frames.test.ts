@@ -6,6 +6,7 @@ import {
   DEFAULT_GROUP_FRAME_METRICS,
   groupFrame,
   groupLockBox,
+  groupPinBox,
 } from "../geometry/group-frame.js";
 import { createImageSymbolGeometry } from "../geometry/presets/image-symbol-geometry.js";
 import { rect } from "../geometry/spaces.js";
@@ -280,6 +281,23 @@ describe("group picking (z-order and interactive order)", () => {
       // One pixel left of the box is title strip, not lock.
       const outside = { x: box.x - 1 / zoom, y: centre.y };
       expect(scene.pick(outside, { zoom })[0]).toMatchObject({ part: "title" });
+    }
+  });
+
+  it("with group icons left out, a press on the padlock or the pin hits the title strip instead", () => {
+    const { model, scene } = scene3();
+    const id = group(model, [a, b]);
+    const frame = scene.group(id)?.frame;
+    if (!frame) throw new Error("no frame");
+    const zoom = 1;
+    for (const box of [
+      groupLockBox(frame, scene.groupMetrics, zoom),
+      groupPinBox(frame, scene.groupMetrics, zoom),
+    ]) {
+      const centre = { x: box.x + box.w / 2, y: box.y + box.h / 2 };
+      expect(scene.pick(centre, { zoom, groupIcons: false })).toEqual([
+        { kind: "group", groupId: id, part: "title" },
+      ]);
     }
   });
 

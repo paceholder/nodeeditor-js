@@ -292,6 +292,57 @@ describe("default group frame painter: states differ by more than color", () => 
     expect(count(overview, "roundRect")).toBe(1);
   });
 
+  it("the pin and padlock hide with the port labels, and the border closes over their gap", () => {
+    const shownZoom = DEFAULT_THEME.lodReducedBelow;
+    const hiddenZoom = DEFAULT_THEME.lodReducedBelow * 0.9;
+    // Ports and titles are still shown there: only the port labels decide.
+    expect(hiddenZoom).toBeGreaterThan(DEFAULT_THEME.lodHidePortsBelow);
+    const shown = paintRecorded({}, false, shownZoom).fake;
+    const hidden = paintRecorded({}, false, hiddenZoom).fake;
+    // The padlock's shackle is the only arc the default painter draws.
+    expect(count(shown.calls, "arc")).toBe(2);
+    expect(count(hidden.calls, "arc")).toBe(0);
+    // The clip path: the outer rectangle and one gap per item on the edge.
+    const clipRects = (f: typeof shown) =>
+      f.methods
+        .slice(
+          0,
+          f.methods.findIndex((m) => m.name === "clip"),
+        )
+        .filter((m) => m.name === "rect").length;
+    expect(clipRects(shown)).toBe(3);
+    expect(clipRects(hidden)).toBe(2);
+    expect(count(hidden.calls, "fillText")).toBe(1);
+  });
+
+  it("the frame painter is told whether the icons are shown: not once the port labels or the ports are hidden, whichever comes first", () => {
+    const { scene, group } = setup();
+    const id = group([a, b]);
+    const entry = scene.group(id);
+    if (!entry) throw new Error("no frame");
+    const { painter, inputs } = recorder();
+    const deps = {
+      painter,
+      metrics: scene.groupMetrics,
+      state: { isSelected: () => false, isHovered: () => false },
+    };
+    const iconsAt = (theme: typeof DEFAULT_THEME, zoom: number) => {
+      const frame = testFrame({ zoom, panX: 0, panY: 0 }, theme);
+      paintGroupFrames(fakeContext().ctx, deps, frame, [entry]);
+      return inputs.at(-1)?.icons;
+    };
+    // Default theme: the port labels go first, at 0.6.
+    expect(iconsAt(DEFAULT_THEME, 0.6)).toBe(true);
+    expect(iconsAt(DEFAULT_THEME, 0.55)).toBe(false);
+    // Ports hidden before the labels: the ports decide.
+    const portsFirst = mergeTheme(DEFAULT_THEME, {
+      lodReducedBelow: 0.3,
+      lodHidePortsBelow: 0.5,
+    });
+    expect(iconsAt(portsFirst, 0.5)).toBe(true);
+    expect(iconsAt(portsFirst, 0.45)).toBe(false);
+  });
+
   it("a title being edited in place is left out, text and halo, while the frame and padlock stay", () => {
     const full = paint({});
     const editing = paint({ editing: true });

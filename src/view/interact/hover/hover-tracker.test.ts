@@ -10,6 +10,7 @@ import { viewRect } from "../../platform/view-rect.js";
 import {
   cornerNode,
   createToolHarness,
+  targetsBelow,
 } from "../../test-support/tool-harness.js";
 import { capabilityProbe, createToolContext } from "../tools/tool-context.js";
 import { createHoverTracker } from "./hover-tracker.js";
@@ -31,7 +32,7 @@ function setup(opts: { hidePortsBelow?: number; zoom?: number } = {}) {
     can: capabilityProbe(h.model),
     ...(opts.hidePortsBelow === undefined
       ? {}
-      : { hidePortsBelow: () => opts.hidePortsBelow ?? 0 }),
+      : { visibleTargets: targetsBelow(opts.hidePortsBelow) }),
   });
   // A manual frame clock: requests queue until `flush`.
   let queue: Array<(t: number) => void> = [];

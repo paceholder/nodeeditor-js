@@ -71,6 +71,11 @@ export interface PickOptions {
   readonly ports?: boolean;
   /** Include group frames, after every other candidate. Default true. */
   readonly groups?: boolean;
+  /**
+   * Score the pin and padlock targets of group frames. Default true. A view passes `false`
+   * while it does not draw them (zoomed out): a press there then hits the title strip.
+   */
+  readonly groupIcons?: boolean;
 }
 
 export interface PickSource {

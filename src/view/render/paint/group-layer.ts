@@ -20,7 +20,7 @@ import { rethrowLater } from "../../platform/rethrow-later.js";
 import { type PaintFrame, setMatrix, sizeUnit } from "../primitives/frame.js";
 import type { GroupFramePainter } from "../registries/painter-types.js";
 import { resolveGroupStyle } from "../theme/resolve-style.js";
-import { detailPolicy } from "./level-of-detail.js";
+import { detailPolicy, visibleTargets } from "./level-of-detail.js";
 import type { PaintFault } from "./painter-faults.js";
 
 export interface GroupFrameItem {
@@ -57,6 +57,7 @@ export function paintGroupFrames(
   if (items.length === 0 || !paint) return;
   const zoom = frame.viewport.zoom;
   const detail = detailPolicy(zoom, frame.theme);
+  const icons = visibleTargets(zoom, frame.theme).groupIcons;
   const unit = sizeUnit(frame.theme, zoom);
   const fault = deps.fault ?? rethrowLater;
   setMatrix(ctx, frame.worldToDevice);
@@ -73,6 +74,7 @@ export function paintGroupFrames(
         style: resolveGroupStyle(frame.theme, record.style),
         theme: frame.theme,
         detail,
+        icons,
         unit,
         px: 1 / zoom,
         state: {

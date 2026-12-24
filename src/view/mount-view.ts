@@ -53,7 +53,7 @@ import { createDecorationCache } from "./render/decorations/decoration-cache.js"
 import { defaultDecorations } from "./render/decorations/decoration-presets.js";
 import { createInteractionPainters } from "./render/paint/interaction-painters.js";
 import { createLayerPainter } from "./render/paint/layer-painter.js";
-import { detailLevel, portsVisible } from "./render/paint/level-of-detail.js";
+import { detailLevel, visibleTargets } from "./render/paint/level-of-detail.js";
 import {
   createIdSet,
   createPreviewHost,
@@ -454,7 +454,7 @@ export function mountView(
     interactionOptions: options.interaction,
     routeEditors,
     routers,
-    hidePortsBelow: () => themeCtl.current().lodHidePortsBelow,
+    visibleTargets: (zoom) => visibleTargets(zoom, themeCtl.current()),
     portRadius: () => themeCtl.current().portRadius,
     zoomLimits,
     locked: options.locked === true,
@@ -648,9 +648,9 @@ export function mountView(
       const at = viewport.clientToWorld(clientX, clientY);
       if (!at.ok || !scene) return [];
       const zoom = viewport.get().zoom;
-      // Hidden ports are not pickable unless the caller asks.
-      const ports = portsVisible(zoom, themeCtl.current());
-      return scene.pick(at.value, { ports, ...opts, zoom });
+      // Hidden targets are not pickable unless the caller asks.
+      const shown = visibleTargets(zoom, themeCtl.current());
+      return scene.pick(at.value, { ...shown, ...opts, zoom });
     },
     invalidate: (...layers) => markDirty(...layers),
     renderStats: stats.snapshot,

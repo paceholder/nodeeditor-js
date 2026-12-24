@@ -351,7 +351,8 @@ export function createGeometryScene(
       );
       if (o.groups === false || !(o.zoom > 0)) return hits;
       const tolerance = (o.tolerancePx ?? DEFAULT_TOLERANCE_PX) / o.zoom;
-      for (const hit of groups.hitsAt(point, o.zoom, tolerance))
+      const icons = o.groupIcons !== false;
+      for (const hit of groups.hitsAt(point, o.zoom, tolerance, icons))
         hits.push({ kind: "group", ...hit });
       return hits;
     },

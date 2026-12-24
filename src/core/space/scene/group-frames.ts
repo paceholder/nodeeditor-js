@@ -54,7 +54,13 @@ export interface GroupFrames {
   /** Groups whose painted frame (with the title strip) intersects `rect`, in document order. */
   inRect(rect: Rect<W>): GroupEntry[];
   /** Frames under `point`, topmost (last in document order) first. */
-  hitsAt(point: Point<W>, zoom: number, tolerance: number): GroupHit[];
+  /** `icons`: whether the pin and padlock boxes are targets. */
+  hitsAt(
+    point: Point<W>,
+    zoom: number,
+    tolerance: number,
+    icons: boolean,
+  ): GroupHit[];
   /** Entries computed since creation. */
   rebuilds(): number;
 }
@@ -160,7 +166,7 @@ export function createGroupFrames(
       list().filter((e) =>
         rectsIntersect(groupPaintedBounds(e.frame, metrics), rect),
       ),
-    hitsAt(point, zoom, tolerance) {
+    hitsAt(point, zoom, tolerance, icons) {
       const hits: GroupHit[] = [];
       const all = list();
       for (let i = all.length - 1; i >= 0; i--) {
@@ -171,6 +177,7 @@ export function createGroupFrames(
           point,
           zoom,
           tolerance,
+          icons,
         );
         if (part) hits.push({ groupId: entry.id, part });
       }

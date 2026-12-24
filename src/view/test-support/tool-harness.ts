@@ -62,8 +62,13 @@ import {
   createVerdictDriver,
   VERDICT_TOOLS,
 } from "../interact/verdicts/verdict-driver.js";
+import {
+  type VisibleTargets,
+  visibleTargets,
+} from "../render/paint/level-of-detail.js";
 import { rerouteEntry } from "../render/paint/previews/ghost-entries.js";
 import type { RouteEditorRegistry } from "../render/registries/route-editor-registry.js";
+import { DEFAULT_THEME } from "../render/theme/tokens.js";
 
 export interface HarnessOptions {
   readonly nodes?: readonly NodeSpec[];
@@ -143,6 +148,14 @@ export interface PointerExtra {
  * A 40x20 node with ports on its left and right edges whose top-left corner is at
  * `(x, y)`. Node positions are body centers, so tests can think in corner coordinates.
  */
+/** What the default theme shows at a zoom, with ports hidden below `hidePortsBelow`. */
+export function targetsBelow(
+  hidePortsBelow: number,
+): (zoom: number) => VisibleTargets {
+  const theme = { ...DEFAULT_THEME, lodHidePortsBelow: hidePortsBelow };
+  return (zoom) => visibleTargets(zoom, theme);
+}
+
 export function cornerNode(id: string, x: number, y: number): NodeSpec {
   return twoPortNode(id, x + 20, y + 10);
 }
@@ -182,7 +195,7 @@ export function createToolHarness(opts: HarnessOptions = {}): ToolHarness {
     reroute: (entry, route) =>
       rerouteEntry(entry, route, { reader: model.reader, scene, routers }),
     ...(opts.hidePortsBelow !== undefined
-      ? { hidePortsBelow: () => opts.hidePortsBelow ?? 0 }
+      ? { visibleTargets: targetsBelow(opts.hidePortsBelow) }
       : {}),
   });
   const log: ToolHarness["log"] = {
