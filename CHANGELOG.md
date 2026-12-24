@@ -7,6 +7,10 @@ your code), Added, Changed and Fixed. Entries are short; the linked docs have th
 
 ## Unreleased
 
+### Fixed
+
+- A group's pin and padlock no longer tower over the frame when you zoom far out: they hide with the port labels, and a press there no longer toggles them. See [Painting and styles](docs/guides/groups.md#5-painting-and-styles).
+
 ## 0.10.0
 
 ### Breaking

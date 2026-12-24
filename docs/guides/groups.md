@@ -188,8 +188,9 @@ painters:
 
 ```ts
 painters.group.set({
-  paint(ctx, { group, frame, titleStrip, lockBox, pinBox, style, state, detail, unit }) {
+  paint(ctx, { group, frame, titleStrip, lockBox, pinBox, style, state, detail, icons, unit }) {
     // world space; draw the frame, the title, the lock and the pin as you like
+    // (the pin and the lock only when `icons` is true)
   },
   // Optional: drawn above the connections and beneath the nodes. The default draws the
   // title and icons here, so a wire leaving through the top edge passes under the title.
@@ -203,7 +204,13 @@ and the two icons sit on the top edge, each in a gap of the border, and are draw
 the wires over a halo of the background colour. Its states
 differ by more than color: the border is dashed when idle, solid and thicker when selected, and doubled while a node is about to join; the padlock is
 drawn closed or open. Frames are painted beneath connections and nodes, and at the
-overview level of detail without title and icons. A custom frame painter, or a legend of
+overview level of detail without the title.
+
+The pin and the padlock keep their size on screen while the frame and its title shrink with
+the zoom. They hide with the port labels, below the theme's `lodReducedBelow` (default 0.6),
+or with the ports (`lodHidePortsBelow`) when those go first. The painter then gets
+`icons: false`: the default draws neither and closes the border over their gap, and a press
+there lands on the title strip instead of toggling the pin or the lock. A custom frame painter, or a legend of
 your own, can draw the same icons with `drawPadlock(ctx, box, locked, lineWidth)` and
 `drawPin(ctx, box, pinned, lineWidth)` from `@paceholder/nodeeditor-js/view/advanced`; they
 fill and stroke with the context's current colors.
