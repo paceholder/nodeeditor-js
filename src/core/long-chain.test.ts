@@ -1,7 +1,8 @@
 /**
  * Very long chains: a graph of 20,000 nodes joined in one line, each node linked to the
- * next. Nothing here may walk the chain recursively or spread a patch-sized array into a
- * call's arguments, either of which overflows the call stack at this size.
+ * next. Nothing here may walk the chain recursively: recursion that deep overflows the call
+ * stack. The last test covers the other way to overflow it, spreading a patch-sized array
+ * into a call's arguments, which takes far more than 20,000 elements.
  */
 import { describe, expect, it } from "vitest";
 import { portId } from "./base/ids/ids.js";
@@ -22,7 +23,7 @@ import {
 } from "./index.js";
 
 const N = 20_000;
-/** Generous: these run in well under a second each; a budget catches quadratic work. */
+/** Generous: each test takes a few seconds at most; the budget only catches runaway work. */
 const BUDGET_MS = 15_000;
 
 /** `n` nodes with two ports each, 100 apart on a line, joined by `n - 1` connections. */
@@ -165,3 +166,42 @@ describe("a 20,000-node chain never overflows the stack", () => {
   );
 });
 
+/** More than one call takes as arguments (about 110,000 in Node, fewer in some browsers). */
+const PAST_ARGUMENT_LIMIT = 150_000;
+
+/** Node `i` on a 400-wide grid, 100 apart, moved down by `dy`: inside the coordinate bounds. */
+function spot(i: number, dy: number): { x: number; y: number } {
+  return { x: (i % 400) * 100, y: Math.floor(i / 400) * 100 + dy };
+}
+
+describe("a move larger than one call's argument limit", () => {
+  it(
+    "drops every node into a group in one move without overflowing the stack",
+    () => {
+      const model = createGraphModel();
+      const ops: PatchOp[] = [];
+      for (let i = 0; i < PAST_ARGUMENT_LIMIT; i++)
+        ops.push({
+          op: "add",
+          entity: "node",
+          record: mkNode(`m${i}`, { position: spot(i, 0) }),
+        });
+      const added = model.submit({ ops });
+      expect(added).toMatchObject({ status: "accepted" });
+      const nodes = model.reader.nodes().map((n) => n.id);
+      const made = model.groupNodes([nodes[0] as NodeId]);
+      const group = (made.status === "accepted" &&
+        made.changed.groups[0]) as GroupId;
+      const moved = model.execute({
+        kind: "moveNodes",
+        moves: nodes.map((node, i) => ({ node, position: spot(i, 50) })),
+        membership: nodes.map((node) => ({ node, group })),
+      });
+      expect(moved.status).toBe("accepted");
+      expect(model.reader.groupMembers(group)).toHaveLength(
+        PAST_ARGUMENT_LIMIT,
+      );
+    },
+    BUDGET_MS,
+  );
+});
