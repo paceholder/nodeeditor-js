@@ -8,7 +8,7 @@ change is proposed, reprioritized, finished or archived.
 
 | Change | Open tasks | Next step |
 | ------ | ---------- | --------- |
-| [`add-host-integration-checks`](changes/add-host-integration-checks/proposal.md) | 25 of 25 | Ready to start; rename it first |
+| [`add-host-integration-checks`](changes/add-host-integration-checks/proposal.md) | 25 of 25 | Rename it, then tick what already exists (fit on first content, dash per connection, hover repaint) and drop what is no longer needed |
 | [`cache-picking-polylines`](changes/cache-picking-polylines/proposal.md) | 9 of 9 | Owner decides the thresholds |
 | [`fix-safari-clipboard`](changes/fix-safari-clipboard/proposal.md) | 16 of 16 | Owner decides the scope; needs a real Safari (see the Safari item under Drawing and theming) |
 | [`add-keyboard-navigation`](changes/add-keyboard-navigation/proposal.md) | 15 of 15 | Owner approval (widens the accessibility decision, which is postponed) |
@@ -20,26 +20,22 @@ Ranked in groups; within a group roughly in order, as plain bullets so a move ne
 
 ### Next: fixes and checks
 
-- Very long chains: a 20,000-node chain must not overflow the stack in diffing, route invalidation, change events, group nesting or undo; add tests with that size
-- Icon cache memory outside the budget (tinted variants make it larger)
 - Split the files over the size rule
-- Touch and pen safety: during a drag, a pointer that is not the second touch of a pinch is ignored (check what happens today)
 - Trackpad check on a physical device: pinch, Control-wheel and two-finger pan, so far tested only with synthetic events
 
 ### Schematic editing
 
 - Port snapping onto a port that cannot connect (owner decides the wording): with hold to connect on, a dragged node still snaps to a port the policy rejects and shows the reason, while the hold to connect spec says such a port does not capture the drag. Either the spec follows the behaviour (recommended: the pull is the same for every port, and the reason is readable while the node rests there) or the snap lets go
-- Collapse and expand a group: the members hide, the frame becomes one node-like box, and connections from outside move to its edge
+- Collapse and expand a group: the members hide, the frame becomes one node-like box, and connections from outside move to its edge (the groups spec has the requirement; nothing is built)
 - A cut tool for trimming connections: drag a line across one or several connections, the cut parts show in red with a cut mark, and on release the cut connections are removed in one history entry
 - Add a node where a connection is released on empty space (needs discussion): the app's chooser offers the creatable node types and the new node is connected in one history entry (today an empty drop keeps or deletes the connection); the flow: pull a wire from a port and release it in empty canvas, the app opens its context menu there to pick the next node, which is created at that point and joined to the loose end. The library part is a release outcome event (port, world and screen position) the app answers, and a policy query "first compatible port of this node type for this loose end" so the app never picks the port; Escape or a press elsewhere cancels with nothing committed. It reuses the context menu hook and the connection choice flow (check what the release event carries today)
 - Insert a node into a wire by dropping it on the wire: one command and one patch (remove the connection, add two, policy checked), a highlight on the wire as the preview; palette drops work the same way (junctions split wires today, nodes do not)
 - Click then click as a second way to connect, and a per-port choice of gesture
-- Collapsed connections: two ports of chained components that touch directly are joined without a drawn wire, so a chain of physical components reads as one run (needs the ports with a role first). The undrawn wire itself is there already, without the roles
 - Snap step that follows the drawn grid (tried in a demo and rejected: only about two grid levels fit on screen, and nodes are too small to place on a coarse level). Instead the default `gridStep` could be the theme's `gridSpacing`, so the drawn grid and the snap step are one number
 - Magnetic target: while connecting, the nearest compatible port within a radius that grows at low zoom is the target (check the current target search first, and share the candidate finder with port snapping)
-- Connection routes: easier editing of orthogonal wires (needs discussion), waypoints, wire jumps at crossings, obstacle avoidance; waypoint details: the insertion index is the nearest segment, waypoints in a mixed selection move in the same patch, add and remove are deliberate gestures (a plain click on a wire stays a selection)
+- Connection routes: easier editing of orthogonal wires (needs discussion), waypoints, wire jumps at crossings, obstacle avoidance for curved wires (orthogonal wires already avoid nodes, and their segments can be dragged and pinned); waypoint details: the insertion index is the nearest segment, waypoints in a mixed selection move in the same patch, add and remove are deliberate gestures (a plain click on a wire stays a selection)
 - Several wires between the same two ports drawn with parallel offsets (not built; check what happens today)
-- Replace a node, keeping compatible connections
+- Replace a node, keeping compatible connections (the editing spec has the requirement; nothing is built)
 - Ordered constraint chains: one place where grid snap, alignment, group rules and app rules adjust a proposed move, and one place where zoom range, pan bounds and app rules adjust a proposed viewport, with the source of the request (wheel, pinch, keyboard, program) visible; includes pan bounds as a rectangle or a function of the content bounds, re-applied after zoom and resize, and snapping on release (builds on the snapping modes)
 - Graph query helpers in core: upstream and downstream closure, roots, leaves, induced subgraph; iterative so a 20,000-node chain is safe (neighbours already exist)
 - Inline notes attached to a node
@@ -60,18 +56,17 @@ Ranked in groups; within a group roughly in order, as plain bullets so a move ne
     - a review of the uneven CSS names (`--nodeeditor-selection-color`, `--nodeeditor-error-color` next to `--nodeeditor-text-color`) before 1.0
 - Browsers: Safari (WebKit) verification the way Firefox runs in CI now (Playwright's WebKit and a job); real copy and paste in Firefox, because the tests that build synthetic clipboard events skip there
 - A graph walk for dataflow apps, if an app asks: a breadth-first traversal from an output through the inputs it feeds, in the dataflow entry, built on `outputOf`, `inputOf` and `connectionsOfPort`. Open questions: how cycles end, how an app re-runs only the part that changed, and whether the order should be breadth-first or by dependency. The library still never computes or stores values. Until then the node content and showcase demos keep a value being dragged in a map of the page, so a tank follows a Level slider while its edit waits for the release; replace that workaround once propagation exists
-- Wire colour from its ports (needs discussion): a port takes its colour from its type, a wire from its kind, which only a policy sets, so a wire between two blue ports is grey unless the app adds a `kindOf` and a kind colour
+- Wire colour from its ports (needs discussion): `kindFromSharedType` makes the shared port type a wire's kind, but the theme still needs a kind colour for each type, so a wire between two blue ports is grey until the app adds one; open: take the colour of the ports' type when no kind colour is set
 - Animation and effects, honouring reduced motion: an animation hook for nodes and connections; moving dashes ("running ants") along a connection that is active, in the direction data moves; effects on nodes, such as a frame that shows how much data a node holds. Later it can sit on a separate, additional layer for data flow that the app feeds (which connections are active, which nodes are loaded), apart from the document and never stored in it; the direction comes from the model's connection direction policy, and a decoration painter on the path can draw the dashes
 - A lower repaint rate for the minimap on very large graphs (at 50,000 nodes its paint costs about as much as the scene layer on every pan frame)
 - Free-form (lasso) selection as an alternative to the marquee; not a priority
-- Zoom details: wheel delta normalised by delta mode with a per-event clamp (check `pointer-input`), a source tag on viewport changes, an optional eased zoom, "fit these IDs" capped at 100%
-- Public test handles for canvas views: the screen position of a node, port or wire midpoint and "what is at this point", for the end-to-end tests of apps (on `view/advanced`, documented)
+- Zoom details: a per-event clamp of the wheel delta (it is already normalised by delta mode), a source tag on viewport changes, an optional eased wheel zoom (the buttons and the minimap already ease), "fit these IDs" capped at 100%
+- Public test handles for canvas views: the screen position of a wire's midpoint, for the end-to-end tests of apps, and a guide section on testing an app with the existing `nodeRect`, `portRect` and `pick`
 
 ### Drop target, app drawing and model
 
 - Drop target extras (nobody has asked yet): take the ghost's size and title from the node type registry when the item names a registered type; an optional adapter that turns native HTML5 drag and drop, and dropped files, into the drop target's calls; a guide recipe for a palette built from the registry's creatable types; click to add at the viewport centre; thumbnails painted by the real node painters
 - Transient wires and markers drawn by the app that are not in the model (presence of other users, previews)
-- Fine-grained subscriptions for React: read a slice of the model and re-render only when that slice changes
 - A read-only list of history entries, and app labels for gesture history entries; an explicit way to make several commands one entry (owner decision needed on app entries that are not patches, which conflict with "undo applies the inverse patch")
 - Leaving a group by touch (owner's idea, needs a decision)
 - HTML node content for small graphs (needs a scope decision)
@@ -81,7 +76,7 @@ Ranked in groups; within a group roughly in order, as plain bullets so a move ne
 
 - Test gaps left from the spec audit: Escape while a submitted edit waits for the backend, a
     route made unroutable by pins, a backend refusing a group creation, menus at overview, a press
-    on overlay padding giving focus, a hidden container, focus kept in an overlay field; a check
+    on overlay padding giving focus, focus kept in an overlay field; a check
     that lists requirements no test names; spec wording that contradicts itself (routing
     obstacles, port states, targeted repaint, diagnostics fields); an interrupt matrix (every
     cancel source for every editing tool); a permission change in the middle of a gesture or a
