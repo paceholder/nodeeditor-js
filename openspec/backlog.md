@@ -8,6 +8,7 @@ change is proposed, reprioritized, finished or archived.
 
 | Change | Open tasks | Next step |
 | ------ | ---------- | --------- |
+| [`speed-up-mid-zoom-painting`](changes/speed-up-mid-zoom-painting/proposal.md) | 3 of 7 | Reuse the last search while panning, then repeat the scale sweep for the README tables |
 | [`add-host-integration-checks`](changes/add-host-integration-checks/proposal.md) | 25 of 25 | Rename it, then tick what already exists (fit on first content, dash per connection, hover repaint) and drop what is no longer needed |
 | [`cache-picking-polylines`](changes/cache-picking-polylines/proposal.md) | 9 of 9 | Owner decides the thresholds |
 | [`fix-safari-clipboard`](changes/fix-safari-clipboard/proposal.md) | 16 of 16 | Owner decides the scope; needs a real Safari (see the Safari item under Drawing and theming) |
@@ -97,13 +98,13 @@ Ranked in groups; within a group roughly in order, as plain bullets so a move ne
 ### Speed and memory
 
 - Side-by-side performance comparison with another widely used DOM-based node editor on equivalent fixtures and visual detail (a converter from the benchmark fixtures; the fixtures hold only positions, sizes, ports and endpoints), reporting workload-dependent gains and losses rather than one global speed claim; no harness exists yet
-- Mid-zoom frame drop with many nodes and many port circles visible together (seen by the owner's team). Already profiled in the archived change `improve-large-graph-performance` (task 7.1, zoom 0.4: wires 37%, node painters 24%, port glyphs 17%, culled query 17%; the biggest single cost is the `save` and `restore` around every node and wire painter, kept on purpose, so dropping them is a painter contract change). Next: act on that profile (batched port dots, painters that opt out of `save` and `restore`, a cheaper culled query) and repeat the profile; the README tables of ms per frame and memory for 1k, 10k and 20k nodes come from the scale sweep in the browser benchmarks, so repeat it after the work to see the gain
+- After `speed-up-mid-zoom-painting`, if its final measurement still calls for it: draw port dots in batches by colour (each node must still cover the ports beneath it), and let painters that clean up after themselves opt out of the `save` and `restore` around each call (the built-in ones would, app painters stay protected)
 - Compact storage study: keep node, port and connection data in contiguous arrays addressed by index behind the stable IDs (as game engines store entities), to cut memory per node and garbage; measure the heap per node first, and keep the public model API unchanged
 - Study the source of litegraph.js for ideas, even though it is much slower: interesting solutions, features worth having, ways it keeps drawing cheap; write the findings down as a list of candidate ideas for the backlog, nothing is copied
 
 ### Later
 
-- Optional WebGL bulk layer for wires, port dots and overview shapes; Canvas2D keeps text and app painters (only if the mid-zoom item shows that the canvas calls are the limit)
+- Optional WebGL bulk layer for wires, port dots and overview shapes; Canvas2D keeps text and app painters (only if `speed-up-mid-zoom-painting` shows that the canvas calls are the limit)
 
 ## Housekeeping
 
