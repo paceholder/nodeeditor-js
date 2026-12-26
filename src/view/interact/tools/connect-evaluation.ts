@@ -27,7 +27,7 @@ export function evaluationOf(
       const connectionKind = kindOfPatch(plan.patch.ops);
       return {
         state: "compatible",
-        occupiedMark: reader.connectionsOfPort(target.port).length > 0,
+        occupiedMark: reader.isPortConnected(target.port),
         reason: undefined,
         code: undefined,
         ...(connectionKind === undefined ? {} : { connectionKind }),

@@ -21,6 +21,8 @@ export interface GraphIndexes {
   connectionsOfNode(node: NodeId): readonly ConnectionId[];
   /** Connection IDs attached to a port, in `seq` order. */
   connectionsOfPort(port: PortId): readonly ConnectionId[];
+  /** Whether any connection is attached to the port; allocates nothing. */
+  isPortConnected(port: PortId): boolean;
   /** Distinct nodes joined to `node` by a connection (self excluded). */
   neighbors(
     node: NodeId,
@@ -79,6 +81,8 @@ export function createIndexes(): GraphIndexes {
     },
     connectionsOfNode: (node) => read(byNode, node),
     connectionsOfPort: (port) => read(byPort, port),
+    // An emptied bucket is deleted, so having one means having a connection.
+    isPortConnected: (port) => byPort.has(port),
     neighbors(node, otherEnd, nodeSeq) {
       const found = new Set<NodeId>();
       for (const id of read(byNode, node)) {

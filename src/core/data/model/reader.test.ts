@@ -66,6 +66,30 @@ describe("headless reads", () => {
   });
 });
 
+describe("whether a port is connected", () => {
+  it("is true at either end of a connection and false for a free or unknown port", () => {
+    const { reader } = populated();
+    expect(
+      ["p1", "p2", "p3", "p4", "zz"].map((p) =>
+        reader.isPortConnected(portId(p)),
+      ),
+    ).toEqual([true, false, true, true, false]);
+  });
+
+  it("stays true until the port's last connection is removed", () => {
+    const { structure, reader } = populated();
+    structure.batch((tx) => {
+      tx.removeConnection(connectionId("c1"));
+    });
+    expect(reader.isPortConnected(portId("p1"))).toBe(false);
+    expect(reader.isPortConnected(portId("p3"))).toBe(true);
+    structure.batch((tx) => {
+      tx.removeConnection(connectionId("c2"));
+    });
+    expect(reader.isPortConnected(portId("p3"))).toBe(false);
+  });
+});
+
 describe("application-invalid data stays readable", () => {
   it("stores an over-limit attachment and reads it back unchanged", () => {
     const { reader } = populated();

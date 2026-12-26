@@ -8,7 +8,7 @@ import {
 import { evaluationOf } from "./connect-evaluation.js";
 
 const target = { node: nodeId("b"), port: portId("bL") };
-const reader = { connectionsOfPort: () => [] } as unknown as GraphReader;
+const reader = { isPortConnected: () => false } as unknown as GraphReader;
 const refused = (code: Parameters<typeof rejectionOf>[0]) =>
   evaluationOf(
     { kind: "rejected", rejection: rejectionOf(code, "Because", ["bL"]) },

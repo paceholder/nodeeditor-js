@@ -51,7 +51,7 @@ export function paintGrownPort(
       },
       unit,
       unconfirmed: false,
-      connected: connected ?? env.reader.connectionsOfPort(port.id).length > 0,
+      connected: connected ?? env.reader.isPortConnected(port.id),
       hovered: true,
       textDirection: textDirectionOf(
         env.scene.node(port.node)?.toWorld ?? { a: 1, b: 0 },
