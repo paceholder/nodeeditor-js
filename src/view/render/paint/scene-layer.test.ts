@@ -12,6 +12,7 @@ import { DEFAULT_THEME } from "../theme/tokens.js";
 import {
   DEFAULT_Z_ORDER,
   EMPTY_ITEM_STATE,
+  type ItemState,
   paintScene,
 } from "./scene-layer.js";
 
@@ -152,5 +153,38 @@ describe("a node covers the ports of the nodes beneath it", () => {
       setup(0).frame,
     );
     expect(painted).toEqual(["low", "lowPort", "high", "highPort"]);
+  });
+});
+
+describe("canvas state saved around a node", () => {
+  /** How often a frame of one node without ports saves the canvas state. */
+  function savesFor(state: Partial<ItemState>): number {
+    const { model, scene, painters, frame } = setup(0);
+    painters.nodes.replace("t", { paint: () => {} });
+    const ctx = nullContext();
+    let saves = 0;
+    ctx.save = () => void saves++;
+    paintScene(
+      ctx,
+      {
+        reader: model.reader,
+        scene,
+        painters,
+        zOrder: DEFAULT_Z_ORDER,
+        state: { ...EMPTY_ITEM_STATE, ...state },
+        assets: createAssetService(),
+      },
+      frame,
+    );
+    scene.dispose();
+    return saves;
+  }
+
+  it("a node with nothing drawn over it saves the state once, for its painter", () => {
+    expect(savesFor({})).toBe(1);
+  });
+
+  it("a selected node saves it again for the marks drawn over it", () => {
+    expect(savesFor({ isSelected: () => true })).toBe(2);
   });
 });

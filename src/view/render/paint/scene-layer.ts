@@ -264,14 +264,19 @@ function paintNodes(
     } finally {
       ctx.restore();
     }
-    // Always drawn, whatever the painter or detail level did.
-    ctx.save();
-    setMatrix(ctx, matrix);
-    if (broken) drawNodeFault(ctx, bounds, frame.theme, unit);
-    decorate?.node(ctx, e, bounds, resolveNodeStyle(frame.theme, e.record));
-    if (selected) drawNodeSelection(ctx, bounds, frame.theme, unit);
-    if (blocked) drawNodePadlock(ctx, bounds, frame.theme, padlock);
-    ctx.restore();
+    // Always drawn, whatever the painter or detail level did. Most nodes have none of it, and
+    // for them the canvas state is not saved a second time.
+    const decorated = decorate?.nodeHas(e) === true;
+    if (broken || decorated || selected || blocked) {
+      ctx.save();
+      setMatrix(ctx, matrix);
+      if (broken) drawNodeFault(ctx, bounds, frame.theme, unit);
+      if (decorated)
+        decorate?.node(ctx, e, bounds, resolveNodeStyle(frame.theme, e.record));
+      if (selected) drawNodeSelection(ctx, bounds, frame.theme, unit);
+      if (blocked) drawNodePadlock(ctx, bounds, frame.theme, padlock);
+      ctx.restore();
+    }
     after?.(e);
   }
 }

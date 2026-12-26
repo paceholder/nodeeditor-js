@@ -78,9 +78,14 @@ export function decorationPass(
   const scale = scaleOf(frame);
   return {
     nodeHas: (e) =>
-      hasShownDecorations(layer, () => layer.cache.node(e.record), shown),
+      hasShownDecorations(layer, () => layer.cache.node(e.record), shown, e.id),
     connectionHas: (e) =>
-      hasShownDecorations(layer, () => layer.cache.connection(e.record), shown),
+      hasShownDecorations(
+        layer,
+        () => layer.cache.connection(e.record),
+        shown,
+        e.id,
+      ),
     node: (ctx, e, bounds, style) =>
       paintNodeDecorations(ctx, layer, e, bounds, style, scale, shown),
     connection: (ctx, e, style) =>
