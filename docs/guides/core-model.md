@@ -227,6 +227,7 @@ import { nodeId } from "../../base/ids/ids.js";
 graph.getNode(nodeId("n1"))?.position;          // { x: 0, y: 0 }
 graph.portsOf(nodeId("n1")).map((p) => p.id);   // ["p1"] — the node's presentation order
 graph.connectionsOfPort(portId("p1"));          // [c1] — from an index, not a scan
+graph.isPortConnected(portId("p1"));            // true — one lookup, no list
 graph.neighbors(nodeId("n1")).map((n) => n.id); // ["n2"]
 graph.paintOrder();                             // nodes by (z, seq): last one is on top
 ```

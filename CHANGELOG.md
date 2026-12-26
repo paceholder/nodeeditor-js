@@ -7,6 +7,15 @@ your code), Added, Changed and Fixed. Entries are short; the linked docs have th
 
 ## Unreleased
 
+### Breaking
+
+- `GraphReader` has a new member, `isPortConnected(port)`. Only code that implements the interface itself has to add it. See [Reading](docs/guides/core-model.md#5-reading).
+
+### Changed
+
+- Large graphs paint faster at a mid zoom, where many nodes show their ports.
+- Wires of a kind without a painter of its own no longer have small dots at their ends; they look like those of `createConnectionPainter()`. See [Port glyph and connection painters](docs/guides/view.md#port-glyph-and-connection-painters).
+
 ### Fixed
 
 - A group's pin and padlock no longer tower over the frame when you zoom far out: they hide with the port labels, and a press there no longer toggles them. See [Painting and styles](docs/guides/groups.md#5-painting-and-styles).

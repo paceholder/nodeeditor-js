@@ -255,7 +255,8 @@ painters.connections.replace("default", createConnectionPainter());
 const view = mountView(container, { model, geometry, painters });
 ```
 
-`createConnectionPainter()` draws only the line. Ports show whether they are connected, so
+`createConnectionPainter()` draws only the line, and a connection kind without a painter looks
+the same. Ports show whether they are connected, so
 nothing is drawn at a wire's ends; an arrow at a wire's head is a
 [decoration](#decorations-what-the-app-shows-on-nodes-and-wires), placed by the direction
 the model gives each connection.
