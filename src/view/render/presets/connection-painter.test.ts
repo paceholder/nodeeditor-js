@@ -106,3 +106,29 @@ describe("the theme's dash pattern for connections", () => {
     ]);
   });
 });
+
+describe("no dots at connection ends", () => {
+  for (const [name, painter] of [
+    ["connection preset", createConnectionPainter()],
+    ["fallback painter", fallbackConnectionPainter],
+  ] as const) {
+    it(`the ${name} strokes one line and fills nothing`, () => {
+      const calls: string[] = [];
+      const ctx = new Proxy({} as Record<string | symbol, unknown>, {
+        get: (_t, k) => () => void calls.push(String(k)),
+        set: () => true,
+      });
+      painter.paint(
+        ctx as never,
+        {
+          path: { kind: "line", p0: { x: 0, y: 0 }, p1: { x: 100, y: 0 } },
+          style: DEFAULT_THEME,
+          unit: 1,
+        } as never,
+      );
+      expect(calls.filter((c) => c === "stroke")).toHaveLength(1);
+      expect(calls).not.toContain("arc");
+      expect(calls).not.toContain("fill");
+    });
+  }
+});
