@@ -30,6 +30,8 @@ export function hideConnection(
     portsOf: (node) => base.portsOf(node),
     connectionsOfNode: (node) => visible(base.connectionsOfNode(node)),
     connectionsOfPort: (port) => visible(base.connectionsOfPort(port)),
+    isPortConnected: (port) =>
+      base.connectionsOfPort(port).some((c) => c.id !== hidden),
     neighbors(node) {
       const linked = new Set(
         visible(base.connectionsOfNode(node)).flatMap((c) =>

@@ -45,6 +45,11 @@ export interface GraphReader {
   connectionsOfNode(node: NodeId): readonly ConnectionRecord[];
   /** Connections attached to a port, in insertion order. */
   connectionsOfPort(port: PortId): readonly ConnectionRecord[];
+  /**
+   * Whether any connection is attached to a port. Costs one lookup and allocates nothing, so
+   * code that asks for every port in every frame uses it instead of `connectionsOfPort`.
+   */
+  isPortConnected(port: PortId): boolean;
   /** Distinct nodes joined to `node` by a connection, in insertion order; self excluded. */
   neighbors(node: NodeId): readonly NodeRecord[];
   /** Insertion sequence of a node, port, connection or group; undefined if absent. */
@@ -102,6 +107,8 @@ export function createGraphReader(structure: GraphStructure): GraphReader {
       guard(() => connectionsOf(structure.indexes.connectionsOfNode(node))),
     connectionsOfPort: (port) =>
       guard(() => connectionsOf(structure.indexes.connectionsOfPort(port))),
+    isPortConnected: (port) =>
+      guard(() => structure.indexes.isPortConnected(port)),
     neighbors: (node) =>
       guard(() =>
         structure.indexes

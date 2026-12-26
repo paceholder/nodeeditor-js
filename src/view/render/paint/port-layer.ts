@@ -56,7 +56,6 @@ export function createPortPainter(
     e: NodeEntry,
     anchor: WorldAnchor,
     textDirection: Point<"world">,
-    isConnected: (id: PortId) => boolean,
     fill?: string,
   ): void => {
     // Direct lookup: no port list per node and no search per anchor.
@@ -87,7 +86,8 @@ export function createPortPainter(
         detail: fill === undefined ? detail : bare,
         unit,
         unconfirmed: deps.state.isUnconfirmed?.(port.id) === true,
-        connected: isConnected(port.id),
+        // The joint of two coinciding ports is always drawn as connected.
+        connected: fill !== undefined || deps.reader.isPortConnected(port.id),
         hovered,
         textDirection,
       });
@@ -105,16 +105,10 @@ export function createPortPainter(
   return {
     ofNode(e) {
       if (e.anchors.length === 0) return;
-      // The node's connected ports, read once per node rather than once per port.
-      const connected = new Set<string>();
-      for (const c of deps.reader.connectionsOfNode(e.id))
-        for (const end of c.ends)
-          if (end.node === e.id) connected.add(end.port);
       const textDirection = textDirectionOf(e.toWorld);
       ctx.save();
       setMatrix(ctx, frame.worldToDevice);
-      for (const anchor of e.anchors)
-        paintPort(e, anchor, textDirection, (id) => connected.has(id));
+      for (const anchor of e.anchors) paintPort(e, anchor, textDirection);
       ctx.restore();
     },
     filled(e, port, fill) {
@@ -122,7 +116,7 @@ export function createPortPainter(
       if (!anchor) return;
       ctx.save();
       setMatrix(ctx, frame.worldToDevice);
-      paintPort(e, anchor, textDirectionOf(e.toWorld), () => true, fill);
+      paintPort(e, anchor, textDirectionOf(e.toWorld), fill);
       ctx.restore();
     },
   };

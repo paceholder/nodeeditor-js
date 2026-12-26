@@ -218,6 +218,13 @@ export function createStagedState(base: GraphReader): StagedState {
     return rows.map((r) => r.record);
   }
 
+  const connectionsOfPort = (port: PortId) =>
+    connectionsWhere(
+      base.connectionsOfPort(port),
+      stagedByPort.get(port),
+      (c) => c.ends[0].port === port || c.ends[1].port === port,
+    );
+
   const connectionsOfNode = (node: NodeId) =>
     connectionsWhere(
       base.connectionsOfNode(node),
@@ -280,12 +287,8 @@ export function createStagedState(base: GraphReader): StagedState {
         return p ? [p] : [];
       }),
     connectionsOfNode,
-    connectionsOfPort: (port) =>
-      connectionsWhere(
-        base.connectionsOfPort(port),
-        stagedByPort.get(port),
-        (c) => c.ends[0].port === port || c.ends[1].port === port,
-      ),
+    connectionsOfPort,
+    isPortConnected: (port) => connectionsOfPort(port).length > 0,
     neighbors: (node) => {
       const seen = new Set<string>();
       const out: NodeRecord[] = [];

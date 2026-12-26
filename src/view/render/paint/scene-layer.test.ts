@@ -28,7 +28,7 @@ function nullContext(): CanvasRenderingContext2D {
 }
 
 function countingReader(reader: GraphReader) {
-  const counts = { getPort: 0, portsOf: 0 };
+  const counts = { getPort: 0, portsOf: 0, connectionLists: 0 };
   const counted: GraphReader = {
     ...reader,
     getPort(id) {
@@ -38,6 +38,14 @@ function countingReader(reader: GraphReader) {
     portsOf(node) {
       counts.portsOf++;
       return reader.portsOf(node);
+    },
+    connectionsOfNode(node) {
+      counts.connectionLists++;
+      return reader.connectionsOfNode(node);
+    },
+    connectionsOfPort(port) {
+      counts.connectionLists++;
+      return reader.connectionsOfPort(port);
     },
   };
   return { reader: counted, counts };
@@ -90,6 +98,7 @@ describe("direct port lookup while painting", () => {
     expect(painted).toHaveLength(200);
     expect(counts.getPort).toBe(200);
     expect(counts.portsOf).toBe(0);
+    expect(counts.connectionLists).toBe(0);
     scene.dispose();
   });
 

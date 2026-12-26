@@ -18,6 +18,8 @@ describe("staged state", () => {
     expect(stage.getConnection(connectionId("c1"))).toBeUndefined();
     expect(stage.getNode(nodeId("n1"))?.title).toBe("A");
     expect(stage.connectionsOfPort(portId("p2"))).toEqual([]);
+    expect(stage.isPortConnected(portId("p2"))).toBe(false);
+    expect(stage.isPortConnected(portId("p9"))).toBe(true);
     expect(stage.connectionsOfNode(nodeId("n1")).map((c) => c.id)).toEqual([
       "c2",
       "c9",
