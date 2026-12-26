@@ -5,10 +5,9 @@
  */
 
 import { deepFreeze } from "../../platform/deep-freeze.js";
+import { createConnectionPainter } from "../presets/connection-painter.js";
 import { placeholderNodePainter } from "../primitives/placeholder.js";
 import { paintPortMark } from "../primitives/port-mark.js";
-import { tracePath } from "../primitives/trace-path.js";
-import { dashOf } from "../theme/resolve-style.js";
 import type {
   ConnectionPainter,
   NodePainter,
@@ -55,23 +54,7 @@ export const fallbackPortGlyphPainter: PortGlyphPainter = deepFreeze({
   },
 });
 
-export const fallbackConnectionPainter: ConnectionPainter = deepFreeze({
-  paint(ctx, { path, style, unit }) {
-    ctx.beginPath();
-    tracePath(ctx, path);
-    ctx.lineWidth = style.connectionWidth * unit;
-    ctx.lineCap = "round";
-    ctx.strokeStyle = style.connectionColor;
-    const dash = dashOf(style);
-    if (dash.length > 0) ctx.setLineDash([...dash]);
-    ctx.stroke();
-    ctx.setLineDash([]);
-    // Endpoint dots stay visible at every detail level.
-    const r = style.connectionWidth * unit * 1.25;
-    ctx.fillStyle = style.connectionColor;
-    ctx.beginPath();
-    ctx.arc(path.p0.x, path.p0.y, r, 0, Math.PI * 2);
-    ctx.arc(path.p1.x, path.p1.y, r, 0, Math.PI * 2);
-    ctx.fill();
-  },
-});
+/** Connection kinds without a painter get the preset's plain line, themed dashes included. */
+export const fallbackConnectionPainter: ConnectionPainter = deepFreeze(
+  createConnectionPainter(),
+);
