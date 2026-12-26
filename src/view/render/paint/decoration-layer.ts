@@ -97,11 +97,17 @@ export function hasShownDecorations(
   deps: DecorationLayerDeps,
   list: () => readonly Decoration<unknown>[],
   shown: (like: DecorationDetail) => boolean,
+  /** The entity asked about, reported with an error. */
+  entity: string,
 ): boolean {
   let has = false;
-  contained(deps, () => {
-    has = list().some((d) => shown(deps.painters.get(d.key).behavesLike));
-  });
+  contained(
+    deps,
+    () => {
+      has = list().some((d) => shown(deps.painters.get(d.key).behavesLike));
+    },
+    entity,
+  );
   return has;
 }
 
